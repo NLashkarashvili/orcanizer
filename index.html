@@ -37,12 +37,12 @@
   button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
   button.ghost { border-color: transparent; background: transparent; color: var(--muted); padding: 4px 8px; }
   button:disabled { opacity: .45; cursor: not-allowed; }
-  input[type=text], input[type=number] {
-    font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line);
+  input[type=text], input[type=number], select {
+    font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line);
     background: var(--bg); color: var(--text); min-width: 0;
   }
-  .row { display: flex; gap: 8px; align-items: center; }
-  .row > .grow { flex: 1; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row > .grow { flex: 1; min-width: 140px; }
   ul { list-style: none; padding: 0; margin: 0; }
   li.item { display: flex; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
   li.item:first-child { border-top: 0; }
@@ -53,18 +53,19 @@
   .note { border-radius: 10px; padding: 12px 14px; font-size: 14px; margin: 12px 0; }
   .note.ok { background: var(--accent-soft); }
   .note.warn { background: var(--warn-soft); color: var(--warn); }
+  .note.soft { background: var(--bg); }
   .big { font-size: 28px; font-weight: 700; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
   .stat { background: var(--bg); border-radius: 10px; padding: 12px; }
   .stat .lbl { font-size: 12px; color: var(--muted); }
   .running { color: var(--accent); font-weight: 600; }
+  .over { color: var(--warn); }
   .empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
   label.inline { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
-  select { font: inherit; font-size: 14px; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip.on { background: var(--accent-soft); border-color: var(--accent); }
   .season { background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
-  .field { display: grid; gap: 4px; margin: 12px 0; font-size: 14px; color: var(--muted); }
+  .field { display: grid; gap: 4px; margin: 14px 0; font-size: 14px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -77,51 +78,93 @@
 
 <script>
 const MAX_TODAY = 3;          // hard cap on today's list
-const BUFFER = 0.6;           // plan only 60% of available time
-const DEFAULT_MULT = 1.5;     // assumed underestimate until we have data
+const DEFAULT_FOCUS = 0.6;    // share of available time that becomes real work, until learned
+const DEFAULT_MULT = 1.5;     // assumed underestimate, until learned
+const DEFAULT_TASK = 30;      // minutes, when nothing else is known
+const MIN_SAMPLES = 3;        // data points needed before trusting a learned number
 const KEY = 'orcanizer-v1';
-const DEFAULT_AREAS = [
+const SUGGESTED_AREAS = [
   { id: 'work', name: 'Work', icon: '💼' },
-  { id: 'career', name: 'Career move', icon: '🚀' },
-  { id: 'movies', name: 'Movies', icon: '🎬' },
-  { id: 'apps', name: 'Apps', icon: '📱' },
-  { id: 'life', name: 'Life', icon: '🏠' },
+  { id: 'study', name: 'Study', icon: '📚' },
+  { id: 'career', name: 'Career', icon: '🚀' },
+  { id: 'health', name: 'Health', icon: '🌿' },
+  { id: 'creative', name: 'Creative', icon: '🎨' },
+  { id: 'side', name: 'Side project', icon: '🛠️' },
+  { id: 'home', name: 'Home', icon: '🏠' },
+  { id: 'people', name: 'People', icon: '💬' },
+  { id: 'money', name: 'Money', icon: '💰' },
 ];
-const DEFAULT_SEASON = { focus: 'career', heart: 'movies', joys: ['Hiking', 'Baking'] };
+const WEEKDAYS = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
 
 const todayStr = () => new Date().toLocaleDateString('en-CA');
 const uid = () => Math.random().toString(36).slice(2, 10);
-const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = m => { m = Math.round(m); return m < 60 ? `${m}m` : `${Math.floor(m/60)}h${m%60 ? ' ' + m%60 + 'm' : ''}`; };
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+const sum = (xs, f) => xs.reduce((a, x) => a + f(x), 0);
+const median = xs => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
 
 let state = load();
 let tab = state.day && state.day.date === todayStr() && !state.day.closed ? 'today' : 'inbox';
+let setup = { areas: ['work', 'health', 'home'], focus: '', heart: '', joys: '' };
 
 function load() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  if (s && s.setupDone === undefined) s.setupDone = true;   // data from an earlier version
   return Object.assign(
-    { inbox: [], day: null, history: [], samples: [], areas: DEFAULT_AREAS, season: DEFAULT_SEASON },
+    { inbox: [], day: null, history: [], samples: [], areas: [],
+      season: { focus: null, heart: null, joys: [] }, setupDone: false },
     s || {});
-}
-const area = id => state.areas.find(a => a.id === id);
-const icon = t => { const a = area(t.area); return a ? a.icon + ' ' : ''; };
-const areaOptions = sel => `<option value="">No area</option>` +
-  state.areas.map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${a.icon} ${a.name}</option>`).join('');
-function seasonLine() {
-  const f = area(state.season.focus), h = area(state.season.heart);
-  return `<div class="season">★ Season focus: <b>${f ? f.icon + ' ' + f.name : 'none'}</b> · ♥ Heart: <b>${h ? h.icon + ' ' + h.name : 'none'}</b></div>`;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
 
-// Learned "reality multiplier": how much longer things take than you guess.
-function multiplier() {
-  const s = state.samples.slice(-30);
-  if (s.length < 3) return DEFAULT_MULT;
-  const est = s.reduce((a, x) => a + x.est, 0), act = s.reduce((a, x) => a + x.act, 0);
-  return Math.min(3, Math.max(1, act / est));
+// ---------- learning from your real days ----------
+
+// How much longer things take than you guess, overall or for one area.
+function multiplier(areaId) {
+  const est = state.samples.filter(x => x.est);
+  const ratio = s => clamp(sum(s, x => x.act) / sum(s, x => x.est), 1, 3);
+  const global = est.length >= MIN_SAMPLES ? ratio(est.slice(-40)) : DEFAULT_MULT;
+  const mine = est.filter(x => x.area && x.area === areaId).slice(-20);
+  return mine.length >= MIN_SAMPLES ? ratio(mine) : global;
+}
+// Typical real duration of a task in this area (used when you skip the estimate).
+function typical(areaId) {
+  const s = state.samples.filter(x => x.area && x.area === areaId).slice(-20);
+  return s.length >= MIN_SAMPLES ? median(s.map(x => x.act)) : null;
+}
+// Allotted time = your guess corrected by your history, or your typical time.
+function allotFor(t) {
+  if (t.est) return t.est * multiplier(t.area);
+  return typical(t.area) || DEFAULT_TASK * multiplier(t.area);
+}
+// Share of available hours that really turns into tracked work.
+function focusRatio() {
+  const d = state.history.filter(x => x.workedMin > 0 && x.availMin > 0).slice(-14);
+  if (d.length < MIN_SAMPLES) return { r: DEFAULT_FOCUS, learned: false };
+  return { r: clamp(sum(d, x => x.workedMin) / sum(d, x => x.availMin), 0.3, 0.85), learned: true };
+}
+// Hours you usually have on this weekday.
+function usualHours() {
+  const wd = new Date().getDay();
+  const same = state.history.filter(x => x.hours && new Date(x.date + 'T12:00').getDay() === wd).slice(-4);
+  if (same.length) return { h: Math.round(sum(same, x => x.hours) / same.length * 2) / 2, basis: `what you usually have on ${WEEKDAYS[wd]}` };
+  const last = [...state.history].reverse().find(x => x.hours);
+  if (last) return { h: last.hours, basis: 'what you had last time' };
+  return { h: 6, basis: null };
 }
 
+// ---------- helpers ----------
+const area = id => state.areas.find(a => a.id === id);
+const icon = t => { const a = area(t.area); return a ? a.icon + ' ' : ''; };
+const areaOptions = (sel, none = 'No area') => `<option value="">${none}</option>` +
+  state.areas.map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${a.icon} ${esc(a.name)}</option>`).join('');
+function seasonLine() {
+  const f = area(state.season.focus), h = area(state.season.heart);
+  if (!f && !h) return '';
+  return `<div class="season">${f ? `★ Season focus: <b>${f.icon} ${esc(f.name)}</b>` : ''}${f && h ? ' · ' : ''}${h ? `♥ Heart: <b>${h.icon} ${esc(h.name)}</b>` : ''}</div>`;
+}
 function elapsed(t) { return t.actual + (t.startedAt ? (Date.now() - t.startedAt) / 60000 : 0); }
 function stopAll() {
   if (!state.day) return;
@@ -130,10 +173,11 @@ function stopAll() {
 
 // ---------- rendering ----------
 function render() {
+  const nav = document.getElementById('nav'), v = document.getElementById('view');
+  if (!state.setupDone) { nav.innerHTML = ''; v.innerHTML = setupView(); return; }
   const tabs = [['inbox', `Brain dump (${state.inbox.length})`], ['today', 'Today'], ['season', 'Season'], ['insights', 'Insights']];
-  document.getElementById('nav').innerHTML = tabs.map(([k, l]) =>
+  nav.innerHTML = tabs.map(([k, l]) =>
     `<button class="${tab === k ? 'on' : ''}" onclick="go('${k}')">${l}</button>`).join('');
-  const v = document.getElementById('view');
   if (tab === 'inbox') v.innerHTML = inboxView();
   else if (tab === 'insights') v.innerHTML = insightsView();
   else if (tab === 'season') v.innerHTML = seasonView();
@@ -143,6 +187,35 @@ function render() {
   else v.innerHTML = doingView();
 }
 function go(k) { tab = k; render(); }
+
+function setupView() {
+  const chosen = SUGGESTED_AREAS.filter(a => setup.areas.includes(a.id))
+    .concat((setup.custom || []).filter(a => setup.areas.includes(a.id)));
+  const opts = (sel, none) => `<option value="">${none}</option>` +
+    chosen.map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${a.icon} ${esc(a.name)}</option>`).join('');
+  const all = SUGGESTED_AREAS.concat(setup.custom || []);
+  return `
+  <div class="card">
+    <h2>Welcome 👋</h2>
+    <p class="sub">This app is for people who plan more than a day can hold. It learns how <i>your</i> days really go and plans around that, so a good day stops feeling like a failure. A one-minute setup:</p>
+    <div class="field">1. Which areas does your life have right now?
+      <div class="chips">${all.map(a =>
+        `<button class="chip ${setup.areas.includes(a.id) ? 'on' : ''}" onclick="setupToggle('${a.id}')">${a.icon} ${esc(a.name)}</button>`).join('')}</div>
+      <form class="row" onsubmit="setupCustom(event)">
+        <input type="text" id="cIcon" placeholder="🙂" style="width:56px">
+        <input class="grow" type="text" id="cName" placeholder="Add your own…">
+        <button>Add</button>
+      </form>
+    </div>
+    <label class="field">2. ★ What matters most for the next ~3 months?
+      <select onchange="setup.focus=this.value">${opts(setup.focus, 'Not sure yet')}</select></label>
+    <label class="field">3. ♥ Something small and steady, just for you? (optional)
+      <select onchange="setup.heart=this.value">${opts(setup.heart, 'Skip for now')}</select></label>
+    <label class="field">4. What refills you? These are never tasks. (optional, comma separated)
+      <input type="text" placeholder="e.g. walks, music, cooking" value="${esc(setup.joys)}" oninput="setup.joys=this.value"></label>
+    <button class="primary" ${chosen.length ? '' : 'disabled'} onclick="finishSetup()">Let's go</button>
+  </div>`;
+}
 
 function inboxView() {
   const items = state.inbox.map(t => `
@@ -155,13 +228,17 @@ function inboxView() {
   <div class="card">
     <h2>Get it out of your head</h2>
     <p class="sub">Everything goes here. No sorting, no deciding. Writing it down is enough for now.</p>
-    <form class="row" onsubmit="addInbox(event)">
-      <input class="grow" type="text" id="newTitle" placeholder="Something on your mind…" autocomplete="off">
-      <input type="number" id="newEst" placeholder="min" min="5" step="5" style="width:72px" title="Rough guess in minutes (optional)">
-      <button class="primary">Add</button>
+    <form onsubmit="addInbox(event)">
+      <div class="row">
+        <input class="grow" type="text" id="newTitle" placeholder="Something on your mind…" autocomplete="off">
+        <button class="primary">Add</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <select id="newArea">${areaOptions(window.lastArea || '')}</select>
+        <input type="number" id="newEst" placeholder="min" min="5" step="5" style="width:80px" title="Rough guess in minutes (optional)">
+        <span class="meta">guess (optional)</span>
+      </div>
     </form>
-    <div class="row" style="margin-top:8px"><select id="newArea">${areaOptions(window.lastArea || '')}</select>
-      <span class="meta">area (optional)</span></div>
   </div>
   <div class="card">
     ${state.inbox.length ? `<ul>${items}</ul>` : `<p class="empty">Empty. Nice and quiet.</p>`}
@@ -169,11 +246,12 @@ function inboxView() {
 }
 
 function planView() {
-  const d = state.draft || (state.draft = { hours: 6, picks: [], win: null });
-  const mult = multiplier();
-  const capacity = d.hours * 60 * BUFFER;
+  if (!state.draft) { const u = usualHours(); state.draft = { hours: u.h, basis: u.basis, picks: [], win: null }; }
+  const d = state.draft;
+  const fr = focusRatio();
+  const capacity = d.hours * 60 * fr.r;
   const picked = d.picks.map(id => state.inbox.find(t => t.id === id)).filter(Boolean);
-  const load = picked.reduce((a, t) => a + (t.est || 30), 0) * mult;
+  const load = sum(picked, allotFor);
   const over = load > capacity;
   const list = state.inbox.map(t => {
     const on = d.picks.includes(t.id);
@@ -182,7 +260,7 @@ function planView() {
     <li class="item">
       <input type="checkbox" ${on ? 'checked' : ''} ${full ? 'disabled' : ''} onchange="togglePick('${t.id}')">
       <span class="title">${icon(t)}${esc(t.title)}</span>
-      <span class="meta">${fmt(t.est || 30)} → really ~${fmt((t.est || 30) * mult)}</span>
+      <span class="meta">${t.est ? fmt(t.est) + ' → ' : ''}~${fmt(allotFor(t))}</span>
       ${on ? `<button class="ghost ${d.win === t.id ? 'star' : ''}" onclick="setWin('${t.id}')" title="If this gets done, today counts">${d.win === t.id ? '★ win' : '☆'}</button>` : ''}
     </li>`;
   }).join('');
@@ -194,20 +272,24 @@ function planView() {
     <h2>Plan a realistic day</h2>
     ${seasonLine()}
     <label class="inline">Hours I actually have today
-      <input type="number" min="1" max="16" step="0.5" value="${d.hours}" style="width:72px" onchange="setHours(this.value)">
+      <input type="number" min="1" max="16" step="0.5" value="${d.hours}" style="width:80px" onchange="setHours(this.value)">
     </label>
-    <p class="sub" style="margin-top:8px">Planning for <b>${fmt(capacity)}</b>. The other 40% is for real life: messages, food, switching, getting stuck.</p>
+    ${d.basis ? `<p class="meta" style="margin:4px 0 0">Pre-filled from ${d.basis}.</p>` : ''}
+    <p class="sub" style="margin-top:8px">Planning for <b>${fmt(capacity)}</b> of real work.
+      ${fr.learned
+        ? `On your past days, about <b>${Math.round(fr.r * 100)}%</b> of available time turned into focused work, so that's what's planned.`
+        : `Starting with ${Math.round(DEFAULT_FOCUS * 100)}% of your time. The rest is for real life. This adjusts once it learns your days.`}</p>
   </div>
   <div class="card">
     <h2>Pick up to ${MAX_TODAY} <span class="meta">(${d.picks.length}/${MAX_TODAY})</span></h2>
-    <p class="sub">Then tap ☆ on the one that would make today count, even if nothing else happens.</p>
+    <p class="sub">The time shown is <b>allotted</b> time: your guess, corrected by how long things really take you. Then tap ☆ on the one that would make today count.</p>
     ${state.inbox.length ? `<ul>${list}</ul>` : `<p class="empty">Your brain dump is empty. Add a few things there first.</p>`}
     ${picked.length ? `<div class="note ${over ? 'warn' : 'ok'}">
       ${over
-        ? `This is about <b>${fmt(load)}</b> of real work for <b>${fmt(capacity)}</b> of room. Past-you usually takes ${mult.toFixed(1)}× longer than planned. Maybe drop one?`
-        : `About <b>${fmt(load)}</b> of real work for <b>${fmt(capacity)}</b> of room. That fits.`}
+        ? `This needs about <b>${fmt(load)}</b>, but you have room for <b>${fmt(capacity)}</b>. Maybe drop one?`
+        : `About <b>${fmt(load)}</b> for <b>${fmt(capacity)}</b> of room. That fits.`}
     </div>` : ''}
-    ${noFocus ? `<div class="note" style="background:var(--bg)">Nothing from your season focus (${focus.icon} ${esc(focus.name)}) today. That's okay, but even 20 minutes keeps it moving.</div>` : ''}
+    ${noFocus ? `<div class="note soft">Nothing from your season focus (${focus.icon} ${esc(focus.name)}) today. That's okay, but even 20 minutes keeps it moving.</div>` : ''}
     <button class="primary" ${picked.length && d.win ? '' : 'disabled'} onclick="startDay()">Start the day</button>
     ${picked.length && !d.win ? `<span class="meta" style="margin-left:8px">Pick your ★ first</span>` : ''}
   </div>`;
@@ -216,19 +298,24 @@ function planView() {
 function doingView() {
   const day = state.day;
   const win = day.tasks.find(t => t.win);
-  const items = day.tasks.map(t => `
+  const items = day.tasks.map(t => {
+    const e = elapsed(t), over = !t.done && e > t.allot;
+    return `
     <li class="item ${t.done ? 'done' : ''}">
       <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleDone('${t.id}')">
       <span class="title">${t.win ? '<span class="star">★</span> ' : ''}${icon(t)}${esc(t.title)}</span>
-      <span class="meta ${t.startedAt ? 'running' : ''}">${fmt(elapsed(t))} / ${fmt(t.est)}</span>
+      <span class="meta ${t.startedAt ? 'running' : ''} ${over ? 'over' : ''}" title="${over ? 'Past the allotted time. Not a failure, just information.' : 'worked / allotted'}">${fmt(e)} / ${fmt(t.allot)}</span>
       ${t.done ? '' : `<button onclick="toggleTimer('${t.id}')">${t.startedAt ? 'Pause' : 'Work'}</button>`}
-    </li>`).join('');
+    </li>`;
+  }).join('');
+  const anyOver = day.tasks.some(t => !t.done && elapsed(t) > t.allot);
   return `
   <div class="card">
     <h2>Today</h2>
-    <p class="sub">Switch between these freely. That's how you work, and it's fine. Just these ${day.tasks.length}.</p>
+    <p class="sub">Switch between these freely. Just these ${day.tasks.length}.</p>
     <ul>${items}</ul>
-    <div class="note ${win.done ? 'ok' : ''}" style="${win.done ? '' : 'background:var(--bg)'}">
+    ${anyOver ? `<div class="note soft">Something is taking longer than allotted. That's normal, and the app learns from it. Keep going, or park it for another day.</div>` : ''}
+    <div class="note ${win.done ? 'ok' : 'soft'}">
       ${win.done ? '★ <b>Today already counts.</b> Anything else is a bonus.' : `★ Today counts once <b>${esc(win.title)}</b> is done.`}
     </div>
     <form class="row" onsubmit="quickCapture(event)" style="margin-bottom:12px">
@@ -245,40 +332,15 @@ function doingView() {
   </div>` : ''}`;
 }
 
-function seasonView() {
-  const s = state.season;
-  return `
-  <div class="card">
-    <h2>This season</h2>
-    <p class="sub">About 3 months. One focus, one heart thing, and joys always. Everything else waits safely in the brain dump. Parked, not abandoned.</p>
-    <label class="field">★ Focus: the thing that makes this season count
-      <select onchange="setSeason('focus', this.value)">${areaOptions(s.focus)}</select></label>
-    <label class="field">♥ Heart: small, steady, just for you
-      <select onchange="setSeason('heart', this.value)">${areaOptions(s.heart)}</select></label>
-    <label class="field">Joys: never tasks, comma separated
-      <input type="text" value="${esc(s.joys.join(', '))}" onchange="setJoys(this.value)"></label>
-  </div>
-  <div class="card">
-    <h2>Areas</h2>
-    <p class="sub">Tag brain dump items with these, so you can see where your days really go.</p>
-    <ul>${state.areas.map(a => `<li class="item"><span class="title">${a.icon} ${esc(a.name)}</span></li>`).join('')}</ul>
-    <form class="row" style="margin-top:10px" onsubmit="addArea(event)">
-      <input type="text" id="areaIcon" placeholder="🙂" style="width:56px">
-      <input class="grow" type="text" id="areaName" placeholder="New area…">
-      <button>Add</button>
-    </form>
-  </div>`;
-}
-
 function closeView() {
   const day = state.day;
   const done = day.tasks.filter(t => t.done), open = day.tasks.filter(t => !t.done);
   return `
   <div class="card">
     <h2>Closing the day</h2>
-    ${done.length ? `<p><b>Done:</b></p><ul>${done.map(t => `<li class="item done"><span class="title">${esc(t.title)}</span><span class="meta">${fmt(t.actual)} (guessed ${fmt(t.est)})</span></li>`).join('')}</ul>` : ''}
+    ${done.length ? `<p><b>Done:</b></p><ul>${done.map(t => `<li class="item done"><span class="title">${icon(t)}${esc(t.title)}</span><span class="meta">${fmt(t.actual)} (allotted ${fmt(t.allot)})</span></li>`).join('')}</ul>` : ''}
     ${open.length ? `<p><b>Not finished.</b> These go back to the brain dump. Nothing is lost:</p>
-      <ul>${open.map(t => `<li class="item"><span class="title">${esc(t.title)}</span>
+      <ul>${open.map(t => `<li class="item"><span class="title">${icon(t)}${esc(t.title)}</span>
         <label class="inline"><input type="checkbox" ${t.drop ? 'checked' : ''} onchange="toggleDrop('${t.id}')"> let it go</label></li>`).join('')}</ul>` : ''}
     <div class="row" style="margin-top:14px">
       <button onclick="cancelClose()">Back</button>
@@ -298,11 +360,39 @@ function closedView() {
     <p class="sub">Tomorrow's plan opens automatically in the morning.</p></div>`;
 }
 
+function seasonView() {
+  const s = state.season;
+  return `
+  <div class="card">
+    <h2>This season</h2>
+    <p class="sub">About 3 months. One focus, one heart thing, and joys always. Everything else waits safely in the brain dump. Parked, not abandoned.</p>
+    <label class="field">★ Focus: the thing that makes this season count
+      <select onchange="setSeason('focus', this.value)">${areaOptions(s.focus, 'None')}</select></label>
+    <label class="field">♥ Heart: small, steady, just for you
+      <select onchange="setSeason('heart', this.value)">${areaOptions(s.heart, 'None')}</select></label>
+    <label class="field">Joys: never tasks, comma separated
+      <input type="text" value="${esc(s.joys.join(', '))}" placeholder="e.g. walks, music, cooking" onchange="setJoys(this.value)"></label>
+  </div>
+  <div class="card">
+    <h2>Areas</h2>
+    <p class="sub">Tag brain dump items with these. Each area learns its own timing.</p>
+    <ul>${state.areas.map(a => `<li class="item"><span class="title">${a.icon} ${esc(a.name)}</span></li>`).join('')}</ul>
+    <form class="row" style="margin-top:10px" onsubmit="addArea(event)">
+      <input type="text" id="areaIcon" placeholder="🙂" style="width:56px">
+      <input class="grow" type="text" id="areaName" placeholder="New area…">
+      <button>Add</button>
+    </form>
+  </div>`;
+}
+
 function insightsView() {
-  const h = state.history, mult = multiplier(), n = state.samples.length;
+  const h = state.history, mult = multiplier(), n = state.samples.filter(x => x.est).length;
+  const fr = focusRatio();
   const wins = h.filter(x => x.winMet).length;
   const last7 = h.slice(-7);
-  const avgDone = h.length ? (h.reduce((a, x) => a + x.done, 0) / h.length) : 0;
+  const avgDone = h.length ? sum(h, x => x.done) / h.length : 0;
+  const perArea = state.areas.map(a => ({ a, m: multiplier(a.id), t: typical(a.id),
+    n: state.samples.filter(x => x.area === a.id).length })).filter(x => x.n >= MIN_SAMPLES);
   const recent = last7.slice().reverse().map(x => `
     <li class="item"><span class="title">${x.date}</span>
       <span class="meta">${x.done}/${x.planned} done ${x.winMet ? '<span class="star">★</span>' : ''}</span></li>`).join('');
@@ -311,15 +401,21 @@ function insightsView() {
     <h2>What your days are really like</h2>
     <div class="stats">
       <div class="stat"><div class="lbl">Reality multiplier</div><div class="big">${mult.toFixed(1)}×</div>
-        <div class="lbl">${n < 3 ? 'default guess until you track a few tasks' : `from ${n} tracked tasks`}</div></div>
+        <div class="lbl">${n < MIN_SAMPLES ? 'default until you track a few tasks with a guess' : `from ${n} tracked tasks`}</div></div>
+      <div class="stat"><div class="lbl">Focus share of your day</div><div class="big">${Math.round(fr.r * 100)}%</div>
+        <div class="lbl">${fr.learned ? 'learned from your days' : 'default until a few days are tracked'}</div></div>
       <div class="stat"><div class="lbl">Days that counted ★</div><div class="big">${wins}/${h.length}</div></div>
       <div class="stat"><div class="lbl">Avg. tasks done per day</div><div class="big">${avgDone.toFixed(1)}</div></div>
     </div>
     <p class="sub" style="margin-top:12px">
-      ${n >= 3 ? `Things take you about ${mult.toFixed(1)}× your first guess. That's not a failure, it's just your number. The planner already accounts for it.` : 'Use the Work button on tasks so the app can learn how long things really take you.'}
-      ${h.length >= 3 ? ` A realistic day for you is about <b>${Math.max(1, Math.round(avgDone))}</b> task${Math.round(avgDone) > 1 ? 's' : ''}. Plan around that, not around a perfect day.` : ''}
+      ${n >= MIN_SAMPLES ? `Things take you about ${mult.toFixed(1)}× your first guess. That's not a failure, it's just your number. Allotted times already include it.` : 'Use the Work button on tasks so the app can learn how long things really take you.'}
+      ${h.length >= MIN_SAMPLES ? ` A realistic day for you is about <b>${Math.max(1, Math.round(avgDone))}</b> task${Math.round(avgDone) > 1 ? 's' : ''}. Plan around that, not around a perfect day.` : ''}
     </p>
   </div>
+  ${perArea.length ? `<div class="card"><h2>Timing by area</h2>
+    <p class="sub">Used to set allotted time automatically.</p>
+    <ul>${perArea.map(x => `<li class="item"><span class="title">${x.a.icon} ${esc(x.a.name)}</span>
+      <span class="meta">typically ${fmt(x.t)} · ${x.m.toFixed(1)}× your guess</span></li>`).join('')}</ul></div>` : ''}
   ${weekAreas(last7)}
   ${h.length ? `<div class="card"><h2>Last 7 days</h2><ul>${recent}</ul></div>` : ''}`;
 }
@@ -336,6 +432,30 @@ function weekAreas(days) {
 }
 
 // ---------- actions ----------
+function setupToggle(id) {
+  setup.areas = setup.areas.includes(id) ? setup.areas.filter(x => x !== id) : [...setup.areas, id];
+  if (!setup.areas.includes(setup.focus)) setup.focus = '';
+  if (!setup.areas.includes(setup.heart)) setup.heart = '';
+  render();
+}
+function setupCustom(e) {
+  e.preventDefault();
+  const name = document.getElementById('cName').value.trim();
+  if (!name) return;
+  const a = { id: uid(), name, icon: document.getElementById('cIcon').value.trim() || '•' };
+  setup.custom = [...(setup.custom || []), a];
+  setup.areas = [...setup.areas, a.id];
+  render();
+}
+function finishSetup() {
+  const all = SUGGESTED_AREAS.concat(setup.custom || []);
+  state.areas = all.filter(a => setup.areas.includes(a.id));
+  state.season = { focus: setup.focus || null, heart: setup.heart || null,
+    joys: setup.joys.split(',').map(s => s.trim()).filter(Boolean) };
+  state.setupDone = true;
+  tab = 'inbox';
+  save(); render();
+}
 function addInbox(e) {
   e.preventDefault();
   const title = document.getElementById('newTitle').value.trim();
@@ -347,8 +467,12 @@ function addInbox(e) {
   save(); render();
   document.getElementById('newTitle').focus();
 }
-function removeInbox(id) { state.inbox = state.inbox.filter(t => t.id !== id); if (state.draft) { state.draft.picks = state.draft.picks.filter(p => p !== id); if (state.draft.win === id) state.draft.win = null; } save(); render(); }
-function setHours(v) { state.draft.hours = Math.max(1, parseFloat(v) || 1); save(); render(); }
+function removeInbox(id) {
+  state.inbox = state.inbox.filter(t => t.id !== id);
+  if (state.draft) { state.draft.picks = state.draft.picks.filter(p => p !== id); if (state.draft.win === id) state.draft.win = null; }
+  save(); render();
+}
+function setHours(v) { state.draft.hours = clamp(parseFloat(v) || 1, 0.5, 18); state.draft.basis = null; save(); render(); }
 function togglePick(id) {
   const d = state.draft;
   if (d.picks.includes(id)) { d.picks = d.picks.filter(p => p !== id); if (d.win === id) d.win = null; }
@@ -359,7 +483,8 @@ function setWin(id) { state.draft.win = id; save(); render(); }
 function startDay() {
   const d = state.draft;
   const tasks = d.picks.map(id => state.inbox.find(t => t.id === id)).filter(Boolean).map(t => ({
-    id: t.id, title: t.title, area: t.area || null, est: t.est || 30, actual: 0, startedAt: null, done: false, win: t.id === d.win,
+    id: t.id, title: t.title, area: t.area || null, est: t.est || null, allot: Math.round(allotFor(t)),
+    actual: 0, startedAt: null, done: false, win: t.id === d.win,
   }));
   state.inbox = state.inbox.filter(t => !d.picks.includes(t.id));
   state.day = { date: todayStr(), hours: d.hours, tasks, closed: false };
@@ -383,7 +508,7 @@ function quickCapture(e) {
   e.preventDefault();
   const el = document.getElementById('qc'), title = el.value.trim();
   if (!title) return;
-  state.inbox.push({ id: uid(), title, est: null });
+  state.inbox.push({ id: uid(), title, est: null, area: null });
   el.value = ''; save();
 }
 function beginClose() { stopAll(); state.day.closing = true; save(); render(); }
@@ -392,11 +517,14 @@ function toggleDrop(id) { const t = state.day.tasks.find(x => x.id === id); t.dr
 function closeDay() {
   const day = state.day;
   for (const t of day.tasks) {
-    if (t.done && t.actual >= 2) state.samples.push({ est: t.est, act: t.actual });
+    // Only finished tasks with real tracked time teach the app about timing.
+    if (t.done && t.actual >= 2) state.samples.push({ est: t.est, act: t.actual, area: t.area });
     if (!t.done && !t.drop) state.inbox.unshift({ id: uid(), title: t.title, est: t.est, area: t.area });
   }
   state.history.push({
-    date: day.date, planned: day.tasks.length,
+    date: day.date, hours: day.hours, availMin: day.hours * 60,
+    workedMin: Math.round(sum(day.tasks, t => t.actual)),
+    planned: day.tasks.length,
     done: day.tasks.filter(t => t.done).length,
     winMet: day.tasks.some(t => t.win && t.done),
     doneAreas: day.tasks.filter(t => t.done && t.area).map(t => t.area),
@@ -405,11 +533,9 @@ function closeDay() {
   day.closing = false; day.closed = true;
   save(); render();
 }
-
 function toggleJoy(i) {
   const j = state.season.joys[i], d = state.day;
-  d.joys = d.joys || [];
-  d.joys = d.joys.includes(j) ? d.joys.filter(x => x !== j) : [...d.joys, j];
+  d.joys = (d.joys || []).includes(j) ? d.joys.filter(x => x !== j) : [...(d.joys || []), j];
   save(); render();
 }
 function setSeason(k, v) { state.season = { ...state.season, [k]: v || null }; save(); render(); }
