@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orcanizer</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --card: #ffffff; --text: #24221f; --muted: #6f6a62;
+    --line: #e4dfd5; --accent: #2f6f5e; --accent-soft: #e2efe9;
+    --warn: #9a5b13; --warn-soft: #fbf0df; --win: #b5852a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171716; --card: #222120; --text: #ece8e1; --muted: #a39d93;
+      --line: #34322f; --accent: #6fbfa6; --accent-soft: #1f3530;
+      --warn: #e2a65a; --warn-soft: #3a2c1a; --win: #e0b55a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 620px; margin: 0 auto; padding: 16px 16px 80px; }
+  h1 { font-size: 22px; margin: 8px 0 2px; }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 16px; font-size: 14px; }
+  nav { display: flex; gap: 6px; margin: 12px 0 20px; flex-wrap: wrap; }
+  nav button { flex: 1; min-width: 70px; }
+  nav button.on { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  button {
+    font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+  }
+  button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+  button.ghost { border-color: transparent; background: transparent; color: var(--muted); padding: 4px 8px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  input[type=text], input[type=number] {
+    font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text); min-width: 0;
+  }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > .grow { flex: 1; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li.item { display: flex; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  li.item:first-child { border-top: 0; }
+  .title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .meta { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .done .title { text-decoration: line-through; color: var(--muted); }
+  .star { color: var(--win); font-weight: 700; }
+  .note { border-radius: 10px; padding: 12px 14px; font-size: 14px; margin: 12px 0; }
+  .note.ok { background: var(--accent-soft); }
+  .note.warn { background: var(--warn-soft); color: var(--warn); }
+  .big { font-size: 28px; font-weight: 700; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .stat { background: var(--bg); border-radius: 10px; padding: 12px; }
+  .stat .lbl { font-size: 12px; color: var(--muted); }
+  .running { color: var(--accent); font-weight: 600; }
+  .empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+  label.inline { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Orcanizer</h1>
+  <p class="sub">A realistic day, not a perfect one.</p>
+  <nav id="nav"></nav>
+  <div id="view"></div>
+</main>
+
+<script>
+const MAX_TODAY = 3;          // hard cap on today's list
+const BUFFER = 0.6;           // plan only 60% of available time
+const DEFAULT_MULT = 1.5;     // assumed underestimate until we have data
+const KEY = 'orcanizer-v1';
+
+const todayStr = () => new Date().toLocaleDateString('en-CA');
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = m => { m = Math.round(m); return m < 60 ? `${m}m` : `${Math.floor(m/60)}h${m%60 ? ' ' + m%60 + 'm' : ''}`; };
+
+let state = load();
+let tab = state.day && state.day.date === todayStr() && !state.day.closed ? 'today' : 'inbox';
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s) return s;
+  } catch {}
+  return { inbox: [], day: null, history: [], samples: [] };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+
+// Learned "reality multiplier": how much longer things take than you guess.
+function multiplier() {
+  const s = state.samples.slice(-30);
+  if (s.length < 3) return DEFAULT_MULT;
+  const est = s.reduce((a, x) => a + x.est, 0), act = s.reduce((a, x) => a + x.act, 0);
+  return Math.min(3, Math.max(1, act / est));
+}
+
+function elapsed(t) { return t.actual + (t.startedAt ? (Date.now() - t.startedAt) / 60000 : 0); }
+function stopAll() {
+  if (!state.day) return;
+  for (const t of state.day.tasks) if (t.startedAt) { t.actual = elapsed(t); t.startedAt = null; }
+}
+
+// ---------- rendering ----------
+function render() {
+  const tabs = [['inbox', `Brain dump (${state.inbox.length})`], ['today', 'Today'], ['insights', 'Insights']];
+  document.getElementById('nav').innerHTML = tabs.map(([k, l]) =>
+    `<button class="${tab === k ? 'on' : ''}" onclick="go('${k}')">${l}</button>`).join('');
+  const v = document.getElementById('view');
+  if (tab === 'inbox') v.innerHTML = inboxView();
+  else if (tab === 'insights') v.innerHTML = insightsView();
+  else if (!state.day || state.day.date !== todayStr()) v.innerHTML = planView();
+  else if (state.day.closed) v.innerHTML = closedView();
+  else if (state.day.closing) v.innerHTML = closeView();
+  else v.innerHTML = doingView();
+}
+function go(k) { tab = k; render(); }
+
+function inboxView() {
+  const items = state.inbox.map(t => `
+    <li class="item">
+      <span class="title">${esc(t.title)}</span>
+      <span class="meta">${t.est ? fmt(t.est) : ''}</span>
+      <button class="ghost" onclick="removeInbox('${t.id}')" title="Remove">✕</button>
+    </li>`).join('');
+  return `
+  <div class="card">
+    <h2>Get it out of your head</h2>
+    <p class="sub">Everything goes here. No sorting, no deciding. Writing it down is enough for now.</p>
+    <form class="row" onsubmit="addInbox(event)">
+      <input class="grow" type="text" id="newTitle" placeholder="Something on your mind…" autocomplete="off">
+      <input type="number" id="newEst" placeholder="min" min="5" step="5" style="width:72px" title="Rough guess in minutes (optional)">
+      <button class="primary">Add</button>
+    </form>
+  </div>
+  <div class="card">
+    ${state.inbox.length ? `<ul>${items}</ul>` : `<p class="empty">Empty. Nice and quiet.</p>`}
+  </div>`;
+}
+
+function planView() {
+  const d = state.draft || (state.draft = { hours: 6, picks: [], win: null });
+  const mult = multiplier();
+  const capacity = d.hours * 60 * BUFFER;
+  const picked = d.picks.map(id => state.inbox.find(t => t.id === id)).filter(Boolean);
+  const load = picked.reduce((a, t) => a + (t.est || 30), 0) * mult;
+  const over = load > capacity;
+  const list = state.inbox.map(t => {
+    const on = d.picks.includes(t.id);
+    const full = !on && d.picks.length >= MAX_TODAY;
+    return `
+    <li class="item">
+      <input type="checkbox" ${on ? 'checked' : ''} ${full ? 'disabled' : ''} onchange="togglePick('${t.id}')">
+      <span class="title">${esc(t.title)}</span>
+      <span class="meta">${fmt(t.est || 30)} → really ~${fmt((t.est || 30) * mult)}</span>
+      ${on ? `<button class="ghost ${d.win === t.id ? 'star' : ''}" onclick="setWin('${t.id}')" title="If this gets done, today counts">${d.win === t.id ? '★ win' : '☆'}</button>` : ''}
+    </li>`;
+  }).join('');
+  return `
+  <div class="card">
+    <h2>Plan a realistic day</h2>
+    <label class="inline">Hours I actually have today
+      <input type="number" min="1" max="16" step="0.5" value="${d.hours}" style="width:72px" onchange="setHours(this.value)">
+    </label>
+    <p class="sub" style="margin-top:8px">Planning for <b>${fmt(capacity)}</b>. The other 40% is for real life: messages, food, switching, getting stuck.</p>
+  </div>
+  <div class="card">
+    <h2>Pick up to ${MAX_TODAY} <span class="meta">(${d.picks.length}/${MAX_TODAY})</span></h2>
+    <p class="sub">Then tap ☆ on the one that would make today count, even if nothing else happens.</p>
+    ${state.inbox.length ? `<ul>${list}</ul>` : `<p class="empty">Your brain dump is empty. Add a few things there first.</p>`}
+    ${picked.length ? `<div class="note ${over ? 'warn' : 'ok'}">
+      ${over
+        ? `This is about <b>${fmt(load)}</b> of real work for <b>${fmt(capacity)}</b> of room. Past-you usually takes ${mult.toFixed(1)}× longer than planned. Maybe drop one?`
+        : `About <b>${fmt(load)}</b> of real work for <b>${fmt(capacity)}</b> of room. That fits.`}
+    </div>` : ''}
+    <button class="primary" ${picked.length && d.win ? '' : 'disabled'} onclick="startDay()">Start the day</button>
+    ${picked.length && !d.win ? `<span class="meta" style="margin-left:8px">Pick your ★ first</span>` : ''}
+  </div>`;
+}
+
+function doingView() {
+  const day = state.day;
+  const win = day.tasks.find(t => t.win);
+  const items = day.tasks.map(t => `
+    <li class="item ${t.done ? 'done' : ''}">
+      <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleDone('${t.id}')">
+      <span class="title">${t.win ? '<span class="star">★</span> ' : ''}${esc(t.title)}</span>
+      <span class="meta ${t.startedAt ? 'running' : ''}">${fmt(elapsed(t))} / ${fmt(t.est)}</span>
+      ${t.done ? '' : `<button onclick="toggleTimer('${t.id}')">${t.startedAt ? 'Pause' : 'Work'}</button>`}
+    </li>`).join('');
+  return `
+  <div class="card">
+    <h2>Today</h2>
+    <p class="sub">Switch between these freely. That's how you work, and it's fine. Just these ${day.tasks.length}.</p>
+    <ul>${items}</ul>
+    <div class="note ${win.done ? 'ok' : ''}" style="${win.done ? '' : 'background:var(--bg)'}">
+      ${win.done ? '★ <b>Today already counts.</b> Anything else is a bonus.' : `★ Today counts once <b>${esc(win.title)}</b> is done.`}
+    </div>
+    <form class="row" onsubmit="quickCapture(event)" style="margin-bottom:12px">
+      <input class="grow" type="text" id="qc" placeholder="New thought? Park it in the brain dump…" autocomplete="off">
+      <button>Park</button>
+    </form>
+    <button class="primary" onclick="beginClose()">Close the day</button>
+  </div>`;
+}
+
+function closeView() {
+  const day = state.day;
+  const done = day.tasks.filter(t => t.done), open = day.tasks.filter(t => !t.done);
+  return `
+  <div class="card">
+    <h2>Closing the day</h2>
+    ${done.length ? `<p><b>Done:</b></p><ul>${done.map(t => `<li class="item done"><span class="title">${esc(t.title)}</span><span class="meta">${fmt(t.actual)} (guessed ${fmt(t.est)})</span></li>`).join('')}</ul>` : ''}
+    ${open.length ? `<p><b>Not finished.</b> These go back to the brain dump. Nothing is lost:</p>
+      <ul>${open.map(t => `<li class="item"><span class="title">${esc(t.title)}</span>
+        <label class="inline"><input type="checkbox" ${t.drop ? 'checked' : ''} onchange="toggleDrop('${t.id}')"> let it go</label></li>`).join('')}</ul>` : ''}
+    <div class="row" style="margin-top:14px">
+      <button onclick="cancelClose()">Back</button>
+      <button class="primary" onclick="closeDay()">Close the day</button>
+    </div>
+  </div>`;
+}
+
+function closedView() {
+  const h = state.history[state.history.length - 1];
+  let msg;
+  if (h.winMet) msg = `<div class="big">Today counts. ★</div><p>You did the thing that mattered${h.done > 1 ? `, plus ${h.done - 1} more` : ''}. That's a good day by any honest measure.</p>`;
+  else if (h.done) msg = `<div class="big">Real progress.</div><p>${h.done} thing${h.done > 1 ? 's' : ''} moved forward. Not the day you planned, but not a wasted one either. The ★ task is waiting in your brain dump; maybe make it the first thing tomorrow.</p>`;
+  else msg = `<div class="big">Some days are like this.</div><p>Nothing is lost, it's all back in your brain dump. Tomorrow, try picking just <b>one</b> thing. Small days still count.</p>`;
+  return `<div class="card">${msg}
+    <p class="sub">Tomorrow's plan opens automatically in the morning.</p></div>`;
+}
+
+function insightsView() {
+  const h = state.history, mult = multiplier(), n = state.samples.length;
+  const wins = h.filter(x => x.winMet).length;
+  const last7 = h.slice(-7);
+  const avgDone = h.length ? (h.reduce((a, x) => a + x.done, 0) / h.length) : 0;
+  const recent = last7.slice().reverse().map(x => `
+    <li class="item"><span class="title">${x.date}</span>
+      <span class="meta">${x.done}/${x.planned} done ${x.winMet ? '<span class="star">★</span>' : ''}</span></li>`).join('');
+  return `
+  <div class="card">
+    <h2>What your days are really like</h2>
+    <div class="stats">
+      <div class="stat"><div class="lbl">Reality multiplier</div><div class="big">${mult.toFixed(1)}×</div>
+        <div class="lbl">${n < 3 ? 'default guess until you track a few tasks' : `from ${n} tracked tasks`}</div></div>
+      <div class="stat"><div class="lbl">Days that counted ★</div><div class="big">${wins}/${h.length}</div></div>
+      <div class="stat"><div class="lbl">Avg. tasks done per day</div><div class="big">${avgDone.toFixed(1)}</div></div>
+    </div>
+    <p class="sub" style="margin-top:12px">
+      ${n >= 3 ? `Things take you about ${mult.toFixed(1)}× your first guess. That's not a failure, it's just your number. The planner already accounts for it.` : 'Use the Work button on tasks so the app can learn how long things really take you.'}
+      ${h.length >= 3 ? ` A realistic day for you is about <b>${Math.max(1, Math.round(avgDone))}</b> task${Math.round(avgDone) > 1 ? 's' : ''}. Plan around that, not around a perfect day.` : ''}
+    </p>
+  </div>
+  ${h.length ? `<div class="card"><h2>Last 7 days</h2><ul>${recent}</ul></div>` : ''}`;
+}
+
+// ---------- actions ----------
+function addInbox(e) {
+  e.preventDefault();
+  const title = document.getElementById('newTitle').value.trim();
+  const est = parseInt(document.getElementById('newEst').value) || null;
+  if (!title) return;
+  state.inbox.push({ id: uid(), title, est });
+  save(); render();
+  document.getElementById('newTitle').focus();
+}
+function removeInbox(id) { state.inbox = state.inbox.filter(t => t.id !== id); if (state.draft) { state.draft.picks = state.draft.picks.filter(p => p !== id); if (state.draft.win === id) state.draft.win = null; } save(); render(); }
+function setHours(v) { state.draft.hours = Math.max(1, parseFloat(v) || 1); save(); render(); }
+function togglePick(id) {
+  const d = state.draft;
+  if (d.picks.includes(id)) { d.picks = d.picks.filter(p => p !== id); if (d.win === id) d.win = null; }
+  else if (d.picks.length < MAX_TODAY) { d.picks.push(id); if (d.picks.length === 1) d.win = id; }
+  save(); render();
+}
+function setWin(id) { state.draft.win = id; save(); render(); }
+function startDay() {
+  const d = state.draft;
+  const tasks = d.picks.map(id => state.inbox.find(t => t.id === id)).filter(Boolean).map(t => ({
+    id: t.id, title: t.title, est: t.est || 30, actual: 0, startedAt: null, done: false, win: t.id === d.win,
+  }));
+  state.inbox = state.inbox.filter(t => !d.picks.includes(t.id));
+  state.day = { date: todayStr(), hours: d.hours, tasks, closed: false };
+  state.draft = null;
+  save(); render();
+}
+function toggleTimer(id) {
+  const t = state.day.tasks.find(x => x.id === id);
+  const wasRunning = !!t.startedAt;
+  stopAll();
+  if (!wasRunning) t.startedAt = Date.now();
+  save(); render();
+}
+function toggleDone(id) {
+  const t = state.day.tasks.find(x => x.id === id);
+  if (t.startedAt) { t.actual = elapsed(t); t.startedAt = null; }
+  t.done = !t.done;
+  save(); render();
+}
+function quickCapture(e) {
+  e.preventDefault();
+  const el = document.getElementById('qc'), title = el.value.trim();
+  if (!title) return;
+  state.inbox.push({ id: uid(), title, est: null });
+  el.value = ''; save();
+}
+function beginClose() { stopAll(); state.day.closing = true; save(); render(); }
+function cancelClose() { state.day.closing = false; save(); render(); }
+function toggleDrop(id) { const t = state.day.tasks.find(x => x.id === id); t.drop = !t.drop; save(); }
+function closeDay() {
+  const day = state.day;
+  for (const t of day.tasks) {
+    if (t.done && t.actual >= 2) state.samples.push({ est: t.est, act: t.actual });
+    if (!t.done && !t.drop) state.inbox.unshift({ id: uid(), title: t.title, est: t.est });
+  }
+  state.history.push({
+    date: day.date, planned: day.tasks.length,
+    done: day.tasks.filter(t => t.done).length,
+    winMet: day.tasks.some(t => t.win && t.done),
+  });
+  day.closing = false; day.closed = true;
+  save(); render();
+}
+
+// Yesterday left open? Close it quietly so nothing gets stuck.
+if (state.day && state.day.date !== todayStr() && !state.day.closed) { stopAll(); closeDay(); }
+
+render();
+setInterval(() => { if (tab === 'today' && state.day && state.day.tasks.some(t => t.startedAt)) render(); }, 30000);
+</script>
+</body>
+</html>
