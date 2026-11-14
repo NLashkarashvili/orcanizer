@@ -2,6 +2,12 @@ import type { Milestone } from '../store/types';
 import { copy } from '../copy/en';
 import { Orca } from './Orca';
 
+/** Droplets thrown up when Orca leaves (exit) and dives back into (entry) the water: sideways reach, height, timing. */
+const SPLASH: [number, number, string][] = [
+  [-14, -16, 'drop-exit'], [-6, -22, 'drop-exit'], [6, -18, 'drop-exit'],
+  [-18, -14, 'drop-entry'], [-8, -24, 'drop-entry'], [4, -26, 'drop-entry'], [14, -17, 'drop-entry'], [20, -10, 'drop-entry'],
+];
+
 /** Gentle waves, twice as wide as the box so they can drift sideways forever. */
 const WAVES = `M0 10 ${Array.from({ length: 40 }, (_, i) => `Q ${i * 15 + 7.5} ${i % 2 ? 16 : 4} ${(i + 1) * 15} 10`).join(' ')} V 20 H 0 Z`;
 
@@ -32,7 +38,8 @@ export function Journey({ steps, seed = '' }: { steps: Milestone[]; seed?: strin
       <span className={`j-orca ${complete ? 'arrived' : ''} ${x(at) > 55 ? 'say-left' : ''}`} style={{ left: `${x(at)}%` }}>
         <Orca size={60} look={complete ? 'crown' : 'plain'} pose={complete ? 'rest' : 'swim'} />
         {!complete && <>
-          <i className="j-splash s1" /><i className="j-splash s2" /><i className="j-splash s3" />
+          {SPLASH.map(([dx, h, anim], i) => <i key={i} className="j-drop" style={{ ['--dx' as string]: `${dx}px`, ['--h' as string]: `${h}px`, ['--anim' as string]: anim }} />)}
+          <i className="j-ring" style={{ ['--anim' as string]: 'ring-exit' }} /><i className="j-ring" style={{ ['--anim' as string]: 'ring-entry' }} />
           <i className="j-rise r1" /><i className="j-rise r2" /><i className="j-rise r3" />
         </>}
         <span className="j-say">{copy.goals.cheer(done, n, seed)}</span>

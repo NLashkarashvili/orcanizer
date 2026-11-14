@@ -22,9 +22,6 @@ export interface MonthBudget {
   /** capacity − used − planned (negative means more is planned than the month holds). */
   free: number;
   daysLeft: number;
-  /** Calendar weeks touching this month, and which one we're in (Monday-first). */
-  weeks: number;
-  currentWeek: number;
   finished: number;
   crowned: number;
   goalSteps: number;
@@ -46,13 +43,9 @@ export function monthBudget(s: AppState, now = new Date(), todayKey = today()): 
   const capacity = used + daily * daysLeft;   // what's been used, plus what the remaining days can hold
   const doneThisMonth = s.tasks.filter(t => t.done && t.doneDate?.startsWith(prefix));
 
-  const lead = (new Date(y, m, 1).getDay() + 6) % 7;
-  const weeks = Math.ceil((lead + daysInMonth) / 7);
-  const currentWeek = Math.floor((lead + now.getDate() - 1) / 7);
-
   return {
     label: now.toLocaleDateString(undefined, { month: 'long' }),
-    capacity, used, planned, free: capacity - used - planned, daysLeft, weeks, currentWeek,
+    capacity, used, planned, free: capacity - used - planned, daysLeft,
     finished: sum(days, ([, v]) => v.done),
     crowned: days.filter(([, v]) => v.star).length,
     goalSteps: doneThisMonth.filter(t => t.goalId).length,

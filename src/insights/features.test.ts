@@ -54,15 +54,3 @@ describe('month time budget', () => {
     expect(b.capacity).toBe(b.used + 120 * daysLeft);
   });
 });
-
-describe('the pod', () => {
-  it('has one orca per calendar week of the month and knows which week we are in', () => {
-    const b = monthBudget(emptyState(), new Date(2026, 10, 14), '2026-11-14');   // November 2026 starts on a Sunday
-    expect(b.weeks).toBe(6);
-    expect(b.currentWeek).toBe(2);
-    const feb = monthBudget(emptyState(), new Date(2027, 1, 1), '2027-02-01');   // February 2027 starts on a Monday
-    expect(feb.weeks).toBe(4);
-    expect(feb.currentWeek).toBe(0);
-  });
-});
-

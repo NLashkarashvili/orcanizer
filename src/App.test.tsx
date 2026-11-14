@@ -75,14 +75,14 @@ describe('App', () => {
     fireEvent.click(screen.getByText('See your full week'));
     fireEvent.click(screen.getByText('Month'));
     expect(screen.getByText('Time budget')).toBeTruthy();
-    expect(screen.getByText(/free|more planned than fits/)).toBeTruthy();
+    expect(screen.getByText(/^~\d+h (free|more planned than fits)$/)).toBeTruthy();
   });
 
   it('orcanizes the week once, then shows the report straight away', async () => {
     await renderApp('?demo');
     fireEvent.click(screen.getByText('See your full week'));
     expect(screen.getByText('Orcanizing your week…')).toBeTruthy();
-    await act(async () => { await new Promise(r => setTimeout(r, 1800)); });
+    await act(async () => { await new Promise(r => setTimeout(r, 2100)); });
     expect(screen.queryByText('Orcanizing your week…')).toBeNull();
     fireEvent.click(screen.getByText('Today'));
     fireEvent.click(screen.getByText('Your Week'));

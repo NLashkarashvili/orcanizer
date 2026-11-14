@@ -26,32 +26,37 @@ export function DayParts({ parts, peak }: { parts: Record<PartOfDay, number>; pe
   );
 }
 
-/** The month's focused time shown like a spending budget, presented by Royal Orca. */
+/**
+ * The month's free time as water in a glass tank, with Orca swimming in it.
+ * Plenty of free time: a full, clear tank. Tight month: low water. More planned than fits: a shallow puddle.
+ */
 export function TimeBudget({ b }: { b: MonthBudget }) {
   const m = copy.week.month;
-  const total = Math.max(b.capacity, b.used + b.planned, 1);
-  const pct = (x: number) => `${(Math.max(0, x) / total) * 100}%`;
   const over = b.free < 0;
+  const share = b.capacity > 0 ? Math.max(0, b.free) / b.capacity : 0;
+  const mood = over ? 'puddle' : share < 0.3 ? 'low' : 'calm';
+  const level = over ? 10 : 16 + share * 74;   // % of the tank's height; never fully empty
   return (
     <div className="budgetcard">
-      <div className="bc-head">
-        <div>
-          <div className="bc-title">{m.budgetTitle}</div>
-          <div className={`bc-big ${over ? 'over' : ''}`}>{over ? m.over(-b.free) : m.free(b.free)}</div>
+      <div className="bc-title">{m.budgetTitle}</div>
+      <div className={`bc-big ${over ? 'over' : ''}`}>{over ? m.over(-b.free) : m.free(b.free)}</div>
+      <div className={`tank ${mood}`} role="img"
+        aria-label={`${m.freeLabel} ${m.hours(Math.max(0, b.free))}, ${m.used} ${m.hours(b.used)}, ${m.planned} ${m.hours(b.planned)}`}>
+        <div className="tank-water" style={{ height: `${level}%` }}>
+          <svg className="tank-surface" viewBox="0 0 600 12" preserveAspectRatio="none" aria-hidden="true">
+            <path d={`M0 6 ${Array.from({ length: 40 }, (_, i) => `Q ${i * 15 + 7.5} ${i % 2 ? 11 : 1} ${(i + 1) * 15} 6`).join(' ')} V 12 H 0 Z`} />
+          </svg>
+          <span className="tank-bubble t1" /><span className="tank-bubble t2" /><span className="tank-bubble t3" />
+          <span className="tank-orca"><span className="tank-flip"><Orca size={over ? 40 : 52} pose="swim" /></span></span>
         </div>
       </div>
-      <div className="bc-bar" role="img" aria-label={`${m.used} ${m.hours(b.used)}, ${m.planned} ${m.hours(b.planned)}, ${m.freeLabel} ${m.hours(Math.max(0, b.free))}`}>
-        <i className="used" style={{ width: pct(b.used) }} />
-        <i className="planned" style={{ width: pct(b.planned) }} />
-      </div>
       <div className="bc-legend">
+        <span><i className="free" />{m.freeLabel} {m.hours(Math.max(0, b.free))}</span>
         <span><i className="used" />{m.used} {m.hours(b.used)}</span>
         <span><i className="planned" />{m.planned} {m.hours(b.planned)}</span>
-        <span><i className="free" />{m.freeLabel} {m.hours(Math.max(0, b.free))}</span>
       </div>
-      <div className="bc-note">{over ? m.overNote : m.fits}</div>
-      <div className="bc-days">{m.daysLeft(b.daysLeft, b.label)}</div>
-      <Pod weeks={b.weeks} current={b.currentWeek} label={m.pod(b.label)} />
+      <div className="bc-note">{over ? m.overNote : mood === 'low' ? m.lowNote : m.fits}</div>
+      <div className="bc-days">{m.daysLeft(b.daysLeft, b.label)} · {m.tankCap}</div>
     </div>
   );
 }
@@ -83,23 +88,6 @@ export function MonthDots({ days, now = new Date() }: { days: Record<string, Day
           );
         })}
       </div>
-    </div>
-  );
-}
-
-/** A pod of orcas swimming together, one for each week of the month; this week's orca leads with a little hop. */
-function Pod({ weeks, current, label }: { weeks: number; current: number; label: string }) {
-  return (
-    <div className="pod" aria-label={label}>
-      <div className="pod-sea" aria-hidden="true" />
-      <div className="pod-row">
-        {Array.from({ length: weeks }, (_, i) => (
-          <span key={i} className={`pod-orca ${i === current ? 'now' : ''} ${i > current ? 'later' : ''}`} style={{ animationDelay: `${i * 0.35}s` }}>
-            <Orca size={i === current ? 46 : 38} pose={i === current ? 'swim' : 'rest'} />
-          </span>
-        ))}
-      </div>
-      <div className="pod-cap">{label}</div>
     </div>
   );
 }

@@ -169,7 +169,8 @@ export const copy = {
     month: {
       title: (label: string) => `Your ${label}`,
       lead: 'Where your time went, and how much is still yours.',
-      pod: (label: string) => `Your pod: one orca for each week of ${label}`,
+      tankCap: 'the water is your free time',
+      lowNote: 'The water is getting low this month. Maybe let one thing wait? 💧',
       budgetTitle: 'Time budget',
       free: (m: number) => `~${fmtHours(m)} free`,
       over: (m: number) => `~${fmtHours(m)} more planned than fits`,
