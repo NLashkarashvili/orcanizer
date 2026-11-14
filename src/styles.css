@@ -1,25 +1,31 @@
 :root {
-  --bg: #FBF8F3; --card: #FFFFFF; --ink: #1F1D2B; --muted: #8A8698; --line: #EEE9E1;
-  --accent: #FF6B4A; --accent-soft: #FFE8E1;
-  --sun: #F5A524; --sun-soft: #FFF3D6;
-  --mint: #2DBF94; --mint-soft: #DDF6EE;
-  --sky: #5B7CFA; --sky-soft: #E6ECFF;
-  --shadow: 0 1px 2px rgba(31,29,43,.04), 0 8px 24px rgba(31,29,43,.06);
-  --focus-bg: #1F1D2B; --focus-ink: #FBF8F3;
+  /* Ocean theme: deep-sea ink, sea teal, coral, crown gold */
+  --bg: #F3F7F8; --surface: #E3EFF3; --card: #FFFFFF; --ink: #0F2233; --muted: #6B7D8C; --line: #E1E9ED;
+  --accent: #FF6B4A; --accent-soft: #FFE7E0;
+  --sun: #F5B83D; --sun-soft: #FFF4DA;
+  --gold: #F5B83D; --gold-edge: #D99A1E;
+  --mint: #17B3A3; --mint-soft: #DDF4F1;
+  --sky: #2F7FD8; --sky-soft: #E3EEFA;
+  --orca: #0F2233; --orca-belly: #FFFFFF; --orca-saddle: rgba(159,179,194,.5);
+  --shadow: 0 1px 2px rgba(15,34,51,.04), 0 8px 24px rgba(15,34,51,.06);
+  --focus-bg: #0F2233; --focus-ink: #F3F7F8;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #14131A; --card: #1E1D27; --ink: #F2EFE9; --muted: #9A96A8; --line: #2C2A36;
-    --accent: #FF7F62; --accent-soft: #3A231F;
-    --sun: #F7B744; --sun-soft: #3A3020;
-    --mint: #44D1A7; --mint-soft: #17322A;
-    --sky: #7D97FF; --sky-soft: #1E2442;
+    --bg: #0A1621; --surface: #0F2131; --card: #122231; --ink: #E8F0F4; --muted: #8BA0AF; --line: #1E3243;
+    --accent: #FF7F62; --accent-soft: #3A2420;
+    --sun: #F7C24F; --sun-soft: #33301F;
+    --gold: #F7C24F; --gold-edge: #C9951F;
+    --mint: #2FCDBB; --mint-soft: #123330;
+    --sky: #5B9CF0; --sky-soft: #16283F;
+    --orca: #2B4A63; --orca-belly: #E8F0F4; --orca-saddle: rgba(232,240,244,.25);
     --shadow: 0 1px 2px rgba(0,0,0,.3);
-    --focus-bg: #0B0A10; --focus-ink: #F2EFE9;
+    --focus-bg: #06101A; --focus-ink: #E8F0F4;
   }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { background: linear-gradient(180deg, var(--surface) 0, var(--bg) 300px) no-repeat, var(--bg); min-height: 100vh; }
 body { font: 16px/1.45 Nunito, ui-rounded, -apple-system, "Segoe UI", sans-serif; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
 input { font: inherit; color: var(--ink); }
@@ -29,7 +35,8 @@ input { font: inherit; color: var(--ink); }
 .top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
 .date { color: var(--muted); font-weight: 700; font-size: 14px; }
 h1 { font-size: 28px; font-weight: 900; margin: 2px 0 0; letter-spacing: -.02em; }
-.orca { font-size: 34px; line-height: 1; animation: bob 4s ease-in-out infinite; }
+.orca { line-height: 0; animation: bob 4s ease-in-out infinite; }
+.orca-svg { display: block; overflow: visible; }
 @keyframes bob { 50% { transform: translateY(-4px) rotate(-4deg); } }
 
 /* banners & budget */
@@ -225,23 +232,40 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 @keyframes burst { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 
-/* Orca leaping out of the water (moves right to left, matching the 🐋 emoji's direction) */
+/* Crowned Orca leaping out of the water, left to right */
 .leap { position: relative; width: 180px; height: 100px; margin: -6px auto 8px; }
-.leap .wave { position: absolute; left: 6%; right: 6%; bottom: 10px; height: 10px; border-radius: 10px; background: var(--sky-soft); }
-.orca-jump { position: absolute; left: 50%; bottom: 12px; font-size: 50px; line-height: 1; transform-origin: 50% 70%;
-  animation: leap 2.2s cubic-bezier(.4, 0, .3, 1) infinite; }
+.leap .wave { position: absolute; left: 0; width: 100%; bottom: 6px; height: 16px; }
+.leap .wave path { fill: var(--sky-soft); }
+.orca-jump { position: absolute; left: 50%; bottom: 8px; line-height: 0; transform-origin: 50% 70%; transform: translate(-50%, 4px);
+  animation: leap 2.2s cubic-bezier(.4, 0, .3, 1) 2, float 3.2s ease-in-out 4.4s infinite; }
+@keyframes float { 0%, 100% { transform: translate(-50%, 4px) rotate(-3deg); } 50% { transform: translate(-50%, -2px) rotate(3deg); } }
 @keyframes leap {
-  0%   { transform: translate(20%, 26px) rotate(35deg); opacity: 0; }
-  12%  { opacity: 1; }
+  0%   { transform: translate(-120%, 26px) rotate(-35deg); opacity: 0; }
+  6%   { opacity: 1; }
   45%  { transform: translate(-50%, -34px) rotate(0deg); }
-  78%  { transform: translate(-120%, 26px) rotate(-40deg); opacity: 1; }
-  86%, 100% { transform: translate(-125%, 34px) rotate(-45deg); opacity: 0; }
+  78%  { transform: translate(20%, 26px) rotate(40deg); opacity: 1; }
+  86%, 100% { transform: translate(25%, 34px) rotate(45deg); opacity: 0; }
 }
 .drop { position: absolute; bottom: 16px; width: 7px; height: 7px; border-radius: 50%; background: var(--sky); opacity: 0;
-  animation: splash 2.2s ease-out infinite; }
-.drop:nth-of-type(1), .drop:nth-of-type(2) { animation-delay: .55s; }
+  animation: splash 2.2s ease-out 2; }
+.drop.in { animation-name: splash-in; }
+@keyframes splash-in { 0% { opacity: 0; } 4% { opacity: 1; transform: translate(0, 0); } 26%, 100% { opacity: 0; transform: translate(var(--dx), -28px); } }
 @keyframes splash {
   0%, 70% { opacity: 0; transform: translate(0, 0); }
   76% { opacity: 1; }
   100% { opacity: 0; transform: translate(var(--dx), -28px); }
 }
+
+/* crown (today's one thing) */
+.icon.star { color: var(--muted); }
+.icon.star.on { color: var(--gold); }
+.bstar { line-height: 0; }
+
+/* the week's numbers unlock one by one after Orca's leap */
+.popstats div { position: relative; animation: unlock .5s cubic-bezier(.2,.9,.3,1.3) backwards; }
+.popstats div:nth-child(1) { animation-delay: .7s; }
+.popstats div:nth-child(2) { animation-delay: .9s; }
+.popstats div:nth-child(3) { animation-delay: 1.1s; }
+.popstats div::after { content: "✨"; position: absolute; top: -8px; right: -4px; font-size: 14px; opacity: 0; animation: twinkle 1.2s ease backwards; animation-delay: inherit; }
+@keyframes unlock { from { opacity: 0; transform: scale(.6) rotate(-6deg); filter: blur(4px); } }
+@keyframes twinkle { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(.8); } }

@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { Crown } from './Orca';
 import { copy } from '../copy/en';
 import { engine } from '../insights/engine';
 import { fmt } from '../lib/format';
@@ -41,7 +42,7 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
           <div className="more">🔮 ~{fmt(p.min)}, {copy.why(p.why)}<button onClick={onRemove}>{copy.today.remove}</button></div>
         )}
       </div>
-      <button className={`icon star ${star ? 'on' : ''}`} title={copy.today.starTitle} onClick={onStar}>{star ? '★' : '☆'}</button>
+      <button className={`icon star ${star ? 'on' : ''}`} title={copy.today.starTitle} onClick={onStar}><Crown on={star} /></button>
       <button className={`icon play ${run ? 'on' : ''}`} aria-label={run ? 'Pause' : 'Start'} onClick={run ? onPause : onPlay}>
         {run ? '❚❚' : '▶'}
       </button>

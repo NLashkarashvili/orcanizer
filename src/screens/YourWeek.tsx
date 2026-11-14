@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Orca } from '../components/Orca';
 import { Faces, WeekStrip } from '../components/WeekBits';
 import { copy } from '../copy/en';
 import { engine } from '../insights/engine';
@@ -51,7 +52,7 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
         <h2>{copy.week.title}</h2>
         <p className="lead">{copy.week.discoveryLead}</p>
         <div className="hero">
-          <span className="mascot">🐋</span>
+          <span className="mascot"><Orca size={64} /></span>
           <div style={{ flex: 1 }}>
             {copy.week.discoveryHero(n)}
             <div className="dots">{Array.from({ length: 7 }, (_, i) => <i key={i} className={i < n ? 'on' : ''} />)}</div>

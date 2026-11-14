@@ -1,3 +1,4 @@
+import { Crown } from './Orca';
 import { copy, MOODS } from '../copy/en';
 import { today, weekDays } from '../lib/dates';
 import type { DayStats } from '../store/types';
@@ -13,7 +14,7 @@ export function Faces({ value, onPick }: { value?: number | null; onPick: (mood:
   );
 }
 
-/** Seven soft bars: things finished per day, ★ on win days, the day's feeling underneath. */
+/** Seven soft bars: things finished per day, a crown on days the crowned task got done, the day's feeling underneath. */
 export function WeekStrip({ days, end, picked, onPick }: {
   days: Record<string, DayStats>; end: number; picked: string | null; onPick: (key: string) => void;
 }) {
@@ -29,7 +30,7 @@ export function WeekStrip({ days, end, picked, onPick }: {
           <div key={d.key} className={`col ${d.key === today() ? 'now' : ''} ${d.key === picked ? 'picked' : ''}`}
             title={`${n} finished`} onClick={() => onPick(d.key)}>
             <div className="barwrap">
-              {v?.star && <span className="bstar">★</span>}
+              {v?.star && <span className="bstar"><Crown on size={14} /></span>}
               <div className={`bar ${n ? '' : 'zero'}`} style={{ height: `${n ? Math.max(14, (n / max) * 100) : 4}%`, animationDelay: `${i * 0.05}s` }} />
             </div>
             <div className="dl">{d.letter}</div>

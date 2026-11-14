@@ -47,7 +47,7 @@ export const copy = {
     over: (extra: number) => `About ${fmt(extra)} won't fit today. It's safe below the line.`,
     endline: '🌙 your day realistically ends here',
     allClear: 'All clear. Enjoy the rest of your day.',
-    emptyHint: <>What's on your mind? Add it below.<br />Tap ☆ on the one thing that would make today count.</>,
+    emptyHint: <>What's on your mind? Add it below.<br />Crown the one thing that would make today count 👑</>,
     doneHead: (n: number) => `✓ Done today · ${n}`,
     undoTitle: 'Tap to undo',
     addPlaceholder: "What's on your mind?",
@@ -55,7 +55,7 @@ export const copy = {
     guessTitle: 'Your guess in minutes (optional)',
     preview: (min: number, why: string) => <>🔮 I think <b>~{fmt(min)}</b> · {why}</>,
     remove: 'Remove',
-    starTitle: "Make this today's win",
+    starTitle: "Crown today's one thing",
   },
 
   why(w: Why): string {
@@ -104,14 +104,14 @@ export const copy = {
     /** Small number tiles: [value, label]. */
     tiles: {
       finished: 'things finished',
-      stars: '★ days',
+      stars: 'crowned days',
       pace: (n: number) => `~${n} a day`,
-      paceLabel: 'your natural pace',
+      paceLabel: 'natural pace',
       mult: (m: number) => `${m.toFixed(1)}×`,
-      multLabel: 'real time vs. your guess',
-      peak: { morning: '🌅 Morning', afternoon: '☀️ Afternoon', evening: '🌙 Evening' } as Record<PartOfDay, string>,
+      multLabel: 'vs. your guess',
+      peak: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' } as Record<PartOfDay, string>,
       peakLabel: 'your best time',
-      goalsLabel: 'steps toward your goals',
+      goalsLabel: 'goal steps',
     },
     feltBest: (keys: string[], mood: number) => {
       const [emoji, label] = MOODS[mood - 1];
@@ -125,8 +125,8 @@ export const copy = {
         case 'happyAmount': return <>On the days that felt best, you finished about <b>{plural(t.n, 'thing')}</b>. That might be your happy amount.</>;
         case 'longList': return <>You added <b>{t.added}</b> things and finished <b>{t.done}</b>. That gap isn't you being slow, the list is just long. Try keeping about <b>{t.sweet}</b> things above the line each day.</>;
         case 'multiplier': return <>Things take you about {t.mult.toFixed(1)}× your first guess. That's very human. I already add it for you, so trust the 🔮 times.</>;
-        case 'peak': return <>You finish the most in the <b>{t.peak}</b>. Put your ★ there.</>;
-        case 'star': return <>Pick one ★ each morning. Finishing that one thing is what makes a day count.</>;
+        case 'peak': return <>You finish the most in the <b>{t.peak}</b>. That's the perfect time for your crowned task.</>;
+        case 'star': return <>Crown one thing each morning. Finishing it is what makes a day count.</>;
         case 'balanced': return <>Honestly? This was a balanced week. Keep the same rhythm.</>;
       }
     },

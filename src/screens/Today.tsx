@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AddBar } from '../components/AddBar';
+import { Orca } from '../components/Orca';
 import { TaskCard } from '../components/TaskCard';
 import { copy } from '../copy/en';
 import { budget, layout, remaining } from '../insights/plan';
@@ -42,7 +43,7 @@ export function Today({ state, actions, now, onDone }: {
           <div className="date">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
           <h1>{copy.greet(new Date().getHours())}, {state.profile?.name}</h1>
         </div>
-        <div className="orca">🐋</div>
+        <div className="orca"><Orca size={58} /></div>
       </header>
 
       {DEMO && <a className="banner sun" href="./" style={{ textDecoration: 'none', color: 'inherit' }}>{copy.today.demo}</a>}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Orca } from '../components/Orca';
 import { copy } from '../copy/en';
 
 /** Three short steps: hello, a name, and what discovery week means. */
@@ -12,7 +13,7 @@ export function Onboarding({ onFinish }: { onFinish: (name: string) => void }) {
       <div className="stepdots">{[0, 1, 2].map(i => <i key={i} className={i === step ? 'on' : ''} />)}</div>
 
       {step === 0 && <>
-        <div className="big">🐋</div>
+        <div className="big"><Orca size={150} crown /></div>
         <h1>{o.hiTitle}</h1>
         <p>{o.hiBody}</p>
         <button className="cta" onClick={() => setStep(1)}>{o.begin}</button>

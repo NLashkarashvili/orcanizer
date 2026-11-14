@@ -43,7 +43,7 @@ describe('App', () => {
     fireEvent.click(screen.getByText('See your full week'));
     expect(screen.getByText("Here's how your week went.")).toBeTruthy();
     expect(screen.getByText(/Felt best on/)).toBeTruthy();
-    expect(screen.getByText('your natural pace')).toBeTruthy();
+    expect(screen.getByText('natural pace')).toBeTruthy();
     expect(screen.getByText('How did your week feel?')).toBeTruthy();
     fireEvent.click(screen.getByText('Goals'));
     expect(screen.getByText('Make a short film')).toBeTruthy();
