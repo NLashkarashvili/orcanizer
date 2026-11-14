@@ -1,0 +1,95 @@
+import { useState } from 'react';
+import { copy } from '../copy/en';
+import { quarterLabel, quarterOf, weeksToGo } from '../lib/dates';
+import { confetti } from '../lib/confetti';
+import type { Actions } from '../store/actions';
+import type { AppState, Goal } from '../store/types';
+
+const GOAL_EMOJI = ['🎯', '🎬', '📚', '🚀', '🌿', '🎨', '💪', '✈️', '💛'];
+const MAX_GOALS = 3;
+
+/** One season (quarter) at a time, at most three goals, each broken into small steps. */
+export function Goals({ state, actions }: { state: AppState; actions: Actions }) {
+  const [title, setTitle] = useState('');
+  const [emoji, setEmoji] = useState(0);
+  const q = quarterOf(), year = new Date().getFullYear();
+  const goals = state.goals.filter(g => g.quarter === q);
+
+  return (
+    <>
+      <h2>{copy.goals.title}</h2>
+      <p className="lead">{copy.goals.lead}</p>
+      <div className="seasonbar"><b>{copy.goals.season(quarterLabel(q))}</b><span>{copy.goals.weeksToGo(weeksToGo())}</span></div>
+
+      {goals.map(g => <GoalCard key={g.id} goal={g} state={state} actions={actions} />)}
+
+      {goals.length < MAX_GOALS ? (
+        <form className="addgoal" onSubmit={e => {
+          e.preventDefault();
+          if (!title.trim()) return;
+          actions.addGoal(title.trim(), GOAL_EMOJI[emoji]);
+          setTitle(''); setEmoji(0);
+        }}>
+          <button type="button" className="emo" title={copy.goals.changeIcon} onClick={() => setEmoji((emoji + 1) % GOAL_EMOJI.length)}>{GOAL_EMOJI[emoji]}</button>
+          <input value={title} onChange={e => setTitle(e.target.value)} placeholder={goals.length ? copy.goals.addAnother : copy.goals.addFirst} autoComplete="off" />
+          <button className="plus" aria-label="Add goal">+</button>
+        </form>
+      ) : <p className="lead">{copy.goals.enough}</p>}
+
+      <div className="section">{copy.goals.year}</div>
+      <div className="year">
+        {[1, 2, 3, 4].map(n => {
+          const key = `${year}-Q${n}`;
+          return (
+            <div key={key} className={`q ${key === q ? 'now' : ''}`}>
+              <div className="ql">{quarterLabel(key)}</div>
+              <div className="qe">{state.goals.filter(g => g.quarter === key).map(g => g.emoji).join(' ') || '·'}</div>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+function GoalCard({ goal, state, actions }: { goal: Goal; state: AppState; actions: Actions }) {
+  const [step, setStep] = useState('');
+  const [open, setOpen] = useState(false);
+  const done = goal.milestones.filter(m => m.done).length, total = goal.milestones.length;
+  const complete = total > 0 && done === total;
+  const onToday = (msId: string) => state.tasks.some(t => t.msId === msId && !t.done);
+
+  return (
+    <div className={`goal ${complete ? 'complete' : ''}`}>
+      <div className="ghead" onClick={() => setOpen(!open)}>
+        <span className="gemoji">{goal.emoji}</span>
+        <div>
+          <div className="gt">{goal.title}</div>
+          <div className="gsub">{complete ? copy.goals.complete : total ? copy.goals.steps(done, total) : copy.goals.firstStep}</div>
+        </div>
+      </div>
+      {total > 0 && <div className="gbar"><i style={{ width: `${(done / total) * 100}%` }} /></div>}
+      {goal.milestones.map(m => (
+        <div key={m.id} className={`step ${m.done ? 'done' : ''}`}>
+          <button className="scheck" aria-label="Step done" onClick={() => {
+            actions.toggleMilestone(goal.id, m.id);
+            if (!m.done) confetti(innerWidth / 2, innerHeight / 2.5, done + 1 === total ? 44 : 14);
+          }}>{m.done ? '✓' : ''}</button>
+          <span className="st">{m.title}</span>
+          {!m.done && (onToday(m.id)
+            ? <span className="ontoday">{copy.goals.onToday}</span>
+            : <button className="totoday" onClick={() => actions.milestoneToToday(goal.id, m.id)}>{copy.goals.toToday}</button>)}
+        </div>
+      ))}
+      <form className="addstep" onSubmit={e => {
+        e.preventDefault();
+        if (!step.trim()) return;
+        actions.addMilestone(goal.id, step.trim());
+        setStep('');
+      }}>
+        <input value={step} onChange={e => setStep(e.target.value)} placeholder={copy.goals.addStep} autoComplete="off" />
+      </form>
+      {open && <button className="gremove" onClick={() => actions.removeGoal(goal.id)}>{copy.goals.remove}</button>}
+    </div>
+  );
+}

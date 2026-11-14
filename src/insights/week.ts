@@ -1,0 +1,66 @@
+import { today } from '../lib/dates';
+import { sum } from '../lib/format';
+import type { AppState } from '../store/types';
+import { multiplier } from './predict';
+
+export type PartOfDay = 'morning' | 'afternoon' | 'evening';
+
+/** Suggestions for next week; turned into words in copy/. */
+export type Tip =
+  | { kind: 'happyAmount'; n: number }
+  | { kind: 'longList'; added: number; done: number; sweet: number }
+  | { kind: 'multiplier'; mult: number }
+  | { kind: 'peak'; peak: PartOfDay }
+  | { kind: 'star' }
+  | { kind: 'balanced' };
+
+export interface WeekReview {
+  done: number;
+  added: number;
+  sweet: number;
+  stars: number;
+  mult: number;
+  /** Number of finished tasks that had a guess; the multiplier is only shown when this is meaningful. */
+  guessN: number;
+  peak: PartOfDay | null;
+  bestDay: string | null;
+  goalMoves: number;
+  tips: Tip[];
+}
+
+/** Summarise the last 7 completed days. */
+export function weekReview(s: AppState, todayKey = today()): WeekReview {
+  const week = Object.entries(s.days).filter(([d]) => d < todayKey).sort(([a], [b]) => (a < b ? -1 : 1)).slice(-7);
+  const from = week.length ? week[0][0] : todayKey;
+  const done = sum(week, ([, v]) => v.done), added = sum(week, ([, v]) => v.added);
+  const active = week.filter(([, v]) => v.done || v.added).length || 1;
+  const sweet = Math.max(1, Math.round(done / active));
+  const stars = week.filter(([, v]) => v.star).length;
+  const mult = multiplier(s.samples);
+  const guessN = s.samples.filter(x => x.guess).length;
+
+  const felt = week.filter(([, v]) => v.mood);
+  const bestDay = felt.length ? felt.reduce((a, b) => ((b[1].mood ?? 0) > (a[1].mood ?? 0) ? b : a))[0] : null;
+  const best = felt.filter(([, v]) => (v.mood ?? 0) >= 4);
+  const happyDone = felt.length >= 3 && best.length ? Math.max(1, Math.round(sum(best, ([, v]) => v.done) / best.length)) : null;
+
+  const inWeek = s.tasks.filter(t => t.done && t.doneDate && t.doneDate >= from && t.doneDate < todayKey);
+  const hours = inWeek.map(t => t.doneHour).filter((h): h is number => h != null);
+  const parts: Record<PartOfDay, number> = {
+    morning: hours.filter(h => h < 12).length,
+    afternoon: hours.filter(h => h >= 12 && h < 17).length,
+    evening: hours.filter(h => h >= 17).length,
+  };
+  const peak = hours.length >= 3 ? (Object.entries(parts).sort((a, b) => b[1] - a[1])[0][0] as PartOfDay) : null;
+  const goalMoves = inWeek.filter(t => t.goalId).length;
+
+  const tips: Tip[] = [];
+  if (happyDone) tips.push({ kind: 'happyAmount', n: happyDone });
+  if (added > done * 1.4) tips.push({ kind: 'longList', added, done, sweet });
+  if (guessN >= 3 && mult >= 1.3) tips.push({ kind: 'multiplier', mult });
+  if (peak) tips.push({ kind: 'peak', peak });
+  if (stars < 3) tips.push({ kind: 'star' });
+  if (!tips.length) tips.push({ kind: 'balanced' });
+
+  return { done, added, sweet, stars, mult, guessN, peak, bestDay, goalMoves, tips: tips.slice(0, 3) };
+}

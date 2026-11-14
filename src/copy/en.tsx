@@ -1,0 +1,143 @@
+/**
+ * Every sentence the user reads, in one place.
+ * Tone: warm, inviting, never negative. Talk about what the user gets,
+ * never about what the app observes.
+ */
+import type { ReactNode } from 'react';
+import { dayName } from '../lib/dates';
+import { fmt } from '../lib/format';
+import type { Why } from '../insights/predict';
+import type { PartOfDay, Tip } from '../insights/week';
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+export const MOODS = [['😣', 'rough'], ['😕', 'meh'], ['😐', 'okay'], ['🙂', 'good'], ['😄', 'great']] as const;
+export const PEAK_EMOJI: Record<PartOfDay, string> = { morning: '🌅', afternoon: '☀️', evening: '🌙' };
+
+export const copy = {
+  greet: (hour: number) => (hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'),
+  tabs: { today: 'Today', week: 'Your Week', goals: 'Goals' },
+
+  onboarding: {
+    hiTitle: "Hi, I'm Orca.",
+    hiBody: <>I help you plan days that actually fit <i>you</i>.</>,
+    begin: "Let's begin",
+    nameTitle: 'What should I call you?',
+    nameBody: 'Just a first name is perfect.',
+    namePlaceholder: 'Your name',
+    next: 'Continue',
+    discoveryTitle: 'Your first week is a discovery week.',
+    discoveryPoints: [
+      ['📝', 'Add everything on your mind. No limits.'],
+      ['▶️', "Press play when you start, or just tell me the time when you're done."],
+      ['📊', 'On day 8, discover how your first week went.'],
+    ] as const,
+    start: 'Start my week',
+  },
+
+  today: {
+    demo: <>🎬 <b>Demo week.</b> Your real data is untouched. Tap here to leave the demo.</>,
+    discovery: (n: number) => <>🔍 <b>Discovery week</b> · day {n} of 7<br />Add as much as you like. On day 8, discover how your week went.</>,
+    freshTitle: 'A fresh page',
+    fresh: (b: number, learned: boolean) => `Your day fits about ~${fmt(b)} of real work${learned ? '' : ' (my first guess)'}.`,
+    planned: (p: number, b: number) => `~${fmt(p)} planned · fits ~${fmt(b)}`,
+    fits: 'Looks doable 👌',
+    overDiscovery: "More than fits, and that's perfectly fine this week.",
+    over: (extra: number) => `About ${fmt(extra)} won't fit today. It's safe below the line.`,
+    endline: '🌙 your day realistically ends here',
+    allClear: 'All clear. Enjoy the rest of your day.',
+    emptyHint: <>What's on your mind? Add it below.<br />Tap ☆ on the one thing that would make today count.</>,
+    doneHead: (n: number) => `✓ Done today · ${n}`,
+    undoTitle: 'Tap to undo',
+    addPlaceholder: "What's on your mind?",
+    guessPlaceholder: 'min?',
+    guessTitle: 'Your guess in minutes (optional)',
+    preview: (min: number, why: string) => <>🔮 I think <b>~{fmt(min)}</b> · {why}</>,
+    remove: 'Remove',
+    starTitle: "Make this today's win",
+  },
+
+  why(w: Why): string {
+    switch (w.kind) {
+      case 'similar': return w.withGuess ? `your guess + ${plural(w.n, 'similar task')}` : `based on ${plural(w.n, 'similar task')}`;
+      case 'guess': return w.mult ? `your guess × ${w.mult.toFixed(1)}, how long things usually take you` : 'your guess + a little buffer';
+      case 'typical': return 'your typical task';
+      case 'first': return 'a first estimate';
+    }
+  },
+
+  focus: {
+    label: 'In the zone',
+    of: (p: number) => `of ~${fmt(p)}`,
+    past: 'past my guess, totally fine',
+    pause: 'Pause',
+    done: 'Done ✓',
+    hide: 'Hide timer, keep it running',
+  },
+
+  timeCheck: {
+    title: 'Nice! How long did it take?',
+    asGuessed: (m: number) => `As I guessed · ${fmt(m)}`,
+    asOrca: (m: number) => `About what Orca thought · ~${fmt(m)}`,
+    skip: 'Skip',
+  },
+
+  popup: {
+    title: (name: string) => `Well done, ${name}!`,
+    body: 'You finished your discovery week. Keep going. Every week, come back here to discover how your week went.',
+    cta: 'Show me my week',
+  },
+
+  week: {
+    title: 'Your Week',
+    discoveryLead: 'On day 8, discover how your week went.',
+    discoveryHero: (n: number) => <><b>Discovery week · day {n} of 7</b><br /><span style={{ fontSize: 14 }}>Enjoy your week. Something nice is waiting for you on day 8 ✨</span></>,
+    timerTip: 'Tip: tap ▶ when you start something, and your time estimates will fit you better and better.',
+    reviewLead: "Here's how your week went.",
+    goalsOpen: <>🎯 <b>Goals are open now.</b> Big things, in small steps →</>,
+    chartCaption: 'What you finished, day by day. Tap a day to add how it felt.',
+    chartEmpty: 'Your days will fill in here',
+    dayFeel: (key: string) => `How did ${dayName(key)} feel?`,
+    weekFeelAsk: 'How did your week feel?',
+    weekFelt: (mood: number) => `Your week felt ${MOODS[mood - 1][1]} ${MOODS[mood - 1][0]}`,
+    facts: {
+      done: (n: number) => <>You finished <b>{n} things</b> this week.</>,
+      sweet: (n: number) => <>Your sweet spot is about <b>{n} a day</b>.</>,
+      mult: (m: number) => <>Things take you <b>{m.toFixed(1)}×</b> your first guess.</>,
+      peak: (p: PartOfDay) => <>Your best time is the <b>{p}</b>.</>,
+      stars: (n: number) => <>Your ★ came true on <b>{plural(n, 'day')}</b>.</>,
+      bestDay: (key: string) => <>Your best-feeling day was <b>{dayName(key)}</b>.</>,
+      goals: (n: number) => <><b>{plural(n, 'thing')}</b> moved your goals forward.</>,
+    },
+    nextWeek: 'Try this next week',
+    tip(t: Tip): ReactNode {
+      switch (t.kind) {
+        case 'happyAmount': return <>On the days that felt best, you finished about <b>{plural(t.n, 'thing')}</b>. That might be your happy amount.</>;
+        case 'longList': return <>You added <b>{t.added}</b> things and finished <b>{t.done}</b>. That gap isn't you being slow, the list is just long. Try keeping about <b>{t.sweet}</b> things above the line each day.</>;
+        case 'multiplier': return <>Things take you about {t.mult.toFixed(1)}× your first guess. That's very human. I already add it for you, so trust the 🔮 times.</>;
+        case 'peak': return <>You finish the most in the <b>{t.peak}</b>. Put your ★ there.</>;
+        case 'star': return <>Pick one ★ each morning. Finishing that one thing is what makes a day count.</>;
+        case 'balanced': return <>Honestly? This was a balanced week. Keep the same rhythm.</>;
+      }
+    },
+  },
+
+  goals: {
+    title: 'Goals',
+    lead: 'Big things, in small steps.',
+    season: (label: string) => `This season · ${label}`,
+    weeksToGo: (n: number) => `${plural(n, 'week')} to go`,
+    complete: 'Done ✨',
+    steps: (done: number, total: number) => `${done} of ${total} steps`,
+    firstStep: 'Add the first small step',
+    onToday: 'on Today ☀️',
+    toToday: '+ Today',
+    addStep: 'Add a step',
+    remove: 'Remove this goal',
+    addFirst: 'A goal for this season…',
+    addAnother: 'Another goal for this season…',
+    changeIcon: 'Change icon',
+    enough: 'Three goals is a lovely amount for one season 🌱',
+    year: 'Your year',
+  },
+};

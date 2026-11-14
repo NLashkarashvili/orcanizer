@@ -1,0 +1,127 @@
+import { quarterOf, today } from '../lib/dates';
+import { uid } from '../lib/format';
+import { dayOf, isStar, running } from './state';
+import type { AppState, Task } from './types';
+
+/** Apply a change to a copy of the state. */
+export type Update = (change: (s: AppState) => void) => void;
+
+const task = (s: AppState, id: string) => s.tasks.find(t => t.id === id);
+const goal = (s: AppState, id: string) => s.goals.find(g => g.id === id);
+
+function stopTimer(s: AppState, t: Task) {
+  if (!t.startedAt) return;
+  const minutes = (Date.now() - t.startedAt) / 60000;
+  t.actual += minutes;
+  dayOf(s).worked += minutes;
+  t.startedAt = null;
+}
+
+export function makeActions(update: Update) {
+  return {
+    finishOnboarding: (name: string) => update(s => { s.profile = { name }; s.startDate = today(); }),
+
+    addTask: (title: string, guess: number | null) => update(s => {
+      s.tasks.push({ id: uid(), title, guess, ts: Date.now(), created: today(), done: false, actual: 0, startedAt: null, starDate: null });
+      dayOf(s).added++;
+    }),
+
+    removeTask: (id: string) => update(s => {
+      const t = task(s, id);
+      if (t) stopTimer(s, t);
+      s.tasks = s.tasks.filter(x => x.id !== id);
+    }),
+
+    /** One ★ per day: starring a task un-stars the others. */
+    toggleStar: (id: string) => update(s => {
+      const t = task(s, id);
+      if (!t) return;
+      const was = isStar(t);
+      s.tasks.forEach(x => { if (isStar(x)) x.starDate = null; });
+      if (!was) t.starDate = today();
+    }),
+
+    play: (id: string) => update(s => {
+      const r = running(s);
+      if (r) stopTimer(s, r);
+      const t = task(s, id);
+      if (t) { t.startedAt = Date.now(); s.focusOpen = true; }
+    }),
+
+    pause: (id: string) => update(s => {
+      const t = task(s, id);
+      if (t) stopTimer(s, t);
+      s.focusOpen = false;
+    }),
+
+    setFocusOpen: (open: boolean) => update(s => { s.focusOpen = open; }),
+
+    /** Mark done. `addMinutes` comes from the "how long did it take?" answer. */
+    finish: (id: string, addMinutes: number | null = null) => update(s => {
+      const t = task(s, id);
+      if (!t) return;
+      stopTimer(s, t);
+      s.focusOpen = false;
+      if (addMinutes) { t.actual += addMinutes; dayOf(s).worked += addMinutes; }
+      t.done = true; t.doneDate = today(); t.doneHour = new Date().getHours();
+      const d = dayOf(s);
+      d.done++;
+      if (isStar(t)) d.star = true;
+      if (t.msId) {
+        const m = goal(s, t.goalId ?? '')?.milestones.find(x => x.id === t.msId);
+        if (m) m.done = true;
+      }
+      if (t.actual >= 2) s.samples.push({ id: t.id, title: t.title, guess: t.guess, actual: Math.round(t.actual), hour: t.doneHour });
+    }),
+
+    undo: (id: string) => update(s => {
+      const t = task(s, id);
+      if (!t) return;
+      t.done = false;
+      const d = dayOf(s, t.doneDate);
+      d.done = Math.max(0, d.done - 1);
+      s.samples = s.samples.filter(x => x.id !== id);
+    }),
+
+    seeReveal: () => update(s => { s.revealSeen = true; }),
+    markGoalsSeen: () => update(s => { s.goalsSeen = true; }),
+
+    setWeekFeel: (week: number, mood: number) => update(s => {
+      const w = s.weeks[week] ?? (s.weeks[week] = {});
+      w.mood = w.mood === mood ? null : mood;
+    }),
+
+    setDayFeel: (key: string, mood: number) => update(s => {
+      const d = dayOf(s, key);
+      d.mood = d.mood === mood ? null : mood;
+    }),
+
+    addGoal: (title: string, emoji: string) => update(s => {
+      s.goals.push({ id: uid(), title, emoji, quarter: quarterOf(), milestones: [] });
+    }),
+
+    addMilestone: (goalId: string, title: string) => update(s => {
+      goal(s, goalId)?.milestones.push({ id: uid(), title, done: false });
+    }),
+
+    toggleMilestone: (goalId: string, msId: string) => update(s => {
+      const m = goal(s, goalId)?.milestones.find(x => x.id === msId);
+      if (m) m.done = !m.done;
+    }),
+
+    milestoneToToday: (goalId: string, msId: string) => update(s => {
+      const m = goal(s, goalId)?.milestones.find(x => x.id === msId);
+      if (!m) return;
+      s.tasks.push({ id: uid(), title: m.title, guess: null, ts: Date.now(), created: today(), done: false, actual: 0,
+        startedAt: null, starDate: null, goalId, msId });
+      dayOf(s).added++;
+    }),
+
+    removeGoal: (goalId: string) => update(s => {
+      s.goals = s.goals.filter(g => g.id !== goalId);
+      s.tasks.forEach(t => { if (t.goalId === goalId) { t.goalId = null; t.msId = null; } });
+    }),
+  };
+}
+
+export type Actions = ReturnType<typeof makeActions>;

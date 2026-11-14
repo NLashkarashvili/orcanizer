@@ -1,0 +1,72 @@
+import { useState } from 'react';
+import { FocusOverlay } from './components/FocusOverlay';
+import { DiscoveryPopup, TimeCheck } from './components/Sheets';
+import { TabBar, type View } from './components/TabBar';
+import { confetti } from './lib/confetti';
+import { Goals } from './screens/Goals';
+import { Onboarding } from './screens/Onboarding';
+import { Today } from './screens/Today';
+import { YourWeek } from './screens/YourWeek';
+import { elapsed, goalsOpen, inDiscovery, isStar, running } from './store/state';
+import type { Task } from './store/types';
+import { useApp, useTick } from './store/useApp';
+
+export default function App() {
+  const { state, actions } = useApp();
+  const [view, setView] = useState<View>('today');
+  const [asking, setAsking] = useState<string | null>(null);   // task waiting for "how long did it take?"
+  const active = running(state);
+  const now = useTick(active ? 1000 : null);
+
+  if (!state.profile) {
+    return <div className="app"><Onboarding onFinish={name => { actions.finishOnboarding(name); confetti(innerWidth / 2, innerHeight / 3, 30); }} /></div>;
+  }
+
+  const go = (v: View) => {
+    setView(v);
+    if (v === 'goals' && !state.goalsSeen) actions.markGoalsSeen();
+    scrollTo(0, 0);
+  };
+
+  // Timed tasks finish right away; untimed ones ask how long they took first.
+  const done = (t: Task, rect?: DOMRect) => {
+    if (elapsed(t, Date.now()) >= 2) {
+      actions.finish(t.id);
+      confetti(rect ? rect.left + 28 : innerWidth / 2, rect ? rect.top + rect.height / 2 : innerHeight / 2, isStar(t) ? 36 : 16);
+    } else {
+      if (t.startedAt) actions.pause(t.id);
+      setAsking(t.id);
+    }
+  };
+
+  const askingTask = asking ? state.tasks.find(t => t.id === asking) : undefined;
+  const showPopup = !inDiscovery(state) && !state.revealSeen && view === 'today';
+
+  return (
+    <>
+      <div className="app">
+        {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} />}
+        {view === 'week' && <YourWeek state={state} actions={actions} onOpenGoals={() => go('goals')} />}
+        {view === 'goals' && <Goals state={state} actions={actions} />}
+        <TabBar view={view} showGoals={goalsOpen(state)} go={go} />
+      </div>
+
+      {active && state.focusOpen && (
+        <FocusOverlay task={active} samples={state.samples} now={now}
+          onPause={() => actions.pause(active.id)} onDone={() => done(active)} onHide={() => actions.setFocusOpen(false)} />
+      )}
+
+      {askingTask && (
+        <TimeCheck task={askingTask} samples={state.samples} onAnswer={minutes => {
+          actions.finish(askingTask.id, minutes);
+          setAsking(null);
+          confetti(innerWidth / 2, innerHeight / 2, isStar(askingTask) ? 36 : 16);
+        }} />
+      )}
+
+      {showPopup && !askingTask && (
+        <DiscoveryPopup name={state.profile.name} onShow={() => { actions.seeReveal(); go('week'); confetti(innerWidth / 2, 120, 30); }} />
+      )}
+    </>
+  );
+}

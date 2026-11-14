@@ -1,0 +1,64 @@
+export interface Task {
+  id: string;
+  title: string;
+  /** The user's own estimate in minutes, if they gave one. */
+  guess: number | null;
+  /** Creation timestamp, used for ordering. */
+  ts: number;
+  created: string;
+  done: boolean;
+  doneDate?: string;
+  doneHour?: number;
+  /** Minutes actually worked (timer and/or the "how long did it take?" answer). */
+  actual: number;
+  /** Set while the focus timer is running. */
+  startedAt: number | null;
+  /** The day this task was the ★ win, if any. */
+  starDate: string | null;
+  goalId?: string | null;
+  msId?: string | null;
+}
+
+export interface DayStats {
+  added: number;
+  done: number;
+  /** Minutes of tracked work. */
+  worked: number;
+  star: boolean;
+  /** 1–5, how the day felt. */
+  mood?: number | null;
+}
+
+/** One finished task with real timing, used to predict future durations. */
+export interface Sample {
+  id: string;
+  title: string;
+  guess: number | null;
+  actual: number;
+  hour?: number;
+}
+
+export interface Milestone { id: string; title: string; done: boolean }
+
+export interface Goal {
+  id: string;
+  title: string;
+  emoji: string;
+  /** e.g. "2026-Q4" */
+  quarter: string;
+  milestones: Milestone[];
+}
+
+export interface AppState {
+  profile: { name: string } | null;
+  startDate: string | null;
+  tasks: Task[];
+  days: Record<string, DayStats>;
+  /** Keyed by week index since startDate (0 = discovery week). */
+  weeks: Record<string, { mood?: number | null }>;
+  goals: Goal[];
+  samples: Sample[];
+  focusOpen: boolean;
+  revealSeen: boolean;
+  goalsSeen?: boolean;
+}

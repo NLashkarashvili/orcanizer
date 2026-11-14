@@ -1,0 +1,49 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+async function renderApp(search = '') {
+  window.history.replaceState(null, '', `/${search}`);
+  vi.resetModules();   // DEMO is read once at import time
+  const { default: App } = await import('./App');
+  return render(<App />);
+}
+
+beforeEach(() => localStorage.clear());
+afterEach(cleanup);
+
+describe('App', () => {
+  it('walks through onboarding to Today', async () => {
+    await renderApp();
+    fireEvent.click(screen.getByText("Let's begin"));
+    fireEvent.change(screen.getByPlaceholderText('Your name'), { target: { value: 'Nila' } });
+    fireEvent.click(screen.getByText('Continue'));
+    fireEvent.click(screen.getByText('Start my week'));
+    expect(screen.getByText(/Nila/)).toBeTruthy();
+    expect(screen.getByText(/Discovery week/)).toBeTruthy();
+    expect(screen.queryByText('Goals')).toBeNull();   // goals unlock after discovery week
+  });
+
+  it('adds a task and asks how long it took when ticked off', async () => {
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
+    await renderApp();
+    fireEvent.change(screen.getByPlaceholderText("What's on your mind?"), { target: { value: 'Write report' } });
+    fireEvent.change(screen.getByPlaceholderText('min?'), { target: { value: '40' } });
+    fireEvent.submit(screen.getByPlaceholderText("What's on your mind?").closest('form')!);
+    expect(screen.getByText('Write report')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Mark done'));
+    act(() => { fireEvent.click(screen.getByText('As I guessed · 40m')); });
+    expect(screen.getByText('✓ Done today · 1')).toBeTruthy();
+  });
+
+  it('shows the demo week with Orca, the review, and goals', async () => {
+    await renderApp('?demo');
+    expect(screen.getByText(/You finished your discovery week/)).toBeTruthy();
+    fireEvent.click(screen.getByText('Show me my week'));
+    expect(screen.getByText("Here's how your week went.")).toBeTruthy();
+    expect(screen.getByText('How did your week feel?')).toBeTruthy();
+    fireEvent.click(screen.getByText('Goals'));
+    expect(screen.getByText('Make a short film')).toBeTruthy();
+    expect(screen.getByText('on Today ☀️')).toBeTruthy();
+  });
+});

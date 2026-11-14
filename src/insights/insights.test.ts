@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import { daysAgo, today } from '../lib/dates';
+import { emptyState } from '../store/state';
+import type { AppState, Sample, Task } from '../store/types';
+import { budget, DEFAULT_BUDGET, layout } from './plan';
+import { DEFAULT_MULT, DEFAULT_TASK, multiplier, predict, similarity, words } from './predict';
+import { weekReview } from './week';
+
+const sample = (title: string, guess: number | null, actual: number): Sample => ({ id: title + actual, title, guess, actual });
+const task = (title: string, guess: number | null, extra: Partial<Task> = {}): Task => ({
+  id: title, title, guess, ts: 0, created: today(), done: false, actual: 0, startedAt: null, starDate: null, ...extra,
+});
+
+describe('predict', () => {
+  it('starts with a default estimate when nothing is known', () => {
+    expect(predict([], 'Anything', null)).toEqual({ min: DEFAULT_TASK, why: { kind: 'first' } });
+  });
+
+  it('adds a buffer to a guess until there is history', () => {
+    expect(predict([], 'Write report', 40)).toEqual({ min: 60, why: { kind: 'guess', mult: null } });
+  });
+
+  it('learns how much longer things take than guessed', () => {
+    const history = [sample('a', 30, 60), sample('b', 20, 40), sample('c', 10, 20)];
+    expect(multiplier(history)).toBe(2);
+    expect(predict(history, 'Something new', 30).min).toBe(60);
+  });
+
+  it('caps the multiplier between 1 and 3', () => {
+    expect(multiplier([sample('a', 10, 100), sample('b', 10, 100), sample('c', 10, 100)])).toBe(3);
+    expect(multiplier([sample('a', 100, 10), sample('b', 100, 10), sample('c', 100, 10)])).toBe(1);
+    expect(multiplier([])).toBe(DEFAULT_MULT);
+  });
+
+  it('prefers similar past tasks', () => {
+    const history = [sample('Write ML report', 30, 90), sample('Write ML report draft', 30, 100), sample('Call mom', 10, 15)];
+    const p = predict(history, 'Write the ML report', null);
+    expect(p.why).toEqual({ kind: 'similar', n: 2, withGuess: false });
+    expect(p.min).toBe(100);
+  });
+
+  it('compares words, ignoring case and filler', () => {
+    expect(similarity(words('Write the ML report'), words('write report'))).toBeGreaterThan(0.5);
+    expect(similarity(words('Call mom'), words('Write report'))).toBe(0);
+  });
+});
+
+describe('budget and layout', () => {
+  it('uses a default day until three past days are tracked', () => {
+    expect(budget({})).toEqual({ b: DEFAULT_BUDGET, learned: false });
+  });
+
+  it('learns the day size from past tracked work', () => {
+    const days = Object.fromEntries([1, 2, 3].map(i => [daysAgo(i), { added: 1, done: 1, worked: 120, star: false }]));
+    expect(budget(days)).toEqual({ b: 120, learned: true });
+  });
+
+  it('puts what does not fit below the line, keeping the ★ above', () => {
+    const s: AppState = { ...emptyState(), tasks: [
+      task('a', 60, { ts: 1 }), task('b', 60, { ts: 2 }), task('c', 60, { ts: 3 }), task('star', 60, { ts: 4, starDate: today() }),
+    ] };
+    // default budget 240m, each task predicted at 60 × 1.5 = 90m
+    const { above, below } = layout(s);
+    expect(above.map(t => t.id)).toEqual(['star', 'a']);
+    expect(below.map(t => t.id)).toEqual(['b', 'c']);
+  });
+});
+
+describe('weekReview', () => {
+  it('summarises the last seven completed days', () => {
+    const s = emptyState();
+    for (let i = 1; i <= 7; i++) s.days[daysAgo(i)] = { added: 5, done: 2, worked: 60, star: i <= 3, mood: i === 2 ? 5 : 3 };
+    s.days[today()] = { added: 9, done: 9, worked: 0, star: true };   // today is not part of the review
+    const r = weekReview(s);
+    expect(r.done).toBe(14);
+    expect(r.sweet).toBe(2);
+    expect(r.stars).toBe(3);
+    expect(r.bestDay).toBe(daysAgo(2));
+    expect(r.tips[0]).toEqual({ kind: 'happyAmount', n: 2 });
+  });
+});
