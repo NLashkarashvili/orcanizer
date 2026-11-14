@@ -75,7 +75,20 @@ describe('weekReview', () => {
     expect(r.done).toBe(14);
     expect(r.sweet).toBe(2);
     expect(r.stars).toBe(3);
-    expect(r.bestDay).toBe(daysAgo(2));
+    expect(r.bestDays).toEqual([daysAgo(2)]);
+    expect(r.bestMood).toBe(5);
     expect(r.tips[0]).toEqual({ kind: 'happyAmount', n: 2 });
+  });
+
+  it('keeps every day that ties for the best feeling', () => {
+    const s = emptyState();
+    [5, 3, 5, 4].forEach((mood, i) => { s.days[daysAgo(i + 1)] = { added: 1, done: 1, worked: 0, star: false, mood }; });
+    expect(weekReview(s).bestDays).toEqual([daysAgo(3), daysAgo(1)]);
+  });
+
+  it('names no best day when nothing felt good', () => {
+    const s = emptyState();
+    [3, 2, 3].forEach((mood, i) => { s.days[daysAgo(i + 1)] = { added: 1, done: 1, worked: 0, star: false, mood }; });
+    expect(weekReview(s).bestDays).toEqual([]);
   });
 });

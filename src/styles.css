@@ -97,10 +97,18 @@ h1 { font-size: 28px; font-weight: 900; margin: 2px 0 0; letter-spacing: -.02em;
 /* your week */
 h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em; }
 .lead { color: var(--muted); margin: 0 0 20px; }
-.fact { background: var(--card); border-radius: 20px; padding: 16px; margin-bottom: 10px; box-shadow: var(--shadow); display: flex; gap: 14px; align-items: center; animation: pop .35s ease backwards; }
-.fact .e { font-size: 30px; }
-.fact b { font-weight: 900; }
-.tip { background: var(--mint-soft); border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.tile { background: var(--card); border-radius: 18px; padding: 12px 10px; box-shadow: var(--shadow); min-width: 0; animation: pop .35s ease backwards; }
+.tile b { display: block; font-size: 20px; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
+.tile span { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; line-height: 1.25; color: var(--muted); }
+.tiplabel { font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--mint); margin-bottom: 4px; }
+.moreideas { color: var(--muted); font-weight: 800; font-size: 14px; padding: 2px 4px; }
+.mood.inset { box-shadow: none; background: var(--bg); margin-top: 12px; }
+.popstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: -4px 0 18px; }
+.popstats div { background: var(--bg); border-radius: 16px; padding: 12px 6px; }
+.popstats b { display: block; font-size: 20px; font-weight: 900; }
+.popstats span { font-size: 12px; font-weight: 700; color: var(--muted); }
+.tip { background: var(--mint-soft); border-radius: 18px; padding: 12px 16px; margin: 12px 0 8px; font-size: 15px; }
 .section { font-weight: 900; margin: 24px 0 10px; font-size: 18px; }
 
 /* onboarding */
@@ -188,7 +196,7 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .skip { width: 100%; color: var(--muted); font-weight: 700; padding: 8px; }
 
 /* week strip */
-.strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 156px; position: relative; }
+.strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 128px; position: relative; }
 .strip .fill { position: absolute; inset: 0 0 50px; pointer-events: none; display: grid; place-items: center; color: var(--muted); font-weight: 700; font-size: 14px; }
 .col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .barwrap { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
@@ -196,7 +204,7 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .bar.zero { background: var(--line); }
 @keyframes grow { from { height: 0 !important; } }
 .bstar { position: absolute; top: -2px; color: var(--sun); font-size: 13px; }
-.mood { background: var(--card); border-radius: 20px; padding: 14px 16px; box-shadow: var(--shadow); margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.mood { background: var(--card); border-radius: 20px; padding: 14px 16px; box-shadow: var(--shadow); margin-top: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .mood span { font-weight: 800; font-size: 15px; }
 .mood .faces { display: flex; gap: 4px; }
 .mood .faces button { font-size: 24px; width: 40px; height: 40px; border-radius: 12px; filter: grayscale(.9); opacity: .55; transition: .15s; }
@@ -207,7 +215,7 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .dm { font-size: 16px; line-height: 1; color: var(--muted); height: 18px; }
 .dl { font-size: 12px; font-weight: 800; color: var(--muted); }
 .col.now .dl { color: var(--ink); }
-.stripcard { background: var(--card); border-radius: 22px; padding: 18px 16px 12px; box-shadow: var(--shadow); margin-bottom: 12px; }
+.stripcard { background: var(--card); border-radius: 22px; padding: 14px 14px 10px; box-shadow: var(--shadow); margin-bottom: 12px; }
 .stripcard .cap { color: var(--muted); font-size: 13px; font-weight: 700; margin-top: 10px; }
 .hero { display: flex; gap: 14px; align-items: center; background: var(--sky-soft); border-radius: 22px; padding: 16px; margin-bottom: 12px; }
 .hero .mascot { font-size: 40px; animation: bob 4s ease-in-out infinite; }

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { copy } from '../copy/en';
 import { engine } from '../insights/engine';
 import { fmt } from '../lib/format';
@@ -24,8 +25,8 @@ export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sa
   );
 }
 
-/** Orca's congratulations when discovery week ends. */
-export function DiscoveryPopup({ name, onShow }: { name: string; onShow: () => void }) {
+/** Orca's congratulations when discovery week ends, with a quick summary. */
+export function DiscoveryPopup({ name, stats, onShow }: { name: string; stats: [ReactNode, string][]; onShow: () => void }) {
   return (
     <div id="sheet" className="show">
       <div className="scrim" />
@@ -33,6 +34,9 @@ export function DiscoveryPopup({ name, onShow }: { name: string; onShow: () => v
         <div className="mascot">🐋</div>
         <h3>{copy.popup.title(name)}</h3>
         <p>{copy.popup.body}</p>
+        <div className="popstats">
+          {stats.map(([value, label]) => <div key={label}><b>{value}</b><span>{label}</span></div>)}
+        </div>
         <button className="cta" onClick={onShow}>{copy.popup.cta}</button>
       </div>
     </div>

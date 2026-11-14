@@ -4,7 +4,8 @@ export const today = () => dateKey(new Date());
 export const daysAgo = (i: number) => dateKey(new Date(Date.now() - i * 864e5));
 export const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 export const dayName = (key: string) => new Date(`${key}T12:00`).toLocaleDateString(undefined, { weekday: 'long' });
-const dayLetter = (key: string) => new Date(`${key}T12:00`).toLocaleDateString(undefined, { weekday: 'narrow' });
+export const dayShort = (key: string) => new Date(`${key}T12:00`).toLocaleDateString(undefined, { weekday: 'short' });
+const dayLetter =(key: string) => new Date(`${key}T12:00`).toLocaleDateString(undefined, { weekday: 'narrow' });
 
 /** The 7 days ending `end` days before today (end = 0 includes today). */
 export function weekDays(end = 0) {

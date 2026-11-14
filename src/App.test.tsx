@@ -39,8 +39,11 @@ describe('App', () => {
   it('shows the demo week with Orca, the review, and goals', async () => {
     await renderApp('?demo');
     expect(screen.getByText(/You finished your discovery week/)).toBeTruthy();
-    fireEvent.click(screen.getByText('Show me my week'));
+    expect(screen.getByText('things finished')).toBeTruthy();   // quick summary in the popup
+    fireEvent.click(screen.getByText('See your full week'));
     expect(screen.getByText("Here's how your week went.")).toBeTruthy();
+    expect(screen.getByText(/Felt best on/)).toBeTruthy();
+    expect(screen.getByText('your natural pace')).toBeTruthy();
     expect(screen.getByText('How did your week feel?')).toBeTruthy();
     fireEvent.click(screen.getByText('Goals'));
     expect(screen.getByText('Make a short film')).toBeTruthy();

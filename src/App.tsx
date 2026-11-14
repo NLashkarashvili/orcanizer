@@ -6,7 +6,8 @@ import { confetti } from './lib/confetti';
 import { Goals } from './screens/Goals';
 import { Onboarding } from './screens/Onboarding';
 import { Today } from './screens/Today';
-import { YourWeek } from './screens/YourWeek';
+import { weekTiles, YourWeek } from './screens/YourWeek';
+import { engine } from './insights/engine';
 import { elapsed, goalsOpen, inDiscovery, isStar, running } from './store/state';
 import type { Task } from './store/types';
 import { useApp, useTick } from './store/useApp';
@@ -65,7 +66,7 @@ export default function App() {
       )}
 
       {showPopup && !askingTask && (
-        <DiscoveryPopup name={state.profile.name} onShow={() => { actions.seeReveal(); go('week'); confetti(innerWidth / 2, 120, 30); }} />
+        <DiscoveryPopup name={state.profile.name} stats={weekTiles(engine.weekReview(state), 3)} onShow={() => { actions.seeReveal(); go('week'); confetti(innerWidth / 2, 120, 30); }} />
       )}
     </>
   );

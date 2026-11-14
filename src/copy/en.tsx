@@ -4,12 +4,13 @@
  * never about what the app observes.
  */
 import type { ReactNode } from 'react';
-import { dayName } from '../lib/dates';
+import { dayName, dayShort } from '../lib/dates';
 import { fmt } from '../lib/format';
 import type { Why } from '../insights/predict';
 import type { PartOfDay, Tip } from '../insights/week';
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const list = (items: string[]) => new Intl.ListFormat('en', { type: 'conjunction' }).format(items);
 
 export const MOODS = [['😣', 'rough'], ['😕', 'meh'], ['😐', 'okay'], ['🙂', 'good'], ['😄', 'great']] as const;
 export const PEAK_EMOJI: Record<PartOfDay, string> = { morning: '🌅', afternoon: '☀️', evening: '🌙' };
@@ -84,8 +85,8 @@ export const copy = {
 
   popup: {
     title: (name: string) => `Well done, ${name}!`,
-    body: 'You finished your discovery week. Keep going. Every week, come back here to discover how your week went.',
-    cta: 'Show me my week',
+    body: "You finished your discovery week 🎉 Here's a quick look.",
+    cta: 'See your full week',
   },
 
   week: {
@@ -94,22 +95,31 @@ export const copy = {
     discoveryHero: (n: number) => <><b>Discovery week · day {n} of 7</b><br /><span style={{ fontSize: 14 }}>Enjoy your week. Something nice is waiting for you on day 8 ✨</span></>,
     timerTip: 'Tip: tap ▶ when you start something, and your time estimates will fit you better and better.',
     reviewLead: "Here's how your week went.",
-    goalsOpen: <>🎯 <b>Goals are open now.</b> Big things, in small steps →</>,
+    goalsOpen: <>🎯 <b>Goals are open now.</b> Every adventure starts with one small step →</>,
     chartCaption: 'What you finished, day by day. Tap a day to add how it felt.',
     chartEmpty: 'Your days will fill in here',
     dayFeel: (key: string) => `How did ${dayName(key)} feel?`,
     weekFeelAsk: 'How did your week feel?',
     weekFelt: (mood: number) => `Your week felt ${MOODS[mood - 1][1]} ${MOODS[mood - 1][0]}`,
-    facts: {
-      done: (n: number) => <>You finished <b>{n} things</b> this week.</>,
-      sweet: (n: number) => <>Your sweet spot is about <b>{n} a day</b>.</>,
-      mult: (m: number) => <>Things take you <b>{m.toFixed(1)}×</b> your first guess.</>,
-      peak: (p: PartOfDay) => <>Your best time is the <b>{p}</b>.</>,
-      stars: (n: number) => <>Your ★ came true on <b>{plural(n, 'day')}</b>.</>,
-      bestDay: (key: string) => <>Your best-feeling day was <b>{dayName(key)}</b>.</>,
-      goals: (n: number) => <><b>{plural(n, 'thing')}</b> moved your goals forward.</>,
+    /** Small number tiles: [value, label]. */
+    tiles: {
+      finished: 'things finished',
+      stars: '★ days',
+      pace: (n: number) => `~${n} a day`,
+      paceLabel: 'your natural pace',
+      mult: (m: number) => `${m.toFixed(1)}×`,
+      multLabel: 'real time vs. your guess',
+      peak: { morning: '🌅 Morning', afternoon: '☀️ Afternoon', evening: '🌙 Evening' } as Record<PartOfDay, string>,
+      peakLabel: 'your best time',
+      goalsLabel: 'steps toward your goals',
+    },
+    feltBest: (keys: string[], mood: number) => {
+      const [emoji, label] = MOODS[mood - 1];
+      if (keys.length > 3) return <>{plural(keys.length, 'day')} felt {label} {emoji}</>;
+      return <>Felt best on <b>{list(keys.map(keys.length > 2 ? dayShort : dayName))}</b> {emoji}</>;
     },
     nextWeek: 'Try this next week',
+    moreIdeas: (n: number) => `${plural(n, 'more idea')}`,
     tip(t: Tip): ReactNode {
       switch (t.kind) {
         case 'happyAmount': return <>On the days that felt best, you finished about <b>{plural(t.n, 'thing')}</b>. That might be your happy amount.</>;
@@ -124,7 +134,7 @@ export const copy = {
 
   goals: {
     title: 'Goals',
-    lead: 'Big things, in small steps.',
+    lead: 'Even the smallest step can change the course of the future.',
     season: (label: string) => `This season · ${label}`,
     weeksToGo: (n: number) => `${plural(n, 'week')} to go`,
     complete: 'Done ✨',

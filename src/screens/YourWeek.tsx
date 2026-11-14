@@ -1,25 +1,37 @@
 import { useState, type ReactNode } from 'react';
 import { Faces, WeekStrip } from '../components/WeekBits';
-import { copy, MOODS, PEAK_EMOJI } from '../copy/en';
+import { copy } from '../copy/en';
 import { engine } from '../insights/engine';
+import type { WeekReview } from '../insights/week';
 import type { Actions } from '../store/actions';
 import { dayNum, goalsOpen, weekIdx } from '../store/state';
 import type { AppState } from '../store/types';
 
+/** The number tiles shared by the review and Orca's summary popup. */
+export function weekTiles(r: WeekReview, limit = 6): [ReactNode, string][] {
+  const t = copy.week.tiles;
+  const tiles: [ReactNode, string][] = [[r.done, t.finished], [r.stars, t.stars], [t.pace(r.sweet), t.paceLabel]];
+  if (r.guessN >= 3) tiles.push([t.mult(r.mult), t.multLabel]);
+  if (r.peak) tiles.push([t.peak[r.peak], t.peakLabel]);
+  if (r.goalMoves) tiles.push([r.goalMoves, t.goalsLabel]);
+  return tiles.slice(0, limit);
+}
+
 export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; actions: Actions; onOpenGoals: () => void }) {
   const [picked, setPicked] = useState<string | null>(null);
+  const [moreIdeas, setMoreIdeas] = useState(false);
   const n = dayNum(state);
 
-  const chart = (end: number) => (
+  const chart = (end: number, caption: ReactNode = copy.week.chartCaption) => (
     <div className="stripcard">
       <WeekStrip days={state.days} end={end} picked={picked} onPick={k => setPicked(picked === k ? null : k)} />
       {picked && (
-        <div className="mood" style={{ boxShadow: 'none', background: 'var(--bg)', marginTop: 12 }}>
+        <div className="mood inset">
           <span>{copy.week.dayFeel(picked)}</span>
           <Faces value={state.days[picked]?.mood} onPick={v => { actions.setDayFeel(picked, v); setPicked(null); }} />
         </div>
       )}
-      <div className="cap">{copy.week.chartCaption}</div>
+      <div className="cap">{caption}</div>
     </div>
   );
 
@@ -53,25 +65,31 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
   }
 
   const r = engine.weekReview(state);
-  const facts: [string, ReactNode][] = [['✅', copy.week.facts.done(r.done)], ['🎯', copy.week.facts.sweet(r.sweet)]];
-  if (r.guessN >= 3) facts.push(['⏱', copy.week.facts.mult(r.mult)]);
-  if (r.peak) facts.push([PEAK_EMOJI[r.peak], copy.week.facts.peak(r.peak)]);
-  facts.push(['⭐', copy.week.facts.stars(r.stars)]);
-  if (r.bestDay) facts.push([MOODS[(state.days[r.bestDay]?.mood ?? 3) - 1][0], copy.week.facts.bestDay(r.bestDay)]);
-  if (r.goalMoves) facts.push(['🎯', copy.week.facts.goals(r.goalMoves)]);
+  const [tip, ...otherTips] = r.tips;
 
   return (
     <>
       <h2>{copy.week.title}</h2>
       <p className="lead">{copy.week.reviewLead}</p>
       {goalsOpen(state) && !state.goalsSeen && <button className="banner sun" onClick={onOpenGoals}>{copy.week.goalsOpen}</button>}
-      {chart(1)}
-      {facts.map(([emoji, text], i) => (
-        <div key={i} className="fact" style={{ animationDelay: `${i * 0.08}s` }}><span className="e">{emoji}</span><div>{text}</div></div>
-      ))}
+
+      {chart(1, r.bestMood ? copy.week.feltBest(r.bestDays, r.bestMood) : copy.week.chartCaption)}
+
+      <div className="tiles">
+        {weekTiles(r).map(([value, label], i) => (
+          <div key={label} className="tile" style={{ animationDelay: `${i * 0.05}s` }}><b>{value}</b><span>{label}</span></div>
+        ))}
+      </div>
+
       {feel(weekIdx(n) - 1)}
-      <div className="section">{copy.week.nextWeek}</div>
-      {r.tips.map((t, i) => <div key={i} className="tip">{copy.week.tip(t)}</div>)}
+
+      <div className="tip">
+        <div className="tiplabel">{copy.week.nextWeek}</div>
+        {copy.week.tip(tip)}
+      </div>
+      {otherTips.length > 0 && (moreIdeas
+        ? otherTips.map((t, i) => <div key={i} className="tip">{copy.week.tip(t)}</div>)
+        : <button className="moreideas" onClick={() => setMoreIdeas(true)}>{copy.week.moreIdeas(otherTips.length)}</button>)}
     </>
   );
 }

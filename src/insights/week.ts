@@ -23,7 +23,9 @@ export interface WeekReview {
   /** Number of finished tasks that had a guess; the multiplier is only shown when this is meaningful. */
   guessN: number;
   peak: PartOfDay | null;
-  bestDay: string | null;
+  /** All days that share the best feeling (4 or 5), so ties are kept. */
+  bestDays: string[];
+  bestMood: number | null;
   goalMoves: number;
   tips: Tip[];
 }
@@ -40,7 +42,8 @@ export function weekReview(s: AppState, todayKey = today()): WeekReview {
   const guessN = s.samples.filter(x => x.guess).length;
 
   const felt = week.filter(([, v]) => v.mood);
-  const bestDay = felt.length ? felt.reduce((a, b) => ((b[1].mood ?? 0) > (a[1].mood ?? 0) ? b : a))[0] : null;
+  const topMood = Math.max(0, ...felt.map(([, v]) => v.mood ?? 0));
+  const bestDays = topMood >= 4 ? felt.filter(([, v]) => v.mood === topMood).map(([d]) => d) : [];
   const best = felt.filter(([, v]) => (v.mood ?? 0) >= 4);
   const happyDone = felt.length >= 3 && best.length ? Math.max(1, Math.round(sum(best, ([, v]) => v.done) / best.length)) : null;
 
@@ -62,5 +65,5 @@ export function weekReview(s: AppState, todayKey = today()): WeekReview {
   if (stars < 3) tips.push({ kind: 'star' });
   if (!tips.length) tips.push({ kind: 'balanced' });
 
-  return { done, added, sweet, stars, mult, guessN, peak, bestDay, goalMoves, tips: tips.slice(0, 3) };
+  return { done, added, sweet, stars, mult, guessN, peak, bestDays, bestMood: bestDays.length ? topMood : null, goalMoves, tips: tips.slice(0, 3) };
 }
