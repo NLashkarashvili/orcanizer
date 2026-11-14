@@ -104,7 +104,7 @@
   .tabs button.on { color: var(--ink); }
   .tabs button.on span { filter: none; opacity: 1; }
 
-  /* week & badges */
+  /* weekly pattern */
   h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em; }
   .lead { color: var(--muted); margin: 0 0 20px; }
   .fact { background: var(--card); border-radius: 20px; padding: 16px; margin-bottom: 10px; box-shadow: var(--shadow); display: flex; gap: 14px; align-items: center; animation: pop .35s ease backwards; }
@@ -112,13 +112,6 @@
   .fact b { font-weight: 900; }
   .tip { background: var(--mint-soft); border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; }
   .section { font-weight: 900; margin: 24px 0 10px; font-size: 18px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
-  .badge { background: var(--card); border-radius: 20px; padding: 16px 12px; text-align: center; box-shadow: var(--shadow); }
-  .badge .e { font-size: 38px; }
-  .badge .n { font-weight: 900; margin-top: 4px; }
-  .badge .h { font-size: 12px; color: var(--muted); }
-  .badge.locked .e { filter: grayscale(1); opacity: .3; }
-  .badge.locked .n { color: var(--muted); }
 
   /* onboarding */
   .ob { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: 24px 0; }
@@ -155,9 +148,40 @@
   .fbtns button.go { background: var(--mint); color: #fff; }
   .fhide { margin-top: 18px; opacity: .5; font-weight: 700; color: var(--focus-ink); }
 
-  /* toast & confetti */
-  .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 16px; font-weight: 800; z-index: 20; box-shadow: 0 10px 30px rgba(0,0,0,.2); animation: drop 3.2s ease forwards; white-space: nowrap; }
-  @keyframes drop { 0% { opacity: 0; transform: translate(-50%, -20px); } 10%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -10px); } }
+  /* bottom sheet & popup */
+  #sheet { position: fixed; inset: 0; z-index: 15; display: none; }
+  #sheet.show { display: block; }
+  .scrim { position: absolute; inset: 0; background: rgba(15,14,20,.45); animation: fade .2s ease; }
+  .panel { position: absolute; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto; background: var(--card); border-radius: 28px 28px 0 0; padding: 26px 20px calc(22px + env(safe-area-inset-bottom)); animation: up .28s cubic-bezier(.2,.8,.3,1); }
+  .panel.center { bottom: auto; top: 50%; transform: translateY(-50%); border-radius: 28px; margin: 0 16px; left: 0; right: 0; text-align: center; animation: popin .35s cubic-bezier(.2,.9,.3,1.2); }
+  @media (min-width: 512px) { .panel.center { margin: 0 auto; } }
+  @keyframes up { from { transform: translateY(100%); } }
+  @keyframes popin { from { transform: translateY(-50%) scale(.85); opacity: 0; } }
+  .panel h3 { font-size: 22px; font-weight: 900; margin: 0 0 4px; }
+  .panel p { color: var(--muted); margin: 0 0 18px; }
+  .panel .mascot { font-size: 64px; animation: bob 4s ease-in-out infinite; }
+  .same { width: 100%; background: var(--mint-soft); color: var(--ink); font-weight: 800; padding: 15px; border-radius: 16px; margin-bottom: 12px; }
+  .times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .times button { background: var(--bg); padding: 13px 0; border-radius: 14px; font-weight: 800; }
+  .times button:hover, .same:hover { filter: brightness(.97); }
+  .skip { width: 100%; color: var(--muted); font-weight: 700; padding: 8px; }
+
+  /* week strip */
+  .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 130px; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .barwrap { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
+  .bar { width: 100%; max-width: 30px; border-radius: 9px; background: var(--mint); animation: grow .5s cubic-bezier(.2,.8,.3,1) backwards; }
+  .bar.zero { background: var(--line); }
+  @keyframes grow { from { height: 0 !important; } }
+  .bstar { position: absolute; top: -2px; color: var(--sun); font-size: 13px; }
+  .dl { font-size: 12px; font-weight: 800; color: var(--muted); }
+  .col.now .dl { color: var(--ink); }
+  .stripcard { background: var(--card); border-radius: 22px; padding: 18px 16px 12px; box-shadow: var(--shadow); margin-bottom: 12px; }
+  .stripcard .cap { color: var(--muted); font-size: 13px; font-weight: 700; margin-top: 10px; }
+  .hero { display: flex; gap: 14px; align-items: center; background: var(--sky-soft); border-radius: 22px; padding: 16px; margin-bottom: 12px; }
+  .hero .mascot { font-size: 40px; animation: bob 4s ease-in-out infinite; }
+  .hero .dots { margin-top: 8px; }
+  .hero b { font-weight: 900; }
   .bit { position: fixed; width: 8px; height: 8px; border-radius: 2px; z-index: 30; pointer-events: none; animation: burst .9s cubic-bezier(.2,.7,.4,1) forwards; }
   @keyframes burst { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
@@ -166,6 +190,7 @@
 <body>
 <div class="app" id="app"></div>
 <div id="overlay"></div>
+<div id="sheet"></div>
 
 <script>
 // ---------- basics ----------
@@ -189,12 +214,13 @@ let state = load();
 let view = 'today';
 let ob = { step: 0, name: '' };
 let openId = null;
+let asking = null;   // task waiting for "how long did it take?"
 
 function load() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
-  return Object.assign({ profile: null, startDate: null, tasks: [], days: {}, samples: [], badges: {},
-    lastSeen: null, focusOpen: false, revealSeen: false }, s || {});
+  return Object.assign({ profile: null, startDate: null, tasks: [], days: {}, samples: [],
+    focusOpen: false, revealSeen: false }, s || {});
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
 function day(d = today()) { return state.days[d] || (state.days[d] = { added: 0, done: 0, worked: 0, star: false }); }
@@ -253,31 +279,7 @@ function layout() {
   return { open, above, below };
 }
 
-// ---------- accomplishments (never punishing) ----------
-const BADGES = [
-  { id: 'first', e: '🌱', n: 'First step', h: 'Finish your first thing' },
-  { id: 'star', e: '⭐', n: 'Today counted', h: 'Finish your ★ of the day' },
-  { id: 'focus', e: '🎧', n: 'In the zone', h: '25 minutes in one focus session' },
-  { id: 'fit', e: '👌', n: 'A day that fit', h: 'Finish everything above the line' },
-  { id: 'five', e: '🖐️', n: 'High five', h: 'Finish 5 things' },
-  { id: 'guess', e: '🎯', n: 'Good guess', h: 'Finish within 10% of your guess' },
-  { id: 'old', e: '🐢', n: 'Slow & steady', h: 'Finish something that waited 3+ days' },
-  { id: 'comeback', e: '🌈', n: 'Welcome back', h: 'Come back after a few days away' },
-  { id: 'week', e: '🔍', n: 'Discovery done', h: 'Complete your first week' },
-  { id: 'twenty', e: '🚀', n: 'Liftoff', h: 'Finish 20 things' },
-];
-function award(id) {
-  if (state.badges[id]) return;
-  state.badges[id] = today(); save();
-  const b = BADGES.find(x => x.id === id);
-  toast(`${b.e}  ${b.n}`);
-  confetti(innerWidth / 2, 60, 30);
-}
-function toast(text) {
-  document.querySelectorAll('.toast').forEach(t => t.remove());
-  const t = document.createElement('div'); t.className = 'toast'; t.textContent = text;
-  document.body.appendChild(t); setTimeout(() => t.remove(), 3300);
-}
+// ---------- little celebrations ----------
 function confetti(x, y, n = 18) {
   const colors = ['#FF6B4A', '#F5A524', '#2DBF94', '#5B7CFA', '#FF9EC4'];
   for (let i = 0; i < n; i++) {
@@ -295,16 +297,44 @@ function render() {
   const app = $('app');
   if (!state.profile) { app.innerHTML = onboarding(); }
   else {
-    app.innerHTML = (view === 'week' ? weekView() : view === 'badges' ? badgesView() : todayView()) + tabs();
+    app.innerHTML = (view === 'week' ? weekView() : todayView()) + tabs();
   }
   if ($('nt') && keep.nt != null) { $('nt').value = keep.nt; $('ng').value = keep.ng || ''; preview(); }
   if (a && $(a)) $(a).focus();
   overlay();
+  sheet();
+}
+
+// Bottom sheet ("how long did it take?") or Orca's end-of-discovery popup.
+function sheet() {
+  const s = $('sheet');
+  const t = asking && state.tasks.find(x => x.id === asking);
+  if (t) {
+    const p = predict(t.title, t.guess).min, same = t.guess || p;
+    s.className = 'show';
+    s.innerHTML = `<div class="scrim" onclick="answer(null)"></div>
+    <div class="panel">
+      <h3>Nice! How long did it take?</h3>
+      <p>${esc(t.title)}</p>
+      <button class="same" onclick="answer(${same})">${t.guess ? `As I guessed · ${fmt(same)}` : `About what Orca thought · ~${fmt(same)}`}</button>
+      <div class="times">${[15, 30, 45, 60, 90, 120].map(m => `<button onclick="answer(${m})">${fmt(m)}</button>`).join('')}</div>
+      <button class="skip" onclick="answer(null)">Skip</button>
+    </div>`;
+  } else if (state.profile && !discovery() && !state.revealSeen && view === 'today') {
+    s.className = 'show';
+    s.innerHTML = `<div class="scrim"></div>
+    <div class="panel center">
+      <div class="mascot">🐋</div>
+      <h3>Well done, ${esc(state.profile.name)}!</h3>
+      <p>You finished your discovery week. Keep going. From now on, you'll get your weekly pattern here.</p>
+      <button class="cta" onclick="seeReveal()">Show me my week</button>
+    </div>`;
+  } else { s.className = ''; s.innerHTML = ''; }
 }
 function go(v) { view = v; openId = null; render(); scrollTo(0, 0); }
 
 function tabs() {
-  const t = [['today', '☀️', 'Today'], ['week', '📊', 'Your week'], ['badges', '🏅', 'Badges']];
+  const t = [['today', '☀️', 'Today'], ['week', '📊', 'Weekly pattern']];
   return `<nav class="tabs"><div>${t.map(([k, e, l]) =>
     `<button class="${view === k ? 'on' : ''}" onclick="go('${k}')"><span>${e}</span>${l}</button>`).join('')}</div></nav>`;
 }
@@ -321,9 +351,8 @@ function todayView() {
 
   let banner = '';
   if (discovery()) banner = `<div class="banner sky">🔍 <b>Discovery week</b> · day ${n} of 7<br>
-      Add as much as you like. I'm just learning how your days really go.
+      Add as much as you like. Your first weekly pattern arrives on day 8.
       <div class="dots">${Array.from({ length: 7 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></div>`;
-  else if (!state.revealSeen) banner = `<button class="banner sun" onclick="go('week')">✨ <b>Your week is revealed.</b> Tap to see what I learned →</button>`;
 
   let budgetText;
   if (!L.open.length && !d.worked) budgetText = `<div class="t1">A fresh page</div><div class="t2">Your day fits about ~${fmt(B.b)} of real work${B.learned ? '' : ' (my first guess)'}.</div>`;
@@ -419,24 +448,36 @@ function tick() {
   $('fo').textContent = e > p ? 'past my guess, totally fine' : `of ~${fmt(p)}`;
 }
 
+// Last 7 days as soft bars: how many things got finished each day, ★ on days the win happened.
+function weekStrip() {
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(Date.now() - (6 - i) * 864e5);
+    return { key: d.toLocaleDateString('en-CA'), l: d.toLocaleDateString(undefined, { weekday: 'narrow' }) };
+  });
+  const max = Math.max(3, ...days.map(d => (state.days[d.key] || {}).done || 0));
+  return `<div class="strip">${days.map((d, i) => {
+    const v = state.days[d.key] || {}, n = v.done || 0;
+    return `<div class="col ${d.key === today() ? 'now' : ''}" title="${n} finished">
+      <div class="barwrap">${v.star ? '<span class="bstar">★</span>' : ''}
+        <div class="bar ${n ? '' : 'zero'}" style="height:${n ? Math.max(14, n / max * 100) : 4}%;animation-delay:${i * .05}s"></div></div>
+      <div class="dl">${d.l}</div></div>`;
+  }).join('')}</div>`;
+}
+
 function weekView() {
   const n = dayNum();
   const all = Object.entries(state.days);
-  const doneAll = sum(all, ([, v]) => v.done), addedAll = sum(all, ([, v]) => v.added);
   const guessN = state.samples.filter(x => x.guess).length;
   if (n <= 7) {
     return `
-    <h2>Your week, revealed</h2>
-    <p class="lead">Unlocks on day 8. Until then I'm quietly watching how your days really go.</p>
-    <div class="banner sky"><b>Day ${n} of 7</b>
-      <div class="dots">${Array.from({ length: 7 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></div>
-    <div class="section">So far</div>
-    <div class="fact"><span class="e">📝</span><div><b>${addedAll}</b> things written down</div></div>
-    <div class="fact"><span class="e">✅</span><div><b>${doneAll}</b> finished</div></div>
-    ${guessN >= 3 ? `<div class="fact"><span class="e">⏱</span><div>Things take about <b>${multiplier().toFixed(1)}×</b> your guess</div></div>` : ''}
-    <p class="lead" style="margin-top:16px">Tip: add a guess in minutes and press ▶ when you start. That's how I learn your timing.</p>`;
+    <h2>Weekly pattern</h2>
+    <p class="lead">Your first full pattern arrives on day 8.</p>
+    <div class="hero"><span class="mascot">🐋</span>
+      <div style="flex:1"><b>Discovery week · day ${n} of 7</b><br><span style="font-size:14px">Just live your days. I'll put the picture together.</span>
+      <div class="dots">${Array.from({ length: 7 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></div></div>
+    <div class="stripcard">${weekStrip()}<div class="cap">Finished each day · ★ = your win happened</div></div>
+    <p class="lead" style="margin-top:16px">Press ▶ when you start, or just tell me how long it took when you tick it off. That's how my time guesses get better.</p>`;
   }
-  if (!state.revealSeen) { state.revealSeen = true; save(); setTimeout(() => award('week'), 400); }
   const week = all.filter(([d]) => d < today()).sort().slice(-7);
   const done = sum(week, ([, v]) => v.done), added = sum(week, ([, v]) => v.added);
   const active = week.filter(([, v]) => v.done || v.added).length || 1;
@@ -454,8 +495,9 @@ function weekView() {
   if (stars < 3) tips.push(`Pick one ★ each morning. Finishing that one thing is what makes a day count.`);
   if (!tips.length) tips.push(`Honestly? This was a balanced week. Keep the same rhythm.`);
   return `
-  <h2>Your week, revealed ✨</h2>
-  <p class="lead">Here's what I noticed, with no judgment, only patterns.</p>
+  <h2>Weekly pattern</h2>
+  <p class="lead">Your last 7 days at a glance.</p>
+  <div class="stripcard">${weekStrip()}<div class="cap">Finished each day · ★ = your win happened</div></div>
   <div class="fact"><span class="e">✅</span><div>You finished <b>${done} things</b> this week.</div></div>
   <div class="fact" style="animation-delay:.08s"><span class="e">🎯</span><div>Your sweet spot is about <b>${sweet} a day</b>.</div></div>
   ${guessN >= 3 ? `<div class="fact" style="animation-delay:.16s"><span class="e">⏱</span><div>Things take you <b>${m.toFixed(1)}×</b> your first guess.</div></div>` : ''}
@@ -463,17 +505,6 @@ function weekView() {
   <div class="fact" style="animation-delay:.32s"><span class="e">⭐</span><div>Your ★ came true on <b>${stars} day${stars === 1 ? '' : 's'}</b>.</div></div>
   <div class="section">Try this next week</div>
   ${tips.slice(0, 3).map(t => `<div class="tip">${t}</div>`).join('')}`;
-}
-
-function badgesView() {
-  const got = BADGES.filter(b => state.badges[b.id]).length;
-  return `
-  <h2>Badges</h2>
-  <p class="lead">${got} of ${BADGES.length}. None of them can be lost.</p>
-  <div class="grid">${BADGES.map(b => `
-    <div class="badge ${state.badges[b.id] ? '' : 'locked'}">
-      <div class="e">${b.e}</div><div class="n">${b.n}</div><div class="h">${b.h}</div>
-    </div>`).join('')}</div>`;
 }
 
 function onboarding() {
@@ -488,8 +519,8 @@ function onboarding() {
      <button class="cta" id="obgo" onclick="next()" ${ob.name.trim() ? '' : 'disabled'}>Continue</button>`,
     `<div class="big">🔍</div><h1>Your first week is a discovery week.</h1>
      <div class="li"><span class="e">📝</span><span>Add everything on your mind. No limits.</span></div>
-     <div class="li"><span class="e">▶️</span><span>Tap play when you start something, if you like.</span></div>
-     <div class="li"><span class="e">✨</span><span>On day 8, I'll show you what your week really looked like.</span></div>
+     <div class="li"><span class="e">▶️</span><span>Press play when you start, or just tell me the time when you're done.</span></div>
+     <div class="li"><span class="e">📊</span><span>On day 8, you get your first weekly pattern.</span></div>
      <br><button class="cta" onclick="finishOnboarding()">Start my week</button>`,
   ];
   return `<div class="ob">${dots}${steps[ob.step]}</div>`;
@@ -499,7 +530,7 @@ function onboarding() {
 function next() { ob.step++; render(); if ($('obname')) $('obname').focus(); }
 function finishOnboarding() {
   state.profile = { name: ob.name.trim() };
-  state.startDate = today(); state.lastSeen = today();
+  state.startDate = today();
   save(); render();
   confetti(innerWidth / 2, innerHeight / 3, 30);
 }
@@ -524,7 +555,6 @@ function star(id) {
 function stop(t) {
   const delta = (Date.now() - t.startedAt) / 60000;
   t.actual += delta; day().worked += delta; t.startedAt = null;
-  if (delta >= 25) award('focus');
 }
 function play(id) {
   const r = running(); if (r) stop(r);
@@ -535,25 +565,30 @@ function play(id) {
 function pause(id) { const t = state.tasks.find(x => x.id === id); if (t.startedAt) stop(t); state.focusOpen = false; save(); render(); }
 function openFocus() { state.focusOpen = true; save(); render(); }
 function hideFocus() { state.focusOpen = false; save(); render(); }
+// Ticking off: timed tasks finish right away; untimed ones ask "how long did it take?" first.
 function done(id) {
   const t = state.tasks.find(x => x.id === id);
-  const el = $('t-' + id), r = el ? el.getBoundingClientRect() : null;
   if (t.startedAt) stop(t);
+  state.focusOpen = false;
+  if (t.actual >= 2) return finish(t);
+  asking = id; save(); render();
+}
+function answer(min) {
+  const t = state.tasks.find(x => x.id === asking);
+  asking = null;
+  if (min) { t.actual += min; day().worked += min; }
+  finish(t);
+}
+function finish(t) {
+  const el = $('t-' + t.id), r = el ? el.getBoundingClientRect() : null;
   t.done = true; t.doneDate = today(); t.doneHour = new Date().getHours();
   day().done++;
+  if (isStar(t)) day().star = true;
   if (t.actual >= 2) state.samples.push({ id: t.id, title: t.title, guess: t.guess, actual: Math.round(t.actual), hour: t.doneHour });
-  state.focusOpen = false;
   save(); render();
   confetti(r ? r.left + 28 : innerWidth / 2, r ? r.top + r.height / 2 : innerHeight / 2, isStar(t) ? 36 : 16);
-  const total = state.tasks.filter(x => x.done).length;
-  if (total >= 1) award('first');
-  if (isStar(t)) { day().star = true; save(); award('star'); }
-  if (t.guess && t.actual >= 2 && Math.abs(t.actual - t.guess) / t.guess <= 0.1) award('guess');
-  if (daysBetween(t.created, today()) >= 3) award('old');
-  if (total >= 5) award('five');
-  if (total >= 20) award('twenty');
-  if (!layout().above.length) award('fit');
 }
+function seeReveal() { state.revealSeen = true; save(); go('week'); confetti(innerWidth / 2, 120, 30); }
 function undo(id) {
   const t = state.tasks.find(x => x.id === id);
   t.done = false; day(t.doneDate).done = Math.max(0, day(t.doneDate).done - 1);
@@ -564,8 +599,6 @@ function undo(id) {
 // ---------- start ----------
 (function init() {
   if (state.profile) {
-    if (state.lastSeen && daysBetween(state.lastSeen, today()) >= 3) setTimeout(() => award('comeback'), 600);
-    state.lastSeen = today();
     const r = running();   // a timer forgotten for hours shouldn't count as work
     if (r && Date.now() - r.startedAt > 4 * 3600e3) { r.startedAt = null; state.focusOpen = false; }
     save();
