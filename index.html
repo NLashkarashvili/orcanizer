@@ -167,8 +167,8 @@
   .skip { width: 100%; color: var(--muted); font-weight: 700; padding: 8px; }
 
   /* week strip */
-  .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 130px; position: relative; }
-  .strip .fill { position: absolute; inset: 0 0 24px; display: grid; place-items: center; color: var(--muted); font-weight: 700; font-size: 14px; }
+  .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 156px; position: relative; }
+  .strip .fill { position: absolute; inset: 0 0 50px; pointer-events: none; display: grid; place-items: center; color: var(--muted); font-weight: 700; font-size: 14px; }
   .col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .barwrap { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
   .bar { width: 100%; max-width: 30px; border-radius: 9px; background: var(--mint); animation: grow .5s cubic-bezier(.2,.8,.3,1) backwards; }
@@ -181,6 +181,9 @@
   .mood .faces button { font-size: 24px; width: 40px; height: 40px; border-radius: 12px; filter: grayscale(.9); opacity: .55; transition: .15s; }
   .mood .faces button:hover { opacity: .9; filter: none; }
   .mood .faces button.on { filter: none; opacity: 1; background: var(--sun-soft); transform: scale(1.1); }
+  .col { cursor: pointer; border-radius: 12px; padding-top: 4px; }
+  .col.picked { background: var(--bg); }
+  .dm { font-size: 16px; line-height: 1; color: var(--muted); height: 18px; }
   .dl { font-size: 12px; font-weight: 800; color: var(--muted); }
   .col.now .dl { color: var(--ink); }
   .stripcard { background: var(--card); border-radius: 22px; padding: 18px 16px 12px; box-shadow: var(--shadow); margin-bottom: 12px; }
@@ -201,7 +204,8 @@
 
 <script>
 // ---------- basics ----------
-const KEY = 'orcanizer-v2';
+const DEMO = /demo/.test(location.search + location.hash);   // index.html?demo shows a sample finished week
+const KEY = DEMO ? 'orcanizer-demo' : 'orcanizer-v2';
 const DEFAULT_BUDGET = 240;   // minutes of real work per day, until learned
 const DEFAULT_MULT = 1.5;     // assumed underestimate, until learned
 const $ = id => document.getElementById(id);
@@ -221,13 +225,44 @@ let state = load();
 let view = 'today';
 let ob = { step: 0, name: '' };
 let openId = null;
-let asking = null;   // task waiting for "how long did it take?"
+let asking = null;
+let dayPick = null;   // day selected in the week chart   // task waiting for "how long did it take?"
 
 function load() {
+  if (DEMO) return seedDemo();
   let s = null;
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
   return Object.assign({ profile: null, startDate: null, tasks: [], days: {}, weeks: {}, samples: [],
     focusOpen: false, revealSeen: false }, s || {});
+}
+// A realistic finished week, regenerated each time the demo opens. Real data is never touched.
+function seedDemo() {
+  let name = 'friend';
+  try { name = JSON.parse(localStorage.getItem('orcanizer-v2')).profile.name || name; } catch {}
+  const ago = i => new Date(Date.now() - i * 864e5).toLocaleDateString('en-CA');
+  const pool = ['Write ML report', 'Review pull request', 'Reply to emails', 'Read paper on transformers', 'Plan film shoot',
+    'Call mom', 'Fix data pipeline', 'Update CV', 'Bake bread', 'Edit short film', 'Gym', 'Grocery shopping', 'Study Spanish', 'Tidy desk'];
+  const s = { profile: { name }, startDate: ago(7), tasks: [], days: {}, weeks: {}, samples: [], focusOpen: false, revealSeen: false };
+  //            7 days ago … yesterday
+  const done  = [3, 2, 4, 1, 3, 2, 3], added = [6, 5, 6, 4, 5, 5, 4];
+  const mood  = [4, 3, 5, 2, 4, 3, 5], star  = [1, 0, 1, 0, 1, 1, 1];
+  let k = 0;
+  for (let j = 0; j < 7; j++) {
+    const d = ago(7 - j), v = { added: added[j], done: done[j], worked: 0, star: !!star[j], mood: mood[j] };
+    for (let i = 0; i < done[j]; i++) {
+      const title = pool[k++ % pool.length], guess = [20, 30, 45, 60][k % 4];
+      const actual = Math.round(guess * (1.3 + (k % 5) / 10)), hour = [9, 10, 11, 14, 10, 19][k % 6];
+      s.tasks.push({ id: uid(), title, guess, ts: Date.now() - (7 - j) * 864e5, created: d, done: true, doneDate: d, doneHour: hour,
+        actual, startedAt: null, starDate: i === 0 && star[j] ? d : null });
+      s.samples.push({ id: 'd' + k, title, guess, actual, hour });
+      v.worked += actual;
+    }
+    s.days[d] = v;
+  }
+  [['Prepare team presentation', 60], ['Film 1 minute clip', 30], ['Read two chapters', 45], ['Sort out tax papers', 60], ['Plan next week', 20]]
+    .forEach(([title, guess], i) => s.tasks.push({ id: uid(), title, guess, ts: Date.now() + i, created: today(), done: false, actual: 0,
+      startedAt: null, starDate: i === 0 ? today() : null }));
+  return s;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
 function day(d = today()) { return state.days[d] || (state.days[d] = { added: 0, done: 0, worked: 0, star: false }); }
@@ -338,7 +373,7 @@ function sheet() {
     </div>`;
   } else { s.className = ''; s.innerHTML = ''; }
 }
-function go(v) { view = v; openId = null; render(); scrollTo(0, 0); }
+function go(v) { view = v; openId = null; dayPick = null; render(); scrollTo(0, 0); }
 
 function tabs() {
   const t = [['today', '☀️', 'Today'], ['week', '📊', 'Your Week']];
@@ -381,6 +416,7 @@ function todayView() {
     <h1>${greet()}, ${esc(state.profile.name)}</h1></div>
     <div class="orca">🐋</div>
   </header>
+  ${DEMO ? `<a class="banner sun" href="index.html" style="text-decoration:none;color:inherit">🎬 <b>Demo week.</b> Your real data is untouched. Tap here to leave the demo.</a>` : ''}
   ${banner}
   <div class="budget">
     <svg class="ring ${over ? 'over' : ''}" width="56" height="56" viewBox="0 0 56 56" style="transform:rotate(-90deg)">
@@ -456,19 +492,19 @@ function tick() {
 }
 
 // Last 7 days as soft bars: how many things got finished each day, ★ on days the win happened.
-function weekStrip() {
+function weekStrip(end = 0) {   // end = 1 shows the 7 days up to yesterday
   const days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(Date.now() - (6 - i) * 864e5);
+    const d = new Date(Date.now() - (6 - i + end) * 864e5);
     return { key: d.toLocaleDateString('en-CA'), l: d.toLocaleDateString(undefined, { weekday: 'narrow' }) };
   });
   const max = Math.max(3, ...days.map(d => (state.days[d.key] || {}).done || 0));
   const empty = days.every(d => !(state.days[d.key] || {}).done);
   return `<div class="strip ${empty ? 'blank' : ''}">${empty ? '<div class="fill">Your days will fill in here</div>' : ''}${days.map((d, i) => {
     const v = state.days[d.key] || {}, n = v.done || 0;
-    return `<div class="col ${d.key === today() ? 'now' : ''}" title="${n} finished">
+    return `<div class="col ${d.key === today() ? 'now' : ''} ${d.key === dayPick ? 'picked' : ''}" title="${n} finished" onclick="pickDay('${d.key}')">
       <div class="barwrap">${v.star ? '<span class="bstar">★</span>' : ''}
         <div class="bar ${n ? '' : 'zero'}" style="height:${n ? Math.max(14, n / max * 100) : 4}%;animation-delay:${i * .05}s"></div></div>
-      <div class="dl">${d.l}</div></div>`;
+      <div class="dl">${d.l}</div><div class="dm">${v.mood ? MOODS[v.mood - 1][0] : '·'}</div></div>`;
   }).join('')}</div>`;
 }
 
@@ -480,6 +516,15 @@ function feelCard(w) {
   return `<div class="mood"><span>${m ? `Your week felt ${MOODS[m - 1][1]} ${MOODS[m - 1][0]}` : 'How did your week feel?'}</span>
     <div class="faces">${MOODS.map(([e, l], i) => `<button class="${m === i + 1 ? 'on' : ''}" title="${l}" onclick="setFeel(${w}, ${i + 1})">${e}</button>`).join('')}</div></div>`;
 }
+const dayName = k => new Date(k + 'T12:00').toLocaleDateString(undefined, { weekday: 'long' });
+function pickDay(k) { dayPick = dayPick === k ? null : k; render(); }
+function dayPicker() {
+  if (!dayPick) return '';
+  const m = (state.days[dayPick] || {}).mood;
+  return `<div class="mood" style="box-shadow:none;background:var(--bg);margin-top:12px"><span>How did ${dayName(dayPick)} feel?</span>
+    <div class="faces">${MOODS.map(([e, l], i) => `<button class="${m === i + 1 ? 'on' : ''}" title="${l}" onclick="setDayFeel(${i + 1})">${e}</button>`).join('')}</div></div>`;
+}
+function setDayFeel(v) { const d = day(dayPick); d.mood = d.mood === v ? null : v; dayPick = null; save(); render(); }
 function setFeel(w, v) { const x = state.weeks[w] || (state.weeks[w] = {}); x.mood = x.mood === v ? null : v; save(); render(); }
 
 function weekView() {
@@ -493,7 +538,7 @@ function weekView() {
     <div class="hero"><span class="mascot">🐋</span>
       <div style="flex:1"><b>Discovery week · day ${n} of 7</b><br><span style="font-size:14px">Enjoy your week. Something nice is waiting for you on day 8 ✨</span>
       <div class="dots">${Array.from({ length: 7 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></div></div>
-    <div class="stripcard">${weekStrip()}<div class="cap">What you finished, day by day</div></div>
+    <div class="stripcard">${weekStrip()}${dayPicker()}<div class="cap">What you finished, day by day. Tap a day to add how it felt.</div></div>
     ${n >= 6 ? feelCard(weekIdx(n)) : ''}
     <p class="lead" style="margin-top:16px">Tip: tap ▶ when you start something, and your time estimates will fit you better and better.</p>`;
   }
@@ -503,11 +548,16 @@ function weekView() {
   const sweet = Math.max(1, Math.round(done / active));
   const stars = week.filter(([, v]) => v.star).length;
   const m = multiplier();
+  const felt = week.filter(([, v]) => v.mood);
+  const bestDay = felt.length ? felt.reduce((a, b) => b[1].mood > a[1].mood ? b : a) : null;
+  const best = felt.filter(([, v]) => v.mood >= 4);
+  const happyDone = felt.length >= 3 && best.length ? Math.max(1, Math.round(sum(best, ([, v]) => v.done) / best.length)) : null;
   const from = week.length ? week[0][0] : today();
   const hours = state.tasks.filter(t => t.done && t.doneDate >= from && t.doneDate < today()).map(t => t.doneHour);
   const parts = { morning: hours.filter(h => h < 12).length, afternoon: hours.filter(h => h >= 12 && h < 17).length, evening: hours.filter(h => h >= 17).length };
   const peak = hours.length >= 3 ? Object.entries(parts).sort((a, b) => b[1] - a[1])[0][0] : null;
   const tips = [];
+  if (happyDone) tips.push(`On the days that felt best, you finished about <b>${happyDone} thing${happyDone > 1 ? 's' : ''}</b>. That might be your happy amount.`);
   if (added > done * 1.4) tips.push(`You added <b>${added}</b> things and finished <b>${done}</b>. That gap isn't you being slow, the list is just long. Try keeping about <b>${sweet}</b> things above the line each day.`);
   if (guessN >= 3 && m >= 1.3) tips.push(`Things take you about ${m.toFixed(1)}× your first guess. That's very human. I already add it for you, so trust the 🔮 times.`);
   if (peak) tips.push(`You finish the most in the <b>${peak}</b>. Put your ★ there.`);
@@ -516,12 +566,13 @@ function weekView() {
   return `
   <h2>Your Week</h2>
   <p class="lead">Here's how your week went.</p>
-  <div class="stripcard">${weekStrip()}<div class="cap">What you finished, day by day</div></div>
+  <div class="stripcard">${weekStrip(1)}${dayPicker()}<div class="cap">What you finished, day by day. Tap a day to add how it felt.</div></div>
   <div class="fact"><span class="e">✅</span><div>You finished <b>${done} things</b> this week.</div></div>
   <div class="fact" style="animation-delay:.08s"><span class="e">🎯</span><div>Your sweet spot is about <b>${sweet} a day</b>.</div></div>
   ${guessN >= 3 ? `<div class="fact" style="animation-delay:.16s"><span class="e">⏱</span><div>Things take you <b>${m.toFixed(1)}×</b> your first guess.</div></div>` : ''}
   ${peak ? `<div class="fact" style="animation-delay:.24s"><span class="e">${{ morning: '🌅', afternoon: '☀️', evening: '🌙' }[peak]}</span><div>Your best time is the <b>${peak}</b>.</div></div>` : ''}
   <div class="fact" style="animation-delay:.32s"><span class="e">⭐</span><div>Your ★ came true on <b>${stars} day${stars === 1 ? '' : 's'}</b>.</div></div>
+  ${bestDay ? `<div class="fact" style="animation-delay:.4s"><span class="e">${MOODS[bestDay[1].mood - 1][0]}</span><div>Your best-feeling day was <b>${dayName(bestDay[0])}</b>.</div></div>` : ''}
   ${feelCard(weekIdx(n) - 1)}
   <div class="section">Try this next week</div>
   ${tips.slice(0, 3).map(t => `<div class="tip">${t}</div>`).join('')}`;
