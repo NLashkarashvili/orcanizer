@@ -104,7 +104,7 @@
   .tabs button.on { color: var(--ink); }
   .tabs button.on span { filter: none; opacity: 1; }
 
-  /* weekly pattern */
+  /* your week */
   h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em; }
   .lead { color: var(--muted); margin: 0 0 20px; }
   .fact { background: var(--card); border-radius: 20px; padding: 16px; margin-bottom: 10px; box-shadow: var(--shadow); display: flex; gap: 14px; align-items: center; animation: pop .35s ease backwards; }
@@ -167,7 +167,8 @@
   .skip { width: 100%; color: var(--muted); font-weight: 700; padding: 8px; }
 
   /* week strip */
-  .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 130px; }
+  .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 130px; position: relative; }
+  .strip .fill { position: absolute; inset: 0 0 24px; display: grid; place-items: center; color: var(--muted); font-weight: 700; font-size: 14px; }
   .col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .barwrap { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
   .bar { width: 100%; max-width: 30px; border-radius: 9px; background: var(--mint); animation: grow .5s cubic-bezier(.2,.8,.3,1) backwards; }
@@ -326,7 +327,7 @@ function sheet() {
     <div class="panel center">
       <div class="mascot">🐋</div>
       <h3>Well done, ${esc(state.profile.name)}!</h3>
-      <p>You finished your discovery week. Keep going. From now on, you'll get your weekly pattern here.</p>
+      <p>You finished your discovery week. Keep going. Every week, you'll find your week in review here.</p>
       <button class="cta" onclick="seeReveal()">Show me my week</button>
     </div>`;
   } else { s.className = ''; s.innerHTML = ''; }
@@ -334,7 +335,7 @@ function sheet() {
 function go(v) { view = v; openId = null; render(); scrollTo(0, 0); }
 
 function tabs() {
-  const t = [['today', '☀️', 'Today'], ['week', '📊', 'Weekly pattern']];
+  const t = [['today', '☀️', 'Today'], ['week', '📊', 'Your week']];
   return `<nav class="tabs"><div>${t.map(([k, e, l]) =>
     `<button class="${view === k ? 'on' : ''}" onclick="go('${k}')"><span>${e}</span>${l}</button>`).join('')}</div></nav>`;
 }
@@ -351,7 +352,7 @@ function todayView() {
 
   let banner = '';
   if (discovery()) banner = `<div class="banner sky">🔍 <b>Discovery week</b> · day ${n} of 7<br>
-      Add as much as you like. Your first weekly pattern arrives on day 8.
+      Add as much as you like. Your first week in review arrives on day 8.
       <div class="dots">${Array.from({ length: 7 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></div>`;
 
   let budgetText;
@@ -455,7 +456,8 @@ function weekStrip() {
     return { key: d.toLocaleDateString('en-CA'), l: d.toLocaleDateString(undefined, { weekday: 'narrow' }) };
   });
   const max = Math.max(3, ...days.map(d => (state.days[d.key] || {}).done || 0));
-  return `<div class="strip">${days.map((d, i) => {
+  const empty = days.every(d => !(state.days[d.key] || {}).done);
+  return `<div class="strip ${empty ? 'blank' : ''}">${empty ? '<div class="fill">Your days will fill in here ✨</div>' : ''}${days.map((d, i) => {
     const v = state.days[d.key] || {}, n = v.done || 0;
     return `<div class="col ${d.key === today() ? 'now' : ''}" title="${n} finished">
       <div class="barwrap">${v.star ? '<span class="bstar">★</span>' : ''}
@@ -470,13 +472,13 @@ function weekView() {
   const guessN = state.samples.filter(x => x.guess).length;
   if (n <= 7) {
     return `
-    <h2>Weekly pattern</h2>
-    <p class="lead">Your first full pattern arrives on day 8.</p>
+    <h2>Your week</h2>
+    <p class="lead">Your first week in review arrives on day 8.</p>
     <div class="hero"><span class="mascot">🐋</span>
-      <div style="flex:1"><b>Discovery week · day ${n} of 7</b><br><span style="font-size:14px">Just live your days. I'll put the picture together.</span>
+      <div style="flex:1"><b>Discovery week · day ${n} of 7</b><br><span style="font-size:14px">No pressure. Use the app the way you normally would.</span>
       <div class="dots">${Array.from({ length: 7 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></div></div>
     <div class="stripcard">${weekStrip()}<div class="cap">Finished each day · ★ = your win happened</div></div>
-    <p class="lead" style="margin-top:16px">Press ▶ when you start, or just tell me how long it took when you tick it off. That's how my time guesses get better.</p>`;
+    <p class="lead" style="margin-top:16px">Press ▶ when you start, or tell me how long it took when you're done. That's how my time guesses get better.</p>`;
   }
   const week = all.filter(([d]) => d < today()).sort().slice(-7);
   const done = sum(week, ([, v]) => v.done), added = sum(week, ([, v]) => v.added);
@@ -495,7 +497,7 @@ function weekView() {
   if (stars < 3) tips.push(`Pick one ★ each morning. Finishing that one thing is what makes a day count.`);
   if (!tips.length) tips.push(`Honestly? This was a balanced week. Keep the same rhythm.`);
   return `
-  <h2>Weekly pattern</h2>
+  <h2>Your week in review</h2>
   <p class="lead">Your last 7 days at a glance.</p>
   <div class="stripcard">${weekStrip()}<div class="cap">Finished each day · ★ = your win happened</div></div>
   <div class="fact"><span class="e">✅</span><div>You finished <b>${done} things</b> this week.</div></div>
@@ -520,7 +522,7 @@ function onboarding() {
     `<div class="big">🔍</div><h1>Your first week is a discovery week.</h1>
      <div class="li"><span class="e">📝</span><span>Add everything on your mind. No limits.</span></div>
      <div class="li"><span class="e">▶️</span><span>Press play when you start, or just tell me the time when you're done.</span></div>
-     <div class="li"><span class="e">📊</span><span>On day 8, you get your first weekly pattern.</span></div>
+     <div class="li"><span class="e">📊</span><span>On day 8, you'll get your first week in review.</span></div>
      <br><button class="cta" onclick="finishOnboarding()">Start my week</button>`,
   ];
   return `<div class="ob">${dots}${steps[ob.step]}</div>`;
