@@ -1,5 +1,6 @@
 import { nextOccurrence, quarterOf, timeZone, today } from '../lib/dates';
 import { uid } from '../lib/format';
+import { engine } from '../insights/engine';
 import { dayOf, isStar, running, sessionMinutes } from './state';
 import type { AppState, FeedbackNote, Repeat, Task } from './types';
 
@@ -66,6 +67,11 @@ export function makeActions(update: Update) {
       stopTimer(s, t);
       s.focusOpen = false;
       if (addMinutes) { t.actual += addMinutes; t.answered = addMinutes; dayOf(s).worked += addMinutes; }
+      else if (t.actual < 2) {
+        // Skipped "how long did it take?": assume Orca's estimate was spent, so the time budget stays honest.
+        t.assumed = engine.predict(s.samples, t.title, t.guess).min;
+        dayOf(s).worked += t.assumed;
+      }
       t.done = true; t.doneDate = today(); t.doneHour = new Date().getHours();
       const d = dayOf(s);
       d.done++;
@@ -102,6 +108,7 @@ export function makeActions(update: Update) {
         d.worked = Math.max(0, d.worked - t.answered);
         t.answered = 0;
       }
+      if (t.assumed) { d.worked = Math.max(0, d.worked - t.assumed); t.assumed = 0; }
       if (t.starDate && t.starDate === t.doneDate) d.star = false;
       if (t.msId) {
         const m = goal(s, t.goalId ?? '')?.milestones.find(x => x.id === t.msId);
@@ -119,6 +126,7 @@ export function makeActions(update: Update) {
     celebrateWeek: (week: number) => update(s => { s.revealSeen = true; s.celebratedWeek = week; }),
     markGoalsSeen: () => update(s => { s.goalsSeen = true; }),
     markOrcanized: (week: number) => update(s => { s.orcanizedWeek = week; }),
+    markMonthOrcanized: (month: string) => update(s => { s.orcanizedMonth = month; }),
 
     addFeedback: (reaction: FeedbackNote['reaction'] | null, text: string) => update(s => {
       if (!reaction && !text.trim()) return;

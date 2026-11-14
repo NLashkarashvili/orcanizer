@@ -52,12 +52,14 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
 
   if (view === 'month') {
     const b = monthBudget(state);
+    const thisMonth = today().slice(0, 7);
     const t = copy.week.tiles;
     const tiles: [ReactNode, string][] = [[b.finished, t.finished], [b.crowned, t.stars]];
     if (b.guessN >= 3) tiles.push([t.mult(b.mult), t.multLabel]);
     if (b.goalSteps) tiles.push([b.goalSteps, t.goalsLabel]);
     return (
       <>
+        {state.orcanizedMonth !== thisMonth && <Orcanizing what="month" onDone={() => actions.markMonthOrcanized(thisMonth)} />}
         {header('', '')}
         <TimeBudget b={b} />
         <Tiles tiles={tiles.slice(0, 3)} />
@@ -119,7 +121,7 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
 
   return (
     <>
-      {state.orcanizedWeek !== reviewed && <Orcanizing onDone={() => actions.markOrcanized(reviewed)} />}
+      {state.orcanizedWeek !== reviewed && <Orcanizing what="week" onDone={() => actions.markOrcanized(reviewed)} />}
       {header(copy.week.title, copy.week.reviewLead)}
       {goalsOpen(state) && !state.goalsSeen && <button className="banner sun" onClick={onOpenGoals}>{copy.week.goalsOpen}</button>}
 

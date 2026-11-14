@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { today } from '../lib/dates';
+import { monthBudget } from '../insights/month';
 import { makeActions } from './actions';
 import { emptyState, MAX_SESSION_MIN } from './state';
 import type { AppState } from './types';
@@ -114,6 +115,40 @@ describe('feedback', () => {
     actions.addFeedback('love', '');
     actions.addFeedback(null, '  More orca please  ');
     expect(s.feedback?.map(f => [f.reaction, f.text])).toEqual([['love', undefined], [undefined, 'More orca please']]);
+  });
+});
+
+describe('free time this month', () => {
+  const free = (s: AppState) => monthBudget(s).free;
+  it('does not grow when you finish a planned task', () => {
+    const { s, actions } = setup();
+    actions.addTask('Write report', 60);
+    const before = free(s);
+    actions.finish(s.tasks[0].id, 90);          // took exactly what Orca predicted (60 × 1.5)
+    expect(Math.round(free(s))).toBe(Math.round(before));
+  });
+  it('shrinks when a task takes longer than planned', () => {
+    const { s, actions } = setup();
+    actions.addTask('Write report', 60);
+    const before = free(s);
+    actions.finish(s.tasks[0].id, 150);
+    expect(free(s)).toBeLessThan(before);
+  });
+  it('counts the estimate when the time question is skipped, and undo gives it back', () => {
+    const { s, actions } = setup();
+    actions.addTask('Write report', 60);
+    const before = free(s);
+    actions.finish(s.tasks[0].id, null);
+    expect(Math.round(free(s))).toBe(Math.round(before));
+    expect(s.samples).toHaveLength(0);          // an assumption is never learned from
+    actions.undo(s.tasks[0].id);
+    expect(Math.round(free(s))).toBe(Math.round(before));
+  });
+  it('shrinks when new things are added', () => {
+    const { s, actions } = setup();
+    const before = free(s);
+    actions.addTask('Something new', 30);
+    expect(free(s)).toBeLessThan(before);
   });
 });
 

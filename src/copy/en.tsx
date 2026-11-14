@@ -16,6 +16,12 @@ export const MOODS = [['😣', 'rough'], ['😕', 'meh'], ['😐', 'okay'], ['�
 export const PEAK_EMOJI: Record<PartOfDay, string> = { morning: '🌅', afternoon: '☀️', evening: '🌆', night: '🌙' };
 
 export const copy = {
+  orcanizing: {
+    thinking: 'Thinking…',
+    counting: 'Counting your splashes…',
+    final: (what: 'week' | 'month') => `Orcanizing your ${what}…`,
+  },
+
   orcaSheet: {
     open: 'Talk to Orca',
     title: 'Hi! Anything on your mind?',
@@ -23,7 +29,7 @@ export const copy = {
     reactions: [['love', '😍', 'Loving it'], ['ok', '🙂', "It's okay"], ['off', '🤔', "Something's off"]] as const,
     placeholder: 'Anything else? (optional)',
     save: 'Save',
-    thanks: 'Thank you! Saved on this device 💛',
+    thanks: 'Thank you! Orcanized and saved on this device 💛',
     privacy: 'Stays on this device. Nothing is sent anywhere.',
     notes: (n: number) => `Your notes (${n})`,
     copyAll: 'Copy all',
@@ -38,7 +44,7 @@ export const copy = {
   onboarding: {
     hiTitle: "Hi, I'm Orca.",
     hiBody: <>I help you plan days that actually fit <i>you</i>.</>,
-    begin: "Let's begin",
+    begin: "Let's get you orcanized",
     nameTitle: 'What should I call you?',
     nameBody: 'Just a first name is perfect.',
     namePlaceholder: 'Your name',
@@ -62,14 +68,14 @@ export const copy = {
     overDiscovery: "More than fits, and that's perfectly fine this week.",
     over: (extra: number) => `About ${fmt(extra)} won't fit today. It's safe below the line.`,
     endline: '🌙 your day realistically ends here',
-    allClear: 'All clear. Enjoy the rest of your day.',
-    emptyHint: <>What's on your mind? Add it below.<br />Crown the one thing that would make today count 👑</>,
+    allClear: 'All orcanized! Enjoy the rest of your day.',
+    emptyHint: <>Nothing to orcanize yet. What's on your mind?<br />Crown the one thing that would make today count 👑</>,
     doneHead: (n: number) => `✓ Done today · ${n}`,
     undoTitle: 'Tap to undo',
     addPlaceholder: "What's on your mind?",
     guessPlaceholder: 'min?',
     guessTitle: 'Your guess in minutes (optional)',
-    preview: (min: number, why: string) => <>🔮 I think <b>~{fmt(min)}</b> · {why}</>,
+    preview: (min: number, why: string) => <>I think <b>~{fmt(min)}</b> · {why}</>,
     remove: 'Remove',
     repeat: (r: string | null | undefined) => (r ? `↻ ${({ daily: 'Every day', weekdays: 'Weekdays', weekly: 'Every week' } as Record<string, string>)[r]}` : '↻ Repeat'),
     repeatChip: (r: string) => `↻ ${({ daily: 'daily', weekdays: 'weekdays', weekly: 'weekly' } as Record<string, string>)[r]}`,
@@ -112,7 +118,7 @@ export const copy = {
     discoveryLead: 'On day 8, discover how your week went.',
     discoveryHero: (n: number) => <><b>Discovery week · day {n} of 7</b><br /><span style={{ fontSize: 14 }}>Enjoy your week. Something nice is waiting for you on day 8 ✨</span></>,
     timerTip: 'Tip: tap ▶ when you start something, and your time estimates will fit you better and better.',
-    reviewLead: "Here's how your week went.",
+    reviewLead: "Here's your week, orcanized.",
     goalsOpen: <>🎯 <b>Goals are open now.</b> Every adventure starts with one small step →</>,
     chartCaption: 'What you finished, day by day. Tap a day to add how it felt.',
     chartEmpty: 'Your days will fill in here',
@@ -146,7 +152,6 @@ export const copy = {
     },
     monthDots: { title: 'Your month at a glance' },
     breakdown: { title: 'Where your time went', other: (t: string) => `+ ${t} on other things` },
-    orcanizing: 'Orcanizing your week…',
     month: {
       title: (label: string) => `Your ${label}`,
       lead: 'Where your time went, and how much is still yours.',

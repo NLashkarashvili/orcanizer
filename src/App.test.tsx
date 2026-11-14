@@ -15,7 +15,7 @@ afterEach(cleanup);
 describe('App', () => {
   it('walks through onboarding to Today', async () => {
     await renderApp();
-    fireEvent.click(screen.getByText("Let's begin"));
+    fireEvent.click(screen.getByText("Let's get you orcanized"));
     fireEvent.change(screen.getByPlaceholderText('Your name'), { target: { value: 'Nila' } });
     fireEvent.click(screen.getByText('Continue'));
     fireEvent.click(screen.getByText('Start my week'));
@@ -41,7 +41,7 @@ describe('App', () => {
     expect(screen.getByText(/You finished your discovery week/)).toBeTruthy();
     expect(screen.getByText('things finished')).toBeTruthy();   // quick summary in the popup
     fireEvent.click(screen.getByText('See your full week'));
-    expect(screen.getByText("Here's how your week went.")).toBeTruthy();
+    expect(screen.getByText("Here's your week, orcanized.")).toBeTruthy();
     expect(screen.getByText(/Felt best on/)).toBeTruthy();
     expect(screen.getByText('natural pace')).toBeTruthy();
     expect(screen.getByText('How did your week feel?')).toBeTruthy();
@@ -66,7 +66,7 @@ describe('App', () => {
     fireEvent.click(screen.getByLabelText('Talk to Orca'));
     fireEvent.click(screen.getByText('Loving it'));
     fireEvent.click(screen.getByText('Save'));
-    expect(screen.getByText(/Saved on this device/)).toBeTruthy();
+    expect(screen.getByText(/saved on this device/i)).toBeTruthy();
     expect(JSON.parse(localStorage.getItem('orcanizer-v2')!).feedback[0].reaction).toBe('love');
   });
 
@@ -82,7 +82,7 @@ describe('App', () => {
     await renderApp('?demo');
     fireEvent.click(screen.getByText('See your full week'));
     expect(screen.getByText('Orcanizing your week…')).toBeTruthy();
-    await act(async () => { await new Promise(r => setTimeout(r, 2100)); });
+    await act(async () => { await new Promise(r => setTimeout(r, 2800)); });
     expect(screen.queryByText('Orcanizing your week…')).toBeNull();
     fireEvent.click(screen.getByText('Today'));
     fireEvent.click(screen.getByText('Your Week'));

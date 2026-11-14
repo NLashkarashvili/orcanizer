@@ -40,7 +40,10 @@ export function monthBudget(s: AppState, now = new Date(), todayKey = today()): 
   const used = sum(days, ([, v]) => v.worked);
   const open = s.tasks.filter(t => !t.done && isVisible(t));
   const planned = sum(open, t => Math.max(0, engine.predict(s.samples, t.title, t.guess).min - elapsed(t)));
-  const capacity = used + daily * daysLeft;   // what's been used, plus what the remaining days can hold
+  // The room still left: today's budget minus what's already been worked today, plus every remaining day in full.
+  const workedToday = s.days[todayKey]?.worked ?? 0;
+  const rest = daily * (daysLeft - 1) + Math.max(0, daily - workedToday);
+  const capacity = used + rest;   // what's been used, plus what the rest of the month can still hold
   const doneThisMonth = s.tasks.filter(t => t.done && t.doneDate?.startsWith(prefix));
 
   return {

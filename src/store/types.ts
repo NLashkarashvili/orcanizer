@@ -15,6 +15,8 @@ export interface Task {
   actual: number;
   /** The part of `actual` that came from the "how long did it take?" answer, so undo can remove it. */
   answered?: number;
+  /** When the time question was skipped: Orca's estimate, counted towards the day's work (not used for learning). */
+  assumed?: number;
   /** Set while the focus timer is running. */
   startedAt: number | null;
   /** The day this task was crowned as the day's one thing, if any. */
@@ -76,6 +78,8 @@ export interface AppState {
   celebratedWeek?: number;
   /** Last week whose report Orca has 'orcanized' (the short preparing animation). */
   orcanizedWeek?: number;
+  /** Last month ("2026-11") whose report Orca has orcanized. */
+  orcanizedMonth?: string;
   goalsSeen?: boolean;
   /** Optional notes the user leaves via Orca. Never leaves the device. */
   feedback?: FeedbackNote[];

@@ -44,7 +44,7 @@ export function Today({ state, actions, now, onDone, onOrca }: {
           <div className="date">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
           <h1>{copy.greet(new Date().getHours())}, {state.profile?.name}</h1>
         </div>
-        <button className="orca" onClick={onOrca} aria-label={copy.orcaSheet.open} title={copy.orcaSheet.open}><Logo size={54} /></button>
+        <button className="orca" onClick={onOrca} aria-label={copy.orcaSheet.open} title={copy.orcaSheet.open}><Logo size={54} /><span className="logo-bubbles" aria-hidden="true"><i /><i /><i /></span></button>
       </header>
 
       {DEMO && <a className="banner sun" href="./" style={{ textDecoration: 'none', color: 'inherit' }}>{copy.today.demo}</a>}

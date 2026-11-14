@@ -41,7 +41,7 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
           {task.repeat && <span className="chip">{copy.today.repeatChip(task.repeat)}</span>}
         </div>
         {expanded && (
-          <div className="more">🔮 ~{fmt(p.min)}, {copy.why(p.why)}<button onClick={onCycleRepeat}>{copy.today.repeat(task.repeat)}</button><button onClick={onRemove}>{copy.today.remove}</button></div>
+          <div className="more">~{fmt(p.min)}, {copy.why(p.why)}<button onClick={onCycleRepeat}>{copy.today.repeat(task.repeat)}</button><button onClick={onRemove}>{copy.today.remove}</button></div>
         )}
       </div>
       <button className={`icon star ${star ? 'on' : ''}`} title={copy.today.starTitle} onClick={onStar}><Crown on={star} /></button>
