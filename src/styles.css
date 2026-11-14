@@ -212,7 +212,7 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .skip { width: 100%; color: var(--muted); font-weight: 700; padding: 8px; }
 
 /* week strip */
-.strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 128px; position: relative; }
+.strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 140px; position: relative; }
 .strip .fill { position: absolute; inset: 0 0 50px; pointer-events: none; display: grid; place-items: center; color: var(--muted); font-weight: 700; font-size: 14px; }
 .col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .barwrap { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
@@ -228,7 +228,7 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .mood .faces button.on { filter: none; opacity: 1; background: var(--sun-soft); transform: scale(1.1); }
 .col { cursor: pointer; border-radius: 12px; padding-top: 4px; }
 .col.picked { background: var(--bg); }
-.dm { font-size: 16px; line-height: 1; color: var(--muted); height: 18px; }
+.dm { font-size: 16px; line-height: 1; color: var(--muted); height: 30px; }
 .dl { font-size: 12px; font-weight: 800; color: var(--muted); }
 .col.now .dl { color: var(--ink); }
 .stripcard { background: var(--card); border-radius: 22px; padding: 14px 14px 10px; box-shadow: var(--shadow); margin-bottom: 12px; }
@@ -376,7 +376,7 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 
 /* compact feeling card */
 .mood { padding: 12px 14px; }
-.mood .faces button { width: 36px; height: 36px; font-size: 22px; }
+.mood .faces button { width: 50px; height: 50px; font-size: 22px; border-radius: 16px; }
 
 /* Orca's daily line and the tap-Orca sheet */
 button.orca { padding: 0; flex: none; }
@@ -550,3 +550,4 @@ button.orca { position: relative; }
 .tile b svg, .popstats b svg { vertical-align: -2px; }
 .bd-track i.est:last-child { border-radius: 8px; }
 .times button small { display: block; font-size: 10px; font-weight: 700; color: var(--muted); margin-top: -2px; }
+.mood .faces { gap: 2px; flex-wrap: wrap; }

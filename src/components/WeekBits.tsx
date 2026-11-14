@@ -9,7 +9,7 @@ export function Faces({ value, onPick }: { value?: number | null; onPick: (mood:
   return (
     <div className="faces">
       {MOODS.map(([, label], i) => (
-        <button key={label} className={value === i + 1 ? 'on' : ''} title={label} aria-label={label} onClick={() => onPick(i + 1)}><OrcaFace mood={i + 1} size={28} /></button>
+        <button key={label} className={value === i + 1 ? 'on' : ''} title={label} aria-label={label} onClick={() => onPick(i + 1)}><OrcaFace mood={i + 1} size={40} /></button>
       ))}
     </div>
   );
@@ -35,7 +35,7 @@ export function WeekStrip({ days, end, picked, onPick }: {
               <div className={`bar ${n ? '' : 'zero'}`} style={{ height: `${n ? Math.max(14, (n / max) * 100) : 4}%`, animationDelay: `${i * 0.05}s` }} />
             </div>
             <div className="dl">{d.letter}</div>
-            <div className="dm">{v?.mood ? <OrcaFace mood={v.mood} size={18} /> : '·'}</div>
+            <div className="dm">{v?.mood ? <OrcaFace mood={v.mood} size={28} /> : '·'}</div>
           </div>
         );
       })}

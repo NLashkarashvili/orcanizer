@@ -125,7 +125,7 @@ export const copy = {
     chartEmpty: 'Your days will fill in here',
     dayFeel: (key: string) => `How did ${dayName(key)} feel?`,
     weekFeelAsk: 'How did your week feel?',
-    weekFelt: (mood: number) => <>Your week felt {MOODS[mood - 1][1]} <OrcaFace mood={mood} size={20} /></>,
+    weekFelt: (mood: number) => <>Your week felt {MOODS[mood - 1][1]} <OrcaFace mood={mood} size={28} /></>,
     /** Small number tiles: [value, label]. */
     tiles: {
       finished: 'things finished',
@@ -139,7 +139,7 @@ export const copy = {
       goalsLabel: 'goal steps',
     },
     feltBest: (keys: string[], mood: number) => {
-      const label = MOODS[mood - 1][1], face = <OrcaFace mood={mood} size={18} />;
+      const label = MOODS[mood - 1][1], face = <OrcaFace mood={mood} size={26} />;
       if (keys.length > 3) return <>{plural(keys.length, 'day')} felt {label} {face}</>;
       return <>Felt best on <b>{list(keys.map(keys.length > 2 ? dayShort : dayName))}</b> {face}</>;
     },
