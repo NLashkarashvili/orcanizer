@@ -1,9 +1,11 @@
 import { copy, MOODS, PEAK_EMOJI } from '../copy/en';
 import { dateKey, today } from '../lib/dates';
+import { fmt } from '../lib/format';
 import type { DayStats } from '../store/types';
+import type { Breakdown } from '../insights/breakdown';
 import type { MonthBudget } from '../insights/month';
 import { PARTS, type PartOfDay } from '../insights/week';
-import { Crown, Orca } from './Orca';
+import { Crown, Orca, Sparkle } from './Orca';
 
 /** Four soft columns: how many things got finished in each part of the day. */
 export function DayParts({ parts, peak }: { parts: Record<PartOfDay, number>; peak: PartOfDay | null }) {
@@ -26,10 +28,20 @@ export function DayParts({ parts, peak }: { parts: Record<PartOfDay, number>; pe
   );
 }
 
-/** Below this share of the month's time free, the water is in the 'running low' zone. */
-const LOW_SHARE = 0.3;
-/** Where the dashed 'running low' line sits: the water level at exactly LOW_SHARE. */
-const LOW_LINE = 16 + LOW_SHARE * 74;
+/**
+ * Orca's mood in the tank, from how much of the rest of the month is still unplanned:
+ * almost all of it → sleepy; a good balance → happy; very little → tired; more planned than fits → puddle.
+ */
+export type TankMood = 'sleepy' | 'happy' | 'tired' | 'puddle';
+export const remainingFree = (b: MonthBudget) => {
+  const rest = b.capacity - b.used;
+  return rest > 0 ? Math.max(0, b.free) / rest : 0;
+};
+export function tankMood(b: MonthBudget): TankMood {
+  if (b.free < 0) return 'puddle';
+  const share = remainingFree(b);
+  return share >= 0.85 ? 'sleepy' : share >= 0.35 ? 'happy' : 'tired';
+}
 
 /**
  * The month's free time as water in a glass tank, with Orca swimming in it.
@@ -38,8 +50,8 @@ const LOW_LINE = 16 + LOW_SHARE * 74;
 export function TimeBudget({ b }: { b: MonthBudget }) {
   const m = copy.week.month;
   const over = b.free < 0;
-  const share = b.capacity > 0 ? Math.max(0, b.free) / b.capacity : 0;
-  const mood = over ? 'puddle' : share < LOW_SHARE ? 'low' : 'calm';
+  const share = remainingFree(b);
+  const mood = tankMood(b);
   const level = over ? 10 : 16 + share * 74;   // % of the tank's height; never fully empty
   return (
     <div className="budgetcard">
@@ -52,12 +64,12 @@ export function TimeBudget({ b }: { b: MonthBudget }) {
             <path d={`M0 6 ${Array.from({ length: 40 }, (_, i) => `Q ${i * 15 + 7.5} ${i % 2 ? 11 : 1} ${(i + 1) * 15} 6`).join(' ')} V 12 H 0 Z`} />
           </svg>
           <span className="tank-bubble t1" /><span className="tank-bubble t2" /><span className="tank-bubble t3" />
-          <span className="tank-orca"><span className="tank-flip"><Orca size={over ? 40 : 52} pose="swim" /></span></span>
-        </div>
-        <div className="tank-marks" aria-hidden="true">
-          <span style={{ bottom: '90%' }}>{m.marks.plenty}</span>
-          <span style={{ bottom: '53%' }}>{m.marks.half}</span>
-          <span className="lowline" style={{ bottom: `${LOW_LINE}%` }}>{m.marks.low}</span>
+          <span className="tank-orca">
+            <span className="tank-flip"><Orca size={over ? 40 : 52} pose={mood === 'sleepy' ? 'rest' : 'swim'} sleepy={mood === 'sleepy'} /></span>
+            {mood === 'sleepy' && <span className="zzz"><i>z</i><i>z</i><i>z</i></span>}
+            {mood === 'happy' && <span className="joy"><Sparkle size={10} /></span>}
+            {mood === 'tired' && <span className="sweat" />}
+          </span>
         </div>
       </div>
       <div className="bc-legend">
@@ -65,7 +77,7 @@ export function TimeBudget({ b }: { b: MonthBudget }) {
         <span><i className="used" />{m.used} {m.hours(b.used)}</span>
         <span><i className="planned" />{m.planned} {m.hours(b.planned)}</span>
       </div>
-      <div className="bc-note">{over ? m.overNote : mood === 'low' ? m.lowNote : m.fits}</div>
+      <div className="bc-note">{m.notes[mood]}</div>
       <div className="bc-days">{m.daysLeft(b.daysLeft, b.label)} · {m.tankCap}</div>
     </div>
   );
@@ -98,6 +110,26 @@ export function MonthDots({ days, now = new Date() }: { days: Record<string, Day
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/** Where the time went: the biggest tasks by time, as soft bars. */
+export function TimeBreakdown({ b }: { b: Breakdown }) {
+  const t = copy.week.breakdown;
+  if (!b.items.length) return null;
+  const max = b.items[0].minutes;
+  return (
+    <div className="breakdown">
+      <div className="dp-title">{t.title}</div>
+      {b.items.map(item => (
+        <div key={item.label} className="bd-row">
+          <span className="bd-label">{item.goalEmoji ? `${item.goalEmoji} ` : ''}{item.label}{item.count > 1 ? <em> ×{item.count}</em> : null}</span>
+          <span className="bd-time">{fmt(item.minutes)}</span>
+          <span className="bd-track"><i style={{ width: `${(item.minutes / max) * 100}%` }} /></span>
+        </div>
+      ))}
+      {b.otherMinutes > 0 && <div className="bd-other">{t.other(fmt(b.otherMinutes))}</div>}
     </div>
   );
 }

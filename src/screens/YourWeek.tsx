@@ -1,15 +1,16 @@
 import { useState, type ReactNode } from 'react';
-import { DayParts, MonthDots, TimeBudget } from '../components/Insights';
+import { DayParts, MonthDots, TimeBreakdown, TimeBudget } from '../components/Insights';
 import { Orca } from '../components/Orca';
 import { Orcanizing } from '../components/Orcanizing';
 import { Faces, WeekStrip } from '../components/WeekBits';
 import { copy } from '../copy/en';
 import { engine } from '../insights/engine';
+import { timeBreakdown } from '../insights/breakdown';
 import { monthBudget } from '../insights/month';
 import { partsOfDay } from '../insights/week';
 import type { WeekReview } from '../insights/week';
 import type { Actions } from '../store/actions';
-import { daysAgo } from '../lib/dates';
+import { daysAgo, today } from '../lib/dates';
 import { dayNum, goalsOpen, weekIdx } from '../store/state';
 import type { AppState } from '../store/types';
 
@@ -60,6 +61,7 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
         {header('', '')}
         <TimeBudget b={b} />
         <Tiles tiles={tiles.slice(0, 3)} />
+        <TimeBreakdown b={timeBreakdown(state, `${today().slice(0, 7)}-01`, today())} />
         <MonthDots days={state.days} />
       </>
     );
@@ -104,6 +106,7 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
         </div>
         {chart(0)}
         <DayParts parts={partsOfDay(thisWeekHours)} peak={null} />
+        <TimeBreakdown b={timeBreakdown(state, from, today())} />
         {n >= 6 && feel(weekIdx(n))}
         <p className="lead" style={{ marginTop: 16 }}>{copy.week.timerTip}</p>
       </>
@@ -124,6 +127,7 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
 
       <Tiles tiles={weekTiles(r)} />
       <DayParts parts={r.parts} peak={r.peak} />
+      <TimeBreakdown b={timeBreakdown(state, daysAgo(7), daysAgo(1))} />
 
       {feel(weekIdx(n) - 1)}
 

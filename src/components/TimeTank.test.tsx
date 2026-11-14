@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { MonthBudget } from '../insights/month';
 import { TimeBudget } from './Insights';
@@ -11,18 +11,24 @@ const budget = (free: number): MonthBudget => ({
 afterEach(cleanup);
 
 describe('time tank', () => {
-  it('is full and calm when there is plenty of free time', () => {
-    const { container } = render(<TimeBudget b={budget(4000)} />);
-    expect(container.querySelector('.tank.calm')).toBeTruthy();
+  // capacity 6000, used 1000 → 5000 minutes left in the month
+  const mood = (free: number) => render(<TimeBudget b={budget(free)} />).container.querySelector('.tank')?.className;
+  it('dozes off when almost all of the rest of the month is unplanned', () => {
+    expect(mood(4600)).toContain('sleepy');
+    expect(screen.getByText(/Orca dozed off/)).toBeTruthy();
   });
-  it('runs low when little free time is left', () => {
-    const { container, getByText } = render(<TimeBudget b={budget(600)} />);
-    expect(container.querySelector('.tank.low')).toBeTruthy();
-    expect(getByText(/water is getting low/)).toBeTruthy();
+  it('is happy with a good balance', () => {
+    cleanup();
+    expect(mood(2500)).toContain('happy');
+  });
+  it('gets tired when little is left', () => {
+    cleanup();
+    expect(mood(600)).toContain('tired');
+    expect(screen.getByText(/water is getting low/)).toBeTruthy();
   });
   it('becomes a calm puddle when more is planned than fits', () => {
-    const { container, getByText } = render(<TimeBudget b={budget(-300)} />);
-    expect(container.querySelector('.tank.puddle')).toBeTruthy();
-    expect(getByText(/more planned than fits/)).toBeTruthy();
+    cleanup();
+    expect(mood(-300)).toContain('puddle');
+    expect(screen.getByText(/more planned than fits/)).toBeTruthy();
   });
 });

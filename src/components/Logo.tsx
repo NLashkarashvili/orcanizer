@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { Orca } from './Orca';
 
-/** The Orcanizer mark: a round sea badge with Orca leaping over a single wave. Kept simple on purpose. */
+/** The Orcanizer mark: Orca leaping in a round sea badge. Kept simple on purpose. */
 export function Logo({ size = 56 }: { size?: number }) {
   const id = useId().replace(/:/g, '');
   return (
@@ -14,8 +14,7 @@ export function Logo({ size = 56 }: { size?: number }) {
       </defs>
       <circle cx="50" cy="50" r="48" fill={`url(#${id}-sea)`} />
       <g clipPath={`url(#${id}-clip)`}>
-        <g transform="translate(9 28) rotate(-22 41 23)"><Orca size={84} /></g>
-        <path fill="var(--logo-wave)" d="M0 74 Q 12.5 67 25 74 T 50 74 T 75 74 T 100 74 V 100 H 0 Z" />
+        <g transform="translate(9 30) rotate(-18 41 23)"><Orca size={84} /></g>
       </g>
       <circle cx="50" cy="50" r="47" fill="none" stroke="var(--logo-ring)" strokeWidth="2" />
     </svg>
