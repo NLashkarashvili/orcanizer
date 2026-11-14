@@ -34,7 +34,7 @@ const FLUKES = 'M26 47 C 18 46, 11 42, 4 36 C 2 41, 3 45, 9 48.5 C 3 52, 2 56, 4
 const FLANK = 'M80 59.5 C 67 58, 55 54, 46 47.5 C 55 48.5, 65 51, 74 54.5 C 77.5 56, 79.5 57.8, 80 59.5 Z';
 const SADDLE = 'M78 32.5 C 72 35.5, 62 36.5, 52 36 C 60 33, 70 31.5, 78 32.5 Z';
 
-const reduceMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** A smooth back-and-forth rotation around a joint, optionally started part-way through (phase lag). */
 function Beat({ base, amp, dur, at, lag = 0 }: { base: number; amp: number; dur: number; at: [number, number]; lag?: number }) {

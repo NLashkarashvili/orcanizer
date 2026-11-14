@@ -34,7 +34,7 @@ function RoyalReveal() {
 
   // Once Orca has risen, measure where the trident tip and the tiles really are, then cast the light between them.
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (typeof matchMedia !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const t = setTimeout(() => {
       const el = box.current, b = el?.getBoundingClientRect();
       const tip = el?.querySelector('.orca-trident-spark')?.getBoundingClientRect();
