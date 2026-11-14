@@ -207,5 +207,14 @@ export const copy = {
     changeIcon: 'Change icon',
     enough: 'Three goals is a lovely amount for one season 🌱',
     year: 'Your year',
+    /** Orca's little cheer above the swim; stays the same for a goal until progress changes. */
+    cheer: (done: number, total: number, seed: string) => {
+      if (done === total) return 'We made it! 🎉';
+      if (done === 0) return "Let's dive in!";
+      if (total - done === 1) return 'Almost there!';
+      const lines = ["You've got this!", 'Keep swimming!', 'One splash at a time!', 'Look how far we came!'];
+      const h = [...seed].reduce((a, c) => a + c.charCodeAt(0), done);
+      return lines[h % lines.length];
+    },
   },
 };

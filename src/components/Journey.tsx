@@ -1,11 +1,15 @@
 import type { Milestone } from '../store/types';
+import { copy } from '../copy/en';
 import { Orca } from './Orca';
+
+/** Gentle waves, twice as wide as the box so they can drift sideways forever. */
+const WAVES = `M0 10 ${Array.from({ length: 40 }, (_, i) => `Q ${i * 15 + 7.5} ${i % 2 ? 16 : 4} ${(i + 1) * 15} 10`).join(' ')} V 20 H 0 Z`;
 
 /**
  * A goal as a swim: one bubble per step along the waves. Orca waits at the next step,
  * hopping out of the water like a dolphin, and wears its crown once every step is done.
  */
-export function Journey({ steps }: { steps: Milestone[] }) {
+export function Journey({ steps, seed = '' }: { steps: Milestone[]; seed?: string }) {
   if (!steps.length) return null;
   const n = steps.length;
   const done = steps.filter(m => m.done).length;
@@ -15,16 +19,20 @@ export function Journey({ steps }: { steps: Milestone[] }) {
 
   return (
     <div className="journey" aria-label={`${done} of ${n} steps`}>
-      <svg viewBox="0 0 300 20" preserveAspectRatio="none" className="j-water" aria-hidden="true">
-        <path d="M0 10 Q 7.5 4 15 10 T 30 10 T 45 10 T 60 10 T 75 10 T 90 10 T 105 10 T 120 10 T 135 10 T 150 10 T 165 10 T 180 10 T 195 10 T 210 10 T 225 10 T 240 10 T 255 10 T 270 10 T 285 10 T 300 10 V 20 H 0 Z" />
-      </svg>
+      <div className="j-water" aria-hidden="true">
+        <svg viewBox="0 0 600 20" preserveAspectRatio="none"><path d={WAVES} /></svg>
+      </div>
       {steps.map((m, i) => (
         <span key={m.id} className={`j-bubble ${m.done ? 'done' : ''}`} style={{ left: `${x(i)}%` }} title={m.title} />
       ))}
       <span className="j-finish" style={{ left: `${x(n)}%` }}>🏁</span>
       <span className={`j-orca ${complete ? 'arrived' : ''}`} style={{ left: `${x(at)}%` }}>
-        <Orca size={50} look={complete ? 'crown' : 'plain'} />
-        {!complete && <><i className="j-splash s1" /><i className="j-splash s2" /><i className="j-splash s3" /></>}
+        <Orca size={60} look={complete ? 'crown' : 'plain'} />
+        {!complete && <>
+          <i className="j-splash s1" /><i className="j-splash s2" /><i className="j-splash s3" />
+          <i className="j-rise r1" /><i className="j-rise r2" /><i className="j-rise r3" />
+        </>}
+        <span className="j-say">{copy.goals.cheer(done, n, seed)}</span>
       </span>
     </div>
   );

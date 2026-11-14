@@ -42,6 +42,9 @@ export function TimeBudget({ b }: { b: MonthBudget }) {
         <div className="bc-fairy">
           <Orca size={96} look="royal" />
           <Sparkle className="tw tw1" size={11} /><Sparkle className="tw tw2" size={8} /><Sparkle className="tw tw3" size={10} />
+          {[[-230, 96], [-180, 100], [-130, 94], [-80, 99], [-30, 95]].map(([tx, ty], i) => (
+            <span key={i} className="cast" style={{ ['--tx' as string]: `${tx}px`, ['--ty' as string]: `${ty}px`, animationDelay: `${0.15 + i * 0.1}s` }}><Sparkle size={9} /></span>
+          ))}
         </div>
       </div>
       <div className="bc-bar" role="img" aria-label={`${m.used} ${m.hours(b.used)}, ${m.planned} ${m.hours(b.planned)}, ${m.freeLabel} ${m.hours(Math.max(0, b.free))}`}>

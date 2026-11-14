@@ -69,7 +69,7 @@ function GoalCard({ goal, state, actions }: { goal: Goal; state: AppState; actio
           <div className="gsub">{complete ? copy.goals.complete : total ? copy.goals.steps(done, total) : copy.goals.firstStep}</div>
         </div>
       </div>
-      <Journey steps={goal.milestones} />
+      <Journey steps={goal.milestones} seed={goal.id} />
       {goal.milestones.map(m => (
         <div key={m.id} className={`step ${m.done ? 'done' : ''}`}>
           <button className="scheck" aria-label="Step done" onClick={() => {
