@@ -1,6 +1,6 @@
 import { today } from '../lib/dates';
 import { sum } from '../lib/format';
-import { elapsed } from '../store/state';
+import { elapsed, isVisible } from '../store/state';
 import type { AppState } from '../store/types';
 import { engine } from './engine';
 import { budget } from './plan';
@@ -38,7 +38,7 @@ export function monthBudget(s: AppState, now = new Date(), todayKey = today()): 
   const daily = budget(s.days, todayKey).b;
 
   const used = sum(days, ([, v]) => v.worked);
-  const open = s.tasks.filter(t => !t.done);
+  const open = s.tasks.filter(t => !t.done && isVisible(t));
   const planned = sum(open, t => Math.max(0, engine.predict(s.samples, t.title, t.guess).min - elapsed(t)));
   const capacity = used + daily * daysLeft;   // what's been used, plus what the remaining days can hold
   const doneThisMonth = s.tasks.filter(t => t.done && t.doneDate?.startsWith(prefix));

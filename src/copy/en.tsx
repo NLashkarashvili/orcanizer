@@ -16,6 +16,42 @@ export const MOODS = [['😣', 'rough'], ['😕', 'meh'], ['😐', 'okay'], ['�
 export const PEAK_EMOJI: Record<PartOfDay, string> = { morning: '🌅', afternoon: '☀️', evening: '🌆', night: '🌙' };
 
 export const copy = {
+  /** One small encouragement a day, chosen by the date so it stays the same all day. */
+  orcaSays: (d = new Date()) => {
+    const lines = [
+      'Small steps still count. Every single one.',
+      "You don't have to do it all today. Just the crowned thing.",
+      'Done is lovely. Perfect can wait.',
+      'Rest is part of the plan, not a break from it.',
+      "One thing at a time. That's how orcas cross oceans.",
+      "Unfinished isn't failed. It's just waiting its turn.",
+      'Tiny progress is still progress.',
+      'The road goes on, one small step at a time.',
+      "Wandering a little today? That's allowed.",
+      "Today's plan only has to fit today.",
+      'Proud of you for showing up.',
+      'A short walk can be the most productive thing you do.',
+    ];
+    const dayOfYear = Math.floor((d.getTime() - new Date(d.getFullYear(), 0, 0).getTime()) / 864e5);
+    return lines[dayOfYear % lines.length];
+  },
+
+  orcaSheet: {
+    open: 'Talk to Orca',
+    title: 'Hi! Anything on your mind?',
+    body: 'Tell me how Orcanizer feels. Totally optional.',
+    reactions: [['love', '😍', 'Loving it'], ['ok', '🙂', "It's okay"], ['off', '🤔', "Something's off"]] as const,
+    placeholder: 'Anything else? (optional)',
+    save: 'Save',
+    thanks: 'Thank you! Saved on this device 💛',
+    privacy: 'Stays on this device. Nothing is sent anywhere.',
+    notes: (n: number) => `Your notes (${n})`,
+    copyAll: 'Copy all',
+    copied: 'Copied ✓',
+    demo: '🎬 Peek at a demo week',
+    close: 'Close',
+  },
+
   greet: (hour: number) => (hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'),
   tabs: { today: 'Today', week: 'Your Week', goals: 'Goals' },
 
@@ -55,6 +91,8 @@ export const copy = {
     guessTitle: 'Your guess in minutes (optional)',
     preview: (min: number, why: string) => <>🔮 I think <b>~{fmt(min)}</b> · {why}</>,
     remove: 'Remove',
+    repeat: (r: string | null | undefined) => (r ? `↻ ${({ daily: 'Every day', weekdays: 'Weekdays', weekly: 'Every week' } as Record<string, string>)[r]}` : '↻ Repeat'),
+    repeatChip: (r: string) => `↻ ${({ daily: 'daily', weekdays: 'weekdays', weekly: 'weekly' } as Record<string, string>)[r]}`,
     starTitle: "Crown today's one thing",
   },
 

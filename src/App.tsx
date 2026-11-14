@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FocusOverlay } from './components/FocusOverlay';
+import { OrcaSheet } from './components/OrcaSheet';
 import { TimeCheck, WeekPopup } from './components/Sheets';
 import { TabBar, type View } from './components/TabBar';
 import { confetti } from './lib/confetti';
@@ -15,7 +16,8 @@ import { useApp, useTick } from './store/useApp';
 export default function App() {
   const { state, actions } = useApp();
   const [view, setView] = useState<View>('today');
-  const [asking, setAsking] = useState<string | null>(null);   // task waiting for "how long did it take?"
+  const [asking, setAsking] = useState<string | null>(null);
+  const [orcaOpen, setOrcaOpen] = useState(false);   // task waiting for "how long did it take?"
   const active = running(state);
   const now = useTick(active ? 1000 : null);
 
@@ -46,7 +48,7 @@ export default function App() {
   return (
     <>
       <div className="app">
-        {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} />}
+        {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onOrca={() => setOrcaOpen(true)} />}
         {view === 'week' && <YourWeek state={state} actions={actions} onOpenGoals={() => go('goals')} />}
         {view === 'goals' && <Goals state={state} actions={actions} />}
         <TabBar view={view} showGoals={goalsOpen(state)} go={go} />
@@ -65,7 +67,9 @@ export default function App() {
         }} />
       )}
 
-      {celebrate != null && !askingTask && (
+      {orcaOpen && <OrcaSheet notes={state.feedback ?? []} actions={actions} onClose={() => setOrcaOpen(false)} />}
+
+      {celebrate != null && !askingTask && !orcaOpen && (
         <WeekPopup name={state.profile.name} first={celebrate === 0} stats={weekTiles(engine.weekReview(state))}
           onShow={() => { actions.celebrateWeek(celebrate); go('week'); confetti(innerWidth / 2, 120, 30); }} />
       )}

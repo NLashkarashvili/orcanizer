@@ -1,6 +1,6 @@
 import { today } from '../lib/dates';
 import { clamp, sum } from '../lib/format';
-import { elapsed, isStar, peekDay } from '../store/state';
+import { elapsed, isStar, isVisible, peekDay } from '../store/state';
 import type { AppState, DayStats, Sample, Task } from '../store/types';
 import { engine } from './engine';
 
@@ -24,7 +24,7 @@ export const remaining = (t: Task, samples: Sample[], now = Date.now()) =>
  * The crowned task always fits; after the first task that doesn't fit, the rest go below the line.
  */
 export function layout(s: AppState, now = Date.now()) {
-  const open = s.tasks.filter(t => !t.done).sort((a, b) => Number(isStar(b)) - Number(isStar(a)) || a.ts - b.ts);
+  const open = s.tasks.filter(t => !t.done && isVisible(t)).sort((a, b) => Number(isStar(b)) - Number(isStar(a)) || a.ts - b.ts);
   const room = budget(s.days).b - peekDay(s).worked;
   const above: Task[] = [], below: Task[] = [];
   let used = 0, spilled = false;

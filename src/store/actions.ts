@@ -1,7 +1,7 @@
-import { quarterOf, timeZone, today } from '../lib/dates';
+import { nextOccurrence, quarterOf, timeZone, today } from '../lib/dates';
 import { uid } from '../lib/format';
 import { dayOf, isStar, running, sessionMinutes } from './state';
-import type { AppState, Task } from './types';
+import type { AppState, FeedbackNote, Repeat, Task } from './types';
 
 /** Apply a change to a copy of the state. */
 export type Update = (change: (s: AppState) => void) => void;
@@ -75,6 +75,20 @@ export function makeActions(update: Update) {
         if (m) m.done = true;
       }
       if (t.actual >= 2) s.samples.push({ id: t.id, title: t.title, guess: t.guess, actual: Math.round(t.actual), hour: t.doneHour });
+      if (t.repeat) {
+        const next: Task = { id: uid(), title: t.title, guess: t.guess, ts: Date.now(), created: today(), done: false, actual: 0,
+          startedAt: null, starDate: null, repeat: t.repeat, showFrom: nextOccurrence(t.repeat, today()) };
+        s.tasks.push(next);
+        t.spawnedId = next.id;
+      }
+    }),
+
+    /** Off → daily → weekdays → weekly → off. */
+    cycleRepeat: (id: string) => update(s => {
+      const t = task(s, id);
+      if (!t) return;
+      const order: (Repeat | null)[] = [null, 'daily', 'weekdays', 'weekly'];
+      t.repeat = order[(order.indexOf(t.repeat ?? null) + 1) % order.length];
     }),
 
     /** Reverse everything `finish` did, so finishing again never counts anything twice. */
@@ -93,12 +107,22 @@ export function makeActions(update: Update) {
         const m = goal(s, t.goalId ?? '')?.milestones.find(x => x.id === t.msId);
         if (m) m.done = false;
       }
+      if (t.spawnedId) {
+        const spawned = task(s, t.spawnedId);
+        if (spawned && !spawned.done) s.tasks = s.tasks.filter(x => x.id !== spawned.id);
+        t.spawnedId = undefined;
+      }
       t.done = false; t.doneDate = undefined; t.doneHour = undefined;
       s.samples = s.samples.filter(x => x.id !== id);
     }),
 
     celebrateWeek: (week: number) => update(s => { s.revealSeen = true; s.celebratedWeek = week; }),
     markGoalsSeen: () => update(s => { s.goalsSeen = true; }),
+
+    addFeedback: (reaction: FeedbackNote['reaction'] | null, text: string) => update(s => {
+      if (!reaction && !text.trim()) return;
+      (s.feedback ??= []).push({ id: uid(), ts: Date.now(), ...(reaction ? { reaction } : {}), ...(text.trim() ? { text: text.trim() } : {}) });
+    }),
 
     setWeekFeel: (week: number, mood: number) => update(s => {
       const w = s.weeks[week] ?? (s.weeks[week] = {});

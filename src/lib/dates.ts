@@ -4,6 +4,13 @@ export const today = () => dateKey(new Date());
 /** Calendar arithmetic (not i × 24h), so daylight-saving changes never skip or repeat a day. */
 export const daysAgo = (i: number, from = new Date()) =>
   dateKey(new Date(from.getFullYear(), from.getMonth(), from.getDate() - i, 12));
+/** The next day a repeating task should appear, after `fromKey`. */
+export function nextOccurrence(repeat: 'daily' | 'weekdays' | 'weekly', fromKey: string): string {
+  const d = new Date(`${fromKey}T12:00`);
+  d.setDate(d.getDate() + (repeat === 'weekly' ? 7 : 1));
+  if (repeat === 'weekdays') while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+  return dateKey(d);
+}
 /** The user's IANA time zone, e.g. "Europe/London". */
 export const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 export const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);

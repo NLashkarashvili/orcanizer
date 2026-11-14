@@ -1,3 +1,5 @@
+export type Repeat = 'daily' | 'weekdays' | 'weekly';
+
 export interface Task {
   id: string;
   title: string;
@@ -19,6 +21,11 @@ export interface Task {
   starDate: string | null;
   goalId?: string | null;
   msId?: string | null;
+  repeat?: Repeat | null;
+  /** Hidden until this day (used for the next occurrence of a repeating task). */
+  showFrom?: string;
+  /** The next occurrence created when this one was finished, so undo can remove it. */
+  spawnedId?: string;
 }
 
 export interface DayStats {
@@ -51,6 +58,8 @@ export interface Goal {
   milestones: Milestone[];
 }
 
+export interface FeedbackNote { id: string; ts: number; reaction?: 'love' | 'ok' | 'off'; text?: string }
+
 export interface AppState {
   /** timeZone is recorded for future time-zone-aware features (travel, syncing). */
   profile: { name: string; timeZone?: string } | null;
@@ -66,4 +75,6 @@ export interface AppState {
   /** Index of the last finished week Orca has celebrated (0 = discovery week). */
   celebratedWeek?: number;
   goalsSeen?: boolean;
+  /** Optional notes the user leaves via Orca. Never leaves the device. */
+  feedback?: FeedbackNote[];
 }

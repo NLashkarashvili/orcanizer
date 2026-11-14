@@ -47,6 +47,8 @@ export function weekToCelebrate(s: AppState): number | null {
 }
 export const goalsOpen =(s: AppState) => DEMO || !inDiscovery(s);
 export const isStar = (t: Task) => t.starDate === today();
+/** Tasks scheduled for a later day (the next occurrence of a repeat) stay hidden until then. */
+export const isVisible = (t: Task, key = today()) => !t.showFrom || t.showFrom <= key;
 export const running = (s: AppState) => s.tasks.find(t => t.startedAt);
 /** Sessions longer than this are treated as a forgotten timer and don't count as work. */
 export const MAX_SESSION_MIN = 240;

@@ -81,3 +81,39 @@ describe('time zone', () => {
     expect(s.profile?.timeZone).toBe('Europe/London');
   });
 });
+
+describe('repeating tasks', () => {
+  it('creates the next occurrence on finish and removes it again on undo', () => {
+    const { s, actions } = setup();
+    actions.addTask('Stretch', 10);
+    const id = s.tasks[0].id;
+    actions.cycleRepeat(id);
+    expect(s.tasks[0].repeat).toBe('daily');
+    actions.finish(id, 10);
+    expect(s.tasks).toHaveLength(2);
+    expect(s.tasks[1]).toMatchObject({ title: 'Stretch', repeat: 'daily', done: false });
+    expect(s.tasks[1].showFrom! > today()).toBe(true);
+    actions.undo(id);
+    expect(s.tasks).toHaveLength(1);
+  });
+
+  it('cycles off → daily → weekdays → weekly → off', () => {
+    const { s, actions } = setup();
+    actions.addTask('Walk', null);
+    const id = s.tasks[0].id;
+    const seen = [1, 2, 3, 4].map(() => { actions.cycleRepeat(id); return s.tasks[0].repeat; });
+    expect(seen).toEqual(['daily', 'weekdays', 'weekly', null]);
+  });
+});
+
+describe('feedback', () => {
+  it('saves a reaction or text, and ignores empty notes', () => {
+    const { s, actions } = setup();
+    actions.addFeedback(null, '   ');
+    expect(s.feedback ?? []).toHaveLength(0);
+    actions.addFeedback('love', '');
+    actions.addFeedback(null, '  More orca please  ');
+    expect(s.feedback?.map(f => [f.reaction, f.text])).toEqual([['love', undefined], [undefined, 'More orca please']]);
+  });
+});
+

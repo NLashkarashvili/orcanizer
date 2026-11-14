@@ -5,10 +5,10 @@ import { Faces, WeekStrip } from '../components/WeekBits';
 import { copy } from '../copy/en';
 import { engine } from '../insights/engine';
 import { monthBudget } from '../insights/month';
-import { partsOfDay, peakOf } from '../insights/week';
+import { partsOfDay } from '../insights/week';
 import type { WeekReview } from '../insights/week';
 import type { Actions } from '../store/actions';
-import { daysAgo, today } from '../lib/dates';
+import { daysAgo } from '../lib/dates';
 import { dayNum, goalsOpen, weekIdx } from '../store/state';
 import type { AppState } from '../store/types';
 
@@ -50,8 +50,6 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
 
   if (view === 'month') {
     const b = monthBudget(state);
-    const prefix = today().slice(0, 7);
-    const monthHours = state.tasks.filter(t => t.done && t.doneDate?.startsWith(prefix) && t.doneHour != null).map(t => t.doneHour as number);
     const t = copy.week.tiles;
     const tiles: [ReactNode, string][] = [[b.finished, t.finished], [b.crowned, t.stars]];
     if (b.guessN >= 3) tiles.push([t.mult(b.mult), t.multLabel]);
@@ -62,7 +60,6 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
         <TimeBudget b={b} />
         <Tiles tiles={tiles.slice(0, 3)} />
         <MonthDots days={state.days} />
-        <DayParts parts={partsOfDay(monthHours)} peak={peakOf(monthHours)} />
       </>
     );
   }

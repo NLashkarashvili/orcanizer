@@ -12,8 +12,8 @@ import type { AppState, Task } from '../store/types';
 
 const RING = 2 * Math.PI * 24;
 
-export function Today({ state, actions, now, onDone }: {
-  state: AppState; actions: Actions; now: number; onDone: (task: Task, rect?: DOMRect) => void;
+export function Today({ state, actions, now, onDone, onOrca }: {
+  state: AppState; actions: Actions; now: number; onDone: (task: Task, rect?: DOMRect) => void; onOrca: () => void;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const d = peekDay(state), B = budget(state.days), L = layout(state, now);
@@ -33,7 +33,8 @@ export function Today({ state, actions, now, onDone }: {
       expanded={expanded === t.id} onToggleExpanded={() => setExpanded(expanded === t.id ? null : t.id)}
       onDone={rect => onDone(t, rect)} onStar={() => actions.toggleStar(t.id)}
       onPlay={() => actions.play(t.id)} onPause={() => actions.pause(t.id)}
-      onOpenFocus={() => actions.setFocusOpen(true)} onRemove={() => { actions.removeTask(t.id); setExpanded(null); }} />
+      onOpenFocus={() => actions.setFocusOpen(true)} onRemove={() => { actions.removeTask(t.id); setExpanded(null); }}
+      onCycleRepeat={() => actions.cycleRepeat(t.id)} />
   );
 
   return (
@@ -42,8 +43,9 @@ export function Today({ state, actions, now, onDone }: {
         <div>
           <div className="date">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
           <h1>{copy.greet(new Date().getHours())}, {state.profile?.name}</h1>
+          <p className="orcasays">{copy.orcaSays()}</p>
         </div>
-        <div className="orca"><Orca size={58} /></div>
+        <button className="orca" onClick={onOrca} aria-label={copy.orcaSheet.open} title={copy.orcaSheet.open}><Orca size={58} /></button>
       </header>
 
       {DEMO && <a className="banner sun" href="./" style={{ textDecoration: 'none', color: 'inherit' }}>{copy.today.demo}</a>}
