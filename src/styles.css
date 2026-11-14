@@ -10,7 +10,8 @@
   --logo-sky: #E9F6F8; --logo-sea: #BFE3EC; --logo-wave-back: #8CCFE0; --logo-wave: #2F9FC2; --logo-ring: #0F2233;
   --sea-back: #CBE6F2; --sea-front: rgba(108,190,218,.72);
   --sea-drop: #5DB8DA;
-  --face: #2F8BF0; --face-ink: #0F2233;
+  --face-ink: #0F2233;
+  --face-1: #7B6FE0; --face-2: #4C8DF0; --face-3: #17A9C2; --face-4: #20B26E; --face-5: #F5A623;
   --tank-top: #8FD3E6; --tank-deep: #3BA6CB; --tank-low-top: #BFDDE0; --tank-low-deep: #8DB9BD; --tank-puddle-top: #E9D4A6; --tank-puddle-deep: #CDAF73;
   --shadow: 0 1px 2px rgba(15,34,51,.04), 0 8px 24px rgba(15,34,51,.06);
   --focus-bg: #0F2233; --focus-ink: #F3F7F8;
@@ -27,7 +28,8 @@
     --logo-sky: #16304A; --logo-sea: #0E2232; --logo-wave-back: #1F4F6E; --logo-wave: #2E7FA3; --logo-ring: #5B9CF0;
     --sea-back: #16304A; --sea-front: rgba(46,127,163,.72);
     --sea-drop: #7CC6E6;
-    --face: #4AA3FF; --face-ink: #0B1A2A;
+    --face-ink: #0B1A2A;
+    --face-1: #958AF5; --face-2: #66A6FF; --face-3: #36C3DA; --face-4: #3BCB89; --face-5: #FFBA45;
     --tank-top: #2E7FA3; --tank-deep: #174A66; --tank-low-top: #3F6F78; --tank-low-deep: #26464D; --tank-puddle-top: #8A7444; --tank-puddle-deep: #5E4E2E;
     --shadow: 0 1px 2px rgba(0,0,0,.3);
     --focus-bg: #06101A; --focus-ink: #E8F0F4;
@@ -223,7 +225,7 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .mood { background: var(--card); border-radius: 20px; padding: 14px 16px; box-shadow: var(--shadow); margin-top: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .mood span { font-weight: 800; font-size: 15px; }
 .mood .faces { display: flex; gap: 4px; }
-.mood .faces button { font-size: 24px; width: 40px; height: 40px; border-radius: 12px; filter: grayscale(.9); opacity: .55; transition: .15s; }
+.mood .faces button { font-size: 24px; width: 40px; height: 40px; border-radius: 12px; filter: saturate(.55); opacity: .6; transition: .15s; }
 .mood .faces button:hover { opacity: .9; filter: none; }
 .mood .faces button.on { filter: none; opacity: 1; background: var(--sun-soft); transform: scale(1.1); }
 .col { cursor: pointer; border-radius: 12px; padding-top: 4px; }
@@ -551,3 +553,14 @@ button.orca { position: relative; }
 .bd-track i.est:last-child { border-radius: 8px; }
 .times button small { display: block; font-size: 10px; font-weight: 700; color: var(--muted); margin-top: -2px; }
 .mood .faces { gap: 2px; flex-wrap: wrap; }
+
+/* planned work: a darker band at the bottom of the water */
+.tank-planned { position: absolute; left: 0; right: 0; bottom: 0; background: repeating-linear-gradient(135deg, rgba(10,30,60,.22) 0 7px, rgba(10,30,60,.12) 7px 11px);
+  transition: height 1s ease; }
+.bc-legend i.planned-band { background: repeating-linear-gradient(135deg, var(--tank-deep) 0 3px, var(--tank-top) 3px 5px); }
+/* after doing things: the water sinks from where it was, and the time spent floats up */
+.tank-water.sinking { animation: sink 1.6s cubic-bezier(.3,.7,.3,1) .3s backwards; }
+@keyframes sink { from { height: var(--from); } }
+.tank-spent { position: absolute; left: 50%; top: -8px; transform: translateX(-50%); z-index: 3; font-size: 13px; font-weight: 900; color: #fff;
+  background: var(--accent); padding: 3px 10px; border-radius: 12px; box-shadow: var(--shadow); white-space: nowrap; animation: spent 3.2s ease .4s both; }
+@keyframes spent { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.8); } 15%, 70% { opacity: 1; transform: translate(-50%, -6px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -26px); } }

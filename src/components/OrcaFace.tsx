@@ -5,8 +5,8 @@
  * mood: 1 rough · 2 meh · 3 okay · 4 good · 5 great
  */
 export function OrcaFace({ mood, size = 24 }: { mood: number; size?: number }) {
-  // Their own bright colour (like yellow smileys), so they stand out in light and dark mode.
-  const ink = 'var(--face)', pupil = 'var(--face-ink)', white = '#FFFFFF';
+  // Each mood has its own bright colour, from cool (rough) to warm (great), so they're easy to tell apart.
+  const ink = `var(--face-${mood})`, pupil = 'var(--face-ink)', white = '#FFFFFF';
   const line = { stroke: white, strokeWidth: 2.8, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   const brow = { stroke: pupil, strokeWidth: 2.6, fill: 'none', strokeLinecap: 'round' as const };
   return (

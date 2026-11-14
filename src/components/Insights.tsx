@@ -5,6 +5,7 @@ import type { DayStats } from '../store/types';
 import type { Breakdown } from '../insights/breakdown';
 import type { MonthBudget } from '../insights/month';
 import { PARTS, type PartOfDay } from '../insights/week';
+import { useEffect, useState } from 'react';
 import { Crown, Orca, Sparkle } from './Orca';
 
 /** Four soft columns: how many things got finished in each part of the day. */
@@ -26,6 +27,15 @@ export function DayParts({ parts, peak }: { parts: Record<PartOfDay, number>; pe
       <div className="dp-note">{total ? (peak ? copy.week.parts.peak(peak) : '') : copy.week.parts.empty}</div>
     </div>
   );
+}
+
+/** The tank's last state, kept for this browser session only (no app data involved). */
+const TANK_MEMORY = 'orcanizer-tank-last';
+function readTankMemory(): { left: number; level: number } | null {
+  try { return JSON.parse(sessionStorage.getItem(TANK_MEMORY) ?? 'null'); } catch { return null; }
+}
+function writeTankMemory(v: { left: number; level: number }) {
+  try { sessionStorage.setItem(TANK_MEMORY, JSON.stringify(v)); } catch { /* not available: no change animation */ }
 }
 
 /**
@@ -50,6 +60,13 @@ export function TimeBudget({ b }: { b: MonthBudget }) {
   // The water is the time left: it drops as the month goes by and as things get done.
   const share = b.used + b.left > 0 ? b.left / (b.used + b.left) : 0;
   const level = over ? 10 : 12 + share * 78;   // % of the tank's height; never fully empty
+  // Planned work is a darker band in the water: already spoken for, but not spent yet.
+  const plannedShare = b.left > 0 ? Math.min(1, b.planned / b.left) : 1;
+  // Remember what the tank looked like last time, so a change can be shown: the water sinks from there
+  // and a little "−1h 30m" floats up.
+  const [prev] = useState(() => readTankMemory());
+  useEffect(() => { writeTankMemory({ left: b.left, level }); }, [b.left, level]);
+  const spent = prev && prev.left - b.left >= 5 ? prev.left - b.left : 0;
   return (
     <div className="budgetcard">
       <div className="bc-title">{m.budgetTitle}</div>
@@ -57,11 +74,13 @@ export function TimeBudget({ b }: { b: MonthBudget }) {
       <div className={`bc-sub ${over ? 'over' : ''}`}>{over ? m.over(-b.unplanned) : m.unplanned(b.unplanned)}</div>
       <div className={`tank ${mood}`} role="img"
         aria-label={`${m.leftLabel} ${m.hours(b.left)}, ${m.used} ${m.hours(b.used)}, ${m.planned} ${m.hours(b.planned)}`}>
-        <div className="tank-water" style={{ height: `${level}%` }}>
+        <div className={`tank-water ${spent ? 'sinking' : ''}`} style={{ height: `${level}%`, ['--from' as string]: `${prev?.level ?? 0}%` }}>
+          <span className="tank-planned" style={{ height: `${plannedShare * 100}%` }} />
           <svg className="tank-surface" viewBox="0 0 600 12" preserveAspectRatio="none" aria-hidden="true">
             <path d={`M0 6 ${Array.from({ length: 40 }, (_, i) => `Q ${i * 15 + 7.5} ${i % 2 ? 11 : 1} ${(i + 1) * 15} 6`).join(' ')} V 12 H 0 Z`} />
           </svg>
           <span className="tank-bubble t1" /><span className="tank-bubble t2" /><span className="tank-bubble t3" />
+          {spent > 0 && <span className="tank-spent">−{fmt(spent)}</span>}
           <span className="tank-orca">
             <span className="tank-flip"><Orca size={over ? 40 : 52} pose={mood === 'sleepy' ? 'rest' : 'swim'} sleepy={mood === 'sleepy'} /></span>
             {mood === 'sleepy' && <span className="zzz"><i>z</i><i>z</i><i>z</i></span>}
@@ -73,7 +92,7 @@ export function TimeBudget({ b }: { b: MonthBudget }) {
       <div className="bc-legend">
         <span><i className="free" />{m.leftLabel} {m.hours(b.left)}</span>
         <span><i className="used" />{m.used} {m.hours(b.used)}</span>
-        <span><i className="planned" />{m.planned} {m.hours(b.planned)}</span>
+        <span><i className="planned-band" />{m.planned} {m.hours(b.planned)}</span>
       </div>
       <div className="bc-note">{m.notes[mood]}</div>
       <div className="bc-days">{m.daysLeft(b.daysLeft, b.label)} · {m.tankCap}</div>
