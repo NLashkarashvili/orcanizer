@@ -112,32 +112,36 @@ export function MonthDots({ days, now = new Date() }: { days: Record<string, Day
   );
 }
 
-/** Where the time went: the biggest tasks by time, as soft bars. */
+/**
+ * Where the time went: the biggest tasks by time. Each bar shows the estimate in teal,
+ * extra time as a coral piece labelled "+51m", or time saved as a dotted ghost labelled "−10m".
+ */
 export function TimeBreakdown({ b }: { b: Breakdown }) {
   const t = copy.week.breakdown;
   if (!b.items.length) return null;
-  const max = b.items[0].minutes;
+  const span = Math.max(...b.items.map(i => i.minutes + Math.max(0, -(i.balance ?? 0))));
+  const pct = (m: number) => `${(Math.max(0, m) / span) * 100}%`;
   return (
     <div className="breakdown">
       <div className="dp-title">{t.title}</div>
-      {b.items.map(item => (
-        <div key={item.label} className="bd-row">
-          <span className="bd-label">{item.goalEmoji ? `${item.goalEmoji} ` : ''}{item.label}{item.count > 1 ? <em> ×{item.count}</em> : null}</span>
-          <span className="bd-time">{fmt(item.minutes)}{item.balance != null && <Balance minutes={item.balance} />}</span>
-          <span className="bd-track"><i style={{ width: `${(item.minutes / max) * 100}%` }} /></span>
-        </div>
-      ))}
+      {b.items.map(item => {
+        const bal = Math.round(item.balance ?? 0), over = bal > 5 ? bal : 0, under = bal < -5 ? -bal : 0;
+        return (
+          <div key={item.label} className="bd-row">
+            <span className="bd-label">{item.goalEmoji ? `${item.goalEmoji} ` : ''}{item.label}{item.count > 1 ? <em> ×{item.count}</em> : null}</span>
+            <span className="bd-time">{fmt(item.minutes)}{item.balance != null && !over && !under && <span className="bal ok">{t.onTime}</span>}</span>
+            <span className="bd-track">
+              <i className="est" style={{ width: pct(item.minutes - over) }} />
+              {over > 0 && <i className="extra" style={{ width: pct(over) }}><b>+{fmt(over)}</b></i>}
+              {under > 0 && <i className="saved" style={{ width: pct(under) }}><b>−{fmt(under)}</b></i>}
+            </span>
+          </div>
+        );
+      })}
       {b.otherMinutes > 0 && <div className="bd-other">{t.other(fmt(b.otherMinutes))}</div>}
       {b.balance != null && (
         <div className={`bd-overall ${b.balance > 5 ? 'over' : b.balance < -5 ? 'under' : ''}`}>{t.overall(b.balance)}</div>
       )}
     </div>
   );
-}
-
-/** +15m (took longer than estimated) / −10m (quicker) / on time, next to a task's real time. */
-function Balance({ minutes }: { minutes: number }) {
-  const m = Math.round(minutes);
-  if (Math.abs(m) <= 5) return <span className="bal ok">{copy.week.breakdown.onTime}</span>;
-  return <span className={`bal ${m > 0 ? 'over' : 'under'}`}>{m > 0 ? '+' : '−'}{fmt(Math.abs(m))}</span>;
 }
