@@ -148,6 +148,37 @@
   .fbtns button.go { background: var(--mint); color: #fff; }
   .fhide { margin-top: 18px; opacity: .5; font-weight: 700; color: var(--focus-ink); }
 
+  /* goals */
+  .seasonbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--sun-soft); border-radius: 18px; padding: 14px 16px; margin-bottom: 14px; font-size: 14px; }
+  .seasonbar b { font-weight: 900; }
+  .goal { background: var(--card); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px; animation: pop .25s ease; }
+  .goal.complete { box-shadow: inset 0 0 0 2px var(--mint), var(--shadow); }
+  .ghead { display: flex; gap: 12px; align-items: center; cursor: pointer; }
+  .gemoji { font-size: 28px; width: 50px; height: 50px; border-radius: 16px; background: var(--bg); display: grid; place-items: center; flex: none; }
+  .gt { font-weight: 900; font-size: 17px; }
+  .gsub { font-weight: 700; font-size: 13px; color: var(--muted); }
+  .gbar { height: 6px; background: var(--line); border-radius: 3px; margin: 14px 0 6px; overflow: hidden; }
+  .gbar i { display: block; height: 100%; background: var(--mint); border-radius: 3px; transition: width .5s ease; }
+  .step { display: flex; gap: 10px; align-items: center; padding: 7px 0; }
+  .scheck { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); flex: none; font-size: 12px; color: #fff; display: grid; place-items: center; }
+  .step.done .scheck { background: var(--mint); border-color: var(--mint); }
+  .st { flex: 1; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .step.done .st { color: var(--muted); text-decoration: line-through; }
+  .totoday { font-size: 13px; font-weight: 800; color: var(--accent); background: var(--accent-soft); padding: 5px 10px; border-radius: 10px; flex: none; }
+  .ontoday { font-size: 12px; font-weight: 800; color: var(--muted); flex: none; }
+  .addstep input { width: 100%; border: 0; outline: 0; background: none; padding: 8px 0 0 32px; color: var(--ink); font-weight: 700; font-size: 14px; }
+  .addstep input::placeholder { color: var(--muted); }
+  .gremove { color: var(--muted); font-size: 13px; font-weight: 700; margin-top: 10px; }
+  .addgoal { display: flex; gap: 8px; align-items: center; border-radius: 22px; padding: 8px; border: 2px dashed var(--line); }
+  .addgoal input { flex: 1; border: 0; outline: 0; background: none; font-weight: 700; min-width: 0; }
+  .emo { font-size: 24px; width: 46px; height: 46px; border-radius: 14px; background: var(--card); flex: none; }
+  .year { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .q { background: var(--card); border-radius: 16px; padding: 12px 6px; text-align: center; box-shadow: var(--shadow); opacity: .6; }
+  .q.now { opacity: 1; box-shadow: inset 0 0 0 2px var(--sun), var(--shadow); }
+  .ql { font-size: 12px; font-weight: 800; color: var(--muted); }
+  .qe { font-size: 20px; margin-top: 4px; min-height: 26px; }
+  .chip.goalchip { color: var(--sky); }
+
   /* bottom sheet & popup */
   #sheet { position: fixed; inset: 0; z-index: 15; display: none; }
   #sheet.show { display: block; }
@@ -226,13 +257,14 @@ let view = 'today';
 let ob = { step: 0, name: '' };
 let openId = null;
 let asking = null;
-let dayPick = null;   // day selected in the week chart   // task waiting for "how long did it take?"
+let dayPick = null;   // day selected in the week chart
+let openGoal = null, newGoalEmoji = 0;   // task waiting for "how long did it take?"
 
 function load() {
   if (DEMO) return seedDemo();
   let s = null;
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
-  return Object.assign({ profile: null, startDate: null, tasks: [], days: {}, weeks: {}, samples: [],
+  return Object.assign({ profile: null, startDate: null, tasks: [], days: {}, weeks: {}, goals: [], samples: [],
     focusOpen: false, revealSeen: false }, s || {});
 }
 // A realistic finished week, regenerated each time the demo opens. Real data is never touched.
@@ -242,7 +274,7 @@ function seedDemo() {
   const ago = i => new Date(Date.now() - i * 864e5).toLocaleDateString('en-CA');
   const pool = ['Write ML report', 'Review pull request', 'Reply to emails', 'Read paper on transformers', 'Plan film shoot',
     'Call mom', 'Fix data pipeline', 'Update CV', 'Bake bread', 'Edit short film', 'Gym', 'Grocery shopping', 'Study Spanish', 'Tidy desk'];
-  const s = { profile: { name }, startDate: ago(7), tasks: [], days: {}, weeks: {}, samples: [], focusOpen: false, revealSeen: false };
+  const s = { profile: { name }, startDate: ago(7), tasks: [], days: {}, weeks: {}, goals: [], samples: [], focusOpen: false, revealSeen: false };
   //            7 days ago … yesterday
   const done  = [3, 2, 4, 1, 3, 2, 3], added = [6, 5, 6, 4, 5, 5, 4];
   const mood  = [4, 3, 5, 2, 4, 3, 5], star  = [1, 0, 1, 0, 1, 1, 1];
@@ -262,6 +294,17 @@ function seedDemo() {
   [['Prepare team presentation', 60], ['Film 1 minute clip', 30], ['Read two chapters', 45], ['Sort out tax papers', 60], ['Plan next week', 20]]
     .forEach(([title, guess], i) => s.tasks.push({ id: uid(), title, guess, ts: Date.now() + i, created: today(), done: false, actual: 0,
       startedAt: null, starDate: i === 0 ? today() : null }));
+  const q = quarterOf();
+  s.goals = [
+    { id: 'gfilm', title: 'Make a short film', emoji: '🎬', quarter: q, milestones: [
+      { id: 'm1', title: 'Write the story', done: true }, { id: 'm2', title: 'Find a location', done: true },
+      { id: 'm3', title: 'Shoot the first scene', done: false }, { id: 'm4', title: 'Edit and share it', done: false }] },
+    { id: 'gsp', title: 'Learn Spanish basics', emoji: '📚', quarter: q, milestones: [
+      { id: 'm5', title: 'Finish unit 1', done: true }, { id: 'm6', title: 'Order food in Spanish', done: false },
+      { id: 'm7', title: 'Watch a film without subtitles', done: false }] },
+  ];
+  s.tasks.forEach(t => { if (/film/i.test(t.title)) t.goalId = 'gfilm'; if (/spanish/i.test(t.title)) t.goalId = 'gsp'; });
+  s.tasks.find(t => t.title === 'Film 1 minute clip').msId = 'm3';
   return s;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
@@ -335,13 +378,14 @@ function confetti(x, y, n = 18) {
 // ---------- rendering ----------
 function render() {
   const a = document.activeElement && document.activeElement.id;
-  const keep = { nt: $('nt') && $('nt').value, ng: $('ng') && $('ng').value };
+  const keep = { nt: $('nt') && $('nt').value, ng: $('ng') && $('ng').value, gt: $('gt') && $('gt').value };
   const app = $('app');
   if (!state.profile) { app.innerHTML = onboarding(); }
   else {
-    app.innerHTML = (view === 'week' ? weekView() : todayView()) + tabs();
+    app.innerHTML = (view === 'week' ? weekView() : view === 'goals' ? goalsView() : todayView()) + tabs();
   }
   if ($('nt') && keep.nt != null) { $('nt').value = keep.nt; $('ng').value = keep.ng || ''; preview(); }
+  if ($('gt') && keep.gt) $('gt').value = keep.gt;
   if (a && $(a)) $(a).focus();
   overlay();
   sheet();
@@ -373,10 +417,10 @@ function sheet() {
     </div>`;
   } else { s.className = ''; s.innerHTML = ''; }
 }
-function go(v) { view = v; openId = null; dayPick = null; render(); scrollTo(0, 0); }
+function go(v) { view = v; openId = null; dayPick = null; if (v === 'goals' && !state.goalsSeen) { state.goalsSeen = true; save(); } render(); scrollTo(0, 0); }
 
 function tabs() {
-  const t = [['today', '☀️', 'Today'], ['week', '📊', 'Your Week']];
+  const t = [['today', '☀️', 'Today'], ['week', '📊', 'Your Week']].concat(goalsOpen() ? [['goals', '🎯', 'Goals']] : []);
   return `<nav class="tabs"><div>${t.map(([k, e, l]) =>
     `<button class="${view === k ? 'on' : ''}" onclick="go('${k}')"><span>${e}</span>${l}</button>`).join('')}</div></nav>`;
 }
@@ -447,7 +491,7 @@ function card(t, later) {
     <button class="check" onclick="done('${t.id}')" aria-label="Mark done"></button>
     <div class="body">
       <div class="name" onclick="toggleOpen('${t.id}')">${esc(t.title)}</div>
-      <div class="chips">${time}</div>
+      <div class="chips">${time}${goalChip(t)}</div>
       ${openId === t.id ? `<div class="more">🔮 ~${fmt(p.min)}, ${esc(p.why)}<button onclick="del('${t.id}')">Remove</button></div>` : ''}
     </div>
     <button class="icon star ${st ? 'on' : ''}" onclick="star('${t.id}')" title="Make this today's win">${st ? '★' : '☆'}</button>
@@ -566,6 +610,7 @@ function weekView() {
   return `
   <h2>Your Week</h2>
   <p class="lead">Here's how your week went.</p>
+  ${goalsOpen() && !state.goalsSeen ? `<button class="banner sun" onclick="go('goals')">🎯 <b>Goals are open now.</b> Big things, in small steps →</button>` : ''}
   <div class="stripcard">${weekStrip(1)}${dayPicker()}<div class="cap">What you finished, day by day. Tap a day to add how it felt.</div></div>
   <div class="fact"><span class="e">✅</span><div>You finished <b>${done} things</b> this week.</div></div>
   <div class="fact" style="animation-delay:.08s"><span class="e">🎯</span><div>Your sweet spot is about <b>${sweet} a day</b>.</div></div>
@@ -573,6 +618,8 @@ function weekView() {
   ${peak ? `<div class="fact" style="animation-delay:.24s"><span class="e">${{ morning: '🌅', afternoon: '☀️', evening: '🌙' }[peak]}</span><div>Your best time is the <b>${peak}</b>.</div></div>` : ''}
   <div class="fact" style="animation-delay:.32s"><span class="e">⭐</span><div>Your ★ came true on <b>${stars} day${stars === 1 ? '' : 's'}</b>.</div></div>
   ${bestDay ? `<div class="fact" style="animation-delay:.4s"><span class="e">${MOODS[bestDay[1].mood - 1][0]}</span><div>Your best-feeling day was <b>${dayName(bestDay[0])}</b>.</div></div>` : ''}
+  ${(() => { const g = state.tasks.filter(t => t.done && t.goalId && t.doneDate >= from && t.doneDate < today()).length;
+    return g ? `<div class="fact" style="animation-delay:.48s"><span class="e">🎯</span><div><b>${g} thing${g > 1 ? 's' : ''}</b> moved your goals forward.</div></div>` : ''; })()}
   ${feelCard(weekIdx(n) - 1)}
   <div class="section">Try this next week</div>
   ${tips.slice(0, 3).map(t => `<div class="tip">${t}</div>`).join('')}`;
@@ -595,6 +642,82 @@ function onboarding() {
      <br><button class="cta" onclick="finishOnboarding()">Start my week</button>`,
   ];
   return `<div class="ob">${dots}${steps[ob.step]}</div>`;
+}
+
+// ---------- goals: one season (quarter) at a time, at most 3 ----------
+const GOAL_EMOJI = ['🎯', '🎬', '📚', '🚀', '🌿', '🎨', '💪', '✈️', '💛'];
+function quarterOf(d = new Date()) { return `${d.getFullYear()}-Q${Math.floor(d.getMonth() / 3) + 1}`; }
+function quarterLabel(q) {
+  const [y, n] = q.split('-Q').map(Number), f = m => new Date(y, m, 1).toLocaleDateString(undefined, { month: 'short' });
+  return `${f((n - 1) * 3)} – ${f((n - 1) * 3 + 2)}`;
+}
+function weeksToGo() { const d = new Date(), end = new Date(d.getFullYear(), Math.floor(d.getMonth() / 3) * 3 + 3, 1); return Math.max(1, Math.ceil((end - d) / (7 * 864e5))); }
+const goalsOpen = () => DEMO || !discovery();
+function goalChip(t) { const g = t.goalId && state.goals.find(x => x.id === t.goalId); return g ? `<span class="chip goalchip">${g.emoji} ${esc(g.title)}</span>` : ''; }
+
+function goalsView() {
+  const q = quarterOf(), goals = state.goals.filter(g => g.quarter === q), y = new Date().getFullYear();
+  const year = [1, 2, 3, 4].map(n => { const k = `${y}-Q${n}`, gs = state.goals.filter(g => g.quarter === k);
+    return `<div class="q ${k === q ? 'now' : ''}"><div class="ql">${quarterLabel(k)}</div><div class="qe">${gs.map(g => g.emoji).join(' ') || '·'}</div></div>`; }).join('');
+  return `
+  <h2>Goals</h2>
+  <p class="lead">Big things, in small steps.</p>
+  <div class="seasonbar"><b>This season · ${quarterLabel(q)}</b><span>${weeksToGo()} weeks to go</span></div>
+  ${goals.map(goalCard).join('')}
+  ${goals.length < 3 ? `<form class="addgoal" onsubmit="addGoal(event)">
+      <button type="button" class="emo" onclick="newGoalEmoji = (newGoalEmoji + 1) % GOAL_EMOJI.length; render()" title="Change icon">${GOAL_EMOJI[newGoalEmoji]}</button>
+      <input id="gt" placeholder="${goals.length ? 'Another goal for this season…' : 'A goal for this season…'}" autocomplete="off">
+      <button class="plus" aria-label="Add goal">+</button></form>`
+    : `<p class="lead">Three goals is a lovely amount for one season 🌱</p>`}
+  <div class="section">Your year</div>
+  <div class="year">${year}</div>`;
+}
+function goalCard(g) {
+  const done = g.milestones.filter(m => m.done).length, tot = g.milestones.length, complete = tot && done === tot;
+  const onToday = m => state.tasks.some(t => t.msId === m.id && !t.done);
+  return `
+  <div class="goal ${complete ? 'complete' : ''}">
+    <div class="ghead" onclick="openGoal = openGoal === '${g.id}' ? null : '${g.id}'; render()">
+      <span class="gemoji">${g.emoji}</span>
+      <div><div class="gt">${esc(g.title)}</div><div class="gsub">${complete ? 'Done ✨' : tot ? `${done} of ${tot} steps` : 'Add the first small step'}</div></div>
+    </div>
+    ${tot ? `<div class="gbar"><i style="width:${done / tot * 100}%"></i></div>` : ''}
+    ${g.milestones.map(m => `<div class="step ${m.done ? 'done' : ''}">
+      <button class="scheck" onclick="toggleMs('${g.id}','${m.id}')" aria-label="Step done">${m.done ? '✓' : ''}</button>
+      <span class="st">${esc(m.title)}</span>
+      ${m.done ? '' : onToday(m) ? '<span class="ontoday">on Today ☀️</span>' : `<button class="totoday" onclick="msToToday('${g.id}','${m.id}')">+ Today</button>`}
+    </div>`).join('')}
+    <form class="addstep" onsubmit="addMs(event,'${g.id}')"><input id="ms-${g.id}" placeholder="Add a step" autocomplete="off"></form>
+    ${openGoal === g.id ? `<button class="gremove" onclick="removeGoal('${g.id}')">Remove this goal</button>` : ''}
+  </div>`;
+}
+function addGoal(e) {
+  e.preventDefault();
+  const t = $('gt').value.trim(); if (!t) return;
+  state.goals.push({ id: uid(), title: t, emoji: GOAL_EMOJI[newGoalEmoji], quarter: quarterOf(), milestones: [] });
+  $('gt').value = ''; newGoalEmoji = 0; save(); render();
+}
+function addMs(e, gid) {
+  e.preventDefault();
+  const el = $('ms-' + gid), t = el.value.trim(); if (!t) return;
+  state.goals.find(g => g.id === gid).milestones.push({ id: uid(), title: t, done: false });
+  el.value = ''; save(); render(); if ($('ms-' + gid)) $('ms-' + gid).focus();
+}
+function toggleMs(gid, mid) {
+  const g = state.goals.find(x => x.id === gid), m = g.milestones.find(x => x.id === mid);
+  m.done = !m.done; save(); render();
+  if (m.done) confetti(innerWidth / 2, innerHeight / 2.5, g.milestones.every(x => x.done) ? 44 : 14);
+}
+function msToToday(gid, mid) {
+  const m = state.goals.find(x => x.id === gid).milestones.find(x => x.id === mid);
+  state.tasks.push({ id: uid(), title: m.title, guess: null, ts: Date.now(), created: today(), done: false, actual: 0,
+    startedAt: null, starDate: null, goalId: gid, msId: mid });
+  day().added++; save(); render();
+}
+function removeGoal(gid) {
+  state.goals = state.goals.filter(g => g.id !== gid);
+  state.tasks.forEach(t => { if (t.goalId === gid) { t.goalId = null; t.msId = null; } });
+  openGoal = null; save(); render();
 }
 
 // ---------- actions ----------
@@ -655,6 +778,7 @@ function finish(t) {
   t.done = true; t.doneDate = today(); t.doneHour = new Date().getHours();
   day().done++;
   if (isStar(t)) day().star = true;
+  if (t.msId) { const g = state.goals.find(x => x.id === t.goalId), m = g && g.milestones.find(x => x.id === t.msId); if (m) m.done = true; }
   if (t.actual >= 2) state.samples.push({ id: t.id, title: t.title, guess: t.guess, actual: Math.round(t.actual), hour: t.doneHour });
   save(); render();
   confetti(r ? r.left + 28 : innerWidth / 2, r ? r.top + r.height / 2 : innerHeight / 2, isStar(t) ? 36 : 16);
