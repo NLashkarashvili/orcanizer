@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Journey } from '../components/Journey';
 import { copy } from '../copy/en';
 import { quarterLabel, quarterOf, weeksToGo } from '../lib/dates';
 import { confetti } from '../lib/confetti';
@@ -68,7 +69,7 @@ function GoalCard({ goal, state, actions }: { goal: Goal; state: AppState; actio
           <div className="gsub">{complete ? copy.goals.complete : total ? copy.goals.steps(done, total) : copy.goals.firstStep}</div>
         </div>
       </div>
-      {total > 0 && <div className="gbar"><i style={{ width: `${(done / total) * 100}%` }} /></div>}
+      <Journey steps={goal.milestones} />
       {goal.milestones.map(m => (
         <div key={m.id} className={`step ${m.done ? 'done' : ''}`}>
           <button className="scheck" aria-label="Step done" onClick={() => {

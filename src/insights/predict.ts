@@ -34,11 +34,30 @@ export type Why =
 
 export interface Prediction { min: number; why: Why }
 
+// History arrays are replaced (never mutated) on every change, so caching by array identity is safe:
+// a new history means a fresh cache. This keeps the once-a-second timer re-render cheap.
+const cache = new WeakMap<Sample[], Map<string, Prediction>>();
+const sampleWords = new WeakMap<Sample, Set<string>>();
+const wordsOf = (s: Sample) => {
+  let w = sampleWords.get(s);
+  if (!w) { w = words(s.title); sampleWords.set(s, w); }
+  return w;
+};
+
 /** Predict real minutes from similar past tasks, the guess corrected by history, or the typical task. */
 export function predict(samples: Sample[], title: string, guess: number | null): Prediction {
+  let byKey = cache.get(samples);
+  if (!byKey) { byKey = new Map(); cache.set(samples, byKey); }
+  const key = `${guess ?? ''}\u0000${title}`;
+  let p = byKey.get(key);
+  if (!p) { p = computePrediction(samples, title, guess); byKey.set(key, p); }
+  return p;
+}
+
+function computePrediction(samples: Sample[], title: string, guess: number | null): Prediction {
   const m = multiplier(samples), w = words(title);
   const similar = samples
-    .map(s => ({ s, k: similarity(w, words(s.title)) }))
+    .map(s => ({ s, k: similarity(w, wordsOf(s)) }))
     .filter(x => x.k >= SIMILAR)
     .sort((a, b) => b.k - a.k)
     .slice(0, 5);

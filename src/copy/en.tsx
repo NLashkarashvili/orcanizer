@@ -5,7 +5,7 @@
  */
 import type { ReactNode } from 'react';
 import { dayName, dayShort } from '../lib/dates';
-import { fmt } from '../lib/format';
+import { fmt, fmtHours } from '../lib/format';
 import type { Why } from '../insights/predict';
 import type { PartOfDay, Tip } from '../insights/week';
 
@@ -13,7 +13,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const list = (items: string[]) => new Intl.ListFormat('en', { type: 'conjunction' }).format(items);
 
 export const MOODS = [['😣', 'rough'], ['😕', 'meh'], ['😐', 'okay'], ['🙂', 'good'], ['😄', 'great']] as const;
-export const PEAK_EMOJI: Record<PartOfDay, string> = { morning: '🌅', afternoon: '☀️', evening: '🌙' };
+export const PEAK_EMOJI: Record<PartOfDay, string> = { morning: '🌅', afternoon: '☀️', evening: '🌆', night: '🌙' };
 
 export const copy = {
   greet: (hour: number) => (hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'),
@@ -109,7 +109,7 @@ export const copy = {
       paceLabel: 'natural pace',
       mult: (m: number) => `${m.toFixed(1)}×`,
       multLabel: 'vs. your guess',
-      peak: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' } as Record<PartOfDay, string>,
+      peak: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', night: 'Night' } as Record<PartOfDay, string>,
       peakLabel: 'your best time',
       goalsLabel: 'goal steps',
     },
@@ -119,6 +119,26 @@ export const copy = {
       return <>Felt best on <b>{list(keys.map(keys.length > 2 ? dayShort : dayName))}</b> {emoji}</>;
     },
     nextWeek: 'Try this next week',
+    views: { week: 'Week', month: 'Month' },
+    parts: {
+      title: 'When things got done',
+      names: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', night: 'Night' } as Record<PartOfDay, string>,
+      peak: (p: PartOfDay) => `${p === 'night' ? 'Nights' : `${p[0].toUpperCase()}${p.slice(1)}s`} are your strongest time`,
+      empty: 'Fills in as you finish things',
+    },
+    monthDots: { title: 'Your month at a glance' },
+    month: {
+      title: (label: string) => `Your ${label}`,
+      lead: 'Your time, budgeted like money.',
+      budgetTitle: 'Time budget',
+      free: (m: number) => `~${fmtHours(m)} free`,
+      over: (m: number) => `~${fmtHours(m)} more planned than fits`,
+      used: 'Used', planned: 'Planned', freeLabel: 'Free',
+      fits: 'Your plans fit this month, with room to breathe 🌿',
+      overNote: "A little more is planned than the month holds. No stress: whatever doesn't fit simply waits for later.",
+      daysLeft: (n: number, label: string) => `${plural(n, 'day')} left in ${label}`,
+      hours: (m: number) => fmtHours(m),
+    },
     moreIdeas: (n: number) => `${plural(n, 'more idea')}`,
     tip(t: Tip): ReactNode {
       switch (t.kind) {

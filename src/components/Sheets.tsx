@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Orca } from './Orca';
+import { Orca, Sparkle } from './Orca';
 import { copy } from '../copy/en';
 import { engine } from '../insights/engine';
 import { fmt } from '../lib/format';
@@ -26,13 +26,19 @@ export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sa
   );
 }
 
-/** Orca leaping out of the water, with a little splash. */
-function LeapingOrca() {
+/** Fairy Orca rises out of the water, waves the wand, and sparkles burst as the week's numbers unlock. */
+function FairyReveal() {
+  const sparkles: [number, number, number, number][] = [   // left %, top px, size, delay s
+    [18, 18, 12, 1.0], [80, 10, 10, 1.1], [70, 52, 14, 1.2], [28, 60, 9, 1.3], [88, 40, 8, 1.4], [8, 44, 10, 1.5],
+  ];
   return (
-    <div className="leap" aria-hidden="true">
+    <div className="reveal" aria-hidden="true">
       <svg className="wave" viewBox="0 0 160 16" preserveAspectRatio="none"><path d="M0 9 Q10 3 20 9 T40 9 T60 9 T80 9 T100 9 T120 9 T140 9 T160 9 V16 H0 Z" /></svg>
-      {[-14, -6, 8, 15].map((dx, i) => <i key={i} className={`drop ${i < 2 ? 'in' : ''}`} style={{ left: `${i < 2 ? 22 : 74}%`, ['--dx' as string]: `${dx}px` }} />)}
-      <span className="orca-jump"><Orca size={78} crown /></span>
+      {[-14, -6, 8, 15].map((dx, i) => <i key={i} className="drop" style={{ left: `${36 + i * 9}%`, ['--dx' as string]: `${dx}px` }} />)}
+      <span className="fairy"><Orca size={104} look="fairy" /></span>
+      {sparkles.map(([left, top, size, delay], i) => (
+        <span key={i} className="burst" style={{ left: `${left}%`, top, animationDelay: `${delay}s` }}><Sparkle size={size} /></span>
+      ))}
     </div>
   );
 }
@@ -43,7 +49,7 @@ export function WeekPopup({ name, first, stats, onShow }: { name: string; first:
     <div id="sheet" className="show">
       <div className="scrim" />
       <div className="panel center">
-        <LeapingOrca />
+        <FairyReveal />
         <h3>{copy.popup.title(name, first)}</h3>
         <p>{copy.popup.body(first)}</p>
         <div className="popstats">

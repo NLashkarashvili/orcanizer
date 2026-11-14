@@ -3,7 +3,30 @@ import { sum } from '../lib/format';
 import type { AppState } from '../store/types';
 import { multiplier } from './predict';
 
-export type PartOfDay = 'morning' | 'afternoon' | 'evening';
+export type PartOfDay = 'morning' | 'afternoon' | 'evening' | 'night';
+export const PARTS: PartOfDay[] = ['morning', 'afternoon', 'evening', 'night'];
+
+/** 5–12 morning, 12–17 afternoon, 17–22 evening, otherwise night. */
+export function partOfDay(hour: number): PartOfDay {
+  if (hour >= 5 && hour < 12) return 'morning';
+  if (hour >= 12 && hour < 17) return 'afternoon';
+  if (hour >= 17 && hour < 22) return 'evening';
+  return 'night';
+}
+
+/** The part of the day with the most finished tasks, once there are at least 3. */
+export function peakOf(hours: number[]): PartOfDay | null {
+  if (hours.length < 3) return null;
+  const parts = partsOfDay(hours);
+  return PARTS.reduce((a, b) => (parts[b] > parts[a] ? b : a));
+}
+
+/** How many finished tasks fall in each part of the day. */
+export function partsOfDay(hours: number[]): Record<PartOfDay, number> {
+  const parts: Record<PartOfDay, number> = { morning: 0, afternoon: 0, evening: 0, night: 0 };
+  for (const h of hours) parts[partOfDay(h)]++;
+  return parts;
+}
 
 /** Suggestions for next week; turned into words in copy/. */
 export type Tip =
@@ -23,6 +46,8 @@ export interface WeekReview {
   /** Number of finished tasks that had a guess; the multiplier is only shown when this is meaningful. */
   guessN: number;
   peak: PartOfDay | null;
+  /** Finished tasks per part of the day. */
+  parts: Record<PartOfDay, number>;
   /** All days that share the best feeling (4 or 5), so ties are kept. */
   bestDays: string[];
   bestMood: number | null;
@@ -49,12 +74,8 @@ export function weekReview(s: AppState, todayKey = today()): WeekReview {
 
   const inWeek = s.tasks.filter(t => t.done && t.doneDate && t.doneDate >= from && t.doneDate < todayKey);
   const hours = inWeek.map(t => t.doneHour).filter((h): h is number => h != null);
-  const parts: Record<PartOfDay, number> = {
-    morning: hours.filter(h => h < 12).length,
-    afternoon: hours.filter(h => h >= 12 && h < 17).length,
-    evening: hours.filter(h => h >= 17).length,
-  };
-  const peak = hours.length >= 3 ? (Object.entries(parts).sort((a, b) => b[1] - a[1])[0][0] as PartOfDay) : null;
+  const parts = partsOfDay(hours);
+  const peak = peakOf(hours);
   const goalMoves = inWeek.filter(t => t.goalId).length;
 
   const tips: Tip[] = [];
@@ -65,5 +86,5 @@ export function weekReview(s: AppState, todayKey = today()): WeekReview {
   if (stars < 3) tips.push({ kind: 'star' });
   if (!tips.length) tips.push({ kind: 'balanced' });
 
-  return { done, added, sweet, stars, mult, guessN, peak, bestDays, bestMood: bestDays.length ? topMood : null, goalMoves, tips: tips.slice(0, 3) };
+  return { done, added, sweet, stars, mult, guessN, peak, parts, bestDays, bestMood: bestDays.length ? topMood : null, goalMoves, tips: tips.slice(0, 3) };
 }

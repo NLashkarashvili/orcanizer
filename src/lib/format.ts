@@ -15,6 +15,9 @@ export function fmt(minutes: number) {
   return `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}`;
 }
 
+/** Whole hours for budgets: 45 → "45m", 130 → "2h", 2280 → "38h" */
+export const fmtHours = (minutes: number) => (Math.abs(minutes) < 60 ? `${Math.round(Math.abs(minutes))}m` : `${Math.round(Math.abs(minutes) / 60)}h`);
+
 /** Seconds → "4:05" or "1:02:09" */
 export function clock(seconds: number) {
   const sec = Math.floor(seconds);

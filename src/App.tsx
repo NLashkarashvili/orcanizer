@@ -66,7 +66,7 @@ export default function App() {
       )}
 
       {celebrate != null && !askingTask && (
-        <WeekPopup name={state.profile.name} first={celebrate === 0} stats={weekTiles(engine.weekReview(state), 3)}
+        <WeekPopup name={state.profile.name} first={celebrate === 0} stats={weekTiles(engine.weekReview(state))}
           onShow={() => { actions.celebrateWeek(celebrate); go('week'); confetti(innerWidth / 2, 120, 30); }} />
       )}
     </>

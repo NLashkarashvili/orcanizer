@@ -1,27 +1,71 @@
 import { useState, type ReactNode } from 'react';
+import { DayParts, MonthDots, TimeBudget } from '../components/Insights';
 import { Orca } from '../components/Orca';
 import { Faces, WeekStrip } from '../components/WeekBits';
 import { copy } from '../copy/en';
 import { engine } from '../insights/engine';
+import { monthBudget } from '../insights/month';
+import { partsOfDay, peakOf } from '../insights/week';
 import type { WeekReview } from '../insights/week';
 import type { Actions } from '../store/actions';
+import { daysAgo, today } from '../lib/dates';
 import { dayNum, goalsOpen, weekIdx } from '../store/state';
 import type { AppState } from '../store/types';
 
-/** The number tiles shared by the review and Orca's summary popup. */
-export function weekTiles(r: WeekReview, limit = 6): [ReactNode, string][] {
+/** The week's three headline numbers, shared by the review and Orca's summary popup. */
+export function weekTiles(r: WeekReview): [ReactNode, string][] {
   const t = copy.week.tiles;
-  const tiles: [ReactNode, string][] = [[r.done, t.finished], [r.stars, t.stars], [t.pace(r.sweet), t.paceLabel]];
-  if (r.guessN >= 3) tiles.push([t.mult(r.mult), t.multLabel]);
-  if (r.peak) tiles.push([t.peak[r.peak], t.peakLabel]);
-  if (r.goalMoves) tiles.push([r.goalMoves, t.goalsLabel]);
-  return tiles.slice(0, limit);
+  return [[r.done, t.finished], [r.stars, t.stars], [t.pace(r.sweet), t.paceLabel]];
 }
+
+const Tiles = ({ tiles }: { tiles: [ReactNode, string][] }) => (
+  <div className="tiles">
+    {tiles.map(([value, label], i) => (
+      <div key={label} className="tile" style={{ animationDelay: `${i * 0.05}s` }}><b>{value}</b><span>{label}</span></div>
+    ))}
+  </div>
+);
+
+type View = 'week' | 'month';
 
 export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; actions: Actions; onOpenGoals: () => void }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [moreIdeas, setMoreIdeas] = useState(false);
+  const [view, setView] = useState<View>('week');
   const n = dayNum(state);
+
+  const header = (title: string, lead: string) => (
+    <>
+      <div className="viewhead">
+        <h2>{view === 'month' ? copy.week.month.title(monthBudget(state).label) : title}</h2>
+        <div className="seg" role="tablist">
+          {(['week', 'month'] as View[]).map(v => (
+            <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{copy.week.views[v]}</button>
+          ))}
+        </div>
+      </div>
+      <p className="lead">{view === 'month' ? copy.week.month.lead : lead}</p>
+    </>
+  );
+
+  if (view === 'month') {
+    const b = monthBudget(state);
+    const prefix = today().slice(0, 7);
+    const monthHours = state.tasks.filter(t => t.done && t.doneDate?.startsWith(prefix) && t.doneHour != null).map(t => t.doneHour as number);
+    const t = copy.week.tiles;
+    const tiles: [ReactNode, string][] = [[b.finished, t.finished], [b.crowned, t.stars]];
+    if (b.guessN >= 3) tiles.push([t.mult(b.mult), t.multLabel]);
+    if (b.goalSteps) tiles.push([b.goalSteps, t.goalsLabel]);
+    return (
+      <>
+        {header('', '')}
+        <TimeBudget b={b} />
+        <Tiles tiles={tiles.slice(0, 3)} />
+        <MonthDots days={state.days} />
+        <DayParts parts={partsOfDay(monthHours)} peak={peakOf(monthHours)} />
+      </>
+    );
+  }
 
   const chart = (end: number, caption: ReactNode = copy.week.chartCaption) => (
     <div className="stripcard">
@@ -46,11 +90,13 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
     );
   };
 
+  const from = daysAgo(6);
+  const thisWeekHours = state.tasks.filter(t => t.done && t.doneDate && t.doneDate >= from && t.doneHour != null).map(t => t.doneHour as number);
+
   if (n <= 7) {
     return (
       <>
-        <h2>{copy.week.title}</h2>
-        <p className="lead">{copy.week.discoveryLead}</p>
+        {header(copy.week.title, copy.week.discoveryLead)}
         <div className="hero">
           <span className="mascot"><Orca size={64} /></span>
           <div style={{ flex: 1 }}>
@@ -59,6 +105,7 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
           </div>
         </div>
         {chart(0)}
+        <DayParts parts={partsOfDay(thisWeekHours)} peak={null} />
         {n >= 6 && feel(weekIdx(n))}
         <p className="lead" style={{ marginTop: 16 }}>{copy.week.timerTip}</p>
       </>
@@ -70,17 +117,13 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
 
   return (
     <>
-      <h2>{copy.week.title}</h2>
-      <p className="lead">{copy.week.reviewLead}</p>
+      {header(copy.week.title, copy.week.reviewLead)}
       {goalsOpen(state) && !state.goalsSeen && <button className="banner sun" onClick={onOpenGoals}>{copy.week.goalsOpen}</button>}
 
       {chart(1, r.bestMood ? copy.week.feltBest(r.bestDays, r.bestMood) : copy.week.chartCaption)}
 
-      <div className="tiles">
-        {weekTiles(r).map(([value, label], i) => (
-          <div key={label} className="tile" style={{ animationDelay: `${i * 0.05}s` }}><b>{value}</b><span>{label}</span></div>
-        ))}
-      </div>
+      <Tiles tiles={weekTiles(r)} />
+      <DayParts parts={r.parts} peak={r.peak} />
 
       {feel(weekIdx(n) - 1)}
 
