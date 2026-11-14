@@ -95,7 +95,7 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
       <>
         {header(copy.week.title, copy.week.discoveryLead)}
         <div className="hero">
-          <span className="mascot"><Orca size={64} /></span>
+          <span className="mascot"><Orca size={70} pose="rest" /></span>
           <div style={{ flex: 1 }}>
             {copy.week.discoveryHero(n)}
             <div className="dots">{Array.from({ length: 7 }, (_, i) => <i key={i} className={i < n ? 'on' : ''} />)}</div>

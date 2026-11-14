@@ -26,8 +26,8 @@ export function Journey({ steps, seed = '' }: { steps: Milestone[]; seed?: strin
         <span key={m.id} className={`j-bubble ${m.done ? 'done' : ''}`} style={{ left: `${x(i)}%` }} title={m.title} />
       ))}
       <span className="j-finish" style={{ left: `${x(n)}%` }}>🏁</span>
-      <span className={`j-orca ${complete ? 'arrived' : ''}`} style={{ left: `${x(at)}%` }}>
-        <Orca size={60} look={complete ? 'crown' : 'plain'} />
+      <span className={`j-orca ${complete ? 'arrived' : ''} ${x(at) > 55 ? 'say-left' : ''}`} style={{ left: `${x(at)}%` }}>
+        <Orca size={60} look={complete ? 'crown' : 'plain'} pose={complete ? 'rest' : 'swim'} />
         {!complete && <>
           <i className="j-splash s1" /><i className="j-splash s2" /><i className="j-splash s3" />
           <i className="j-rise r1" /><i className="j-rise r2" /><i className="j-rise r3" />

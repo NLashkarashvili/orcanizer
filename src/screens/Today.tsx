@@ -45,7 +45,7 @@ export function Today({ state, actions, now, onDone, onOrca }: {
           <h1>{copy.greet(new Date().getHours())}, {state.profile?.name}</h1>
           <p className="orcasays">{copy.orcaSays()}</p>
         </div>
-        <button className="orca" onClick={onOrca} aria-label={copy.orcaSheet.open} title={copy.orcaSheet.open}><Orca size={58} /></button>
+        <button className="orca" onClick={onOrca} aria-label={copy.orcaSheet.open} title={copy.orcaSheet.open}><Orca size={56} pose="rest" /></button>
       </header>
 
       {DEMO && <a className="banner sun" href="./" style={{ textDecoration: 'none', color: 'inherit' }}>{copy.today.demo}</a>}

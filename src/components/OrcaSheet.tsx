@@ -24,7 +24,7 @@ export function OrcaSheet({ notes, actions, onClose }: { notes: FeedbackNote[]; 
     <div id="sheet" className="show">
       <div className="scrim" onClick={onClose} />
       <div className="panel orcasheet">
-        <div className="os-head"><Orca size={64} /><div><h3>{o.title}</h3><p>{saved ? o.thanks : o.body}</p></div></div>
+        <div className="os-head"><Orca size={70} pose="rest" /><div><h3>{o.title}</h3><p>{saved ? o.thanks : o.body}</p></div></div>
         {!saved && <>
           <div className="os-reactions">
             {o.reactions.map(([key, emoji, label]) => (

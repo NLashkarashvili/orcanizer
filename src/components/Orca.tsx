@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 /**
  * Orca, the assistant inside Orcanizer. Drawn as an SVG so it's ours (there is no orca emoji)
  * and adapts to light/dark mode through CSS variables (--orca, --orca-belly, --orca-saddle).
@@ -6,16 +8,59 @@
  * the white eye patch above and behind the eye, the white flank patch sweeping towards the tail,
  * big paddle flippers and horizontal flukes.
  *
- * Looks:
- * - plain:  everyday Orca
- * - crown:  the day's one thing, arrivals
- * - royal:  crown and golden trident, a sea-king presence for revealing the week and the month
+ * It has a simple "skeleton": the body is split into three segments that bend at two joints,
+ * so the tail can curl and beat up and down like a real orca instead of the whole drawing tilting.
+ *
+ * Looks:  plain · crown (the day's one thing) · royal (crown + golden trident)
+ * Poses:  rest (gently curled, slow beat) · swim (faster beat) · stand (upright on its tail, curled)
  */
 export type OrcaLook = 'plain' | 'crown' | 'royal';
+export type OrcaPose = 'still' | 'rest' | 'swim' | 'stand';
 
-export function Orca({ size = 48, look = 'plain', className = '' }: { size?: number; look?: OrcaLook; className?: string }) {
+// Joints in drawing coordinates: where the rear body meets the torso, and where the flukes meet the tail stock.
+const HIP: [number, number] = [80, 47];
+const ANKLE: [number, number] = [32, 48];
+
+// Base curl (degrees, positive = tail curls down/forward), beat amplitude, and beat duration (s) for each pose.
+const POSES: Record<OrcaPose, { hip: number; ankle: number; amp: number; dur: number }> = {
+  still: { hip: -4, ankle: -8, amp: 0, dur: 0 },
+  rest: { hip: -5, ankle: -10, amp: 4, dur: 3.2 },
+  swim: { hip: 0, ankle: 0, amp: 10, dur: 1.15 },
+  stand: { hip: 16, ankle: 26, amp: 7, dur: 1.6 },
+};
+
+const BODY = 'M151 47 C 151 39, 141 32, 125 30.5 C 105 29, 82 29, 63 33 C 47 37, 34 43, 24 46 L 24 50 C 36 54, 54 60, 82 62 C 106 64, 130 62, 143 56.5 C 149 54, 151 51, 151 47 Z';
+const FLUKES = 'M26 47 C 18 46, 11 42, 4 36 C 2 41, 3 45, 9 48.5 C 3 52, 2 56, 4 61 C 11 55, 18 51, 26 50 Z';
+const FLANK = 'M80 59.5 C 67 58, 55 54, 46 47.5 C 55 48.5, 65 51, 74 54.5 C 77.5 56, 79.5 57.8, 80 59.5 Z';
+const SADDLE = 'M78 32.5 C 72 35.5, 62 36.5, 52 36 C 60 33, 70 31.5, 78 32.5 Z';
+
+const reduceMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** A smooth back-and-forth rotation around a joint, optionally started part-way through (phase lag). */
+function Beat({ base, amp, dur, at, lag = 0 }: { base: number; amp: number; dur: number; at: [number, number]; lag?: number }) {
+  if (!amp || reduceMotion()) return null;
+  const v = (a: number) => `${a} ${at[0]} ${at[1]}`;
   return (
-    <svg className={`orca-svg ${className}`} width={size} height={(size * 90) / 160} viewBox="0 0 160 90" aria-hidden="true">
+    <animateTransform attributeName="transform" type="rotate" dur={`${dur}s`} begin={`${-lag * dur}s`} repeatCount="indefinite"
+      values={`${v(base - amp)}; ${v(base + amp)}; ${v(base - amp)}`} keyTimes="0; 0.5; 1"
+      calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1" />
+  );
+}
+
+export function Orca({ size = 48, look = 'plain', pose = 'still', className = '' }: {
+  size?: number; look?: OrcaLook; pose?: OrcaPose; className?: string;
+}) {
+  const id = useId().replace(/:/g, '');
+  const p = POSES[pose];
+  const crowned = look === 'crown' || look === 'royal';
+  return (
+    <svg className={`orca-svg pose-${pose} ${className}`} width={size} height={(size * 90) / 160} viewBox="0 0 160 90" aria-hidden="true">
+      <defs>
+        <clipPath id={`${id}-front`}><rect x="70" y="-60" width="120" height="200" /></clipPath>
+        <clipPath id={`${id}-mid`}><rect x="22" y="-60" width="62" height="200" /></clipPath>
+        <clipPath id={`${id}-tail`}><rect x="-20" y="-60" width="56" height="200" /></clipPath>
+      </defs>
+
       {look === 'royal' && (
         <g className="orca-trident" transform="translate(88 90) rotate(52)">
           <path d="M0 0 L0 -96" stroke="var(--gold-edge)" strokeWidth="2.6" strokeLinecap="round" />
@@ -26,25 +71,52 @@ export function Orca({ size = 48, look = 'plain', className = '' }: { size?: num
           <path className="orca-trident-spark" d="M0 -118 C .7 -113.6, 1.6 -112.7, 6 -112 C 1.6 -111.3, .7 -110.4, 0 -106 C -.7 -110.4, -1.6 -111.3, -6 -112 C -1.6 -112.7, -.7 -113.6, 0 -118 Z" fill="var(--gold)" />
         </g>
       )}
-      <path fill="var(--orca)" d="M26 47 C 18 46, 11 42, 4 36 C 2 41, 3 45, 9 48.5 C 3 52, 2 56, 4 61 C 11 55, 18 51, 26 50 Z" />
+
+      {/* rear body, bending at the hip */}
+      <g transform={`rotate(${p.hip} ${HIP[0]} ${HIP[1]})`}>
+        <Beat base={p.hip} amp={p.amp} dur={p.dur} at={HIP} />
+        {/* flukes, bending at the ankle and trailing the body slightly */}
+        <g transform={`rotate(${p.ankle} ${ANKLE[0]} ${ANKLE[1]})`}>
+          <Beat base={p.ankle} amp={p.amp * 1.8} dur={p.dur} at={ANKLE} lag={0.18} />
+          <path fill="var(--orca)" d={FLUKES} />
+          <path fill="var(--orca)" d={BODY} clipPath={`url(#${id}-tail)`} />
+        </g>
+        <path fill="var(--orca)" d={BODY} clipPath={`url(#${id}-mid)`} />
+        {/* rounded joint so the tail stock bends smoothly */}
+        <ellipse fill="var(--orca)" cx={ANKLE[0]} cy={ANKLE[1]} rx="4.6" ry="4.4" />
+        <path fill="var(--orca-belly)" d={FLANK} />
+        <path fill="var(--orca-saddle)" d={SADDLE} />
+      </g>
+
+      {/* rounded hip joint: fills the bend between rear body and torso, like muscle under the skin */}
+      <ellipse fill="var(--orca)" cx={HIP[0]} cy="46" rx="15.5" ry="15.6" />
+
+      {/* head and torso */}
+      <g clipPath={`url(#${id}-front)`}>
+        <path fill="var(--orca)" d={BODY} />
+        <path fill="var(--orca-belly)" d="M150.5 49 C 147 52.5, 140 54.5, 128 55.5 C 112 57, 94 56.5, 78 55 C 90 61, 112 64, 132 61 C 143 59, 149.5 54.5, 150.5 49 Z" />
+      </g>
       <path fill="var(--orca)" d="M80 32 C 84 22, 84 12, 81 3 C 90 11, 99 21, 104 31 Z" />
-      <path fill="var(--orca)" d="M151 47 C 151 39, 141 32, 125 30.5 C 105 29, 82 29, 63 33 C 47 37, 34 43, 24 46 L 24 50 C 36 54, 54 60, 82 62 C 106 64, 130 62, 143 56.5 C 149 54, 151 51, 151 47 Z" />
-      <path fill="var(--orca-belly)" d="M150.5 49 C 147 52.5, 140 54.5, 128 55.5 C 112 57, 94 56.5, 78 55 C 90 61, 112 64, 132 61 C 143 59, 149.5 54.5, 150.5 49 Z" />
-      <path fill="var(--orca-belly)" d="M80 59.5 C 67 58, 55 54, 46 47.5 C 55 48.5, 65 51, 74 54.5 C 77.5 56, 79.5 57.8, 80 59.5 Z" />
-      <path fill="var(--orca-saddle)" d="M78 32.5 C 72 35.5, 62 36.5, 52 36 C 60 33, 70 31.5, 78 32.5 Z" />
       <ellipse fill="var(--orca-belly)" cx="121" cy="38.5" rx="10" ry="3.6" transform="rotate(-10 121 38.5)" />
       <circle fill="var(--orca-belly)" cx="132.5" cy="43" r="2.5" />
       <circle fill="var(--orca)" cx="133" cy="43.2" r="1.6" />
       <circle fill="var(--orca-belly)" cx="133.6" cy="42.6" r=".5" />
       <path d="M137 53.5 Q 143 56.5 149 51.5" stroke="var(--orca)" strokeWidth="1.6" fill="none" strokeLinecap="round" />
       <ellipse fill="#FF8A73" opacity=".65" cx="136" cy="49.5" rx="3" ry="1.5" />
-      {(look === 'crown' || look === 'royal') && (
+      {crowned && (
         <g transform="rotate(8 126 31)">
           <path d="M116 31 L117.5 21 L122 26.5 L126 18 L130 26.5 L134.5 21 L136 31 Z" fill="var(--gold)" stroke="var(--gold-edge)" strokeWidth=".9" strokeLinejoin="round" />
           <circle cx="126" cy="18" r="1.6" fill="var(--accent)" />
         </g>
       )}
-      <path fill="var(--orca)" d="M113 59 C 114.5 67, 110 76, 100.5 78.5 C 97 79, 96.5 75, 99 71 C 102 66, 104 62, 105 59 Z" />
+      {/* flipper, with a small paddle in rhythm with the tail */}
+      <g>
+        {p.amp > 0 && !reduceMotion() && (
+          <animateTransform attributeName="transform" type="rotate" dur={`${p.dur}s`} repeatCount="indefinite"
+            values="-6 106 60; 8 106 60; -6 106 60" keyTimes="0; 0.5; 1" calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1" />
+        )}
+        <path fill="var(--orca)" d="M113 59 C 114.5 67, 110 76, 100.5 78.5 C 97 79, 96.5 75, 99 71 C 102 66, 104 62, 105 59 Z" />
+      </g>
     </svg>
   );
 }

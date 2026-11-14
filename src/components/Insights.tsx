@@ -40,7 +40,7 @@ export function TimeBudget({ b }: { b: MonthBudget }) {
           <div className={`bc-big ${over ? 'over' : ''}`}>{over ? m.over(-b.free) : m.free(b.free)}</div>
         </div>
         <div className="bc-fairy">
-          <Orca size={96} look="royal" />
+          <Orca size={96} look="royal" pose="rest" />
           <Sparkle className="tw tw1" size={11} /><Sparkle className="tw tw2" size={8} /><Sparkle className="tw tw3" size={10} />
           {[[-230, 96], [-180, 100], [-130, 94], [-80, 99], [-30, 95]].map(([tx, ty], i) => (
             <span key={i} className="cast" style={{ ['--tx' as string]: `${tx}px`, ['--ty' as string]: `${ty}px`, animationDelay: `${0.15 + i * 0.1}s` }}><Sparkle size={9} /></span>
