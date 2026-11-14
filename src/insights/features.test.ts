@@ -50,7 +50,21 @@ describe('month time budget', () => {
     expect(b.planned).toBe(90);
     const daysLeft = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
     expect(b.daysLeft).toBe(daysLeft);
-    expect(b.free).toBe(b.capacity - b.used - b.planned);
-    expect(b.capacity).toBe(b.used + 120 * daysLeft);
+    expect(b.left).toBe(120 * daysLeft);              // nothing worked today yet
+    expect(b.unplanned).toBe(b.left - b.planned);
   });
 });
+
+describe('where your time went', () => {
+  it('adds up repeated tasks and compares real time with the estimate', async () => {
+    const { timeBreakdown } = await import('./breakdown');
+    const s = emptyState();
+    const done = (id: string, title: string, guess: number | null, actual: number, estimate?: number) =>
+      task(id, { title, guess, actual, estimate, done: true, doneDate: today() });
+    s.tasks = [done('a', 'Gym', 60, 70), done('b', 'gym ', 60, 50), done('c', 'Emails', null, 40, 30)];
+    const b = timeBreakdown(s, today(), today());
+    expect(b.items.map(i => [i.label, i.minutes, i.count, i.balance])).toEqual([['Gym', 120, 2, 0], ['Emails', 40, 1, 10]]);
+    expect(b.balance).toBe(10);
+  });
+});
+

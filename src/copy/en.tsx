@@ -4,6 +4,7 @@
  * never about what the app observes.
  */
 import type { ReactNode } from 'react';
+import { OrcaFace } from '../components/OrcaFace';
 import { dayName, dayShort } from '../lib/dates';
 import { fmt, fmtHours } from '../lib/format';
 import type { Why } from '../insights/predict';
@@ -124,11 +125,11 @@ export const copy = {
     chartEmpty: 'Your days will fill in here',
     dayFeel: (key: string) => `How did ${dayName(key)} feel?`,
     weekFeelAsk: 'How did your week feel?',
-    weekFelt: (mood: number) => `Your week felt ${MOODS[mood - 1][1]} ${MOODS[mood - 1][0]}`,
+    weekFelt: (mood: number) => <>Your week felt {MOODS[mood - 1][1]} <OrcaFace mood={mood} size={20} /></>,
     /** Small number tiles: [value, label]. */
     tiles: {
       finished: 'things finished',
-      stars: 'crowned days',
+      stars: 'crowned tasks done',
       pace: (n: number) => `~${n} a day`,
       paceLabel: 'natural pace',
       mult: (m: number) => `${m.toFixed(1)}×`,
@@ -138,9 +139,9 @@ export const copy = {
       goalsLabel: 'goal steps',
     },
     feltBest: (keys: string[], mood: number) => {
-      const [emoji, label] = MOODS[mood - 1];
-      if (keys.length > 3) return <>{plural(keys.length, 'day')} felt {label} {emoji}</>;
-      return <>Felt best on <b>{list(keys.map(keys.length > 2 ? dayShort : dayName))}</b> {emoji}</>;
+      const label = MOODS[mood - 1][1], face = <OrcaFace mood={mood} size={18} />;
+      if (keys.length > 3) return <>{plural(keys.length, 'day')} felt {label} {face}</>;
+      return <>Felt best on <b>{list(keys.map(keys.length > 2 ? dayShort : dayName))}</b> {face}</>;
     },
     nextWeek: 'Try this next week',
     views: { week: 'Week', month: 'Month' },
@@ -151,11 +152,18 @@ export const copy = {
       empty: 'Fills in as you finish things',
     },
     monthDots: { title: 'Your month at a glance' },
-    breakdown: { title: 'Where your time went', other: (t: string) => `+ ${t} on other things` },
+    breakdown: {
+      title: 'Where your time went',
+      other: (t: string) => `+ ${t} on other things`,
+      onTime: 'on time',
+      overall: (m: number) => Math.abs(m) <= 5 ? 'Overall: right on your estimates 🎯'
+        : m > 0 ? `Overall: ${fmt(m)} more than you estimated. Good to know for next time.`
+        : `Overall: ${fmt(-m)} less than you estimated 🎉`,
+    },
     month: {
       title: (label: string) => `Your ${label}`,
       lead: 'Where your time went, and how much is still yours.',
-      tankCap: 'the water is your free time',
+      tankCap: 'the water is the time you have left',
       notes: {
         sleepy: 'So much free time, Orca dozed off 💤 Plenty of room for something you love.',
         happy: 'A lovely balance of doing and resting. Orca is happy 🐋',
@@ -163,9 +171,10 @@ export const copy = {
         puddle: "A little more is planned than the month holds. No stress: whatever doesn't fit simply waits for later.",
       },
       budgetTitle: 'Time budget',
-      free: (m: number) => `~${fmtHours(m)} free`,
-      over: (m: number) => `~${fmtHours(m)} more planned than fits`,
-      used: 'Used', planned: 'Planned', freeLabel: 'Free',
+      left: (m: number) => `~${fmtHours(m)} left`,
+      unplanned: (m: number) => `~${fmtHours(m)} of it is still unplanned`,
+      over: (m: number) => `~${fmtHours(m)} more is planned than fits`,
+      used: 'Used', planned: 'Planned', leftLabel: 'Left',
       daysLeft: (n: number, label: string) => `${plural(n, 'day')} left in ${label}`,
       hours: (m: number) => fmtHours(m),
     },

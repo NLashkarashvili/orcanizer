@@ -4,14 +4,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { MonthBudget } from '../insights/month';
 import { TimeBudget } from './Insights';
 
-const budget = (free: number): MonthBudget => ({
-  label: 'November', capacity: 6000, used: 1000, planned: 6000 - 1000 - free, free, daysLeft: 17,
+const budget = (unplanned: number): MonthBudget => ({
+  label: 'November', used: 1000, left: 5000, planned: 5000 - unplanned, unplanned, daysLeft: 17,
   finished: 10, crowned: 4, goalSteps: 2, mult: 1.5, guessN: 5,
 });
 afterEach(cleanup);
 
 describe('time tank', () => {
-  // capacity 6000, used 1000 → 5000 minutes left in the month
+  // 5000 minutes left in the month
   const mood = (free: number) => render(<TimeBudget b={budget(free)} />).container.querySelector('.tank')?.className;
   it('dozes off when almost all of the rest of the month is unplanned', () => {
     expect(mood(4600)).toContain('sleepy');
@@ -29,6 +29,6 @@ describe('time tank', () => {
   it('becomes a calm puddle when more is planned than fits', () => {
     cleanup();
     expect(mood(-300)).toContain('puddle');
-    expect(screen.getByText(/more planned than fits/)).toBeTruthy();
+    expect(screen.getByText(/planned than fits/)).toBeTruthy();
   });
 });

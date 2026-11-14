@@ -118,37 +118,31 @@ describe('feedback', () => {
   });
 });
 
-describe('free time this month', () => {
-  const free = (s: AppState) => monthBudget(s).free;
-  it('does not grow when you finish a planned task', () => {
+describe('time left this month', () => {
+  const month = (s: AppState) => monthBudget(s);
+  it('goes down when you tick a task off: doing things uses time', () => {
     const { s, actions } = setup();
     actions.addTask('Write report', 60);
-    const before = free(s);
-    actions.finish(s.tasks[0].id, 90);          // took exactly what Orca predicted (60 × 1.5)
-    expect(Math.round(free(s))).toBe(Math.round(before));
-  });
-  it('shrinks when a task takes longer than planned', () => {
-    const { s, actions } = setup();
-    actions.addTask('Write report', 60);
-    const before = free(s);
-    actions.finish(s.tasks[0].id, 150);
-    expect(free(s)).toBeLessThan(before);
+    const before = month(s).left;
+    actions.finish(s.tasks[0].id, 60);
+    expect(Math.round(before - month(s).left)).toBe(60);
+    expect(month(s).used).toBe(60);
   });
   it('counts the estimate when the time question is skipped, and undo gives it back', () => {
     const { s, actions } = setup();
     actions.addTask('Write report', 60);
-    const before = free(s);
+    const before = month(s).left;
     actions.finish(s.tasks[0].id, null);
-    expect(Math.round(free(s))).toBe(Math.round(before));
-    expect(s.samples).toHaveLength(0);          // an assumption is never learned from
+    expect(Math.round(before - month(s).left)).toBe(90);   // Orca's estimate: 60 × 1.5
+    expect(s.samples).toHaveLength(0);                      // an assumption is never learned from
     actions.undo(s.tasks[0].id);
-    expect(Math.round(free(s))).toBe(Math.round(before));
+    expect(Math.round(month(s).left)).toBe(Math.round(before));
   });
-  it('shrinks when new things are added', () => {
+  it('adding things lowers the unplanned part, not the time left', () => {
     const { s, actions } = setup();
-    const before = free(s);
+    const before = month(s);
     actions.addTask('Something new', 30);
-    expect(free(s)).toBeLessThan(before);
+    expect(month(s).left).toBe(before.left);
+    expect(month(s).unplanned).toBeLessThan(before.unplanned);
   });
 });
-

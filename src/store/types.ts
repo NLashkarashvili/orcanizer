@@ -17,6 +17,8 @@ export interface Task {
   answered?: number;
   /** When the time question was skipped: Orca's estimate, counted towards the day's work (not used for learning). */
   assumed?: number;
+  /** Orca's estimate when the task was finished, kept to compare with the real time. */
+  estimate?: number;
   /** Set while the focus timer is running. */
   startedAt: number | null;
   /** The day this task was crowned as the day's one thing, if any. */

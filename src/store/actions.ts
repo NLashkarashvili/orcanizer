@@ -66,6 +66,7 @@ export function makeActions(update: Update) {
       if (!t) return;
       stopTimer(s, t);
       s.focusOpen = false;
+      t.estimate = engine.predict(s.samples, t.title, t.guess).min;
       if (addMinutes) { t.actual += addMinutes; t.answered = addMinutes; dayOf(s).worked += addMinutes; }
       else if (t.actual < 2) {
         // Skipped "how long did it take?": assume Orca's estimate was spent, so the time budget stays honest.

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { DayParts, MonthDots, TimeBreakdown, TimeBudget } from '../components/Insights';
-import { Orca } from '../components/Orca';
+import { Crown, Orca } from '../components/Orca';
 import { Orcanizing } from '../components/Orcanizing';
 import { Faces, WeekStrip } from '../components/WeekBits';
 import { copy } from '../copy/en';
@@ -17,7 +17,7 @@ import type { AppState } from '../store/types';
 /** The week's three headline numbers, shared by the review and Orca's summary popup. */
 export function weekTiles(r: WeekReview): [ReactNode, string][] {
   const t = copy.week.tiles;
-  return [[r.done, t.finished], [r.stars, t.stars], [t.pace(r.sweet), t.paceLabel]];
+  return [[r.done, t.finished], [<>{r.stars} <Crown on size={18} /></>, t.stars], [t.pace(r.sweet), t.paceLabel]];
 }
 
 const Tiles = ({ tiles }: { tiles: [ReactNode, string][] }) => (
@@ -54,7 +54,7 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
     const b = monthBudget(state);
     const thisMonth = today().slice(0, 7);
     const t = copy.week.tiles;
-    const tiles: [ReactNode, string][] = [[b.finished, t.finished], [b.crowned, t.stars]];
+    const tiles: [ReactNode, string][] = [[b.finished, t.finished], [<>{b.crowned} <Crown on size={18} /></>, t.stars]];
     if (b.guessN >= 3) tiles.push([t.mult(b.mult), t.multLabel]);
     if (b.goalSteps) tiles.push([b.goalSteps, t.goalsLabel]);
     return (

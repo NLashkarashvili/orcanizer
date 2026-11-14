@@ -33,13 +33,9 @@ export function DayParts({ parts, peak }: { parts: Record<PartOfDay, number>; pe
  * almost all of it → sleepy; a good balance → happy; very little → tired; more planned than fits → puddle.
  */
 export type TankMood = 'sleepy' | 'happy' | 'tired' | 'puddle';
-export const remainingFree = (b: MonthBudget) => {
-  const rest = b.capacity - b.used;
-  return rest > 0 ? Math.max(0, b.free) / rest : 0;
-};
 export function tankMood(b: MonthBudget): TankMood {
-  if (b.free < 0) return 'puddle';
-  const share = remainingFree(b);
+  if (b.unplanned < 0) return 'puddle';
+  const share = b.left > 0 ? b.unplanned / b.left : 0;
   return share >= 0.85 ? 'sleepy' : share >= 0.35 ? 'happy' : 'tired';
 }
 
@@ -49,16 +45,18 @@ export function tankMood(b: MonthBudget): TankMood {
  */
 export function TimeBudget({ b }: { b: MonthBudget }) {
   const m = copy.week.month;
-  const over = b.free < 0;
-  const share = remainingFree(b);
+  const over = b.unplanned < 0;
   const mood = tankMood(b);
-  const level = over ? 10 : 16 + share * 74;   // % of the tank's height; never fully empty
+  // The water is the time left: it drops as the month goes by and as things get done.
+  const share = b.used + b.left > 0 ? b.left / (b.used + b.left) : 0;
+  const level = over ? 10 : 12 + share * 78;   // % of the tank's height; never fully empty
   return (
     <div className="budgetcard">
       <div className="bc-title">{m.budgetTitle}</div>
-      <div className={`bc-big ${over ? 'over' : ''}`}>{over ? m.over(-b.free) : m.free(b.free)}</div>
+      <div className="bc-big">{m.left(b.left)}</div>
+      <div className={`bc-sub ${over ? 'over' : ''}`}>{over ? m.over(-b.unplanned) : m.unplanned(b.unplanned)}</div>
       <div className={`tank ${mood}`} role="img"
-        aria-label={`${m.freeLabel} ${m.hours(Math.max(0, b.free))}, ${m.used} ${m.hours(b.used)}, ${m.planned} ${m.hours(b.planned)}`}>
+        aria-label={`${m.leftLabel} ${m.hours(b.left)}, ${m.used} ${m.hours(b.used)}, ${m.planned} ${m.hours(b.planned)}`}>
         <div className="tank-water" style={{ height: `${level}%` }}>
           <svg className="tank-surface" viewBox="0 0 600 12" preserveAspectRatio="none" aria-hidden="true">
             <path d={`M0 6 ${Array.from({ length: 40 }, (_, i) => `Q ${i * 15 + 7.5} ${i % 2 ? 11 : 1} ${(i + 1) * 15} 6`).join(' ')} V 12 H 0 Z`} />
@@ -73,7 +71,7 @@ export function TimeBudget({ b }: { b: MonthBudget }) {
         </div>
       </div>
       <div className="bc-legend">
-        <span><i className="free" />{m.freeLabel} {m.hours(Math.max(0, b.free))}</span>
+        <span><i className="free" />{m.leftLabel} {m.hours(b.left)}</span>
         <span><i className="used" />{m.used} {m.hours(b.used)}</span>
         <span><i className="planned" />{m.planned} {m.hours(b.planned)}</span>
       </div>
@@ -125,11 +123,21 @@ export function TimeBreakdown({ b }: { b: Breakdown }) {
       {b.items.map(item => (
         <div key={item.label} className="bd-row">
           <span className="bd-label">{item.goalEmoji ? `${item.goalEmoji} ` : ''}{item.label}{item.count > 1 ? <em> ×{item.count}</em> : null}</span>
-          <span className="bd-time">{fmt(item.minutes)}</span>
+          <span className="bd-time">{fmt(item.minutes)}{item.balance != null && <Balance minutes={item.balance} />}</span>
           <span className="bd-track"><i style={{ width: `${(item.minutes / max) * 100}%` }} /></span>
         </div>
       ))}
       {b.otherMinutes > 0 && <div className="bd-other">{t.other(fmt(b.otherMinutes))}</div>}
+      {b.balance != null && (
+        <div className={`bd-overall ${b.balance > 5 ? 'over' : b.balance < -5 ? 'under' : ''}`}>{t.overall(b.balance)}</div>
+      )}
     </div>
   );
+}
+
+/** +15m (took longer than estimated) / −10m (quicker) / on time, next to a task's real time. */
+function Balance({ minutes }: { minutes: number }) {
+  const m = Math.round(minutes);
+  if (Math.abs(m) <= 5) return <span className="bal ok">{copy.week.breakdown.onTime}</span>;
+  return <span className={`bal ${m > 0 ? 'over' : 'under'}`}>{m > 0 ? '+' : '−'}{fmt(Math.abs(m))}</span>;
 }

@@ -75,7 +75,7 @@ describe('App', () => {
     fireEvent.click(screen.getByText('See your full week'));
     fireEvent.click(screen.getByText('Month'));
     expect(screen.getByText('Time budget')).toBeTruthy();
-    expect(screen.getByText(/^~\d+h (free|more planned than fits)$/)).toBeTruthy();
+    expect(screen.getByText(/^~\d+h left$/)).toBeTruthy();
   });
 
   it('orcanizes the week once, then shows the report straight away', async () => {

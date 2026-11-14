@@ -7,20 +7,22 @@ import { budget } from './plan';
 import { multiplier } from './predict';
 
 /**
- * A time budget for the month, the way a money app shows spending:
- * how much focused time the month holds, how much is used, how much is planned, and what's free.
+ * The month's time like a bank balance:
+ * `left` is the balance (focused time the rest of the month can still hold; doing things uses it up),
+ * `planned` is like upcoming bills (what open tasks will probably take),
+ * `unplanned` is what's left after those (negative means more is planned than fits).
  */
 export interface MonthBudget {
   /** e.g. "November" */
   label: string;
-  /** Focused minutes the whole month holds (daily budget × days in month). */
-  capacity: number;
   /** Focused minutes already worked this month. */
   used: number;
+  /** Focused minutes the rest of the month can still hold (today's remainder plus the remaining days). */
+  left: number;
   /** Predicted minutes for everything still open. */
   planned: number;
-  /** capacity − used − planned (negative means more is planned than the month holds). */
-  free: number;
+  /** left − planned. */
+  unplanned: number;
   daysLeft: number;
   finished: number;
   crowned: number;
@@ -43,12 +45,11 @@ export function monthBudget(s: AppState, now = new Date(), todayKey = today()): 
   // The room still left: today's budget minus what's already been worked today, plus every remaining day in full.
   const workedToday = s.days[todayKey]?.worked ?? 0;
   const rest = daily * (daysLeft - 1) + Math.max(0, daily - workedToday);
-  const capacity = used + rest;   // what's been used, plus what the rest of the month can still hold
   const doneThisMonth = s.tasks.filter(t => t.done && t.doneDate?.startsWith(prefix));
 
   return {
     label: now.toLocaleDateString(undefined, { month: 'long' }),
-    capacity, used, planned, free: capacity - used - planned, daysLeft,
+    used, left: rest, planned, unplanned: rest - planned, daysLeft,
     finished: sum(days, ([, v]) => v.done),
     crowned: days.filter(([, v]) => v.star).length,
     goalSteps: doneThisMonth.filter(t => t.goalId).length,

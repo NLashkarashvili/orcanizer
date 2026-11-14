@@ -528,3 +528,16 @@ button.orca { position: relative; }
 .logo-bubbles i:nth-child(2) { right: 4px; top: 12px; width: 4px; height: 4px; animation-delay: .5s; }
 .logo-bubbles i:nth-child(3) { right: 14px; top: 2px; width: 5px; height: 5px; animation-delay: 3.6s; }
 @keyframes logo-bubble { 0% { opacity: 0; transform: translate(0, 0); } 6% { opacity: .9; } 22% { opacity: 0; transform: translate(4px, -22px); } 100% { opacity: 0; } }
+.bc-sub { font-size: 14px; font-weight: 800; color: var(--muted); margin-top: 2px; }
+.bc-sub.over { color: var(--sun); }
+.bal { margin-left: 6px; font-size: 11px; font-weight: 900; padding: 1px 6px; border-radius: 8px; }
+.bal.over { color: var(--accent); background: var(--accent-soft); }
+.bal.under { color: var(--mint); background: var(--mint-soft); }
+.bal.ok { color: var(--muted); background: var(--bg); }
+.bd-overall { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 800; color: var(--muted); }
+.bd-overall.over { color: var(--accent); }
+.bd-overall.under { color: var(--mint); }
+.orca-face { display: inline-block; vertical-align: -4px; }
+.mood .faces button { display: grid; place-items: center; }
+.dm { display: grid; place-items: center; }
+.tile b svg, .popstats b svg { vertical-align: -2px; }
