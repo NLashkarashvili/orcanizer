@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AddBar } from '../components/AddBar';
-import { Orca } from '../components/Orca';
+import { Logo } from '../components/Logo';
+import { OrcaFront } from '../components/OrcaFront';
 import { TaskCard } from '../components/TaskCard';
 import { copy } from '../copy/en';
 import { budget, layout, remaining } from '../insights/plan';
@@ -43,9 +44,9 @@ export function Today({ state, actions, now, onDone, onOrca }: {
         <div>
           <div className="date">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
           <h1>{copy.greet(new Date().getHours())}, {state.profile?.name}</h1>
-          <p className="orcasays">{copy.orcaSays()}</p>
+          <div className="orcasays"><span className="hobbit"><OrcaFront size={30} cloak /></span><span>{copy.orcaSays()}</span></div>
         </div>
-        <button className="orca" onClick={onOrca} aria-label={copy.orcaSheet.open} title={copy.orcaSheet.open}><Orca size={56} pose="rest" /></button>
+        <button className="orca" onClick={onOrca} aria-label={copy.orcaSheet.open} title={copy.orcaSheet.open}><Logo size={54} /></button>
       </header>
 
       {DEMO && <a className="banner sun" href="./" style={{ textDecoration: 'none', color: 'inherit' }}>{copy.today.demo}</a>}

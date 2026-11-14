@@ -20,17 +20,17 @@ export const copy = {
   orcaSays: (d = new Date()) => {
     const lines = [
       'Small steps still count. Every single one.',
+      'Even the smallest step can change the course of your day.',
+      'Every great adventure starts by stepping out the door.',
+      'Not every wander is wasted time.',
+      'Just one little step. Second breakfast can wait.',
       "You don't have to do it all today. Just the crowned thing.",
       'Done is lovely. Perfect can wait.',
       'Rest is part of the plan, not a break from it.',
-      "One thing at a time. That's how orcas cross oceans.",
       "Unfinished isn't failed. It's just waiting its turn.",
       'Tiny progress is still progress.',
       'The road goes on, one small step at a time.',
-      "Wandering a little today? That's allowed.",
-      "Today's plan only has to fit today.",
       'Proud of you for showing up.',
-      'A short walk can be the most productive thing you do.',
     ];
     const dayOfYear = Math.floor((d.getTime() - new Date(d.getFullYear(), 0, 0).getTime()) / 864e5);
     return lines[dayOfYear % lines.length];
@@ -165,9 +165,11 @@ export const copy = {
       empty: 'Fills in as you finish things',
     },
     monthDots: { title: 'Your month at a glance' },
+    orcanizing: 'Orcanizing your week…',
     month: {
       title: (label: string) => `Your ${label}`,
-      lead: 'Your time, budgeted like money.',
+      lead: 'Where your time went, and how much is still yours.',
+      pod: (label: string) => `Your pod: one orca for each week of ${label}`,
       budgetTitle: 'Time budget',
       free: (m: number) => `~${fmtHours(m)} free`,
       over: (m: number) => `~${fmtHours(m)} more planned than fits`,

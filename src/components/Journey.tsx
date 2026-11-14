@@ -22,6 +22,9 @@ export function Journey({ steps, seed = '' }: { steps: Milestone[]; seed?: strin
       <div className="j-water" aria-hidden="true">
         <svg viewBox="0 0 600 20" preserveAspectRatio="none"><path d={WAVES} /></svg>
       </div>
+      <div className="j-front" aria-hidden="true">
+        <svg viewBox="0 0 600 20" preserveAspectRatio="none"><path d={WAVES} /></svg>
+      </div>
       {steps.map((m, i) => (
         <span key={m.id} className={`j-bubble ${m.done ? 'done' : ''}`} style={{ left: `${x(i)}%` }} title={m.title} />
       ))}

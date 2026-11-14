@@ -3,7 +3,7 @@ import { dateKey, today } from '../lib/dates';
 import type { DayStats } from '../store/types';
 import type { MonthBudget } from '../insights/month';
 import { PARTS, type PartOfDay } from '../insights/week';
-import { Crown, Orca, Sparkle } from './Orca';
+import { Crown, Orca } from './Orca';
 
 /** Four soft columns: how many things got finished in each part of the day. */
 export function DayParts({ parts, peak }: { parts: Record<PartOfDay, number>; peak: PartOfDay | null }) {
@@ -39,13 +39,6 @@ export function TimeBudget({ b }: { b: MonthBudget }) {
           <div className="bc-title">{m.budgetTitle}</div>
           <div className={`bc-big ${over ? 'over' : ''}`}>{over ? m.over(-b.free) : m.free(b.free)}</div>
         </div>
-        <div className="bc-fairy">
-          <Orca size={96} look="royal" pose="rest" />
-          <Sparkle className="tw tw1" size={11} /><Sparkle className="tw tw2" size={8} /><Sparkle className="tw tw3" size={10} />
-          {[[-230, 96], [-180, 100], [-130, 94], [-80, 99], [-30, 95]].map(([tx, ty], i) => (
-            <span key={i} className="cast" style={{ ['--tx' as string]: `${tx}px`, ['--ty' as string]: `${ty}px`, animationDelay: `${0.15 + i * 0.1}s` }}><Sparkle size={9} /></span>
-          ))}
-        </div>
       </div>
       <div className="bc-bar" role="img" aria-label={`${m.used} ${m.hours(b.used)}, ${m.planned} ${m.hours(b.planned)}, ${m.freeLabel} ${m.hours(Math.max(0, b.free))}`}>
         <i className="used" style={{ width: pct(b.used) }} />
@@ -58,6 +51,7 @@ export function TimeBudget({ b }: { b: MonthBudget }) {
       </div>
       <div className="bc-note">{over ? m.overNote : m.fits}</div>
       <div className="bc-days">{m.daysLeft(b.daysLeft, b.label)}</div>
+      <Pod weeks={b.weeks} current={b.currentWeek} label={m.pod(b.label)} />
     </div>
   );
 }
@@ -89,6 +83,23 @@ export function MonthDots({ days, now = new Date() }: { days: Record<string, Day
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/** A pod of orcas swimming together, one for each week of the month; this week's orca leads with a little hop. */
+function Pod({ weeks, current, label }: { weeks: number; current: number; label: string }) {
+  return (
+    <div className="pod" aria-label={label}>
+      <div className="pod-sea" aria-hidden="true" />
+      <div className="pod-row">
+        {Array.from({ length: weeks }, (_, i) => (
+          <span key={i} className={`pod-orca ${i === current ? 'now' : ''} ${i > current ? 'later' : ''}`} style={{ animationDelay: `${i * 0.35}s` }}>
+            <Orca size={i === current ? 46 : 38} pose={i === current ? 'swim' : 'rest'} />
+          </span>
+        ))}
+      </div>
+      <div className="pod-cap">{label}</div>
     </div>
   );
 }

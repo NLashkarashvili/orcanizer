@@ -118,6 +118,7 @@ export function makeActions(update: Update) {
 
     celebrateWeek: (week: number) => update(s => { s.revealSeen = true; s.celebratedWeek = week; }),
     markGoalsSeen: () => update(s => { s.goalsSeen = true; }),
+    markOrcanized: (week: number) => update(s => { s.orcanizedWeek = week; }),
 
     addFeedback: (reaction: FeedbackNote['reaction'] | null, text: string) => update(s => {
       if (!reaction && !text.trim()) return;

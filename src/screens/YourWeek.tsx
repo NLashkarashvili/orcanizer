@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { DayParts, MonthDots, TimeBudget } from '../components/Insights';
 import { Orca } from '../components/Orca';
+import { Orcanizing } from '../components/Orcanizing';
 import { Faces, WeekStrip } from '../components/WeekBits';
 import { copy } from '../copy/en';
 import { engine } from '../insights/engine';
@@ -111,9 +112,11 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
 
   const r = engine.weekReview(state);
   const [tip, ...otherTips] = r.tips;
+  const reviewed = weekIdx(n) - 1;
 
   return (
     <>
+      {state.orcanizedWeek !== reviewed && <Orcanizing onDone={() => actions.markOrcanized(reviewed)} />}
       {header(copy.week.title, copy.week.reviewLead)}
       {goalsOpen(state) && !state.goalsSeen && <button className="banner sun" onClick={onOpenGoals}>{copy.week.goalsOpen}</button>}
 

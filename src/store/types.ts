@@ -74,6 +74,8 @@ export interface AppState {
   revealSeen: boolean;
   /** Index of the last finished week Orca has celebrated (0 = discovery week). */
   celebratedWeek?: number;
+  /** Last week whose report Orca has 'orcanized' (the short preparing animation). */
+  orcanizedWeek?: number;
   goalsSeen?: boolean;
   /** Optional notes the user leaves via Orca. Never leaves the device. */
   feedback?: FeedbackNote[];
