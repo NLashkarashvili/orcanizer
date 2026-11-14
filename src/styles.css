@@ -549,3 +549,4 @@ button.orca { position: relative; }
 .dm { display: grid; place-items: center; }
 .tile b svg, .popstats b svg { vertical-align: -2px; }
 .bd-track i.est:last-child { border-radius: 8px; }
+.times button small { display: block; font-size: 10px; font-weight: 700; color: var(--muted); margin-top: -2px; }

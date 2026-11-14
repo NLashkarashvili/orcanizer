@@ -7,18 +7,20 @@ import type { Sample, Task } from '../store/types';
 
 /** Asked when a task is ticked off without the timer, so time estimates still improve. */
 export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sample[]; onAnswer: (minutes: number | null) => void }) {
-  const same = task.guess || engine.predict(samples, task.title, task.guess).min;
+  // The quick answer is what was planned for this task (Orca's estimate), so answering it leaves the plan in balance.
+  const planned = engine.predict(samples, task.title, task.guess).min;
+  const quick = [...new Set([...(task.guess && task.guess !== planned ? [task.guess] : []), 15, 30, 45, 60, 90, 120])].filter(m => m !== planned);
   return (
     <div id="sheet" className="show">
       <div className="scrim" onClick={() => onAnswer(null)} />
       <div className="panel">
         <h3>{copy.timeCheck.title}</h3>
         <p>{task.title}</p>
-        <button className="same" onClick={() => onAnswer(same)}>
-          {task.guess ? copy.timeCheck.asGuessed(same) : copy.timeCheck.asOrca(same)}
-        </button>
+        <button className="same" onClick={() => onAnswer(planned)}>{copy.timeCheck.asPlanned(planned)}</button>
         <div className="times">
-          {[15, 30, 45, 60, 90, 120].map(m => <button key={m} onClick={() => onAnswer(m)}>{fmt(m)}</button>)}
+          {quick.slice(0, 6).map(m => (
+            <button key={m} onClick={() => onAnswer(m)}>{fmt(m)}{m === task.guess && <small>{copy.timeCheck.yourGuess}</small>}</button>
+          ))}
         </div>
         <button className="skip" onClick={() => onAnswer(null)}>{copy.timeCheck.skip}</button>
       </div>

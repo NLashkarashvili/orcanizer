@@ -103,8 +103,8 @@ export const copy = {
 
   timeCheck: {
     title: 'Nice! How long did it take?',
-    asGuessed: (m: number) => `As I guessed · ${fmt(m)}`,
-    asOrca: (m: number) => `About what Orca thought · ~${fmt(m)}`,
+    asPlanned: (m: number) => `About what we planned · ~${fmt(m)}`,
+    yourGuess: 'your guess',
     skip: 'Skip',
   },
 
@@ -157,7 +157,7 @@ export const copy = {
       other: (t: string) => `+ ${t} on other things`,
       onTime: 'on time',
       overall: (m: number) => Math.abs(m) <= 5 ? 'Overall: right on your estimates 🎯'
-        : m > 0 ? `Overall: ${fmt(m)} more than you estimated. Good to know for next time.`
+        : m > 0 ? `Overall: ${fmt(m)} more than you estimated`
         : `Overall: ${fmt(-m)} less than you estimated 🎉`,
     },
     month: {
@@ -172,7 +172,7 @@ export const copy = {
       },
       budgetTitle: 'Time budget',
       left: (m: number) => `~${fmtHours(m)} left`,
-      unplanned: (m: number) => `~${fmtHours(m)} of it is still unplanned`,
+      unplanned: (m: number) => `~${fmtHours(m)} of it not planned yet`,
       over: (m: number) => `~${fmtHours(m)} more is planned than fits`,
       used: 'Used', planned: 'Planned', leftLabel: 'Left',
       daysLeft: (n: number, label: string) => `${plural(n, 'day')} left in ${label}`,

@@ -32,7 +32,7 @@ describe('App', () => {
     fireEvent.submit(screen.getByPlaceholderText("What's on your mind?").closest('form')!);
     expect(screen.getByText('Write report')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Mark done'));
-    act(() => { fireEvent.click(screen.getByText('As I guessed · 40m')); });
+    act(() => { fireEvent.click(screen.getByText(/About what we planned/)); });
     expect(screen.getByText('✓ Done today · 1')).toBeTruthy();
   });
 
