@@ -26,7 +26,7 @@ export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sa
   );
 }
 
-/** Fairy Orca rises out of the water, waves the wand, and sparkles burst as the week's numbers unlock. */
+/** Royal Orca rises out of the water, lifts the trident, and sparkles burst as the week's numbers unlock. */
 function FairyReveal() {
   const sparkles: [number, number, number, number][] = [   // left %, top px, size, delay s
     [18, 18, 12, 1.0], [80, 10, 10, 1.1], [70, 52, 14, 1.2], [28, 60, 9, 1.3], [88, 40, 8, 1.4], [8, 44, 10, 1.5],
@@ -35,7 +35,7 @@ function FairyReveal() {
     <div className="reveal" aria-hidden="true">
       <svg className="wave" viewBox="0 0 160 16" preserveAspectRatio="none"><path d="M0 9 Q10 3 20 9 T40 9 T60 9 T80 9 T100 9 T120 9 T140 9 T160 9 V16 H0 Z" /></svg>
       {[-14, -6, 8, 15].map((dx, i) => <i key={i} className="drop" style={{ left: `${36 + i * 9}%`, ['--dx' as string]: `${dx}px` }} />)}
-      <span className="fairy"><Orca size={104} look="fairy" /></span>
+      <span className="royal"><Orca size={120} look="royal" /></span>
       {sparkles.map(([left, top, size, delay], i) => (
         <span key={i} className="burst" style={{ left: `${left}%`, top, animationDelay: `${delay}s` }}><Sparkle size={size} /></span>
       ))}

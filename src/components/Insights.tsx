@@ -26,7 +26,7 @@ export function DayParts({ parts, peak }: { parts: Record<PartOfDay, number>; pe
   );
 }
 
-/** The month's focused time shown like a spending budget, unveiled by Fairy Orca. */
+/** The month's focused time shown like a spending budget, presented by Royal Orca. */
 export function TimeBudget({ b }: { b: MonthBudget }) {
   const m = copy.week.month;
   const total = Math.max(b.capacity, b.used + b.planned, 1);
@@ -40,7 +40,7 @@ export function TimeBudget({ b }: { b: MonthBudget }) {
           <div className={`bc-big ${over ? 'over' : ''}`}>{over ? m.over(-b.free) : m.free(b.free)}</div>
         </div>
         <div className="bc-fairy">
-          <Orca size={84} look="fairy" />
+          <Orca size={96} look="royal" />
           <Sparkle className="tw tw1" size={11} /><Sparkle className="tw tw2" size={8} /><Sparkle className="tw tw3" size={10} />
         </div>
       </div>
