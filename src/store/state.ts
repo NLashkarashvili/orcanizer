@@ -2,9 +2,11 @@ import { daysBetween, today } from '../lib/dates';
 import type { AppState, DayStats, Task } from './types';
 import { seedDemo } from './demo';
 
+import { DEMO_KEY, REAL_KEY } from './keys';
+
 /** index.html?demo shows a sample finished week in separate storage. */
-export const DEMO = typeof location !== 'undefined' && /demo/.test(location.search + location.hash);
-const KEY = DEMO ? 'orcanizer-demo' : 'orcanizer-v2';
+export const DEMO = typeof location !== 'undefined' && new URLSearchParams(location.search).has('demo');
+const KEY = DEMO ? DEMO_KEY : REAL_KEY;
 
 export function emptyState(): AppState {
   return { profile: null, startDate: null, tasks: [], days: {}, weeks: {}, goals: [], samples: [], focusOpen: false, revealSeen: false };
@@ -46,4 +48,12 @@ export function weekToCelebrate(s: AppState): number | null {
 export const goalsOpen =(s: AppState) => DEMO || !inDiscovery(s);
 export const isStar = (t: Task) => t.starDate === today();
 export const running = (s: AppState) => s.tasks.find(t => t.startedAt);
-export const elapsed = (t: Task, now = Date.now()) => t.actual + (t.startedAt ? Math.max(0, now - t.startedAt) / 60000 : 0);
+/** Sessions longer than this are treated as a forgotten timer and don't count as work. */
+export const MAX_SESSION_MIN = 240;
+/** Minutes in the running timer session (0 if none, or if it looks forgotten). */
+export function sessionMinutes(t: Task, now = Date.now()) {
+  if (!t.startedAt) return 0;
+  const m = Math.max(0, now - t.startedAt) / 60000;
+  return m > MAX_SESSION_MIN ? 0 : m;
+}
+export const elapsed = (t: Task, now = Date.now()) => t.actual + sessionMinutes(t, now);

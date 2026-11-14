@@ -1,6 +1,6 @@
-import { quarterOf, today } from '../lib/dates';
+import { quarterOf, timeZone, today } from '../lib/dates';
 import { uid } from '../lib/format';
-import { dayOf, isStar, running } from './state';
+import { dayOf, isStar, running, sessionMinutes } from './state';
 import type { AppState, Task } from './types';
 
 /** Apply a change to a copy of the state. */
@@ -11,7 +11,7 @@ const goal = (s: AppState, id: string) => s.goals.find(g => g.id === id);
 
 function stopTimer(s: AppState, t: Task) {
   if (!t.startedAt) return;
-  const minutes = (Date.now() - t.startedAt) / 60000;
+  const minutes = sessionMinutes(t);   // a forgotten timer adds nothing; finishing will ask instead
   t.actual += minutes;
   dayOf(s).worked += minutes;
   t.startedAt = null;
@@ -19,7 +19,10 @@ function stopTimer(s: AppState, t: Task) {
 
 export function makeActions(update: Update) {
   return {
-    finishOnboarding: (name: string) => update(s => { s.profile = { name }; s.startDate = today(); }),
+    finishOnboarding: (name: string) => update(s => { s.profile = { name, timeZone: timeZone() }; s.startDate = today(); }),
+
+    /** Keep the stored time zone current (e.g. after travelling). */
+    syncTimeZone: () => update(s => { if (s.profile && s.profile.timeZone !== timeZone()) s.profile.timeZone = timeZone(); }),
 
     addTask: (title: string, guess: number | null) => update(s => {
       s.tasks.push({ id: uid(), title, guess, ts: Date.now(), created: today(), done: false, actual: 0, startedAt: null, starDate: null });
@@ -62,7 +65,7 @@ export function makeActions(update: Update) {
       if (!t) return;
       stopTimer(s, t);
       s.focusOpen = false;
-      if (addMinutes) { t.actual += addMinutes; dayOf(s).worked += addMinutes; }
+      if (addMinutes) { t.actual += addMinutes; t.answered = addMinutes; dayOf(s).worked += addMinutes; }
       t.done = true; t.doneDate = today(); t.doneHour = new Date().getHours();
       const d = dayOf(s);
       d.done++;
@@ -74,12 +77,23 @@ export function makeActions(update: Update) {
       if (t.actual >= 2) s.samples.push({ id: t.id, title: t.title, guess: t.guess, actual: Math.round(t.actual), hour: t.doneHour });
     }),
 
+    /** Reverse everything `finish` did, so finishing again never counts anything twice. */
     undo: (id: string) => update(s => {
       const t = task(s, id);
-      if (!t) return;
-      t.done = false;
+      if (!t?.done) return;
       const d = dayOf(s, t.doneDate);
       d.done = Math.max(0, d.done - 1);
+      if (t.answered) {
+        t.actual = Math.max(0, t.actual - t.answered);
+        d.worked = Math.max(0, d.worked - t.answered);
+        t.answered = 0;
+      }
+      if (t.starDate && t.starDate === t.doneDate) d.star = false;
+      if (t.msId) {
+        const m = goal(s, t.goalId ?? '')?.milestones.find(x => x.id === t.msId);
+        if (m) m.done = false;
+      }
+      t.done = false; t.doneDate = undefined; t.doneHour = undefined;
       s.samples = s.samples.filter(x => x.id !== id);
     }),
 

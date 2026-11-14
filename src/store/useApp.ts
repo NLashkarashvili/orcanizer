@@ -1,31 +1,33 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { makeActions } from './actions';
-import { load, running, save } from './state';
+import { load, MAX_SESSION_MIN, running, save } from './state';
 import type { AppState } from './types';
-
-const FORGOTTEN_TIMER_MS = 4 * 3600e3;
 
 export function useApp() {
   const [state, setState] = useState<AppState>(load);
 
   const update = useCallback((change: (s: AppState) => void) => {
+    // Must stay pure: React StrictMode may run it twice. Saving happens in the effect below.
     setState(prev => {
       const next = structuredClone(prev);
       change(next);
-      save(next);
       return next;
     });
   }, []);
 
-  // A timer left running for hours shouldn't count as work.
+  const actions = useMemo(() => makeActions(update), [update]);
+
+  useEffect(() => { save(state); }, [state]);
+
+  // On open: drop a timer that was forgotten for hours, and keep the time zone current.
   useEffect(() => {
     update(s => {
       const r = running(s);
-      if (r?.startedAt && Date.now() - r.startedAt > FORGOTTEN_TIMER_MS) { r.startedAt = null; s.focusOpen = false; }
+      if (r?.startedAt && Date.now() - r.startedAt > MAX_SESSION_MIN * 60000) { r.startedAt = null; s.focusOpen = false; }
     });
-  }, [update]);
+    actions.syncTimeZone();
+  }, [update, actions]);
 
-  const actions = useMemo(() => makeActions(update), [update]);
   return { state, actions };
 }
 

@@ -1,7 +1,11 @@
 /** Dates are stored as local "YYYY-MM-DD" keys, which sort chronologically as strings. */
 export const dateKey = (d: Date) => d.toLocaleDateString('en-CA');
 export const today = () => dateKey(new Date());
-export const daysAgo = (i: number) => dateKey(new Date(Date.now() - i * 864e5));
+/** Calendar arithmetic (not i × 24h), so daylight-saving changes never skip or repeat a day. */
+export const daysAgo = (i: number, from = new Date()) =>
+  dateKey(new Date(from.getFullYear(), from.getMonth(), from.getDate() - i, 12));
+/** The user's IANA time zone, e.g. "Europe/London". */
+export const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 export const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 export const dayName = (key: string) => new Date(`${key}T12:00`).toLocaleDateString(undefined, { weekday: 'long' });
 export const dayShort = (key: string) => new Date(`${key}T12:00`).toLocaleDateString(undefined, { weekday: 'short' });

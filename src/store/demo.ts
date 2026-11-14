@@ -1,11 +1,12 @@
 import { daysAgo, quarterOf, today } from '../lib/dates';
 import { uid } from '../lib/format';
+import { REAL_KEY } from './keys';
 import type { AppState, DayStats } from './types';
 
 /** A realistic finished discovery week. Regenerated each time the demo opens; real data is never touched. */
 export function seedDemo(): AppState {
   let name = 'friend';
-  try { name = JSON.parse(localStorage.getItem('orcanizer-v2') ?? 'null')?.profile?.name || name; } catch { /* no real profile */ }
+  try { name = JSON.parse(localStorage.getItem(REAL_KEY) ?? 'null')?.profile?.name || name; } catch { /* no real profile */ }
 
   const pool = ['Write ML report', 'Review pull request', 'Reply to emails', 'Read paper on transformers', 'Plan film shoot',
     'Call mom', 'Fix data pipeline', 'Update CV', 'Bake bread', 'Edit short film', 'Gym', 'Grocery shopping', 'Study Spanish', 'Tidy desk'];

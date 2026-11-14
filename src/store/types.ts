@@ -11,6 +11,8 @@ export interface Task {
   doneHour?: number;
   /** Minutes actually worked (timer and/or the "how long did it take?" answer). */
   actual: number;
+  /** The part of `actual` that came from the "how long did it take?" answer, so undo can remove it. */
+  answered?: number;
   /** Set while the focus timer is running. */
   startedAt: number | null;
   /** The day this task was crowned as the day's one thing, if any. */
@@ -50,7 +52,8 @@ export interface Goal {
 }
 
 export interface AppState {
-  profile: { name: string } | null;
+  /** timeZone is recorded for future time-zone-aware features (travel, syncing). */
+  profile: { name: string; timeZone?: string } | null;
   startDate: string | null;
   tasks: Task[];
   days: Record<string, DayStats>;
