@@ -127,11 +127,6 @@
   .ob p { color: var(--muted); font-size: 17px; margin: 0 0 24px; }
   .ob input { width: 100%; font-size: 22px; font-weight: 800; padding: 16px 18px; border-radius: 18px; border: 2px solid var(--line); background: var(--card); outline: 0; margin-bottom: 18px; }
   .ob input:focus { border-color: var(--accent); }
-  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
-  .opt { background: var(--card); border-radius: 20px; padding: 18px 14px; text-align: left; box-shadow: var(--shadow); font-weight: 800; transition: transform .1s; border: 2px solid transparent; }
-  .opt:active { transform: scale(.97); }
-  .opt.on { border-color: var(--accent); }
-  .opt .e { font-size: 28px; display: block; margin-bottom: 6px; }
   .cta { width: 100%; background: var(--accent); color: #fff; font-weight: 900; font-size: 18px; padding: 16px; border-radius: 18px; }
   .cta:disabled { opacity: .35; }
   .stepdots { display: flex; gap: 6px; margin-bottom: 28px; }
@@ -192,7 +187,7 @@ const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5
 
 let state = load();
 let view = 'today';
-let ob = { step: 0, name: '', peak: '', want: '' };
+let ob = { step: 0, name: '' };
 let openId = null;
 
 function load() {
@@ -452,8 +447,6 @@ function weekView() {
   const hours = state.tasks.filter(t => t.done && t.doneDate >= from && t.doneDate < today()).map(t => t.doneHour);
   const parts = { morning: hours.filter(h => h < 12).length, afternoon: hours.filter(h => h >= 12 && h < 17).length, evening: hours.filter(h => h >= 17).length };
   const peak = hours.length >= 3 ? Object.entries(parts).sort((a, b) => b[1] - a[1])[0][0] : null;
-  const intro = { calm: 'You wanted to feel less overwhelmed.', finish: 'You wanted to finish what you start.',
-    see: 'You wanted to see where your time goes.', love: 'You wanted more time for what you love.' }[state.profile.want] || '';
   const tips = [];
   if (added > done * 1.4) tips.push(`You added <b>${added}</b> things and finished <b>${done}</b>. That gap isn't you being slow, the list is just long. Try keeping about <b>${sweet}</b> things above the line each day.`);
   if (guessN >= 3 && m >= 1.3) tips.push(`Things take you about ${m.toFixed(1)}× your first guess. That's very human. I already add it for you, so trust the 🔮 times.`);
@@ -462,7 +455,7 @@ function weekView() {
   if (!tips.length) tips.push(`Honestly? This was a balanced week. Keep the same rhythm.`);
   return `
   <h2>Your week, revealed ✨</h2>
-  <p class="lead">${intro} Here's what I noticed, with no judgment, only patterns.</p>
+  <p class="lead">Here's what I noticed, with no judgment, only patterns.</p>
   <div class="fact"><span class="e">✅</span><div>You finished <b>${done} things</b> this week.</div></div>
   <div class="fact" style="animation-delay:.08s"><span class="e">🎯</span><div>Your sweet spot is about <b>${sweet} a day</b>.</div></div>
   ${guessN >= 3 ? `<div class="fact" style="animation-delay:.16s"><span class="e">⏱</span><div>Things take you <b>${m.toFixed(1)}×</b> your first guess.</div></div>` : ''}
@@ -484,9 +477,7 @@ function badgesView() {
 }
 
 function onboarding() {
-  const dots = `<div class="stepdots">${[0, 1, 2, 3, 4].map(i => `<i class="${i === ob.step ? 'on' : ''}"></i>`).join('')}</div>`;
-  const opts = (key, list) => `<div class="cards">${list.map(([v, e, l]) =>
-    `<button class="opt ${ob[key] === v ? 'on' : ''}" onclick="pick('${key}','${v}')"><span class="e">${e}</span>${l}</button>`).join('')}</div>`;
+  const dots = `<div class="stepdots">${[0, 1, 2].map(i => `<i class="${i === ob.step ? 'on' : ''}"></i>`).join('')}</div>`;
   const steps = [
     `<div class="big">🐋</div><h1>Hi, I'm Orca.</h1>
      <p>I help you plan days that actually fit, and I learn how long things really take <i>you</i>.</p>
@@ -495,10 +486,6 @@ function onboarding() {
      <input id="obname" value="${esc(ob.name)}" placeholder="Your name" autocomplete="given-name"
        oninput="ob.name=this.value; $('obgo').disabled=!this.value.trim()" onkeydown="if(event.key==='Enter'&&this.value.trim())next()">
      <button class="cta" id="obgo" onclick="next()" ${ob.name.trim() ? '' : 'disabled'}>Continue</button>`,
-    `<h1>When do you get the most done?</h1><p>A guess is fine. I'll check later.</p>
-     ${opts('peak', [['morning', '🌅', 'Mornings'], ['afternoon', '☀️', 'Afternoons'], ['evening', '🌙', 'Evenings'], ['changes', '🎲', 'It changes']])}`,
-    `<h1>What would make you happier?</h1><p>Pick the one that feels most true right now.</p>
-     ${opts('want', [['calm', '😮‍💨', 'Feel less overwhelmed'], ['finish', '✅', 'Finish what I start'], ['see', '🔍', 'See where my time goes'], ['love', '💛', 'More time for what I love']])}`,
     `<div class="big">🔍</div><h1>Your first week is a discovery week.</h1>
      <div class="li"><span class="e">📝</span><span>Add everything on your mind. No limits.</span></div>
      <div class="li"><span class="e">▶️</span><span>Tap play when you start something, if you like.</span></div>
@@ -510,9 +497,8 @@ function onboarding() {
 
 // ---------- actions ----------
 function next() { ob.step++; render(); if ($('obname')) $('obname').focus(); }
-function pick(k, v) { ob[k] = v; render(); setTimeout(next, 220); }
 function finishOnboarding() {
-  state.profile = { name: ob.name.trim(), peak: ob.peak, want: ob.want };
+  state.profile = { name: ob.name.trim() };
   state.startDate = today(); state.lastSeen = today();
   save(); render();
   confetti(innerWidth / 2, innerHeight / 3, 30);
