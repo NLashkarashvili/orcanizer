@@ -167,14 +167,21 @@
   .skip { width: 100%; color: var(--muted); font-weight: 700; padding: 8px; }
 
   /* week strip */
-  .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 130px; position: relative; }
-  .strip .fill { position: absolute; inset: 0 0 24px; display: grid; place-items: center; color: var(--muted); font-weight: 700; font-size: 14px; }
+  .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 156px; position: relative; }
+  .strip .fill { position: absolute; inset: 0 0 50px; display: grid; place-items: center; color: var(--muted); font-weight: 700; font-size: 14px; }
   .col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .barwrap { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
   .bar { width: 100%; max-width: 30px; border-radius: 9px; background: var(--mint); animation: grow .5s cubic-bezier(.2,.8,.3,1) backwards; }
   .bar.zero { background: var(--line); }
   @keyframes grow { from { height: 0 !important; } }
   .bstar { position: absolute; top: -2px; color: var(--sun); font-size: 13px; }
+  .dm { font-size: 16px; line-height: 1; color: var(--muted); height: 18px; }
+  .mood { background: var(--card); border-radius: 20px; padding: 14px 16px; box-shadow: var(--shadow); margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .mood span { font-weight: 800; font-size: 15px; }
+  .mood .faces { display: flex; gap: 4px; }
+  .mood .faces button { font-size: 24px; width: 40px; height: 40px; border-radius: 12px; filter: grayscale(.9); opacity: .55; transition: .15s; }
+  .mood .faces button:hover { opacity: .9; filter: none; }
+  .mood .faces button.on { filter: none; opacity: 1; background: var(--sun-soft); transform: scale(1.1); }
   .dl { font-size: 12px; font-weight: 800; color: var(--muted); }
   .col.now .dl { color: var(--ink); }
   .stripcard { background: var(--card); border-radius: 22px; padding: 18px 16px 12px; box-shadow: var(--shadow); margin-bottom: 12px; }
@@ -327,7 +334,7 @@ function sheet() {
     <div class="panel center">
       <div class="mascot">🐋</div>
       <h3>Well done, ${esc(state.profile.name)}!</h3>
-      <p>You finished your discovery week. Keep going. Every week, you'll find your week in review here.</p>
+      <p>You finished your discovery week. Keep going. Every week, come back here to discover how your week went.</p>
       <button class="cta" onclick="seeReveal()">Show me my week</button>
     </div>`;
   } else { s.className = ''; s.innerHTML = ''; }
@@ -335,7 +342,7 @@ function sheet() {
 function go(v) { view = v; openId = null; render(); scrollTo(0, 0); }
 
 function tabs() {
-  const t = [['today', '☀️', 'Today'], ['week', '📊', 'Your week']];
+  const t = [['today', '☀️', 'Today'], ['week', '📊', 'Your Week']];
   return `<nav class="tabs"><div>${t.map(([k, e, l]) =>
     `<button class="${view === k ? 'on' : ''}" onclick="go('${k}')"><span>${e}</span>${l}</button>`).join('')}</div></nav>`;
 }
@@ -352,7 +359,7 @@ function todayView() {
 
   let banner = '';
   if (discovery()) banner = `<div class="banner sky">🔍 <b>Discovery week</b> · day ${n} of 7<br>
-      Add as much as you like. Your first week in review arrives on day 8.
+      Add as much as you like. On day 8, discover how your week went.
       <div class="dots">${Array.from({ length: 7 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></div>`;
 
   let budgetText;
@@ -385,6 +392,7 @@ function todayView() {
     <div>${budgetText}</div>
   </div>
   ${list}
+  ${moodCard()}
   ${done}
   <div class="add"><form onsubmit="add(event)">
     <div class="pv" id="pv"></div>
@@ -462,9 +470,18 @@ function weekStrip() {
     return `<div class="col ${d.key === today() ? 'now' : ''}" title="${n} finished">
       <div class="barwrap">${v.star ? '<span class="bstar">★</span>' : ''}
         <div class="bar ${n ? '' : 'zero'}" style="height:${n ? Math.max(14, n / max * 100) : 4}%;animation-delay:${i * .05}s"></div></div>
-      <div class="dl">${d.l}</div></div>`;
+      <div class="dl">${d.l}</div><div class="dm">${v.mood ? MOODS[v.mood - 1][0] : '·'}</div></div>`;
   }).join('')}</div>`;
 }
+
+// How each day felt: the user's own words, never judged.
+const MOODS = [['😣', 'rough'], ['😕', 'meh'], ['😐', 'okay'], ['🙂', 'good'], ['😄', 'great']];
+function moodCard() {
+  const m = day().mood;
+  return `<div class="mood"><span>${m ? `Today feels ${MOODS[m - 1][1]}` : 'How does today feel?'}</span>
+    <div class="faces">${MOODS.map(([e, l], i) => `<button class="${m === i + 1 ? 'on' : ''}" title="${l}" onclick="setMood(${i + 1})">${e}</button>`).join('')}</div></div>`;
+}
+function setMood(v) { day().mood = day().mood === v ? null : v; save(); render(); }
 
 function weekView() {
   const n = dayNum();
@@ -472,12 +489,12 @@ function weekView() {
   const guessN = state.samples.filter(x => x.guess).length;
   if (n <= 7) {
     return `
-    <h2>Your week</h2>
-    <p class="lead">Your first week in review arrives on day 8.</p>
+    <h2>Your Week</h2>
+    <p class="lead">On day 8, discover how your week went.</p>
     <div class="hero"><span class="mascot">🐋</span>
-      <div style="flex:1"><b>Discovery week · day ${n} of 7</b><br><span style="font-size:14px">No pressure. Use the app the way you normally would.</span>
+      <div style="flex:1"><b>Discovery week · day ${n} of 7</b><br><span style="font-size:14px">Use the app your own way. I'll learn as you go.</span>
       <div class="dots">${Array.from({ length: 7 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></div></div>
-    <div class="stripcard">${weekStrip()}<div class="cap">Finished each day · ★ = your win happened</div></div>
+    <div class="stripcard">${weekStrip()}<div class="cap">What you finished and how each day felt</div></div>
     <p class="lead" style="margin-top:16px">Press ▶ when you start, or tell me how long it took when you're done. That's how my time guesses get better.</p>`;
   }
   const week = all.filter(([d]) => d < today()).sort().slice(-7);
@@ -486,25 +503,32 @@ function weekView() {
   const sweet = Math.max(1, Math.round(done / active));
   const stars = week.filter(([, v]) => v.star).length;
   const m = multiplier();
+  const moods = week.filter(([, v]) => v.mood);
+  const avgMood = moods.length ? sum(moods, ([, v]) => v.mood) / moods.length : null;
+  const feel = avgMood == null ? null : avgMood < 2.5 ? ['🫂', 'a heavier week. Be gentle with yourself.'] : avgMood < 3.5 ? ['🌤', 'a steady week.'] : avgMood < 4.3 ? ['🙂', 'a good week.'] : ['😄', 'a great week!'];
+  const happy = week.filter(([, v]) => v.mood >= 4);
+  const happyDone = happy.length >= 2 ? Math.max(1, Math.round(sum(happy, ([, v]) => v.done) / happy.length)) : null;
   const from = week.length ? week[0][0] : today();
   const hours = state.tasks.filter(t => t.done && t.doneDate >= from && t.doneDate < today()).map(t => t.doneHour);
   const parts = { morning: hours.filter(h => h < 12).length, afternoon: hours.filter(h => h >= 12 && h < 17).length, evening: hours.filter(h => h >= 17).length };
   const peak = hours.length >= 3 ? Object.entries(parts).sort((a, b) => b[1] - a[1])[0][0] : null;
   const tips = [];
+  if (happyDone) tips.push(`You felt best on days with about <b>${happyDone} finished thing${happyDone > 1 ? 's' : ''}</b>. That might be your happy amount.`);
   if (added > done * 1.4) tips.push(`You added <b>${added}</b> things and finished <b>${done}</b>. That gap isn't you being slow, the list is just long. Try keeping about <b>${sweet}</b> things above the line each day.`);
   if (guessN >= 3 && m >= 1.3) tips.push(`Things take you about ${m.toFixed(1)}× your first guess. That's very human. I already add it for you, so trust the 🔮 times.`);
   if (peak) tips.push(`You finish the most in the <b>${peak}</b>. Put your ★ there.`);
   if (stars < 3) tips.push(`Pick one ★ each morning. Finishing that one thing is what makes a day count.`);
   if (!tips.length) tips.push(`Honestly? This was a balanced week. Keep the same rhythm.`);
   return `
-  <h2>Your week in review</h2>
-  <p class="lead">Your last 7 days at a glance.</p>
-  <div class="stripcard">${weekStrip()}<div class="cap">Finished each day · ★ = your win happened</div></div>
+  <h2>Your Week</h2>
+  <p class="lead">Here's how your week went.</p>
+  <div class="stripcard">${weekStrip()}<div class="cap">What you finished and how each day felt</div></div>
   <div class="fact"><span class="e">✅</span><div>You finished <b>${done} things</b> this week.</div></div>
   <div class="fact" style="animation-delay:.08s"><span class="e">🎯</span><div>Your sweet spot is about <b>${sweet} a day</b>.</div></div>
   ${guessN >= 3 ? `<div class="fact" style="animation-delay:.16s"><span class="e">⏱</span><div>Things take you <b>${m.toFixed(1)}×</b> your first guess.</div></div>` : ''}
   ${peak ? `<div class="fact" style="animation-delay:.24s"><span class="e">${{ morning: '🌅', afternoon: '☀️', evening: '🌙' }[peak]}</span><div>Your best time is the <b>${peak}</b>.</div></div>` : ''}
   <div class="fact" style="animation-delay:.32s"><span class="e">⭐</span><div>Your ★ came true on <b>${stars} day${stars === 1 ? '' : 's'}</b>.</div></div>
+  ${feel ? `<div class="fact" style="animation-delay:.4s"><span class="e">${feel[0]}</span><div>The feel of your week: <b>${feel[1]}</b></div></div>` : ''}
   <div class="section">Try this next week</div>
   ${tips.slice(0, 3).map(t => `<div class="tip">${t}</div>`).join('')}`;
 }
@@ -522,7 +546,7 @@ function onboarding() {
     `<div class="big">🔍</div><h1>Your first week is a discovery week.</h1>
      <div class="li"><span class="e">📝</span><span>Add everything on your mind. No limits.</span></div>
      <div class="li"><span class="e">▶️</span><span>Press play when you start, or just tell me the time when you're done.</span></div>
-     <div class="li"><span class="e">📊</span><span>On day 8, you'll get your first week in review.</span></div>
+     <div class="li"><span class="e">📊</span><span>On day 8, discover how your first week went.</span></div>
      <br><button class="cta" onclick="finishOnboarding()">Start my week</button>`,
   ];
   return `<div class="ob">${dots}${steps[ob.step]}</div>`;
