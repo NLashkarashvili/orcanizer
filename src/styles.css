@@ -419,7 +419,12 @@ button.orca { padding: 0; flex: none; }
 .orcanizing { position: fixed; inset: 0; z-index: 12; background: var(--bg); display: grid; place-content: center; justify-items: center; gap: 14px;
   animation: og-out .35s ease 2.3s forwards; }
 @keyframes og-out { to { opacity: 0; visibility: hidden; } }
-.og-stage { position: relative; width: 200px; height: 170px; display: grid; place-items: end center; }
+.og-stage { position: relative; width: 190px; height: 190px; }
+/* Orca swims circles: the ring turns, Orca rides on its rim facing along the circle */
+.og-loop { position: absolute; inset: 0; animation: og-circle 2s linear infinite; }
+.og-orca { position: absolute; left: 50%; top: 6px; margin-left: -37px; line-height: 0; transform: scaleX(-1); }
+@keyframes og-circle { to { transform: rotate(-360deg); } }
+.og-stage .og-icons { position: absolute; left: 50%; top: 50%; margin: -13px 0 0 -13px; }
 .og-rise { position: absolute; bottom: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--sky); opacity: 0;
   animation: og-rise 1.8s ease-out infinite; }
 @keyframes og-rise { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: .8; } 50% { transform: translate(4px, -60px); }
@@ -502,7 +507,7 @@ button.orca { padding: 0; flex: none; }
 .og-icons span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; opacity: 0; animation: og-turn 2.4s ease-in-out infinite; }
 .og-icons span:nth-child(2) { animation-delay: .6s; } .og-icons span:nth-child(3) { animation-delay: 1.2s; } .og-icons span:nth-child(4) { animation-delay: 1.8s; }
 @keyframes og-turn { 0% { opacity: 0; transform: scale(.6); } 8%, 22% { opacity: 1; transform: scale(1); } 30%, 100% { opacity: 0; transform: scale(.6); } }
-.og-captions { position: relative; height: 26px; width: 260px; text-align: center; font-size: 18px; font-weight: 900; }
+.og-captions { position: relative; height: 26px; width: 280px; text-align: center; font-size: 18px; font-weight: 900; }
 .og-captions span { position: absolute; inset: 0; opacity: 0; animation: og-cap .8s ease both; }
 .og-captions span:nth-child(1) { animation-name: og-cap-mid; animation-duration: .8s; }
 .og-captions span:nth-child(2) { animation-name: og-cap-mid; animation-delay: .8s; }
