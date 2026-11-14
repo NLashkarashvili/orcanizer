@@ -167,15 +167,14 @@
   .skip { width: 100%; color: var(--muted); font-weight: 700; padding: 8px; }
 
   /* week strip */
-  .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 156px; position: relative; }
-  .strip .fill { position: absolute; inset: 0 0 50px; display: grid; place-items: center; color: var(--muted); font-weight: 700; font-size: 14px; }
+  .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 130px; position: relative; }
+  .strip .fill { position: absolute; inset: 0 0 24px; display: grid; place-items: center; color: var(--muted); font-weight: 700; font-size: 14px; }
   .col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .barwrap { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
   .bar { width: 100%; max-width: 30px; border-radius: 9px; background: var(--mint); animation: grow .5s cubic-bezier(.2,.8,.3,1) backwards; }
   .bar.zero { background: var(--line); }
   @keyframes grow { from { height: 0 !important; } }
   .bstar { position: absolute; top: -2px; color: var(--sun); font-size: 13px; }
-  .dm { font-size: 16px; line-height: 1; color: var(--muted); height: 18px; }
   .mood { background: var(--card); border-radius: 20px; padding: 14px 16px; box-shadow: var(--shadow); margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .mood span { font-weight: 800; font-size: 15px; }
   .mood .faces { display: flex; gap: 4px; }
@@ -227,7 +226,7 @@ let asking = null;   // task waiting for "how long did it take?"
 function load() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
-  return Object.assign({ profile: null, startDate: null, tasks: [], days: {}, samples: [],
+  return Object.assign({ profile: null, startDate: null, tasks: [], days: {}, weeks: {}, samples: [],
     focusOpen: false, revealSeen: false }, s || {});
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
@@ -264,7 +263,7 @@ function predict(title, guess) {
   if (fromGuess) return { min: r5(fromGuess), why: state.samples.filter(x => x.guess).length >= 3
     ? `your guess × ${m.toFixed(1)}, how long things usually take you` : 'your guess + a little buffer' };
   if (state.samples.length >= 3) return { min: r5(median(state.samples.map(x => x.actual))), why: 'your typical task' };
-  return { min: 30, why: 'a first guess. I learn as you go' };
+  return { min: 30, why: 'a first estimate' };
 }
 // How much real work fits in your day, learned from past days.
 function budget() {
@@ -365,7 +364,7 @@ function todayView() {
   let budgetText;
   if (!L.open.length && !d.worked) budgetText = `<div class="t1">A fresh page</div><div class="t2">Your day fits about ~${fmt(B.b)} of real work${B.learned ? '' : ' (my first guess)'}.</div>`;
   else if (!over) budgetText = `<div class="t1">~${fmt(planned)} planned · fits ~${fmt(B.b)}</div><div class="t2">Looks doable 👌</div>`;
-  else if (discovery()) budgetText = `<div class="t1">~${fmt(planned)} planned · fits ~${fmt(B.b)}</div><div class="t2">More than fits, and that's fine this week. I'm learning.</div>`;
+  else if (discovery()) budgetText = `<div class="t1">~${fmt(planned)} planned · fits ~${fmt(B.b)}</div><div class="t2">More than fits, and that's perfectly fine this week.</div>`;
   else budgetText = `<div class="t1">~${fmt(planned)} planned · fits ~${fmt(B.b)}</div><div class="t2">About ${fmt(planned - B.b)} won't fit today. It's safe below the line.</div>`;
 
   const list = !L.open.length
@@ -392,7 +391,6 @@ function todayView() {
     <div>${budgetText}</div>
   </div>
   ${list}
-  ${moodCard()}
   ${done}
   <div class="add"><form onsubmit="add(event)">
     <div class="pv" id="pv"></div>
@@ -465,23 +463,24 @@ function weekStrip() {
   });
   const max = Math.max(3, ...days.map(d => (state.days[d.key] || {}).done || 0));
   const empty = days.every(d => !(state.days[d.key] || {}).done);
-  return `<div class="strip ${empty ? 'blank' : ''}">${empty ? '<div class="fill">Your days will fill in here ✨</div>' : ''}${days.map((d, i) => {
+  return `<div class="strip ${empty ? 'blank' : ''}">${empty ? '<div class="fill">Your days will fill in here</div>' : ''}${days.map((d, i) => {
     const v = state.days[d.key] || {}, n = v.done || 0;
     return `<div class="col ${d.key === today() ? 'now' : ''}" title="${n} finished">
       <div class="barwrap">${v.star ? '<span class="bstar">★</span>' : ''}
         <div class="bar ${n ? '' : 'zero'}" style="height:${n ? Math.max(14, n / max * 100) : 4}%;animation-delay:${i * .05}s"></div></div>
-      <div class="dl">${d.l}</div><div class="dm">${v.mood ? MOODS[v.mood - 1][0] : '·'}</div></div>`;
+      <div class="dl">${d.l}</div></div>`;
   }).join('')}</div>`;
 }
 
-// How each day felt: the user's own words, never judged.
+// How the whole week felt, in the user's own words.
 const MOODS = [['😣', 'rough'], ['😕', 'meh'], ['😐', 'okay'], ['🙂', 'good'], ['😄', 'great']];
-function moodCard() {
-  const m = day().mood;
-  return `<div class="mood"><span>${m ? `Today feels ${MOODS[m - 1][1]}` : 'How does today feel?'}</span>
-    <div class="faces">${MOODS.map(([e, l], i) => `<button class="${m === i + 1 ? 'on' : ''}" title="${l}" onclick="setMood(${i + 1})">${e}</button>`).join('')}</div></div>`;
+const weekIdx = n => Math.floor((n - 1) / 7);
+function feelCard(w) {
+  const m = (state.weeks[w] || {}).mood;
+  return `<div class="mood"><span>${m ? `Your week felt ${MOODS[m - 1][1]} ${MOODS[m - 1][0]}` : 'How did your week feel?'}</span>
+    <div class="faces">${MOODS.map(([e, l], i) => `<button class="${m === i + 1 ? 'on' : ''}" title="${l}" onclick="setFeel(${w}, ${i + 1})">${e}</button>`).join('')}</div></div>`;
 }
-function setMood(v) { day().mood = day().mood === v ? null : v; save(); render(); }
+function setFeel(w, v) { const x = state.weeks[w] || (state.weeks[w] = {}); x.mood = x.mood === v ? null : v; save(); render(); }
 
 function weekView() {
   const n = dayNum();
@@ -492,10 +491,11 @@ function weekView() {
     <h2>Your Week</h2>
     <p class="lead">On day 8, discover how your week went.</p>
     <div class="hero"><span class="mascot">🐋</span>
-      <div style="flex:1"><b>Discovery week · day ${n} of 7</b><br><span style="font-size:14px">Use the app your own way. I'll learn as you go.</span>
+      <div style="flex:1"><b>Discovery week · day ${n} of 7</b><br><span style="font-size:14px">Enjoy your week. Something nice is waiting for you on day 8 ✨</span>
       <div class="dots">${Array.from({ length: 7 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div></div></div>
-    <div class="stripcard">${weekStrip()}<div class="cap">What you finished and how each day felt</div></div>
-    <p class="lead" style="margin-top:16px">Press ▶ when you start, or tell me how long it took when you're done. That's how my time guesses get better.</p>`;
+    <div class="stripcard">${weekStrip()}<div class="cap">What you finished, day by day</div></div>
+    ${n >= 6 ? feelCard(weekIdx(n)) : ''}
+    <p class="lead" style="margin-top:16px">Tip: tap ▶ when you start something, and your time estimates will fit you better and better.</p>`;
   }
   const week = all.filter(([d]) => d < today()).sort().slice(-7);
   const done = sum(week, ([, v]) => v.done), added = sum(week, ([, v]) => v.added);
@@ -503,17 +503,11 @@ function weekView() {
   const sweet = Math.max(1, Math.round(done / active));
   const stars = week.filter(([, v]) => v.star).length;
   const m = multiplier();
-  const moods = week.filter(([, v]) => v.mood);
-  const avgMood = moods.length ? sum(moods, ([, v]) => v.mood) / moods.length : null;
-  const feel = avgMood == null ? null : avgMood < 2.5 ? ['🫂', 'a heavier week. Be gentle with yourself.'] : avgMood < 3.5 ? ['🌤', 'a steady week.'] : avgMood < 4.3 ? ['🙂', 'a good week.'] : ['😄', 'a great week!'];
-  const happy = week.filter(([, v]) => v.mood >= 4);
-  const happyDone = happy.length >= 2 ? Math.max(1, Math.round(sum(happy, ([, v]) => v.done) / happy.length)) : null;
   const from = week.length ? week[0][0] : today();
   const hours = state.tasks.filter(t => t.done && t.doneDate >= from && t.doneDate < today()).map(t => t.doneHour);
   const parts = { morning: hours.filter(h => h < 12).length, afternoon: hours.filter(h => h >= 12 && h < 17).length, evening: hours.filter(h => h >= 17).length };
   const peak = hours.length >= 3 ? Object.entries(parts).sort((a, b) => b[1] - a[1])[0][0] : null;
   const tips = [];
-  if (happyDone) tips.push(`You felt best on days with about <b>${happyDone} finished thing${happyDone > 1 ? 's' : ''}</b>. That might be your happy amount.`);
   if (added > done * 1.4) tips.push(`You added <b>${added}</b> things and finished <b>${done}</b>. That gap isn't you being slow, the list is just long. Try keeping about <b>${sweet}</b> things above the line each day.`);
   if (guessN >= 3 && m >= 1.3) tips.push(`Things take you about ${m.toFixed(1)}× your first guess. That's very human. I already add it for you, so trust the 🔮 times.`);
   if (peak) tips.push(`You finish the most in the <b>${peak}</b>. Put your ★ there.`);
@@ -522,13 +516,13 @@ function weekView() {
   return `
   <h2>Your Week</h2>
   <p class="lead">Here's how your week went.</p>
-  <div class="stripcard">${weekStrip()}<div class="cap">What you finished and how each day felt</div></div>
+  <div class="stripcard">${weekStrip()}<div class="cap">What you finished, day by day</div></div>
   <div class="fact"><span class="e">✅</span><div>You finished <b>${done} things</b> this week.</div></div>
   <div class="fact" style="animation-delay:.08s"><span class="e">🎯</span><div>Your sweet spot is about <b>${sweet} a day</b>.</div></div>
   ${guessN >= 3 ? `<div class="fact" style="animation-delay:.16s"><span class="e">⏱</span><div>Things take you <b>${m.toFixed(1)}×</b> your first guess.</div></div>` : ''}
   ${peak ? `<div class="fact" style="animation-delay:.24s"><span class="e">${{ morning: '🌅', afternoon: '☀️', evening: '🌙' }[peak]}</span><div>Your best time is the <b>${peak}</b>.</div></div>` : ''}
   <div class="fact" style="animation-delay:.32s"><span class="e">⭐</span><div>Your ★ came true on <b>${stars} day${stars === 1 ? '' : 's'}</b>.</div></div>
-  ${feel ? `<div class="fact" style="animation-delay:.4s"><span class="e">${feel[0]}</span><div>The feel of your week: <b>${feel[1]}</b></div></div>` : ''}
+  ${feelCard(weekIdx(n) - 1)}
   <div class="section">Try this next week</div>
   ${tips.slice(0, 3).map(t => `<div class="tip">${t}</div>`).join('')}`;
 }
@@ -537,7 +531,7 @@ function onboarding() {
   const dots = `<div class="stepdots">${[0, 1, 2].map(i => `<i class="${i === ob.step ? 'on' : ''}"></i>`).join('')}</div>`;
   const steps = [
     `<div class="big">🐋</div><h1>Hi, I'm Orca.</h1>
-     <p>I help you plan days that actually fit, and I learn how long things really take <i>you</i>.</p>
+     <p>I help you plan days that actually fit <i>you</i>.</p>
      <button class="cta" onclick="next()">Let's begin</button>`,
     `<h1>What should I call you?</h1><p>Just a first name is perfect.</p>
      <input id="obname" value="${esc(ob.name)}" placeholder="Your name" autocomplete="given-name"
