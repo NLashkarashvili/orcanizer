@@ -5,7 +5,8 @@
  * mood: 1 rough · 2 meh · 3 okay · 4 good · 5 great
  */
 export function OrcaFace({ mood, size = 24 }: { mood: number; size?: number }) {
-  const ink = 'var(--orca)', white = 'var(--orca-belly)';
+  // Their own bright colour (like yellow smileys), so they stand out in light and dark mode.
+  const ink = 'var(--face)', pupil = 'var(--face-ink)', white = '#FFFFFF';
   const mouth = [
     'M16.5 29.5 Q 20 27 23.5 29.5',     // rough: frown
     'M17 29 Q 20 28 23 29',             // meh: tiny frown
@@ -19,20 +20,18 @@ export function OrcaFace({ mood, size = 24 }: { mood: number; size?: number }) {
       <path fill={ink} d="M18 7 C 19.5 3.6, 22 1, 25.5 -0.6 C 24.8 2.6, 24.8 5, 26.4 7.6 Z" />
       {/* soft, wide head */}
       <path fill={ink} d="M20 5 C 32 5, 38 12, 38 21 C 38 31, 30 37, 20 37 C 10 37, 2 31, 2 21 C 2 12, 8 5, 20 5 Z" />
-      {/* white chin */}
-      <path fill={white} d="M11.5 32 Q 20 39 28.5 32 Q 20 35.4 11.5 32 Z" />
       {/* the eye patches, as big eyes */}
       <ellipse fill={white} cx="12.6" cy="18" rx="6.4" ry="5.6" />
       <ellipse fill={white} cx="27.4" cy="18" rx="6.4" ry="5.6" />
       {mood === 5 ? (
         <>
-          <path d="M9.2 19.6 Q 12.6 15 16 19.6" stroke={ink} strokeWidth="2.2" fill="none" strokeLinecap="round" />
-          <path d="M24 19.6 Q 27.4 15 30.8 19.6" stroke={ink} strokeWidth="2.2" fill="none" strokeLinecap="round" />
+          <path d="M9.2 19.6 Q 12.6 15 16 19.6" stroke={pupil} strokeWidth="2.2" fill="none" strokeLinecap="round" />
+          <path d="M24 19.6 Q 27.4 15 30.8 19.6" stroke={pupil} strokeWidth="2.2" fill="none" strokeLinecap="round" />
         </>
       ) : (
         <>
-          <circle fill={ink} cx="13.4" cy={18.6 + look} r="3.4" /><circle fill={white} cx="14.6" cy={17.3 + look} r="1.15" />
-          <circle fill={ink} cx="26.6" cy={18.6 + look} r="3.4" /><circle fill={white} cx="27.8" cy={17.3 + look} r="1.15" />
+          <circle fill={pupil} cx="13.4" cy={18.6 + look} r="3.4" /><circle fill={white} cx="14.6" cy={17.3 + look} r="1.15" />
+          <circle fill={pupil} cx="26.6" cy={18.6 + look} r="3.4" /><circle fill={white} cx="27.8" cy={17.3 + look} r="1.15" />
         </>
       )}
       {/* meh: half-closed, sleepy-bored lids */}
@@ -40,7 +39,7 @@ export function OrcaFace({ mood, size = 24 }: { mood: number; size?: number }) {
       {mood === 5
         ? <path d="M15.5 26.4 Q 20 33 24.5 26.4 Z" fill="var(--accent)" stroke={white} strokeWidth="1.6" strokeLinejoin="round" />
         : <path d={mouth} stroke={white} strokeWidth="1.8" fill="none" strokeLinecap="round" />}
-      {mood === 1 && <path d="M30.5 23 C 29.4 25.2, 29.4 26.8, 31 27.4 C 32.6 26.8, 32.6 25.2, 31.5 23 L 31 22 Z" fill="var(--sky)" />}
+      {mood === 1 && <path d="M30.5 23 C 29.4 25.2, 29.4 26.8, 31 27.4 C 32.6 26.8, 32.6 25.2, 31.5 23 L 31 22 Z" fill="#D4EEFF" stroke="#FFFFFF" strokeWidth=".8" />}
       {mood >= 4 && <><ellipse cx="8.6" cy="25.6" rx="2.6" ry="1.5" fill="#FF8A9A" opacity=".75" /><ellipse cx="31.4" cy="25.6" rx="2.6" ry="1.5" fill="#FF8A9A" opacity=".75" /></>}
     </svg>
   );

@@ -10,6 +10,7 @@
   --logo-sky: #E9F6F8; --logo-sea: #BFE3EC; --logo-wave-back: #8CCFE0; --logo-wave: #2F9FC2; --logo-ring: #0F2233;
   --sea-back: #CBE6F2; --sea-front: rgba(108,190,218,.72);
   --sea-drop: #5DB8DA;
+  --face: #2F8BF0; --face-ink: #0F2233;
   --tank-top: #8FD3E6; --tank-deep: #3BA6CB; --tank-low-top: #BFDDE0; --tank-low-deep: #8DB9BD; --tank-puddle-top: #E9D4A6; --tank-puddle-deep: #CDAF73;
   --shadow: 0 1px 2px rgba(15,34,51,.04), 0 8px 24px rgba(15,34,51,.06);
   --focus-bg: #0F2233; --focus-ink: #F3F7F8;
@@ -26,6 +27,7 @@
     --logo-sky: #16304A; --logo-sea: #0E2232; --logo-wave-back: #1F4F6E; --logo-wave: #2E7FA3; --logo-ring: #5B9CF0;
     --sea-back: #16304A; --sea-front: rgba(46,127,163,.72);
     --sea-drop: #7CC6E6;
+    --face: #4AA3FF; --face-ink: #0B1A2A;
     --tank-top: #2E7FA3; --tank-deep: #174A66; --tank-low-top: #3F6F78; --tank-low-deep: #26464D; --tank-puddle-top: #8A7444; --tank-puddle-deep: #5E4E2E;
     --shadow: 0 1px 2px rgba(0,0,0,.3);
     --focus-bg: #06101A; --focus-ink: #E8F0F4;
