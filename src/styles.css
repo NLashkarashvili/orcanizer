@@ -377,7 +377,6 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .mood .faces button { width: 36px; height: 36px; font-size: 22px; }
 
 /* Orca's daily line and the tap-Orca sheet */
-.orcasays { margin: 4px 0 0; font-size: 14px; font-weight: 700; color: var(--muted); }
 button.orca { padding: 0; flex: none; }
 .orcasheet .os-head { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
 .orcasheet .os-head p { margin: 2px 0 0; }
@@ -416,7 +415,6 @@ button.orca { padding: 0; flex: none; }
 
 /* header logo and the little adventurer Orca with the daily line */
 .logo { display: block; filter: drop-shadow(0 4px 10px rgba(15,34,51,.15)); animation: bob 4s ease-in-out infinite; }
-.orcasays { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--muted); }
 /* "Orcanizing your week…" */
 .orcanizing { position: fixed; inset: 0; z-index: 12; background: var(--bg); display: grid; place-content: center; justify-items: center; gap: 14px;
   animation: og-out .35s ease 1.4s forwards; }
@@ -426,23 +424,11 @@ button.orca { padding: 0; flex: none; }
 .og-loop { position: absolute; inset: 0; animation: loop 1.7s linear infinite; }
 .og-orca { position: absolute; left: 50%; top: 4px; margin-left: -39px; line-height: 0; transform: scaleX(-1); }
 @keyframes loop { to { transform: rotate(-360deg); } }
-.og-trail { position: absolute; inset: 0; }
-.og-trail i { position: absolute; left: 50%; top: 22px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--sky);
-  transform-origin: 4px 53px; animation: loop 1.7s linear infinite, fade-trail 1.7s ease-in-out infinite; opacity: .7; }
-@keyframes fade-trail { 50% { opacity: .25; } }
+.og-rise { position: absolute; bottom: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--sky); opacity: 0;
+  animation: og-rise 1.8s ease-out infinite; }
+@keyframes og-rise { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: .8; } 50% { transform: translate(4px, -60px); }
+  100% { opacity: 0; transform: translate(-2px, -130px); } }
 .og-text { font-size: 18px; font-weight: 900; text-align: center; }
-
-/* tiny Orca hopping out of a mini wave next to the daily line */
-.mini { position: relative; width: 44px; height: 30px; flex: none; }
-.mini-wave { position: absolute; left: 0; right: 0; bottom: 2px; height: 8px; border-radius: 6px; background: var(--sea-back); }
-.mini-orca { position: absolute; left: 3px; bottom: 4px; z-index: 1; line-height: 0; transform-origin: 50% 80%; animation: mini-hop 5s cubic-bezier(.45,0,.55,1) infinite; }
-@keyframes mini-hop {
-  0%, 60%, 100% { transform: translate(0, 0) rotate(0); }
-  68% { transform: translate(-2px, -8px) rotate(-18deg); }
-  76% { transform: translate(0, -12px) rotate(0); }
-  84% { transform: translate(2px, -4px) rotate(18deg); }
-  92% { transform: translate(1px, 2px) rotate(6deg); }
-}
 
 /* the time tank: free time as water, Orca swimming in it */
 .tank { position: relative; height: 104px; margin: 12px 0 10px; border-radius: 18px; overflow: hidden;
@@ -464,3 +450,13 @@ button.orca { padding: 0; flex: none; }
 @keyframes rise-bubble-tank { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-70px); } }
 
 .budgetcard .bc-legend i.free { background: var(--tank-deep); box-shadow: none; }
+
+/* measuring marks on the tank, like a measuring jug */
+.tank-marks { position: absolute; inset: 0; pointer-events: none; }
+.tank-marks span { position: absolute; right: 8px; transform: translateY(50%); font-size: 10px; font-weight: 800; letter-spacing: .04em;
+  color: var(--muted); padding-right: 14px; }
+.tank-marks span::after { content: ""; position: absolute; right: 0; top: 50%; width: 10px; border-top: 1.5px solid var(--muted); opacity: .6; }
+.tank-marks .lowline { left: 0; right: 0; text-align: right; padding-right: 8px; color: var(--sun); }
+.tank-marks .lowline::after { left: 0; right: auto; width: calc(100% - 82px); border-top: 1.5px dashed var(--sun); opacity: .8; }
+.tank.low .tank-marks .lowline, .tank.puddle .tank-marks .lowline { color: var(--accent); }
+.tank.puddle .tank-bubble { display: none; }

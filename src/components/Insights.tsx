@@ -26,6 +26,11 @@ export function DayParts({ parts, peak }: { parts: Record<PartOfDay, number>; pe
   );
 }
 
+/** Below this share of the month's time free, the water is in the 'running low' zone. */
+const LOW_SHARE = 0.3;
+/** Where the dashed 'running low' line sits: the water level at exactly LOW_SHARE. */
+const LOW_LINE = 16 + LOW_SHARE * 74;
+
 /**
  * The month's free time as water in a glass tank, with Orca swimming in it.
  * Plenty of free time: a full, clear tank. Tight month: low water. More planned than fits: a shallow puddle.
@@ -34,7 +39,7 @@ export function TimeBudget({ b }: { b: MonthBudget }) {
   const m = copy.week.month;
   const over = b.free < 0;
   const share = b.capacity > 0 ? Math.max(0, b.free) / b.capacity : 0;
-  const mood = over ? 'puddle' : share < 0.3 ? 'low' : 'calm';
+  const mood = over ? 'puddle' : share < LOW_SHARE ? 'low' : 'calm';
   const level = over ? 10 : 16 + share * 74;   // % of the tank's height; never fully empty
   return (
     <div className="budgetcard">
@@ -48,6 +53,11 @@ export function TimeBudget({ b }: { b: MonthBudget }) {
           </svg>
           <span className="tank-bubble t1" /><span className="tank-bubble t2" /><span className="tank-bubble t3" />
           <span className="tank-orca"><span className="tank-flip"><Orca size={over ? 40 : 52} pose="swim" /></span></span>
+        </div>
+        <div className="tank-marks" aria-hidden="true">
+          <span style={{ bottom: '90%' }}>{m.marks.plenty}</span>
+          <span style={{ bottom: '53%' }}>{m.marks.half}</span>
+          <span className="lowline" style={{ bottom: `${LOW_LINE}%` }}>{m.marks.low}</span>
         </div>
       </div>
       <div className="bc-legend">

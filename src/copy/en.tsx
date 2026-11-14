@@ -16,26 +16,6 @@ export const MOODS = [['😣', 'rough'], ['😕', 'meh'], ['😐', 'okay'], ['�
 export const PEAK_EMOJI: Record<PartOfDay, string> = { morning: '🌅', afternoon: '☀️', evening: '🌆', night: '🌙' };
 
 export const copy = {
-  /** One small encouragement a day, chosen by the date so it stays the same all day. */
-  orcaSays: (d = new Date()) => {
-    const lines = [
-      'Small steps still count. Every single one.',
-      'Even the smallest step can change the course of your day.',
-      'Every great adventure starts by stepping out the door.',
-      'Not every wander is wasted time.',
-      'Just one little step. Second breakfast can wait.',
-      "You don't have to do it all today. Just the crowned thing.",
-      'Done is lovely. Perfect can wait.',
-      'Rest is part of the plan, not a break from it.',
-      "Unfinished isn't failed. It's just waiting its turn.",
-      'Tiny progress is still progress.',
-      'The road goes on, one small step at a time.',
-      'Proud of you for showing up.',
-    ];
-    const dayOfYear = Math.floor((d.getTime() - new Date(d.getFullYear(), 0, 0).getTime()) / 864e5);
-    return lines[dayOfYear % lines.length];
-  },
-
   orcaSheet: {
     open: 'Talk to Orca',
     title: 'Hi! Anything on your mind?',
@@ -170,6 +150,7 @@ export const copy = {
       title: (label: string) => `Your ${label}`,
       lead: 'Where your time went, and how much is still yours.',
       tankCap: 'the water is your free time',
+      marks: { plenty: 'plenty', half: 'half', low: 'running low' },
       lowNote: 'The water is getting low this month. Maybe let one thing wait? 💧',
       budgetTitle: 'Time budget',
       free: (m: number) => `~${fmtHours(m)} free`,

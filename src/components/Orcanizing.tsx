@@ -13,7 +13,9 @@ export function Orcanizing({ onDone }: { onDone: () => void }) {
   return (
     <div className="orcanizing" role="status">
       <div className="og-stage" aria-hidden="true">
-        <span className="og-trail">{[0, 1, 2, 3, 4].map(i => <i key={i} style={{ animationDelay: `${-i * 0.09}s` }} />)}</span>
+        {[[30, 0, 9], [52, 0.6, 6], [70, 1.1, 8], [42, 1.5, 5]].map(([left, delay, size], i) => (
+          <i key={i} className="og-rise" style={{ left: `${left}%`, width: size, height: size, animationDelay: `${delay}s` }} />
+        ))}
         <span className="og-loop"><span className="og-orca"><Orca size={78} pose="swim" /></span></span>
       </div>
       <div className="og-text">{copy.week.orcanizing}</div>
