@@ -49,4 +49,14 @@ describe('App', () => {
     expect(screen.getByText('Make a short film')).toBeTruthy();
     expect(screen.getByText('on Today ☀️')).toBeTruthy();
   });
+
+  it('celebrates every finished week, once', async () => {
+    const start = new Date(Date.now() - 14 * 864e5).toLocaleDateString('en-CA');   // day 15: week 2 just finished
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: start, revealSeen: true, celebratedWeek: 0 }));
+    await renderApp();
+    expect(screen.getByText('Another week, Nila!')).toBeTruthy();
+    fireEvent.click(screen.getByText('See your full week'));
+    fireEvent.click(screen.getByText('Today'));
+    expect(screen.queryByText('Another week, Nila!')).toBeNull();
+  });
 });

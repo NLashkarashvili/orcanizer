@@ -25,15 +25,26 @@ export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sa
   );
 }
 
-/** Orca's congratulations when discovery week ends, with a quick summary. */
-export function DiscoveryPopup({ name, stats, onShow }: { name: string; stats: [ReactNode, string][]; onShow: () => void }) {
+/** Orca leaping out of the water, with a little splash. */
+function LeapingOrca() {
+  return (
+    <div className="leap" aria-hidden="true">
+      <div className="wave" />
+      {[-14, -6, 8, 15].map((dx, i) => <i key={i} className="drop" style={{ left: `${i < 2 ? 22 : 74}%`, ['--dx' as string]: `${dx}px` }} />)}
+      <span className="orca-jump">🐋</span>
+    </div>
+  );
+}
+
+/** Orca's celebration at the end of every week, with a quick summary. */
+export function WeekPopup({ name, first, stats, onShow }: { name: string; first: boolean; stats: [ReactNode, string][]; onShow: () => void }) {
   return (
     <div id="sheet" className="show">
       <div className="scrim" />
       <div className="panel center">
-        <div className="mascot">🐋</div>
-        <h3>{copy.popup.title(name)}</h3>
-        <p>{copy.popup.body}</p>
+        <LeapingOrca />
+        <h3>{copy.popup.title(name, first)}</h3>
+        <p>{copy.popup.body(first)}</p>
         <div className="popstats">
           {stats.map(([value, label]) => <div key={label}><b>{value}</b><span>{label}</span></div>)}
         </div>

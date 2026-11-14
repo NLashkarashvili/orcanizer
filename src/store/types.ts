@@ -60,5 +60,7 @@ export interface AppState {
   samples: Sample[];
   focusOpen: boolean;
   revealSeen: boolean;
+  /** Index of the last finished week Orca has celebrated (0 = discovery week). */
+  celebratedWeek?: number;
   goalsSeen?: boolean;
 }

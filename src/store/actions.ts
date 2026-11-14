@@ -83,7 +83,7 @@ export function makeActions(update: Update) {
       s.samples = s.samples.filter(x => x.id !== id);
     }),
 
-    seeReveal: () => update(s => { s.revealSeen = true; }),
+    celebrateWeek: (week: number) => update(s => { s.revealSeen = true; s.celebratedWeek = week; }),
     markGoalsSeen: () => update(s => { s.goalsSeen = true; }),
 
     setWeekFeel: (week: number, mood: number) => update(s => {

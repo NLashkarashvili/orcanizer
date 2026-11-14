@@ -37,7 +37,13 @@ export function dayOf(s: AppState, key = today()): DayStats {
 export const dayNum = (s: AppState) => (s.startDate ? daysBetween(s.startDate, today()) + 1 : 1);
 export const inDiscovery = (s: AppState) => dayNum(s) <= 7;
 export const weekIdx = (n: number) => Math.floor((n - 1) / 7);
-export const goalsOpen = (s: AppState) => DEMO || !inDiscovery(s);
+/** The finished week Orca hasn't celebrated yet, if any. */
+export function weekToCelebrate(s: AppState): number | null {
+  const finished = weekIdx(dayNum(s)) - 1;
+  const celebrated = s.celebratedWeek ?? (s.revealSeen ? 0 : -1);
+  return finished >= 0 && finished > celebrated ? finished : null;
+}
+export const goalsOpen =(s: AppState) => DEMO || !inDiscovery(s);
 export const isStar = (t: Task) => t.starDate === today();
 export const running = (s: AppState) => s.tasks.find(t => t.startedAt);
 export const elapsed = (t: Task, now = Date.now()) => t.actual + (t.startedAt ? Math.max(0, now - t.startedAt) / 60000 : 0);

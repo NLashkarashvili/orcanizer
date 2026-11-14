@@ -84,8 +84,8 @@ export const copy = {
   },
 
   popup: {
-    title: (name: string) => `Well done, ${name}!`,
-    body: "You finished your discovery week 🎉 Here's a quick look.",
+    title: (name: string, first: boolean) => (first ? `Well done, ${name}!` : `Another week, ${name}!`),
+    body: (first: boolean) => (first ? "You finished your discovery week 🎉 Here's a quick look." : "Here's a quick look at your week 🎉"),
     cta: 'See your full week',
   },
 
