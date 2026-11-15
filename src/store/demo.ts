@@ -48,6 +48,8 @@ export function seedDemo(): AppState {
     if (/film/i.test(t.title)) t.goalId = 'gfilm';
     if (/spanish/i.test(t.title)) t.goalId = 'gsp';
   });
+  // One example group, so 'Where your time went' shows how grouping looks.
+  s.groups = { 'write ml report': 'ML project', 'read paper on transformers': 'ML project' };
   const clip = s.tasks.find(t => t.title === 'Film 1 minute clip');
   if (clip) clip.msId = 'm3';
   return s;

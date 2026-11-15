@@ -66,5 +66,18 @@ describe('where your time went', () => {
     expect(b.items.map(i => [i.label, i.minutes, i.count, i.balance])).toEqual([['Gym', 120, 2, 0], ['Emails', 40, 1, 10]]);
     expect(b.balance).toBe(10);
   });
+
+  it("adds up the user's own groups under the group's name, with their extra time", async () => {
+    const { timeBreakdown } = await import('./breakdown');
+    const s = emptyState();
+    const done = (id: string, title: string, guess: number, actual: number) =>
+      task(id, { title, guess, actual, done: true, doneDate: today() });
+    s.tasks = [done('a', 'Write chapter', 60, 90), done('b', 'Read sources', 30, 40), done('c', 'Emails', 20, 20)];
+    s.groups = { 'write chapter': 'Thesis', 'read sources': 'Thesis' };
+    const b = timeBreakdown(s, today(), today());
+    expect(b.items.map(i => [i.label, i.minutes, i.count, i.balance, !!i.group])).toEqual([['Thesis', 130, 2, 40, true], ['Emails', 20, 1, 0, false]]);
+    expect(b.items[0].titles).toEqual(['Write chapter', 'Read sources']);
+    expect(b.groupNames).toEqual(['Thesis']);
+  });
 });
 

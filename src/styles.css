@@ -568,3 +568,17 @@ button.orca { position: relative; }
 .tank-spent { position: absolute; left: 50%; top: -8px; transform: translateX(-50%); z-index: 3; font-size: 13px; font-weight: 900; color: #fff;
   background: var(--accent); padding: 3px 10px; border-radius: 12px; box-shadow: var(--shadow); white-space: nowrap; animation: spent 3.2s ease .4s both; }
 @keyframes spent { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.8); } 15%, 70% { opacity: 1; transform: translate(-50%, -6px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -26px); } }
+
+/* grouping tasks into the user's own projects, right from 'Where your time went' */
+.bd-item { border-radius: 12px; }
+.bd-item.open { background: var(--bg); margin: 2px -8px; padding: 0 8px 8px; }
+button.bd-row { width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.bd-folder { font-size: 12px; }
+.bd-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 4px; animation: pop .25s ease; }
+.bd-pick-l { font-size: 12px; font-weight: 800; color: var(--muted); margin-right: 2px; }
+.gchip b { margin-left: 4px; color: var(--muted); }
+.bd-new { display: flex; gap: 6px; }
+.bd-new input { width: 120px; font: inherit; font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 14px; border: 1.5px dashed var(--line); background: var(--card); color: var(--ink); }
+.bd-hint { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.gchip { font: inherit; font-size: 13px; font-weight: 800; padding: 6px 12px; border-radius: 14px; border: 0; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; }
+.gchip.on { background: var(--mint); color: #fff; box-shadow: none; }

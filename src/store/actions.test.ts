@@ -146,3 +146,13 @@ describe('time left this month', () => {
     expect(month(s).unplanned).toBeLessThan(before.unplanned);
   });
 });
+
+describe('groups', () => {
+  it('puts a task title into a group (ignoring case and spaces) and takes it out again', () => {
+    const { s, actions } = setup();
+    actions.setGroup(' Write Chapter ', '  Thesis ');
+    expect(s.groups).toEqual({ 'write chapter': 'Thesis' });
+    actions.setGroup('write chapter', null);
+    expect(s.groups).toEqual({});
+  });
+});

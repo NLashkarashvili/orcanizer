@@ -1,3 +1,4 @@
+import { groupKey } from '../insights/breakdown';
 import { nextOccurrence, quarterOf, timeZone, today } from '../lib/dates';
 import { uid } from '../lib/format';
 import { engine } from '../insights/engine';
@@ -142,6 +143,13 @@ export function makeActions(update: Update) {
     setDayFeel: (key: string, mood: number) => update(s => {
       const d = dayOf(s, key);
       d.mood = d.mood === mood ? null : mood;
+    }),
+
+    /** Put every task with this title into a group, or take it out (name null). */
+    setGroup: (title: string, name: string | null) => update(s => {
+      const key = groupKey(title), clean = name?.trim().slice(0, 40);
+      s.groups = { ...s.groups };
+      if (clean) s.groups[key] = clean; else delete s.groups[key];
     }),
 
     addGoal: (title: string, emoji: string) => update(s => {

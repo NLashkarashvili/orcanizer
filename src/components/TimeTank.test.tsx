@@ -21,6 +21,12 @@ describe('time tank', () => {
     cleanup();
     expect(mood(2500)).toContain('happy');
   });
+  it('follows the 60/40 rule: happy while about 40% stays free, tired below that', () => {
+    cleanup();
+    expect(mood(2000)).toContain('happy');   // 40% free
+    cleanup();
+    expect(mood(1900)).toContain('tired');   // 38% free
+  });
   it('gets tired when little is left', () => {
     cleanup();
     expect(mood(600)).toContain('tired');

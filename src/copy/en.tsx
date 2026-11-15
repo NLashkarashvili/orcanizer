@@ -156,6 +156,12 @@ export const copy = {
       title: 'Where your time went',
       other: (t: string) => `+ ${t} on other things`,
       onTime: 'on time',
+      hint: 'Tap a bar to group it into a project',
+      groupInto: 'Group into',
+      newGroup: 'New group…',
+      inGroup: 'In this group',
+      ungroup: (title: string) => `Take ${title} out`,
+      add: 'Add',
       overall: (m: number) => Math.abs(m) <= 5 ? 'Overall: right on your estimates 🎯'
         : m > 0 ? `Overall: ${fmt(m)} more than you estimated`
         : `Overall: ${fmt(-m)} less than you estimated 🎉`,

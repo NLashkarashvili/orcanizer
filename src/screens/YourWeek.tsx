@@ -63,7 +63,7 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
         {header('', '')}
         <TimeBudget b={b} />
         <Tiles tiles={tiles.slice(0, 3)} />
-        <TimeBreakdown b={timeBreakdown(state, `${today().slice(0, 7)}-01`, today())} />
+        <TimeBreakdown b={timeBreakdown(state, `${today().slice(0, 7)}-01`, today())} onGroup={actions.setGroup} />
         <MonthDots days={state.days} />
       </>
     );
@@ -108,7 +108,7 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
         </div>
         {chart(0)}
         <DayParts parts={partsOfDay(thisWeekHours)} peak={null} />
-        <TimeBreakdown b={timeBreakdown(state, from, today())} />
+        <TimeBreakdown b={timeBreakdown(state, from, today())} onGroup={actions.setGroup} />
         {n >= 6 && feel(weekIdx(n))}
         <p className="lead" style={{ marginTop: 16 }}>{copy.week.timerTip}</p>
       </>
@@ -129,7 +129,7 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
 
       <Tiles tiles={weekTiles(r)} />
       <DayParts parts={r.parts} peak={r.peak} />
-      <TimeBreakdown b={timeBreakdown(state, daysAgo(7), daysAgo(1))} />
+      <TimeBreakdown b={timeBreakdown(state, daysAgo(7), daysAgo(1))} onGroup={actions.setGroup} />
 
       {feel(weekIdx(n) - 1)}
 
