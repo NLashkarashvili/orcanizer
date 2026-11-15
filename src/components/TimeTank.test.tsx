@@ -21,15 +21,15 @@ describe('time tank', () => {
     cleanup();
     expect(mood(2500)).toContain('happy');
   });
-  it('follows the 60/40 rule: happy while about 40% stays free, tired below that', () => {
+  it('stays happy while a little slack is left (rest is already set aside in each day), tired below that', () => {
     cleanup();
-    expect(mood(2000)).toContain('happy');   // 40% free
+    expect(mood(750)).toContain('happy');   // 15% unplanned
     cleanup();
-    expect(mood(1900)).toContain('tired');   // 38% free
+    expect(mood(700)).toContain('tired');   // 14% unplanned
   });
   it('gets tired when little is left', () => {
     cleanup();
-    expect(mood(600)).toContain('tired');
+    expect(mood(400)).toContain('tired');
     expect(screen.getByText(/water is getting low/)).toBeTruthy();
   });
   it('becomes a calm puddle when more is planned than fits', () => {

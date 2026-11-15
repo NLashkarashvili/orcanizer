@@ -180,9 +180,9 @@ describe('what fills your weekdays', () => {
     expect(before.weekday).toBe(300);                 // learned from real days
     actions.setLife(['fulltime']);
     const after = monthBudget(s, new Date());
-    expect(after.weekday).toBe(150);                  // fresh start from the new answer
+    expect(after.weekday).toBe(105);                  // fresh start from the new answer
     expect(after.left).toBeLessThan(before.left);
     actions.setLife(['uni', 'parttime']);
-    expect(monthBudget(s, new Date()).weekday).toBe(180);
+    expect(monthBudget(s, new Date()).weekday).toBe(120);
   });
 });

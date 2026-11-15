@@ -58,9 +58,11 @@ describe('budget and layout', () => {
   it("starts from what fills the weekdays: less room on a full-time workday, more at the weekend", async () => {
     const { lifeRoom } = await import('./life');
     const mon = '2026-11-16', sat = '2026-11-21';
-    expect(lifeRoom(['fulltime'], mon)).toBe(150);              // 16h − 3h everyday − 1h30 chores − 9h work
-    expect(lifeRoom(['uni', 'parttime'], mon)).toBe(180);       // classes plus a part-time job
-    expect(lifeRoom(['fulltime'], sat)).toBe(360);              // capped at 6 focused hours
+    // own time = 16h − 2h30 everyday − 1h30 chores − fixed hours; the list gets ~60%, rest & fun ~40%
+    expect(lifeRoom(['fulltime'], mon)).toBe(105);              // 3h own time → 1h45
+    expect(lifeRoom(['uni', 'parttime'], mon)).toBe(120);       // 3h30 own time → 2h
+    expect(lifeRoom([], mon)).toBe(435);                        // 12h own time → 7h15, no ceiling
+    expect(lifeRoom(['fulltime'], sat)).toBe(435);
     expect(lifeRoom(undefined, mon)).toBe(DEFAULT_BUDGET);
   });
 
@@ -68,7 +70,7 @@ describe('budget and layout', () => {
     const s: AppState = { ...emptyState(), profile: { name: 'N', life: ['fulltime'] }, tasks: [
       task('Write chapter', 60, { ts: 1 }), task('Laundry', 30, { ts: 2 }), task('Groceries', 30, { ts: 3 }),
     ] };
-    // a weekday has ~2h30 for the list; the chapter (90m predicted) fits, and both chores (45m each) use the 1h30 allowance
+    // a full-time weekday has 1h45 for the list; the chapter (90m predicted) fits, and both chores (45m each) use the 1h30 allowance
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-11-16T10:00'));   // a Monday
     const { above, below, planned } = layout(s);

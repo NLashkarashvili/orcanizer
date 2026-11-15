@@ -48,8 +48,8 @@ export type TankMood = 'sleepy' | 'happy' | 'tired' | 'puddle';
 export function tankMood(b: MonthBudget): TankMood {
   if (b.unplanned < 0) return 'puddle';
   const share = b.left > 0 ? b.unplanned / b.left : 0;
-  // The 60/40 rule: plan about 60% of your time and keep about 40% free for the unexpected and the spontaneous.
-  return share >= 0.8 ? 'sleepy' : share >= 0.4 ? 'happy' : 'tired';
+  // Rest & fun is already set aside in each day's room (the 60/40 rule), so the tank only needs a little slack.
+  return share >= 0.8 ? 'sleepy' : share >= 0.15 ? 'happy' : 'tired';
 }
 
 /**

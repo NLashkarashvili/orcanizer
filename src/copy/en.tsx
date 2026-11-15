@@ -50,7 +50,7 @@ export const copy = {
     none: 'None of these',
     kinds: { work: 'Work', study: 'Study' },
     guess: (weekday: string, weekend: string) => `My guess: about ${weekday} a weekday for your list, ${weekend} at weekends.`,
-    parts: { fixed: 'Work & study', everyday: 'Everyday life', chores: 'Chores', list: 'Your list', free: 'Free' },
+    parts: { fixed: 'Work & study', everyday: 'Everyday life', chores: 'Chores', list: 'Your list', rest: 'Rest & fun' },
   },
 
   onboarding: {

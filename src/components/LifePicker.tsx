@@ -33,7 +33,7 @@ export function LifePicker({ value, onChange }: { value: Life[]; onChange: (life
 /** Orca's guess: how a weekday splits up, and the room left for your list. */
 export function DayBar({ life }: { life: Life[] }) {
   const d = lifeDay(life, false), weekend = lifeDay(life, true).list;
-  const parts = [['fixed', d.fixed], ['everyday', d.everyday], ['chores', d.chores], ['list', d.list], ['free', d.free]] as const;
+  const parts = [['fixed', d.fixed], ['everyday', d.everyday], ['chores', d.chores], ['list', d.list], ['rest', d.rest]] as const;
   const c = copy.life;
   return (
     <div className="daybar">
