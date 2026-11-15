@@ -582,3 +582,13 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .bd-hint { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
 .gchip { font: inherit; font-size: 13px; font-weight: 800; padding: 6px 12px; border-radius: 14px; border: 0; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; }
 .gchip.on { background: var(--mint); color: #fff; box-shadow: none; }
+
+/* what fills your weekdays: big friendly chips, any mix */
+.lifepick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 14px; width: 100%; }
+.lifepick button { display: grid; justify-items: center; gap: 4px; padding: 14px 6px; border-radius: 16px; border: 2px solid transparent;
+  background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; box-shadow: var(--shadow); cursor: pointer; transition: .15s; }
+.lifepick button .e { font-size: 26px; }
+.lifepick button.on { border-color: var(--mint); background: var(--mint-soft, var(--surface)); transform: scale(1.03); }
+.budgetcard .lifepick button { background: var(--bg); box-shadow: none; padding: 10px 6px; }
+.bc-room { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.bc-change { margin-left: 6px; font: inherit; font-size: 13px; font-weight: 900; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }

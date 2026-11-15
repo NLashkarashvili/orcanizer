@@ -3,9 +3,8 @@ import { AddBar } from '../components/AddBar';
 import { Logo } from '../components/Logo';
 import { TaskCard } from '../components/TaskCard';
 import { copy } from '../copy/en';
-import { budget, layout, remaining } from '../insights/plan';
+import { budget, layout } from '../insights/plan';
 import { today } from '../lib/dates';
-import { sum } from '../lib/format';
 import type { Actions } from '../store/actions';
 import { DEMO, dayNum, inDiscovery, peekDay } from '../store/state';
 import type { AppState, Task } from '../store/types';
@@ -16,8 +15,8 @@ export function Today({ state, actions, now, onDone, onOrca }: {
   state: AppState; actions: Actions; now: number; onDone: (task: Task, rect?: DOMRect) => void; onOrca: () => void;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
-  const d = peekDay(state), B = budget(state.days), L = layout(state, now);
-  const planned = d.worked + sum(L.open, t => remaining(t, state.samples, now));
+  const d = peekDay(state), B = budget(state), L = layout(state, now);
+  const planned = L.planned;
   const over = planned > B.b;
   const doneToday = state.tasks.filter(t => t.done && t.doneDate === today());
   const n = dayNum(state);

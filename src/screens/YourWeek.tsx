@@ -61,7 +61,7 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
       <>
         {state.orcanizedMonth !== thisMonth && <Orcanizing what="month" onDone={() => actions.markMonthOrcanized(thisMonth)} />}
         {header('', '')}
-        <TimeBudget b={b} />
+        <TimeBudget b={b} life={state.profile?.life} onLife={actions.setLife} />
         <Tiles tiles={tiles.slice(0, 3)} />
         <TimeBreakdown b={timeBreakdown(state, `${today().slice(0, 7)}-01`, today())} onGroup={actions.setGroup} />
         <MonthDots days={state.days} />

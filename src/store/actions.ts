@@ -1,4 +1,5 @@
 import { groupKey } from '../insights/breakdown';
+import { isChore, type Life } from '../insights/life';
 import { nextOccurrence, quarterOf, timeZone, today } from '../lib/dates';
 import { uid } from '../lib/format';
 import { engine } from '../insights/engine';
@@ -11,17 +12,29 @@ export type Update = (change: (s: AppState) => void) => void;
 const task = (s: AppState, id: string) => s.tasks.find(t => t.id === id);
 const goal = (s: AppState, id: string) => s.goals.find(g => g.id === id);
 
+/** Count minutes on a task towards a day (negative to take them back). Chores are noted separately. */
+function addWork(s: AppState, t: Task, minutes: number, key?: string) {
+  const d = dayOf(s, key);
+  d.worked = Math.max(0, d.worked + minutes);
+  if (isChore(t.title)) d.chores = Math.max(0, (d.chores ?? 0) + minutes);
+}
+
 function stopTimer(s: AppState, t: Task) {
   if (!t.startedAt) return;
   const minutes = sessionMinutes(t);   // a forgotten timer adds nothing; finishing will ask instead
   t.actual += minutes;
-  dayOf(s).worked += minutes;
+  addWork(s, t, minutes);
   t.startedAt = null;
 }
 
 export function makeActions(update: Update) {
   return {
-    finishOnboarding: (name: string) => update(s => { s.profile = { name, timeZone: timeZone() }; s.startDate = today(); }),
+    finishOnboarding: (name: string, life?: Life[]) => update(s => {
+      s.profile = { name, timeZone: timeZone(), ...(life ? { life } : {}) }; s.startDate = today();
+    }),
+
+    /** Change what fills the weekdays (e.g. a new job, or starting uni). */
+    setLife: (life: Life[]) => update(s => { if (s.profile) s.profile.life = life; }),
 
     /** Keep the stored time zone current (e.g. after travelling). */
     syncTimeZone: () => update(s => { if (s.profile && s.profile.timeZone !== timeZone()) s.profile.timeZone = timeZone(); }),
@@ -68,11 +81,11 @@ export function makeActions(update: Update) {
       stopTimer(s, t);
       s.focusOpen = false;
       t.estimate = engine.predict(s.samples, t.title, t.guess).min;
-      if (addMinutes) { t.actual += addMinutes; t.answered = addMinutes; dayOf(s).worked += addMinutes; }
+      if (addMinutes) { t.actual += addMinutes; t.answered = addMinutes; addWork(s, t, addMinutes); }
       else if (t.actual < 2) {
         // Skipped "how long did it take?": assume Orca's estimate was spent, so the time budget stays honest.
         t.assumed = engine.predict(s.samples, t.title, t.guess).min;
-        dayOf(s).worked += t.assumed;
+        addWork(s, t, t.assumed);
       }
       t.done = true; t.doneDate = today(); t.doneHour = new Date().getHours();
       const d = dayOf(s);
@@ -107,10 +120,10 @@ export function makeActions(update: Update) {
       d.done = Math.max(0, d.done - 1);
       if (t.answered) {
         t.actual = Math.max(0, t.actual - t.answered);
-        d.worked = Math.max(0, d.worked - t.answered);
+        addWork(s, t, -t.answered, t.doneDate);
         t.answered = 0;
       }
-      if (t.assumed) { d.worked = Math.max(0, d.worked - t.assumed); t.assumed = 0; }
+      if (t.assumed) { addWork(s, t, -t.assumed, t.doneDate); t.assumed = 0; }
       if (t.starDate && t.starDate === t.doneDate) d.star = false;
       if (t.msId) {
         const m = goal(s, t.goalId ?? '')?.milestones.find(x => x.id === t.msId);

@@ -1,3 +1,5 @@
+import type { Life } from '../insights/life';
+
 export type Repeat = 'daily' | 'weekdays' | 'weekly';
 
 export interface Task {
@@ -37,6 +39,8 @@ export interface DayStats {
   done: number;
   /** Minutes of tracked work. */
   worked: number;
+  /** The part of `worked` spent on chores, which comes out of the chores allowance, not your list's room. */
+  chores?: number;
   star: boolean;
   /** 1–5, how the day felt. */
   mood?: number | null;
@@ -66,7 +70,8 @@ export interface FeedbackNote { id: string; ts: number; reaction?: 'love' | 'ok'
 
 export interface AppState {
   /** timeZone is recorded for future time-zone-aware features (travel, syncing). */
-  profile: { name: string; timeZone?: string } | null;
+  /** life: what fills their weekdays (from onboarding), used for Orca's first guess of each day's room. */
+  profile: { name: string; timeZone?: string; life?: Life[] } | null;
   startDate: string | null;
   tasks: Task[];
   days: Record<string, DayStats>;

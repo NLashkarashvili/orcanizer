@@ -3,7 +3,9 @@ import { sum } from '../lib/format';
 import { elapsed, isVisible } from '../store/state';
 import type { AppState } from '../store/types';
 import { engine } from './engine';
-import { budget } from './plan';
+import { budget, listWorked } from './plan';
+import { isChore } from './life';
+import { dateKey } from '../lib/dates';
 import { multiplier } from './predict';
 
 /**
@@ -24,6 +26,9 @@ export interface MonthBudget {
   /** left − planned. */
   unplanned: number;
   daysLeft: number;
+  /** Today's room for the list, and whether it's learned from real days (or Orca's first guess). */
+  perDay: number;
+  learned: boolean;
   finished: number;
   crowned: number;
   goalSteps: number;
@@ -37,18 +42,22 @@ export function monthBudget(s: AppState, now = new Date(), todayKey = today()): 
   const daysInMonth = new Date(y, m + 1, 0).getDate();
   const daysLeft = daysInMonth - now.getDate() + 1;   // today included
   const days = Object.entries(s.days).filter(([d]) => d.startsWith(prefix));
-  const daily = budget(s.days, todayKey).b;
+  const daily = budget(s, todayKey);
 
-  const used = sum(days, ([, v]) => v.worked);
-  const open = s.tasks.filter(t => !t.done && isVisible(t));
+  const used = sum(days, ([, v]) => listWorked(v));
+  // Chores are covered by their own daily allowance, so they don't count against the list.
+  const open = s.tasks.filter(t => !t.done && isVisible(t) && !isChore(t.title));
   const planned = sum(open, t => Math.max(0, engine.predict(s.samples, t.title, t.guess).min - elapsed(t)));
-  // The room still left: today's budget minus what's already been worked today, plus every remaining day in full.
-  const workedToday = s.days[todayKey]?.worked ?? 0;
-  const rest = daily * (daysLeft - 1) + Math.max(0, daily - workedToday);
+  // The room still left: today's room minus what's already been done today, plus every remaining day in full
+  // (weekdays and weekends can have different room).
+  const workedToday = s.days[todayKey] ? listWorked(s.days[todayKey]) : 0;
+  const later = Array.from({ length: daysLeft - 1 }, (_, i) => budget(s, dateKey(new Date(y, m, now.getDate() + 1 + i, 12))).b);
+  const rest = sum(later, x => x) + Math.max(0, daily.b - workedToday);
   const doneThisMonth = s.tasks.filter(t => t.done && t.doneDate?.startsWith(prefix));
 
   return {
     label: now.toLocaleDateString(undefined, { month: 'long' }),
+    perDay: daily.b, learned: daily.learned,
     used, left: rest, planned, unplanned: rest - planned, daysLeft,
     finished: sum(days, ([, v]) => v.done),
     crowned: days.filter(([, v]) => v.star).length,

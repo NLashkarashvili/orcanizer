@@ -156,3 +156,15 @@ describe('groups', () => {
     expect(s.groups).toEqual({});
   });
 });
+
+describe('chores', () => {
+  it('notes chore time separately, and undo takes it back', () => {
+    const { s, actions } = setup();
+    actions.addTask('Do the laundry', 30);
+    const id = s.tasks[0].id;
+    actions.finish(id, 40);
+    expect(s.days[today()]).toMatchObject({ worked: 40, chores: 40 });
+    actions.undo(id);
+    expect(s.days[today()]).toMatchObject({ worked: 0, chores: 0 });
+  });
+});

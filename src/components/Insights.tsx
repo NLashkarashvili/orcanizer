@@ -7,6 +7,8 @@ import type { MonthBudget } from '../insights/month';
 import { PARTS, type PartOfDay } from '../insights/week';
 import { useEffect, useState } from 'react';
 import { Crown, Orca, Sparkle } from './Orca';
+import { LifePicker } from './LifePicker';
+import { isWeekend, type Life } from '../insights/life';
 
 /** Four soft columns: how many things got finished in each part of the day. */
 export function DayParts({ parts, peak }: { parts: Record<PartOfDay, number>; peak: PartOfDay | null }) {
@@ -54,7 +56,8 @@ export function tankMood(b: MonthBudget): TankMood {
  * The month's free time as water in a glass tank, with Orca swimming in it.
  * Plenty of free time: a full, clear tank. Tight month: low water. More planned than fits: a shallow puddle.
  */
-export function TimeBudget({ b }: { b: MonthBudget }) {
+export function TimeBudget({ b, life, onLife }: { b: MonthBudget; life?: Life[]; onLife?: (life: Life[]) => void }) {
+  const [editing, setEditing] = useState(false);
   const m = copy.week.month;
   const over = b.unplanned < 0;
   const mood = tankMood(b);
@@ -97,6 +100,11 @@ export function TimeBudget({ b }: { b: MonthBudget }) {
         </div>
       </div>
       <div className="bc-note">{m.notes[mood]}</div>
+      <div className="bc-room">
+        {m.room(b.perDay, b.learned, !!life?.length && !isWeekend(today()))}
+        {onLife && <button className="bc-change" aria-expanded={editing} onClick={() => setEditing(!editing)}>{m.change}</button>}
+      </div>
+      {editing && onLife && <LifePicker value={life ?? []} onChange={onLife} />}
     </div>
   );
 }

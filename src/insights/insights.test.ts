@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { daysAgo, today } from '../lib/dates';
 import { emptyState } from '../store/state';
 import type { AppState, Sample, Task } from '../store/types';
@@ -47,12 +47,35 @@ describe('predict', () => {
 
 describe('budget and layout', () => {
   it('uses a default day until three past days are tracked', () => {
-    expect(budget({})).toEqual({ b: DEFAULT_BUDGET, learned: false });
+    expect(budget({ days: {} })).toEqual({ b: DEFAULT_BUDGET, learned: false });
   });
 
   it('learns the day size from past tracked work', () => {
     const days = Object.fromEntries([1, 2, 3].map(i => [daysAgo(i), { added: 1, done: 1, worked: 120, star: false }]));
-    expect(budget(days)).toEqual({ b: 120, learned: true });
+    expect(budget({ days })).toEqual({ b: 120, learned: true });
+  });
+
+  it("starts from what fills the weekdays: less room on a full-time workday, more at the weekend", async () => {
+    const { lifeRoom } = await import('./life');
+    const mon = '2026-11-16', sat = '2026-11-21';
+    expect(lifeRoom(['fulltime'], mon)).toBe(150);              // 16h − 3h everyday − 1h30 chores − 9h work
+    expect(lifeRoom(['uni', 'parttime'], mon)).toBe(180);       // classes plus a part-time job
+    expect(lifeRoom(['fulltime'], sat)).toBe(360);              // capped at 6 focused hours
+    expect(lifeRoom(undefined, mon)).toBe(DEFAULT_BUDGET);
+  });
+
+  it('lets chores use their own allowance, so they never push the list below the line', () => {
+    const s: AppState = { ...emptyState(), profile: { name: 'N', life: ['fulltime'] }, tasks: [
+      task('Write chapter', 60, { ts: 1 }), task('Laundry', 30, { ts: 2 }), task('Groceries', 30, { ts: 3 }),
+    ] };
+    // a weekday has ~2h30 for the list; the chapter (90m predicted) fits, and both chores (45m each) use the 1h30 allowance
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-16T10:00'));   // a Monday
+    const { above, below, planned } = layout(s);
+    vi.useRealTimers();
+    expect(above.map(t => t.id)).toEqual(['Write chapter', 'Laundry', 'Groceries']);
+    expect(below).toEqual([]);
+    expect(planned).toBe(90);
   });
 
   it('puts what does not fit below the line, keeping the ★ above', () => {

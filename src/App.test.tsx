@@ -18,6 +18,10 @@ describe('App', () => {
     fireEvent.click(screen.getByText("Let's get you orcanized"));
     fireEvent.change(screen.getByPlaceholderText('Your name'), { target: { value: 'Nila' } });
     fireEvent.click(screen.getByText('Continue'));
+    expect(screen.getByText('What fills your weekdays?')).toBeTruthy();
+    fireEvent.click(screen.getByText('Uni or college'));
+    fireEvent.click(screen.getByText('Part-time job'));
+    fireEvent.click(screen.getByText('Continue'));
     fireEvent.click(screen.getByText('Start my week'));
     expect(screen.getByText(/Nila/)).toBeTruthy();
     expect(screen.getByText(/Discovery week/)).toBeTruthy();
@@ -74,7 +78,7 @@ describe('App', () => {
     await renderApp('?demo');
     fireEvent.click(screen.getByText('See your full week'));
     fireEvent.click(screen.getByText('Month'));
-    expect(screen.getByText('Time budget')).toBeTruthy();
+    expect(screen.getByText('Time for your list')).toBeTruthy();
     expect(screen.getByText(/^~\d+h left$/)).toBeTruthy();
   });
 

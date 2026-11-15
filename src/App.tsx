@@ -22,7 +22,7 @@ export default function App() {
   const now = useTick(active ? 1000 : null);
 
   if (!state.profile) {
-    return <div className="app"><Onboarding onFinish={name => { actions.finishOnboarding(name); confetti(innerWidth / 2, innerHeight / 3, 30); }} /></div>;
+    return <div className="app"><Onboarding onFinish={(name, life) => { actions.finishOnboarding(name, life); confetti(innerWidth / 2, innerHeight / 3, 30); }} /></div>;
   }
 
   const go = (v: View) => {

@@ -1,3 +1,4 @@
+import type { Life } from '../insights/life';
 /**
  * Every sentence the user reads, in one place.
  * Tone: warm, inviting, never negative. Talk about what the user gets,
@@ -41,6 +42,13 @@ export const copy = {
 
   greet: (hour: number) => (hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'),
   tabs: { today: 'Today', week: 'Your Week', goals: 'Goals' },
+
+  life: {
+    title: 'What fills your weekdays?',
+    body: "Tap any that fit. I'll work out how much room your days have for everything else.",
+    options: { fulltime: ['💼', 'Full-time job'], parttime: ['⏰', 'Part-time job'], school: ['🏫', 'School'], uni: ['🎓', 'Uni or college'] } as Record<Life, readonly [string, string]>,
+    none: 'None of these',
+  },
 
   onboarding: {
     hiTitle: "Hi, I'm Orca.",
@@ -171,11 +179,15 @@ export const copy = {
       lead: 'Where your time went, and how much is still yours.',
       notes: {
         sleepy: 'So much free time, Orca dozed off 💤 Plenty of room for something you love.',
-        happy: 'A lovely balance of doing and resting. Orca is happy 🐋',
+        happy: 'Your plans fit, with room to spare. Orca is happy 🐋',
         tired: 'The water is getting low this month. Maybe let one thing wait? 💧',
         puddle: "A little more is planned than the month holds. No stress: whatever doesn't fit simply waits for later.",
       },
-      budgetTitle: 'Time budget',
+      budgetTitle: 'Time for your list',
+      room: (m: number, learned: boolean, fixed: boolean) => learned
+        ? `About ${fmtHours(m)} a day for your list, learned from your real days.`
+        : `About ${fmtHours(m)} today for your list, after ${fixed ? 'work or classes, ' : ''}everyday life and chores.`,
+      change: 'Change',
       left: (m: number) => `~${fmtHours(m)} left`,
       over: (m: number) => `~${fmtHours(m)} more is planned than fits`,
       used: 'Used', planned: 'Planned', free: 'Free',

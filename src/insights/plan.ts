@@ -3,17 +3,25 @@ import { clamp, sum } from '../lib/format';
 import { elapsed, isStar, isVisible, peekDay } from '../store/state';
 import type { AppState, DayStats, Sample, Task } from '../store/types';
 import { engine } from './engine';
+import { CHORES, isChore, isWeekend, lifeRoom, UNKNOWN_ROOM } from './life';
 
-export const DEFAULT_BUDGET = 240;   // minutes of real work per day, until there is enough history
+export const DEFAULT_BUDGET = UNKNOWN_ROOM;   // minutes for your list per day, for someone who skipped the life question
 
-/** How much real work fits in a day, from the average tracked work of recent past days. */
-export function budget(days: Record<string, DayStats>, todayKey = today()) {
-  const past = Object.entries(days)
-    .filter(([d, v]) => d < todayKey && v.worked >= 15)
-    .sort(([a], [b]) => (a < b ? -1 : 1))
-    .slice(-14);
-  if (past.length < 3) return { b: DEFAULT_BUDGET, learned: false };
-  return { b: clamp(sum(past, ([, v]) => v.worked) / past.length, 60, 600), learned: true };
+/** Minutes spent on the list itself (chores come out of their own allowance). */
+export const listWorked = (v: DayStats) => Math.max(0, v.worked - (v.chores ?? 0));
+
+/**
+ * How much room a day has for your list. Orca's first guess comes from what fills your weekdays;
+ * once a few days are tracked it switches to your real pace, weekdays and weekends learned separately.
+ */
+export function budget(s: Pick<AppState, 'days'> & { profile?: AppState['profile'] }, dayKey = today()) {
+  const past = Object.entries(s.days)
+    .filter(([d, v]) => d < today() && d < dayKey && listWorked(v) >= 15)
+    .sort(([a], [b]) => (a < b ? -1 : 1));
+  const same = past.filter(([d]) => isWeekend(d) === isWeekend(dayKey)).slice(-10);
+  const pick = same.length >= 3 ? same : past.length >= 3 && !s.profile?.life ? past.slice(-14) : null;
+  if (!pick) return { b: lifeRoom(s.profile?.life, dayKey), learned: false };
+  return { b: clamp(sum(pick, ([, v]) => listWorked(v)) / pick.length, 60, 600), learned: true };
 }
 
 export const remaining = (t: Task, samples: Sample[], now = Date.now()) =>
@@ -25,13 +33,19 @@ export const remaining = (t: Task, samples: Sample[], now = Date.now()) =>
  */
 export function layout(s: AppState, now = Date.now()) {
   const open = s.tasks.filter(t => !t.done && isVisible(t)).sort((a, b) => Number(isStar(b)) - Number(isStar(a)) || a.ts - b.ts);
-  const room = budget(s.days).b - peekDay(s).worked;
+  const day = peekDay(s);
+  const room = budget(s).b - listWorked(day);
+  // Chores use their own allowance first, so a bit of laundry never pushes your list below the line.
+  let choreRoom = Math.max(0, CHORES - (day.chores ?? 0));
   const above: Task[] = [], below: Task[] = [];
   let used = 0, spilled = false;
   for (const t of open) {
     const r = remaining(t, s.samples, now);
+    if (isChore(t.title) && r <= choreRoom) { above.push(t); choreRoom -= r; continue; }
     if (isStar(t) || (!spilled && used + r <= room)) { above.push(t); used += r; }
     else { spilled = true; below.push(t); }
   }
-  return { open, above, below };
+  /** Planned for the list today: done so far plus what's still open (chores within their allowance left out). */
+  const planned = listWorked(day) + used + sum(below, t => remaining(t, s.samples, now));
+  return { open, above, below, planned, room: budget(s).b };
 }
