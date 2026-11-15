@@ -168,3 +168,21 @@ describe('chores', () => {
     expect(s.days[today()]).toMatchObject({ worked: 0, chores: 0 });
   });
 });
+
+describe('what fills your weekdays', () => {
+  it('changes the room for the list right away, even after Orca has learned a pace', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-17T10:00'));   // a Tuesday
+    const days = Object.fromEntries(['2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13', '2026-11-16']
+      .map(k => [k, { added: 1, done: 1, worked: 300, star: false }]));
+    const { s, actions } = setup({ days, profile: { name: 'N', life: ['uni'] } });
+    const before = monthBudget(s, new Date());
+    expect(before.weekday).toBe(300);                 // learned from real days
+    actions.setLife(['fulltime']);
+    const after = monthBudget(s, new Date());
+    expect(after.weekday).toBe(150);                  // fresh start from the new answer
+    expect(after.left).toBeLessThan(before.left);
+    actions.setLife(['uni', 'parttime']);
+    expect(monthBudget(s, new Date()).weekday).toBe(180);
+  });
+});

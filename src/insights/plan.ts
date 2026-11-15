@@ -16,7 +16,7 @@ export const listWorked = (v: DayStats) => Math.max(0, v.worked - (v.chores ?? 0
  */
 export function budget(s: Pick<AppState, 'days'> & { profile?: AppState['profile'] }, dayKey = today()) {
   const past = Object.entries(s.days)
-    .filter(([d, v]) => d < today() && d < dayKey && listWorked(v) >= 15)
+    .filter(([d, v]) => d < today() && d < dayKey && d >= (s.profile?.lifeSince ?? '') && listWorked(v) >= 15)
     .sort(([a], [b]) => (a < b ? -1 : 1));
   const same = past.filter(([d]) => isWeekend(d) === isWeekend(dayKey)).slice(-10);
   const pick = same.length >= 3 ? same : past.length >= 3 && !s.profile?.life ? past.slice(-14) : null;

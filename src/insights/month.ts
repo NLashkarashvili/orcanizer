@@ -4,7 +4,16 @@ import { elapsed, isVisible } from '../store/state';
 import type { AppState } from '../store/types';
 import { engine } from './engine';
 import { budget, listWorked } from './plan';
-import { isChore } from './life';
+import { isChore, isWeekend } from './life';
+
+/** The first day from `from` (inclusive) that matches, e.g. the next weekday. */
+function nextDay(from: string, match: (key: string) => boolean): string {
+  for (let i = 0; i < 7; i++) {
+    const k = dateKey(new Date(new Date(`${from}T12:00`).getTime() + i * 864e5));
+    if (match(k)) return k;
+  }
+  return from;
+}
 import { dateKey } from '../lib/dates';
 import { multiplier } from './predict';
 
@@ -26,7 +35,10 @@ export interface MonthBudget {
   /** left − planned. */
   unplanned: number;
   daysLeft: number;
-  /** Today's room for the list, and whether it's learned from real days (or Orca's first guess). */
+  /** Room for the list on a usual weekday and weekend day. */
+  weekday: number;
+  weekend: number;
+  /** Today's room for the list, and whether the weekday room is learned from real days (or Orca's first guess). */
   perDay: number;
   learned: boolean;
   finished: number;
@@ -44,6 +56,7 @@ export function monthBudget(s: AppState, now = new Date(), todayKey = today()): 
   const days = Object.entries(s.days).filter(([d]) => d.startsWith(prefix));
   const daily = budget(s, todayKey);
 
+  const weekday = budget(s, nextDay(todayKey, k => !isWeekend(k)));
   const used = sum(days, ([, v]) => listWorked(v));
   // Chores are covered by their own daily allowance, so they don't count against the list.
   const open = s.tasks.filter(t => !t.done && isVisible(t) && !isChore(t.title));
@@ -57,7 +70,9 @@ export function monthBudget(s: AppState, now = new Date(), todayKey = today()): 
 
   return {
     label: now.toLocaleDateString(undefined, { month: 'long' }),
-    perDay: daily.b, learned: daily.learned,
+    perDay: daily.b, learned: weekday.learned,
+    weekday: weekday.b,
+    weekend: budget(s, nextDay(todayKey, isWeekend)).b,
     used, left: rest, planned, unplanned: rest - planned, daysLeft,
     finished: sum(days, ([, v]) => v.done),
     crowned: days.filter(([, v]) => v.star).length,

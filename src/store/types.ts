@@ -70,8 +70,9 @@ export interface FeedbackNote { id: string; ts: number; reaction?: 'love' | 'ok'
 
 export interface AppState {
   /** timeZone is recorded for future time-zone-aware features (travel, syncing). */
-  /** life: what fills their weekdays (from onboarding), used for Orca's first guess of each day's room. */
-  profile: { name: string; timeZone?: string; life?: Life[] } | null;
+  /** life: what fills their weekdays (from onboarding), used for Orca's first guess of each day's room.
+   *  lifeSince: when it was last set; Orca only learns the real pace from days after that. */
+  profile: { name: string; timeZone?: string; life?: Life[]; lifeSince?: string } | null;
   startDate: string | null;
   tasks: Task[];
   days: Record<string, DayStats>;

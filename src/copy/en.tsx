@@ -184,9 +184,9 @@ export const copy = {
         puddle: "A little more is planned than the month holds. No stress: whatever doesn't fit simply waits for later.",
       },
       budgetTitle: 'Time for your list',
-      room: (m: number, learned: boolean, fixed: boolean) => learned
-        ? `About ${fmtHours(m)} a day for your list, learned from your real days.`
-        : `About ${fmtHours(m)} today for your list, after ${fixed ? 'work or classes, ' : ''}everyday life and chores.`,
+      room: (weekday: number, weekend: number, learned: boolean, fixed: boolean) =>
+        `For your list: about ${fmtHours(weekday)} on weekdays, ${fmtHours(weekend)} at weekends, `
+        + (learned ? 'learned from your real days.' : `after ${fixed ? 'work or classes, ' : ''}everyday life and chores.`),
       change: 'Change',
       left: (m: number) => `~${fmtHours(m)} left`,
       over: (m: number) => `~${fmtHours(m)} more is planned than fits`,

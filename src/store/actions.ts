@@ -30,11 +30,11 @@ function stopTimer(s: AppState, t: Task) {
 export function makeActions(update: Update) {
   return {
     finishOnboarding: (name: string, life?: Life[]) => update(s => {
-      s.profile = { name, timeZone: timeZone(), ...(life ? { life } : {}) }; s.startDate = today();
+      s.profile = { name, timeZone: timeZone(), ...(life ? { life, lifeSince: today() } : {}) }; s.startDate = today();
     }),
 
-    /** Change what fills the weekdays (e.g. a new job, or starting uni). */
-    setLife: (life: Life[]) => update(s => { if (s.profile) s.profile.life = life; }),
+    /** Change what fills the weekdays (e.g. a new job, or starting uni). Orca starts learning the new pace afresh. */
+    setLife: (life: Life[]) => update(s => { if (s.profile) { s.profile.life = life; s.profile.lifeSince = today(); } }),
 
     /** Keep the stored time zone current (e.g. after travelling). */
     syncTimeZone: () => update(s => { if (s.profile && s.profile.timeZone !== timeZone()) s.profile.timeZone = timeZone(); }),
