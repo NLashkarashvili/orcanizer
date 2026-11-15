@@ -45,9 +45,12 @@ export const copy = {
 
   life: {
     title: 'What fills your weekdays?',
-    body: "Tap any that fit. I'll work out how much room your days have for everything else.",
+    body: "Pick what fits, and I'll guess how much room your days have. You can change it any time.",
     options: { fulltime: ['💼', 'Full-time job'], parttime: ['⏰', 'Part-time job'], school: ['🏫', 'School'], uni: ['🎓', 'Uni or college'] } as Record<Life, readonly [string, string]>,
     none: 'None of these',
+    kinds: { work: 'Work', study: 'Study' },
+    guess: (weekday: string, weekend: string) => `My guess: about ${weekday} a weekday for your list, ${weekend} at weekends.`,
+    parts: { fixed: 'Work & study', everyday: 'Everyday life', chores: 'Chores', list: 'Your list', free: 'Free' },
   },
 
   onboarding: {
@@ -185,7 +188,7 @@ export const copy = {
       },
       budgetTitle: 'Time for your list',
       room: (weekday: number, weekend: number, learned: boolean, fixed: boolean) =>
-        `For your list: about ${fmtHours(weekday)} on weekdays, ${fmtHours(weekend)} at weekends, `
+        `For your list: about ${fmt(weekday)} on weekdays, ${fmt(weekend)} at weekends, `
         + (learned ? 'learned from your real days.' : `after ${fixed ? 'work or classes, ' : ''}everyday life and chores.`),
       change: 'Change',
       left: (m: number) => `~${fmtHours(m)} left`,

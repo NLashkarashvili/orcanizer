@@ -23,11 +23,22 @@ export const UNKNOWN_ROOM = 4 * 60;
 
 export const isWeekend = (key: string) => [0, 6].includes(new Date(`${key}T12:00`).getDay());
 
+/** Work and study are one choice each (a job, and maybe studying too). */
+export const KIND: Record<Life, 'work' | 'study'> = { fulltime: 'work', parttime: 'work', school: 'study', uni: 'study' };
+
+/** How a 16-hour awake day splits up: fixed hours, everyday life, chores, room for your list, and free time beyond that. */
+export function lifeDay(life: Life[] | undefined, weekend: boolean) {
+  const fixed = weekend || !life ? 0 : sum(life, l => FIXED[l]);
+  const spare = Math.max(0, AWAKE - EVERYDAY - CHORES - fixed);
+  const list = life ? clamp(spare, MIN_ROOM, MAX_ROOM) : UNKNOWN_ROOM;
+  // On very full days the minimum hour for your list comes out of everyday life.
+  const everyday = Math.max(0, Math.min(EVERYDAY, AWAKE - fixed - CHORES - list));
+  return { fixed, everyday, chores: CHORES, list, free: Math.max(0, AWAKE - fixed - everyday - CHORES - list) };
+}
+
 /** Room for your own list on a given day, from what fills your weekdays. */
 export function lifeRoom(life: Life[] | undefined, dayKey: string): number {
-  if (!life) return UNKNOWN_ROOM;
-  const fixed = isWeekend(dayKey) ? 0 : sum(life, l => FIXED[l]);
-  return clamp(AWAKE - EVERYDAY - CHORES - fixed, MIN_ROOM, MAX_ROOM);
+  return lifeDay(life, isWeekend(dayKey)).list;
 }
 
 /** Tasks that look like chores or errands, so they can use the chores allowance first. */

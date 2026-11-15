@@ -584,7 +584,9 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .gchip.on { background: var(--mint); color: #fff; box-shadow: none; }
 
 /* what fills your weekdays: big friendly chips, any mix */
-.lifepick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 14px; width: 100%; }
+.lifepick { display: grid; gap: 8px; margin: 10px 0 14px; width: 100%; }
+.lp-row { display: grid; grid-template-columns: 52px 1fr 1fr; gap: 8px; align-items: center; }
+.lp-kind { font-size: 12px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); text-align: left; }
 .lifepick button { display: grid; justify-items: center; gap: 4px; padding: 14px 6px; border-radius: 16px; border: 2px solid transparent;
   background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; box-shadow: var(--shadow); cursor: pointer; transition: .15s; }
 .lifepick button .e { font-size: 26px; }
@@ -592,3 +594,16 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .budgetcard .lifepick button { background: var(--bg); box-shadow: none; padding: 10px 6px; }
 .bc-room { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .bc-change { margin-left: 6px; font: inherit; font-size: 13px; font-weight: 900; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Orca's guess of a weekday, as a 16-hour bar */
+.daybar { margin-top: 6px; text-align: left; }
+.db-guess { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+.db-track { display: flex; height: 16px; border-radius: 8px; overflow: hidden; gap: 2px; }
+.db-track i { display: block; flex-basis: 0; transition: flex-grow .5s cubic-bezier(.2,.8,.3,1); }
+.db-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.db-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.db-fixed { background: var(--muted); opacity: .55; }
+.db-everyday { background: var(--sky); opacity: .45; }
+.db-chores { background: var(--sun); opacity: .7; }
+.db-list { background: var(--mint); }
+.db-free { background: var(--line); box-shadow: inset 0 0 0 1.5px var(--mint); }
