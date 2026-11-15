@@ -385,7 +385,7 @@ button.orca { padding: 0; flex: none; }
 .orcasheet .os-head { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
 .orcasheet .os-head p { margin: 2px 0 0; }
 .os-reactions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-.os-reactions button { background: var(--bg); border-radius: 16px; padding: 10px 4px; font-weight: 800; font-size: 13px; display: grid; gap: 2px; border: 2px solid transparent; }
+.os-reactions button { background: var(--bg); border-radius: 16px; padding: 10px 4px; font-weight: 800; font-size: 13px; display: grid; justify-items: center; gap: 4px; border: 2px solid transparent; }
 .os-reactions button span { font-size: 24px; }
 .os-reactions button.on { border-color: var(--accent); background: var(--accent-soft); }
 .orcasheet textarea { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); resize: none; outline: 0; margin-bottom: 10px; }

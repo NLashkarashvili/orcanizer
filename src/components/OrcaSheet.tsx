@@ -4,6 +4,7 @@ import type { Actions } from '../store/actions';
 import { DEMO } from '../store/state';
 import type { FeedbackNote } from '../store/types';
 import { Orca } from './Orca';
+import { OrcaFace } from './OrcaFace';
 
 /** Tap Orca to leave a quick thought. Very light: one tap is enough, text is optional, nothing leaves the device. */
 export function OrcaSheet({ notes, actions, onClose }: { notes: FeedbackNote[]; actions: Actions; onClose: () => void }) {
@@ -27,9 +28,9 @@ export function OrcaSheet({ notes, actions, onClose }: { notes: FeedbackNote[]; 
         <div className="os-head"><Orca size={70} pose="rest" /><div><h3>{o.title}</h3><p>{saved ? o.thanks : o.body}</p></div></div>
         {!saved && <>
           <div className="os-reactions">
-            {o.reactions.map(([key, emoji, label]) => (
+            {o.reactions.map(([key, face, label]) => (
               <button key={key} className={reaction === key ? 'on' : ''} onClick={() => setReaction(reaction === key ? null : key)}>
-                <span>{emoji}</span>{label}
+                <OrcaFace mood={face} size={34} />{label}
               </button>
             ))}
           </div>

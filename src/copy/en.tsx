@@ -27,7 +27,7 @@ export const copy = {
     open: 'Talk to Orca',
     title: 'Hi! Anything on your mind?',
     body: 'Tell me how Orcanizer feels. Totally optional.',
-    reactions: [['love', '😍', 'Loving it'], ['ok', '🙂', "It's okay"], ['off', '🤔', "Something's off"]] as const,
+    reactions: [['love', 5, 'Loving it'], ['ok', 3, "It's okay"], ['off', 2, "Something's off"]] as const,
     placeholder: 'Anything else? (optional)',
     save: 'Save',
     thanks: 'Thank you! Orcanized and saved on this device 💛',
