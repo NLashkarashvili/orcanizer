@@ -163,7 +163,6 @@ export const copy = {
     month: {
       title: (label: string) => `Your ${label}`,
       lead: 'Where your time went, and how much is still yours.',
-      tankCap: 'the water is the time you have left',
       notes: {
         sleepy: 'So much free time, Orca dozed off 💤 Plenty of room for something you love.',
         happy: 'A lovely balance of doing and resting. Orca is happy 🐋',
@@ -172,9 +171,8 @@ export const copy = {
       },
       budgetTitle: 'Time budget',
       left: (m: number) => `~${fmtHours(m)} left`,
-      unplanned: (m: number) => `~${fmtHours(m)} of it not planned yet`,
       over: (m: number) => `~${fmtHours(m)} more is planned than fits`,
-      used: 'Used', planned: 'Planned', leftLabel: 'Left',
+      used: 'Used', planned: 'Planned', free: 'Free',
       daysLeft: (n: number, label: string) => `${plural(n, 'day')} left in ${label}`,
       hours: (m: number) => fmtHours(m),
     },
