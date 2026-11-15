@@ -1,12 +1,12 @@
 /**
  * Little orca faces for how a day or a week felt, used instead of 😣 😕 😐 🙂 😄.
- * Emoji-simple: a soft, wide head in one calm colour family, the orca's white eye patches as big eyes,
- * one small fin, and dark, bold expressions (like real emoji) so each mood reads at a glance, even when tiny.
+ * Emoji-simple: a soft, wide head in one milky blue, the orca's white eye patches as big eyes,
+ * one small fin, and bold deeper-blue expressions so each mood reads at a glance, even when tiny.
  * mood: 1 rough · 2 meh · 3 okay · 4 good · 5 great
  */
 export function OrcaFace({ mood, size = 24 }: { mood: number; size?: number }) {
-  // Each mood has its own bright colour, from cool (rough) to warm (great), so they're easy to tell apart.
-  const ink = `var(--face-${mood})`, pupil = 'var(--face-ink)', white = '#FFFFFF';
+  // One soft blue for every mood; only the expression changes.
+  const ink = 'var(--face)', pupil = 'var(--face-ink)', white = '#FFFFFF';
   const line = { stroke: pupil, strokeWidth: 3, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   const brow = { stroke: pupil, strokeWidth: 2.6, fill: 'none', strokeLinecap: 'round' as const };
   return (
@@ -51,7 +51,7 @@ export function OrcaFace({ mood, size = 24 }: { mood: number; size?: number }) {
         {/* great: happy closed eyes, big open laugh, blush */}
         <path {...line} stroke={pupil} strokeWidth="2.6" d="M8.6 20.2 Q 12.6 14.4 16.6 20.2" />
         <path {...line} stroke={pupil} strokeWidth="2.6" d="M23.4 20.2 Q 27.4 14.4 31.4 20.2" />
-        <path d="M11.5 25.2 Q 20 25.6 28.5 25.2 Q 27.5 35 20 35 Q 12.5 35 11.5 25.2 Z" fill="#7A1F2B" stroke={pupil} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M11.5 25.2 Q 20 25.6 28.5 25.2 Q 27.5 35 20 35 Q 12.5 35 11.5 25.2 Z" fill={pupil} stroke={pupil} strokeWidth="2" strokeLinejoin="round" />
         <path d="M15 32.2 Q 20 29.2 25 32.2 Q 23.5 34.6 20 34.6 Q 16.5 34.6 15 32.2 Z" fill="#FF7A8A" />
       </>}
 
