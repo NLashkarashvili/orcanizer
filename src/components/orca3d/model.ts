@@ -24,12 +24,14 @@ export function radius(t: number) {
     // a round dome, plus a gentle term that matches the slope where it joins, so there is no crease
     const [t0, r0] = P[n - 2], h = 1 - t0, s = (t - t0) / h;
     const m = (P[n - 2][1] - P[n - 3][1]) / (P[n - 2][0] - P[n - 3][0]);
-    return r0 * Math.sqrt(Math.max(0, 1 - s * s)) + m * h * s * (1 - s) ** 2;
+    return r0 * Math.max(0, 1 - s * s) ** 0.62 + m * h * s * (1 - s) ** 2;
   }
   let i = 1;
   while (t > P[i][0]) i++;
   const [t0, r0] = P[i - 1], [t1, r1] = P[i];
+  // where the curve meets the nose dome, it takes the dome's own slope, so the two join without a crease
   const slope = (k: number) => (k <= 0 ? (P[1][1] - P[0][1]) / (P[1][0] - P[0][0])
+    : k >= n - 2 ? (P[k][1] - P[k - 1][1]) / (P[k][0] - P[k - 1][0])
     : (P[k + 1][1] - P[k - 1][1]) / (P[k + 1][0] - P[k - 1][0]));
   const h = t1 - t0, s = (t - t0) / h;
   const m0 = slope(i - 1) * h, m1 = slope(i) * h;
@@ -262,10 +264,16 @@ function paintMouth(img: ImageData, open: number, c: { dark: THREE.Color; mouth:
       if (gape > 0.002 && an < 1) {
         const inside = smooth(-e, e, upper - y) * smooth(-e, e, y - lower);
         if (inside > 0) {
-          col.lerp(c.deep, 0.4 * smooth(0.3, 0.9, (upper - y) / gape));
-          // a round tongue resting on the lower jaw
-          const tg = Math.hypot(n / 0.55, (y - (lower + 0.15 * gape)) / (0.42 * gape + 0.001));
-          col.lerp(c.tongue, 1 - smooth(0.85, 1, tg));
+          // the palate is a firm band under the upper teeth; behind it a darker throat gives the mouth
+          // depth (crisp edges, no soft gradients, so it doesn't read as dough)
+          const d = (upper - y) / gape;
+          const throat = smooth(0.3, 0.38, d) * (1 - smooth(0.82, 0.9, an));
+          col.lerp(c.deep, throat);
+          // a round tongue resting on the lower jaw, with a crisp edge and a little groove down the middle
+          const tg = Math.hypot(n / 0.55, (y - (lower + 0.12 * gape)) / (0.4 * gape + 0.001));
+          const tongue = 1 - smooth(0.94, 1, tg);
+          col.lerp(c.tongue, tongue);
+          col.lerp(c.mouth, tongue * (1 - smooth(0.006, 0.012, Math.abs(n) * PHI * CORNER * 0.42)) * smooth(0.2, 0.5, 1 - tg) * 0.5);
           // small cone teeth on both jaws, a little apart, only where the mouth is open enough
           const tooth = Math.min(0.024, gape * 0.22), along = n * 5.5;
           const cone = (ph: number) => 1 - Math.abs(ph - Math.floor(ph) - 0.5) * 2;
@@ -315,7 +323,7 @@ function mouthPatch(index: Record<string, number>, dark: THREE.Color) {
   const canvas = document.createElement('canvas'); canvas.width = MW; canvas.height = MH;
   const ctx = canvas.getContext('2d')!;
   const srgb = (h: string) => new THREE.Color(h).convertLinearToSRGB();   // painted as written (sRGB)
-  const colours = { dark, mouth: srgb('#E8A6AE'), deep: srgb('#C98490'), tongue: srgb('#FFC9CF'), tooth: srgb('#FFFFFF') };
+  const colours = { dark, mouth: srgb('#E8A6AE'), deep: srgb('#A9677A'), tongue: srgb('#FFC9CF'), tooth: srgb('#FFFFFF') };
   const STEPS = 16, frames: (ImageData | undefined)[] = [];
   const frame = (k: number) => {
     if (!frames[k]) { const f = ctx.createImageData(MW, MH); paintMouth(f, k / STEPS, colours); frames[k] = f; }
@@ -349,7 +357,7 @@ export function buildOrca(palette: Palette): Rig {
   // painted in sRGB (what the CSS colours are); the texture is marked sRGB so it shows true
   const srgb = (s: string) => new THREE.Color(s).convertLinearToSRGB();
   const skin = skinTexture({ dark: srgb(palette.dark), light: srgb(palette.light), saddle: srgb(palette.saddle), blush: srgb(palette.blush) });
-  const material = new THREE.MeshStandardMaterial({ map: skin.tex, roughness: 0.62, metalness: 0 });
+  const material = new THREE.MeshStandardMaterial({ map: skin.tex, roughness: 0.74, metalness: 0 });
 
   // --- bones: a chain from the middle to the nose, and from the middle to the flukes ---
   const bones = {} as Record<BoneName | FinBone, THREE.Bone>;
