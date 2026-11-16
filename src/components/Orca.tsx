@@ -103,9 +103,9 @@ export function Orca({ size = 48, look = 'plain', pose = 'still', sleepy = false
       {sleepy
         ? <path d="M129.8 43 Q 132.8 46.2 135.8 43" stroke="var(--orca-belly)" strokeWidth="1.5" fill="none" strokeLinecap="round" />
         : <>
-          <circle fill="var(--orca-belly)" cx="132.5" cy="43" r="2.5" />
+          <g className="orca-eye"><circle fill="var(--orca-belly)" cx="132.5" cy="43" r="2.5" />
           <circle fill="var(--orca)" cx="133" cy="43.2" r="1.6" />
-          <circle fill="var(--orca-belly)" cx="133.6" cy="42.6" r=".5" />
+          <circle fill="var(--orca-belly)" cx="133.6" cy="42.6" r=".5" /></g>
         </>}
       <path d="M137 53.5 Q 143 56.5 149 51.5" stroke="var(--orca)" strokeWidth="1.6" fill="none" strokeLinecap="round" />
       <ellipse fill="#FF8A73" opacity=".65" cx="136" cy="49.5" rx="3" ry="1.5" />
