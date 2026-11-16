@@ -5,8 +5,14 @@ import App from './App';
 import '@fontsource-variable/nunito';
 import './styles.css';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+const root = createRoot(document.getElementById('root')!);
+// Dev-only test page for the 3D Orca (never part of the built app).
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('orca3d')) {
+  import('./lab/OrcaLab').then(({ default: OrcaLab }) => root.render(<OrcaLab />));
+} else {
+  root.render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
