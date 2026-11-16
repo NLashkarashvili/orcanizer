@@ -146,6 +146,12 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .stepdots i.on { width: 22px; background: var(--accent); }
 .li { display: flex; gap: 12px; margin-bottom: 14px; font-size: 17px; }
 .li .e { font-size: 22px; }
+.ob-points { display: grid; gap: 4px; margin: 4px 0 24px; padding: 8px 14px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+.ob-point { display: flex; align-items: center; gap: 14px; padding: 10px 0; font-size: 16px; font-weight: 600; line-height: 1.35; text-align: left; }
+.ob-point + .ob-point { border-top: 1px solid var(--line); }
+.ob-icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--mint-soft); }
+.ob-icon svg { width: 22px; height: 22px; fill: none; stroke: var(--mint); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ob-icon svg .fill { fill: var(--mint); }
 
 /* focus mode */
 #overlay { position: fixed; inset: 0; background: var(--focus-bg); color: var(--focus-ink); display: none; z-index: 10; }

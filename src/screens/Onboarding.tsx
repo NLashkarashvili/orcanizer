@@ -1,8 +1,15 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Orca } from '../components/Orca';
 import { copy } from '../copy/en';
 import { DayBar, RoutineSetup, WeekdaySetup } from '../components/LifePicker';
 import type { DayShape } from '../insights/life';
+
+/** Simple one-colour icons, drawn in the app's own style instead of mixed emojis. */
+const ICONS: Record<string, ReactNode> = {
+  add: <svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" /></svg>,
+  play: <svg viewBox="0 0 24 24"><path d="M9 7l8 5-8 5z" className="fill" /></svg>,
+  chart: <svg viewBox="0 0 24 24"><path d="M7 17v-4M12 17V8M17 17v-7" /></svg>,
+};
 
 /** Five short steps: hello, a name, what fills the weekdays, regular things, and what discovery week means. */
 export function Onboarding({ onFinish }: { onFinish: (name: string, day: DayShape) => void }) {
@@ -47,10 +54,13 @@ export function Onboarding({ onFinish }: { onFinish: (name: string, day: DayShap
       </>}
 
       {step === 4 && <>
-        <div className="big">🔍</div>
+        <div className="big"><Orca size={130} pose="swim" /></div>
         <h1>{o.discoveryTitle}</h1>
-        {o.discoveryPoints.map(([emoji, text]) => <div key={emoji} className="li"><span className="e">{emoji}</span><span>{text}</span></div>)}
-        <br />
+        <div className="ob-points">
+          {o.discoveryPoints.map(([icon, text]) => (
+            <div key={icon} className="ob-point"><span className="ob-icon" aria-hidden="true">{ICONS[icon]}</span><span>{text}</span></div>
+          ))}
+        </div>
         <button className="cta" onClick={() => onFinish(name.trim(), day)}>{o.start}</button>
       </>}
     </div>
