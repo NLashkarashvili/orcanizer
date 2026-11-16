@@ -22,16 +22,17 @@ export function swim(rig: Rig, time: number, strength = 1, speed = 1) {
 }
 
 /**
- * Looking back over the shoulder: the body curls into a C towards the viewer, the head turning
- * round towards the tail, the tail curling to meet it. k = 0 (straight) … 1 (fully curled).
+ * Looking back: the body curls into a visible C. The head lifts and arches back over the body
+ * towards the tail, the tail curls up to meet it, and the face turns a little towards the viewer.
+ * k = 0 (straight) … 1 (fully curled).
  */
 export function curl(rig: Rig, k: number, side = -1) {
-  const s = side * k;
-  rig.bones.root.rotation.y += s * 0.22;
-  [0.34, 0.38, 0.3].forEach((v, i) => { rig.bones[FRONT[i]].rotation.y += s * v; });
-  [0.18, 0.22, 0.22, 0.2, 0.14, 0.08].forEach((v, i) => { rig.bones[BACK[i]].rotation.y += s * v; });
-  // a small lift of the head, like raising the chin to look
-  rig.bones.f2.rotation.z += k * 0.06; rig.bones.f3.rotation.z += k * 0.05;
+  rig.bones.root.rotation.z += k * 0.07;
+  [0.12, 0.16, 0.13].forEach((v, i) => { rig.bones[FRONT[i]].rotation.z += k * v; });
+  [-0.12, -0.15, -0.15, -0.13, -0.09, -0.05].forEach((v, i) => { rig.bones[BACK[i]].rotation.z += k * v; });
+  // turn the head round over the shoulder, towards the viewer and the tail, so both eyes show
+  [0.3, 0.42, 0.36].forEach((v, i) => { rig.bones[FRONT[i]].rotation.y += side * k * v; });
+  rig.bones.root.rotation.x += side * k * 0.15;
 }
 
 /** Arch the whole body (positive = nose and tail up, like a banana; negative = hunched). */
