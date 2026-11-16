@@ -256,7 +256,7 @@ export const copy = {
     },
   },
   quest: {
-    title: 'Quest complete! 🎉',
+    title: 'Quest complete ✨',
     body: (emoji: string, title: string) => `${emoji} ${title}: every step done. You carried it all the way, and Orca tossed the ring into the fire 🌋`,
     cta: 'Back to the sea 🌊',
   },

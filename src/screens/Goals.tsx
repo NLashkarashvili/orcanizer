@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Journey } from '../components/Journey';
 import { Orca, Phial } from '../components/Orca';
 import { QuestDone } from '../components/Quest';
 import { copy } from '../copy/en';
 import { quarterLabel, quarterOf, weeksToGo } from '../lib/dates';
-import { confetti } from '../lib/confetti';
+import { stars } from '../lib/stars';
 import type { Actions } from '../store/actions';
 import type { AppState, Goal } from '../store/types';
 
@@ -22,8 +22,13 @@ export function Goals({ state, actions }: { state: AppState; actions: Actions })
   return (
     <>
       <h2 className="sr-only">{copy.goals.title}</h2>
-      <p className="goal-lead"><span className="gl-art"><Orca size={58} pose="rest" /><Phial size={18} className="gl-phial" /></span><span className="gl-text">{copy.goals.lead}</span></p>
-      <div className="seasonbar"><b>{copy.goals.season(quarterLabel(q))}</b><span>{copy.goals.weeksToGo(weeksToGo())}</span></div>
+      <div className="goal-lead">
+        <div className="gl-top">
+          <span className="gl-art"><Orca size={58} pose="rest" /><Phial size={18} className="gl-phial" /></span>
+          <p className="gl-text">{copy.goals.lead}</p>
+        </div>
+        <div className="gl-season"><b>{copy.goals.season(quarterLabel(q))}</b><span>{copy.goals.weeksToGo(weeksToGo())}</span></div>
+      </div>
 
       {goals.map(g => <GoalCard key={g.id} goal={g} state={state} actions={actions} onComplete={() => setQuest(g)} />)}
       {quest && <QuestDone emoji={quest.emoji} title={quest.title} onClose={() => setQuest(null)} />}
@@ -58,6 +63,12 @@ export function Goals({ state, actions }: { state: AppState; actions: Actions })
 }
 
 function GoalCard({ goal, state, actions, onComplete }: { goal: Goal; state: AppState; actions: Actions; onComplete: () => void }) {
+  const card = useRef<HTMLDivElement>(null);
+  // Stars stirred up in Orca's wake as it swims on to the next step.
+  const stirStars = () => setTimeout(() => {
+    const o = card.current?.querySelector('.j-orca')?.getBoundingClientRect();
+    if (o) stars(o.left + o.width / 2, o.top + o.height / 2, 12);
+  }, 450);
   const [step, setStep] = useState('');
   const [open, setOpen] = useState(false);
   const done = goal.milestones.filter(m => m.done).length, total = goal.milestones.length;
@@ -65,7 +76,7 @@ function GoalCard({ goal, state, actions, onComplete }: { goal: Goal; state: App
   const onToday = (msId: string) => state.tasks.some(t => t.msId === msId && !t.done);
 
   return (
-    <div className={`goal ${complete ? 'complete' : ''}`}>
+    <div ref={card} className={`goal ${complete ? 'complete' : ''}`}>
       <div className="ghead" onClick={() => setOpen(!open)}>
         <span className="gemoji">{goal.emoji}</span>
         <div>
@@ -80,7 +91,7 @@ function GoalCard({ goal, state, actions, onComplete }: { goal: Goal; state: App
             actions.toggleMilestone(goal.id, m.id);
             if (m.done) return;
             if (done + 1 === total) onComplete();   // the last step: the quest is over
-            else confetti(innerWidth / 2, innerHeight / 2.5, 14);
+            else stirStars();
           }}>{m.done ? '✓' : ''}</button>
           <span className="st">{m.title}</span>
           {!m.done && (onToday(m.id)

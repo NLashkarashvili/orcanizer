@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { copy } from '../copy/en';
-import { confetti } from '../lib/confetti';
+import { stars } from '../lib/stars';
 import { Orca, Phial, Sparkle } from './Orca';
 
 /** The golden ring: a metal band with a shine, so it reads as a ring and not a circle. */
@@ -36,13 +36,14 @@ const STARS: [number, number][] = [[-52, -88], [50, -96], [-6, -118], [74, -62],
 /**
  * A goal's last step is done: the quest is over. Orca swims up to a golden ring; a fiery eye opens in it,
  * watches Orca and pulls it in (Orca wriggles and fights it a little, then vanishes); the eye closes,
- * pops back out of it, turns to look back at the ring, then whips round and sweeps it with its tail into the volcano, which erupts happily (and smiles).
+ * pops back out of it, turns round to look back at the ring, then turns back and sweeps it with its tail into the volcano,
+ * does a little happy dance, which erupts happily (and smiles).
  * With reduced motion the scene simply shows Orca and the smiling volcano.
  */
 export function QuestDone({ emoji, title, onClose }: { emoji: string; title: string; onClose: () => void }) {
   useEffect(() => {
     if (reduceMotion()) return;
-    const t = setTimeout(() => confetti(innerWidth / 2 + 60, innerHeight / 2 - 110, 40), 5580);
+    const t = setTimeout(() => { const v = document.querySelector('.q-volcano')?.getBoundingClientRect(); if (v) stars(v.left + v.width / 2, v.top + 20, 22); }, 5930);
     return () => clearTimeout(t);
   }, []);
   const c = copy.quest;
@@ -66,15 +67,15 @@ export function QuestDone({ emoji, title, onClose }: { emoji: string; title: str
           </svg>
           <i className="q-shock" />
           {SPARKS.map(([dx, dy], i) => (
-            <i key={i} className="q-spark" style={{ ['--dx' as string]: `${dx}px`, ['--dy' as string]: `${dy}px`, animationDelay: `${5.53 + (i % 4) * 0.08}s` }} />
+            <i key={i} className="q-spark" style={{ ['--dx' as string]: `${dx}px`, ['--dy' as string]: `${dy}px`, animationDelay: `${5.88 + (i % 4) * 0.08}s` }} />
           ))}
           {STARS.map(([dx, dy], i) => (
-            <span key={i} className="q-spark q-star" style={{ ['--dx' as string]: `${dx}px`, ['--dy' as string]: `${dy}px`, animationDelay: `${5.58 + i * 0.07}s` }}><Sparkle size={14} /></span>
+            <span key={i} className="q-spark q-star" style={{ ['--dx' as string]: `${dx}px`, ['--dy' as string]: `${dy}px`, animationDelay: `${5.93 + i * 0.07}s` }}><Sparkle size={14} /></span>
           ))}
           {[0, 1, 2].map(i => <i key={i} className={`q-puff p${i}`} />)}
 
           <span className="q-orca"><span className="q-flip">
-            <Orca size={104} pose="swim" />
+            <span className="q-dance"><Orca size={104} pose="swim" /></span>
           </span></span>
 
           <Phial size={26} className="q-phial" />
