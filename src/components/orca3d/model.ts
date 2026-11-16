@@ -218,7 +218,7 @@ function skinned(geo: THREE.BufferGeometry, index: Record<BoneName, number>, own
  * inside the head, and height), so the smile is drawn crisply all the way round the front.
  */
 const MC = xAt(0.84);                 // the vertical axis the patch wraps round
-const PHI = 1.25, Y0 = -0.4, Y1 = -0.04;   // how far round (radians either side of the front) and the heights it covers
+const PHI = 1.25, Y0 = -0.47, Y1 = -0.04;   // how far round (radians either side of the front) and the heights it covers
 const MW = 384, MH = 160;             // its picture, in pixels
 
 /** Is this point inside Orca's body (at rest)? */
@@ -245,7 +245,7 @@ const lipHeight = (an: number) => -0.15 - 0.03 * (1 - an * an) + 0.085 * Math.ma
  * The mouth picture for an opening of `open` (0 = Orca's usual closed smile … 1 = laughing).
  * Drawn in X (round the snout, 0 = the front, ±1 = the corners) and height.
  */
-function paintMouth(img: ImageData, open: number, c: { dark: THREE.Color; mouth: THREE.Color; deep: THREE.Color; tongue: THREE.Color; tooth: THREE.Color }) {
+function paintMouth(img: ImageData, open: number, c: { dark: THREE.Color; light: THREE.Color; mouth: THREE.Color; deep: THREE.Color; tongue: THREE.Color; gum: THREE.Color; tooth: THREE.Color }) {
   const col = new THREE.Color();
   const CORNER = 0.92;                                       // the corners of the mouth, as a share of PHI
   for (let py = 0; py < MH; py++) {
@@ -257,7 +257,7 @@ function paintMouth(img: ImageData, open: number, c: { dark: THREE.Color; mouth:
       // the upper jaw bows down in the middle into a U (concave up), like a big grin
       const upper = lipHeight(an) - 0.035 * open * (1 - an * an);
       // the jaw opens from the corners like a hinge, widest at the front
-      const gape = open * 0.17 * Math.max(0, 1 - an * an) ** 0.7;
+      const gape = open * 0.21 * Math.max(0, 1 - an * an) ** 0.7;
       const lower = upper - gape;
       let alpha = 0;
       col.copy(c.mouth);
@@ -265,21 +265,25 @@ function paintMouth(img: ImageData, open: number, c: { dark: THREE.Color; mouth:
       if (gape > 0.002 && an < 1) {
         const inside = smooth(-e, e, upper - y) * smooth(-e, e, y - lower);
         if (inside > 0) {
-          // from above we mostly see the upper teeth, with only a thin strip of palate behind them;
-          // then a darker throat gives the mouth depth (crisp edges, so it doesn't read as dough)
+          // like a real orca's: a pale, creamy roof of the mouth with a row of teeth along the upper jaw,
+          // a little dark throat deep inside, and a broad soft tongue lying in the lower jaw, whose white
+          // rim carries a row of bigger teeth pointing up
           const d = (upper - y) / gape;
-          const throat = smooth(0.26, 0.31, d) * (1 - smooth(0.82, 0.9, an));
+          const throat = 1 - smooth(0.85, 1, Math.hypot(n / 0.5, (d - 0.5) / 0.22));
           col.lerp(c.deep, throat);
-          // a round tongue resting on the lower jaw, with a crisp edge and a little groove down the middle
-          const tg = Math.hypot(n / 0.55, (y - (lower + 0.12 * gape)) / (0.4 * gape + 0.001));
-          const tongue = 1 - smooth(0.94, 1, tg);
+          const tg = Math.hypot(n / 0.8, (y - (lower + 0.24 * gape)) / (0.3 * gape + 0.001));
+          const tongue = 1 - smooth(0.95, 1, tg);
           col.lerp(c.tongue, tongue);
-          col.lerp(c.mouth, tongue * (1 - smooth(0.006, 0.012, Math.abs(n) * PHI * CORNER * 0.42)) * smooth(0.2, 0.5, 1 - tg) * 0.5);
-          // small cone teeth on both jaws, a little apart, only where the mouth is open enough
-          // the top row is a full set: taller and closer together; the bottom row stays small
-          const toothU = Math.min(0.036, gape * 0.24), toothL = Math.min(0.022, gape * 0.18), along = n * 5.5;
-          const cone = (ph: number) => Math.min(1, (1 - Math.abs(ph - Math.floor(ph) - 0.5) * 2) * 1.25);
-          const teeth = Math.max(smooth(-e / 2, e / 2, toothU * cone(n * 7) - (upper - y)), smooth(-e / 2, e / 2, toothL * cone(along + 0.5) - (y - lower)));
+          // a soft groove down the middle of the tongue
+          col.lerp(c.deep, 0.35 * tongue * (1 - smooth(0.004, 0.01, Math.abs(n) * PHI * CORNER * 0.42)) * smooth(0.3, 0.6, 1 - tg));
+          // the gum along the lower jaw, in front of the tongue
+          const gum = 1 - smooth(0.13, 0.17, (y - lower) / gape);
+          col.lerp(c.gum, gum * (1 - tongue * 0.6));
+          const cone = (ph: number) => Math.min(1, (1 - Math.abs(ph - Math.floor(ph) - 0.5) * 2) * 1.2);
+          const toothU = Math.min(0.034, gape * 0.2), toothL = Math.min(0.034, gape * 0.27);
+          const teeth = Math.max(
+            smooth(-e / 2, e / 2, toothU * cone(n * 7) - (upper - y)),
+            smooth(-e / 2, e / 2, toothL * cone(n * 6 + 0.5) - (y - lower)));
           col.lerp(c.tooth, teeth * smooth(0.95, 0.75, an));
           alpha = inside;
         }
@@ -298,16 +302,18 @@ function paintMouth(img: ImageData, open: number, c: { dark: THREE.Color; mouth:
       const lipL = an < 1 && gape > 0.004 ? 1 - smooth(thick * 0.5, thick, Math.abs(y - lower)) : 0;
       // a little dimple at each corner
       const dim = 1 - smooth(0.006, 0.012, Math.hypot((Math.abs(n) - 1) * PHI * CORNER * 0.42, y - lipHeight(1)));
-      const line = Math.max(lipU, lipL, dim);
+      // the upper lip is dark like the upper jaw; the lower jaw's rim is white, like the rest of it
+      const line = Math.max(lipU, dim);
+      col.lerp(c.light, lipL * (1 - line));
       col.lerp(c.dark, line);
-      alpha = Math.max(alpha, line);
+      alpha = Math.max(alpha, line, lipL);
       const i = (py * MW + px) * 4;
       img.data[i] = col.r * 255; img.data[i + 1] = col.g * 255; img.data[i + 2] = col.b * 255; img.data[i + 3] = alpha * 255;
     }
   }
 }
 
-function mouthPatch(index: Record<string, number>, dark: THREE.Color) {
+function mouthPatch(index: Record<string, number>, dark: THREE.Color, light: THREE.Color) {
   const NX = 80, NY = 30;
   const pos: number[] = [], uv: number[] = [], si: number[] = [], sw: number[] = [], idx: number[] = [];
   for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
@@ -333,7 +339,7 @@ function mouthPatch(index: Record<string, number>, dark: THREE.Color) {
   const canvas = document.createElement('canvas'); canvas.width = MW; canvas.height = MH;
   const ctx = canvas.getContext('2d')!;
   const srgb = (h: string) => new THREE.Color(h).convertLinearToSRGB();   // painted as written (sRGB)
-  const colours = { dark, mouth: srgb('#E8A6AE'), deep: srgb('#A9677A'), tongue: srgb('#FFC9CF'), tooth: srgb('#FFFFFF') };
+  const colours = { dark, light, mouth: srgb('#E9B6BC'), deep: srgb('#A86C7E'), tongue: srgb('#E6A9C0'), gum: srgb('#F7E6E4'), tooth: srgb('#FFF6E2') };
   const STEPS = 16, frames: (ImageData | undefined)[] = [];
   const frame = (k: number) => {
     if (!frames[k]) { const f = ctx.createImageData(MW, MH); paintMouth(f, k / STEPS, colours); frames[k] = f; }
@@ -468,7 +474,7 @@ export function buildOrca(palette: Palette): Rig {
   const group = new THREE.Group();
   group.add(mesh);
   // the mouth's own skin, bending with the same bones
-  const lips = mouthPatch(index, srgb(palette.dark));
+  const lips = mouthPatch(index, srgb(palette.dark), srgb(palette.light));
   const mouthMesh = new THREE.SkinnedMesh(lips.geo, lips.material);
   mouthMesh.bind(skeleton, mesh.bindMatrix);
   mouthMesh.frustumCulled = false;
