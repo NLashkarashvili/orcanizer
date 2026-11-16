@@ -9,7 +9,7 @@ export function seedDemo(): AppState {
   try { name = JSON.parse(localStorage.getItem(REAL_KEY) ?? 'null')?.profile?.name || name; } catch { /* no real profile */ }
 
   const pool = ['Write ML report', 'Review pull request', 'Reply to emails', 'Read paper on transformers', 'Plan film shoot',
-    'Call mom', 'Fix data pipeline', 'Update CV', 'Bake bread', 'Edit short film', 'Gym', 'Grocery shopping', 'Study Spanish', 'Tidy desk'];
+    'Call mom', 'Fix data pipeline', 'Update CV', 'Bake bread', 'Edit short film', 'Gym', 'Grocery shopping', 'Study Spanish', 'Tidy desk', 'Evening bath'];
   const s: AppState = { profile: { name, day: { work: { kind: 'fulltime', hours: 480, commute: 60, inList: true, double: true }, routines: [{ id: 'r1', name: 'Gym', emoji: '🏋️', minutes: 60, perWeek: 3 }] } }, startDate: daysAgo(7), tasks: [], days: {}, weeks: {}, goals: [], samples: [], focusOpen: false, revealSeen: false };
 
   //                7 days ago … yesterday

@@ -44,7 +44,7 @@ export function timeBreakdown(s: AppState, from: string, to: string): Breakdown 
     if (!t.done || !t.doneDate || t.doneDate < from || t.doneDate > to) continue;
     const minutes = t.actual >= 1 ? t.actual : (t.assumed ?? 0);
     if (minutes < 1) continue;
-    const cat = categorize(t.title, s.groups);
+    const cat = categorize(t.title, s.groups, !!t.goalId);
     const c = cats.get(cat.id) ?? { ...cat, custom: cat.id.startsWith('own:'), minutes: 0, count: 0, balance: null, tasks: [] };
     const estimate = t.guess ?? t.estimate;
     const diff = estimate && t.actual >= 1 ? t.actual - estimate : null;   // an assumed time has nothing real to compare

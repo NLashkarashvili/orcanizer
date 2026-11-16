@@ -66,9 +66,17 @@ describe('where your time went', () => {
       done('d', 'Pay bills', 20, 30), done('e', 'Laundry', 30, 30), done('f', 'Mystery thing', 10, 10)];
     const b = timeBreakdown(s, today(), today());
     expect(b.items.map(i => [i.name, i.minutes, i.count, i.balance])).toEqual([
-      ['Health', 120, 2, 0], ['Admin', 70, 2, 20], ['Home', 30, 1, 0], ['Other', 10, 1, 0]]);
+      ['Body', 120, 2, 0], ['Life admin', 70, 2, 20], ['Home', 30, 1, 0], ['Other', 10, 1, 0]]);
     expect(b.items[0].tasks.map(t => [t.label, t.count])).toEqual([['Gym', 2]]);
     expect(b.balance).toBe(20);
+  });
+
+  it('knows self-care and love, and treats goal tasks as side projects', async () => {
+    const { categorize } = await import('./categories');
+    expect(categorize('Evening bath').name).toBe('Self-care');
+    expect(categorize('Call grandma').name).toBe('Love & people');
+    expect(categorize('Storyboard scene 2', {}, true).name).toBe('Hobbies & side projects');
+    expect(categorize('Storyboard scene 2').name).toBe('Other');
   });
 
   it("puts a task in the user's chosen category, built-in or their own", async () => {
