@@ -11,6 +11,7 @@ const FRONT = ['f1', 'f2', 'f3'] as const;
 
 export function rest(rig: Rig) {
   for (const b of Object.values(rig.bones)) b.rotation.set(0, 0, 0);
+  rig.mouth = 0;
 }
 
 /** The swimming wave: the tail beats up and down, the head nods a little, each bone a beat behind the last. */
@@ -33,6 +34,18 @@ export function curl(rig: Rig, k: number, side = -1) {
   // turn the head round over the shoulder, towards the viewer and the tail, so both eyes show
   [0.3, 0.42, 0.36].forEach((v, i) => { rig.bones[FRONT[i]].rotation.y += side * k * v; });
   rig.bones.root.rotation.x += side * k * 0.15;
+}
+
+/**
+ * A happy laugh: the mouth opens in little "ha-ha-ha" pulses, the head tips up and bobs with
+ * each one, the eyes squint, and the tail gives a happy wiggle. k = 0 (not laughing) … 1.
+ */
+export function laugh(rig: Rig, time: number, k: number) {
+  if (k <= 0) return;
+  const ha = Math.abs(Math.sin(time * Math.PI * 3.2));   // about three "ha"s a second
+  rig.mouth = k * (0.55 + 0.45 * ha);
+  [0.05, 0.08, 0.07].forEach((v, i) => { rig.bones[FRONT[i]].rotation.z += k * (v + 0.05 * ha); });
+  BACK.forEach((n, i) => { rig.bones[n].rotation.z += k * 0.04 * (i + 1) / 6 * Math.sin(time * 14 - i * 0.5); });
 }
 
 /** Arch the whole body (positive = nose and tail up, like a banana; negative = hunched). */

@@ -59,6 +59,7 @@ export function Orca3D({ width, height, script, view = 5.6, className = '' }: {
         rest(rig);
         body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); body.scale.setScalar(1);
         scriptRef.current(rig, t, body);
+        rig.update();
         renderer.render(scene, camera);
         frame = requestAnimationFrame(tick);
       };
