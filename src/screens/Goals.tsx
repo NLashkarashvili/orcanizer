@@ -67,7 +67,7 @@ function GoalCard({ goal, state, actions, onComplete }: { goal: Goal; state: App
   // Stars stirred up in Orca's wake as it swims on to the next step.
   const stirStars = () => setTimeout(() => {
     const o = card.current?.querySelector('.j-orca')?.getBoundingClientRect();
-    if (o) stars(o.left + o.width / 2, o.top + o.height / 2, 12);
+    if (o) stars(o.left + o.width / 2, o.top + o.height / 2, 8);
   }, 450);
   const [step, setStep] = useState('');
   const [open, setOpen] = useState(false);

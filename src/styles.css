@@ -10,6 +10,7 @@
   --logo-sky: #E9F6F8; --logo-sea: #BFE3EC; --logo-wave-back: #8CCFE0; --logo-wave: #2F9FC2; --logo-ring: #0F2233;
   --sea-back: #CBE6F2; --sea-front: rgba(108,190,218,.72);
   --sea-drop: #5DB8DA;
+  --silver: #B9C8D8; --silver-2: #DCE5EF; --silver-glow: rgba(120,150,180,.55);
   --rock: #9A8073; --rock-shade: #7E655A; --lava: #FF7A3D;
   --phial: #DDF3FF; --phial-edge: #8FB8CF; --phial-light: #FFE08A; --cork: #8A5A35;
   /* every Orca face shares one soft, milky blue; the expression is drawn in a deeper blue */
@@ -30,6 +31,7 @@
     --logo-sky: #16304A; --logo-sea: #0E2232; --logo-wave-back: #1F4F6E; --logo-wave: #2E7FA3; --logo-ring: #5B9CF0;
     --sea-back: #16304A; --sea-front: rgba(46,127,163,.72);
     --sea-drop: #7CC6E6;
+    --silver: #FFFFFF; --silver-2: #CFDCEA; --silver-glow: rgba(220,235,255,.8);
     --rock: #4E4140; --rock-shade: #3C3231; --lava: #FF8A4D;
     --phial: #EAF8FF; --phial-edge: #9CC4DA; --phial-light: #FFF1C2; --cork: #B98256;
     --face: #A9D2F8; --face-ink: #1F4A82;
@@ -712,8 +714,9 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .q-spark { position: absolute; left: 205px; top: 72px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); opacity: 0; z-index: 1;
   animation: q-spark 1.2s cubic-bezier(.15,.8,.35,1) backwards; }
 .q-spark:nth-of-type(3n+2) { background: var(--lava); }
-.q-spark:nth-of-type(3n) { background: var(--accent); }
-.q-spark.q-star { background: none; width: 14px; height: 14px; left: 202px; top: 69px; line-height: 0; }
+.q-spark:nth-of-type(3n) { background: var(--gold); }
+.q-spark.q-star { background: none; width: 14px; height: 14px; left: 202px; top: 69px; line-height: 0; filter: drop-shadow(0 0 3px var(--silver-glow)); }
+.q-star path { fill: var(--silver); }
 @keyframes q-spark { 0% { opacity: 0; transform: none; } 10% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.6) rotate(120deg); } }
 .q-puff { position: absolute; left: 201px; top: 66px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); opacity: 0;
   animation: q-puff 1.3s ease-out backwards; }
@@ -735,24 +738,40 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
   89.0% { transform: scale(.04) rotate(25deg); transform-origin: 12% 55%; opacity: 1; animation-timing-function: cubic-bezier(.2,.9,.3,1.3); }
   100% { transform: none; transform-origin: 12% 55%; opacity: 1; }
 }
-.q-flip { display: block; transform-origin: 50% 55%; animation: q-lookback 1.6s ease-in-out 3.55s; }
+.q-flip { display: block; transform-origin: 80% 55%; animation: q-lookback 1.6s ease-in-out 3.55s; }
 /* and a little happy dance once the volcano has it */
-.q-dance { display: block; transform-origin: 50% 100%; animation: q-dance 1.6s ease-in-out 6.4s; }
+.q-dance { display: block; transform-origin: 50% 55%; animation: q-dance 2s ease-in-out 5.95s; }
 @keyframes q-dance {
-  0%, 100% { transform: none; }
-  15% { transform: translateY(-10px) rotate(-8deg); } 30% { transform: none; }
-  45% { transform: translateY(-10px) rotate(8deg); } 60% { transform: none; }
-  78% { transform: translateY(-16px) rotate(-3deg) scale(1.05); } 90% { transform: none; }
+  0% { transform: none; }
+  12% { transform: translateY(6px) scale(1.05, .92); }
+  30% { transform: translateY(-30px) rotate(180deg); }
+  46% { transform: translateY(-30px) rotate(360deg); }
+  58% { transform: translateY(0) rotate(360deg) scale(1.06, .9); }
+  66% { transform: translateY(-10px) rotate(372deg); }
+  74% { transform: translateY(0) rotate(348deg); }
+  82% { transform: translateY(-10px) rotate(372deg); }
+  90% { transform: translateY(0) rotate(354deg); }
+  100% { transform: rotate(360deg); }
 }
 @keyframes q-lookback {
-  0% { transform: perspective(500px); }
-  30% { transform: perspective(500px) rotateY(180deg) translateY(-3px); }
-  42% { transform: perspective(500px) rotateY(180deg) translateY(-5px) rotate(-4deg); }
-  58% { transform: perspective(500px) rotateY(180deg) translateY(-2px); animation-timing-function: cubic-bezier(.5,0,.5,1); }
-  85% { transform: perspective(500px) rotateY(0deg) rotate(20deg); }
-  94% { transform: perspective(500px) rotate(-6deg); }
-  100% { transform: perspective(500px); }
+  0%, 55% { transform: translateX(0); }
+  25%, 50% { transform: translateX(4px) translateY(-2px); }
+  68% { transform: rotate(-10deg); animation-timing-function: cubic-bezier(.5,0,.4,1); }
+  85% { transform: rotate(20deg); }
+  94% { transform: rotate(-5deg); }
+  100% { transform: none; }
 }
+/* the twist: Orca's head and front turn back over its shoulder towards the ring, the tail curls up a little */
+.quest .orca-front, .quest .orca-rear { transform-box: view-box; transform-origin: 80px 46px; }
+.quest .orca-front { animation: q-twist-front 1.6s ease-in-out 3.55s; }
+.quest .orca-rear { animation: q-twist-rear 1.6s ease-in-out 3.55s; }
+@keyframes q-twist-front {
+  0%, 68%, 100% { transform: none; }
+  25% { transform: rotate(22deg) scaleX(-.62); }
+  38% { transform: rotate(16deg) scaleX(-.62); }
+  52% { transform: rotate(22deg) scaleX(-.62); }
+}
+@keyframes q-twist-rear { 0%, 68%, 100% { transform: none; } 25%, 52% { transform: rotate(16deg); } }
 /* the ring: appears, glows while Orca is inside it, then flies into the fire */
 .q-ring { position: absolute; left: 15px; top: 113px; width: 30px; height: 30px; line-height: 0; z-index: 4; opacity: 0; animation: q-ring-life 5.93s linear both; }
 @keyframes q-ring-life { 0%, 3% { opacity: 0; } 8%, 97% { opacity: 1; } 100% { opacity: 0; } }
@@ -797,7 +816,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 /* Goals: Orca and its phial of light next to the tagline */
 .goal-lead { margin: 4px 0 14px; padding: 14px 16px 12px 12px; border-radius: 20px;
   background: linear-gradient(135deg, var(--sky-soft), color-mix(in srgb, var(--sky) 22%, var(--bg))); }
-.gl-text { font-size: 15px; font-weight: 800; line-height: 1.45; text-wrap: balance; color: var(--ink); }
+.gl-text { font-size: 17px; font-weight: 800; line-height: 1.4; text-wrap: balance; color: var(--ink); }
 .gl-text em { font-style: normal; color: var(--sky); }
 .gl-top { display: flex; align-items: center; gap: 12px; }
 .gl-text { margin: 0; }
@@ -814,6 +833,6 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 @keyframes phial-drift { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-5px) rotate(4deg); } }
 .j-phial { position: absolute; left: calc(100% + 6px); bottom: 4px; animation-delay: -1.2s; }
 .q-phial { position: absolute; left: 136px; top: 70px; z-index: 2; }
-.starbit { position: fixed; z-index: 30; pointer-events: none; line-height: 0; filter: drop-shadow(0 0 3px var(--gold));
-  animation: starbit 1.2s cubic-bezier(.2,.7,.4,1) backwards; }
-@keyframes starbit { 0% { opacity: 0; transform: scale(.3); } 15% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(.6); } }
+.starbit { position: fixed; z-index: 30; pointer-events: none; line-height: 0; filter: drop-shadow(0 0 3px var(--silver-glow));
+  animation: starbit 1.7s cubic-bezier(.25,.6,.35,1) backwards; }
+@keyframes starbit { 0% { opacity: 0; transform: scale(.4); } 20% { opacity: 1; transform: scale(1); } 60% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(.7); } }

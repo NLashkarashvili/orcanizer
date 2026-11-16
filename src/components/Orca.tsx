@@ -73,7 +73,7 @@ export function Orca({ size = 48, look = 'plain', pose = 'still', sleepy = false
       )}
 
       {/* rear body, bending at the hip */}
-      <g transform={`rotate(${p.hip} ${HIP[0]} ${HIP[1]})`}>
+      <g className="orca-rear"><g transform={`rotate(${p.hip} ${HIP[0]} ${HIP[1]})`}>
         <Beat base={p.hip} amp={p.amp} dur={p.dur} at={HIP} />
         {/* flukes, bending at the ankle and trailing the body slightly */}
         <g transform={`rotate(${p.ankle} ${ANKLE[0]} ${ANKLE[1]})`}>
@@ -86,11 +86,13 @@ export function Orca({ size = 48, look = 'plain', pose = 'still', sleepy = false
         <ellipse fill="var(--orca)" cx={ANKLE[0]} cy={ANKLE[1]} rx="4.6" ry="4.4" />
         <path fill="var(--orca-belly)" d={FLANK} />
         <path fill="var(--orca-saddle)" d={SADDLE} />
-      </g>
+      </g></g>
 
       {/* rounded hip joint: fills the bend between rear body and torso, like muscle under the skin */}
       <ellipse fill="var(--orca)" cx={HIP[0]} cy="46" rx="15.5" ry="15.6" />
 
+      {/* head and torso: one group, so Orca can twist to look back */}
+      <g className="orca-front">
       {/* head and torso */}
       <g clipPath={`url(#${id}-front)`}>
         <path fill="var(--orca)" d={BODY} />
@@ -120,6 +122,7 @@ export function Orca({ size = 48, look = 'plain', pose = 'still', sleepy = false
             values="-6 106 60; 8 106 60; -6 106 60" keyTimes="0; 0.5; 1" calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1" />
         )}
         <path fill="var(--orca)" d="M113 59 C 114.5 67, 110 76, 100.5 78.5 C 97 79, 96.5 75, 99 71 C 102 66, 104 62, 105 59 Z" />
+      </g>
       </g>
     </svg>
   );

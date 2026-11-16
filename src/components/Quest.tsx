@@ -43,7 +43,7 @@ const STARS: [number, number][] = [[-52, -88], [50, -96], [-6, -118], [74, -62],
 export function QuestDone({ emoji, title, onClose }: { emoji: string; title: string; onClose: () => void }) {
   useEffect(() => {
     if (reduceMotion()) return;
-    const t = setTimeout(() => { const v = document.querySelector('.q-volcano')?.getBoundingClientRect(); if (v) stars(v.left + v.width / 2, v.top + 20, 22); }, 5930);
+    const t = setTimeout(() => { const v = document.querySelector('.q-volcano')?.getBoundingClientRect(); if (v) stars(v.left + v.width / 2, v.top + 20, 14); }, 5930);
     return () => clearTimeout(t);
   }, []);
   const c = copy.quest;
