@@ -6,7 +6,8 @@ import type { Rig } from './model';
  * vertical plane (rotation about Z); turning and looking back bends sideways (rotation about Y).
  */
 
-const BACK = ['b1', 'b2', 'b3', 'b4', 'b5'] as const;
+const BACK = ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'] as const;
+const FRONT = ['f1', 'f2', 'f3'] as const;
 
 export function rest(rig: Rig) {
   for (const b of Object.values(rig.bones)) b.rotation.set(0, 0, 0);
@@ -14,11 +15,10 @@ export function rest(rig: Rig) {
 
 /** The swimming wave: the tail beats up and down, the head nods a little, each bone a beat behind the last. */
 export function swim(rig: Rig, time: number, strength = 1, speed = 1) {
-  const w = time * Math.PI * 2 * 0.9 * speed;
-  const amp = [0.04, 0.07, 0.1, 0.14, 0.24];
-  BACK.forEach((n, i) => { rig.bones[n].rotation.z += strength * amp[i] * Math.sin(w - i * 0.7); });
-  rig.bones.f1.rotation.z += strength * 0.03 * Math.sin(w + 0.9);
-  rig.bones.f2.rotation.z += strength * 0.02 * Math.sin(w + 1.3);
+  const w = time * Math.PI * 2 * 0.85 * speed;
+  const amp = [0.025, 0.04, 0.055, 0.075, 0.1, 0.16];
+  BACK.forEach((n, i) => { rig.bones[n].rotation.z += strength * amp[i] * Math.sin(w - i * 0.55); });
+  FRONT.forEach((n, i) => { rig.bones[n].rotation.z += strength * 0.012 * Math.sin(w + 0.9 + i * 0.3); });
 }
 
 /**
@@ -27,22 +27,17 @@ export function swim(rig: Rig, time: number, strength = 1, speed = 1) {
  */
 export function curl(rig: Rig, k: number, side = -1) {
   const s = side * k;
-  rig.bones.root.rotation.y += s * 0.3;
-  rig.bones.f1.rotation.y += s * 0.75;
-  rig.bones.f2.rotation.y += s * 0.6;
-  rig.bones.b1.rotation.y += s * 0.3;
-  rig.bones.b2.rotation.y += s * 0.32;
-  rig.bones.b3.rotation.y += s * 0.3;
-  rig.bones.b4.rotation.y += s * 0.2;
+  rig.bones.root.rotation.y += s * 0.22;
+  [0.34, 0.38, 0.3].forEach((v, i) => { rig.bones[FRONT[i]].rotation.y += s * v; });
+  [0.18, 0.22, 0.22, 0.2, 0.14, 0.08].forEach((v, i) => { rig.bones[BACK[i]].rotation.y += s * v; });
   // a small lift of the head, like raising the chin to look
-  rig.bones.f1.rotation.z += k * 0.12;
+  rig.bones.f2.rotation.z += k * 0.06; rig.bones.f3.rotation.z += k * 0.05;
 }
 
 /** Arch the whole body (positive = nose and tail up, like a banana; negative = hunched). */
 export function arch(rig: Rig, k: number) {
-  rig.bones.f1.rotation.z += k * 0.18;
-  rig.bones.f2.rotation.z += k * 0.12;
-  BACK.forEach((n, i) => { rig.bones[n].rotation.z += -k * (0.08 + i * 0.03); });
+  [0.08, 0.08, 0.06].forEach((v, i) => { rig.bones[FRONT[i]].rotation.z += k * v; });
+  BACK.forEach((n, i) => { rig.bones[n].rotation.z += -k * (0.05 + i * 0.015); });
 }
 
 export const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));

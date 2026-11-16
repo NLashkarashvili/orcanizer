@@ -1,9 +1,11 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /*
- * Orca as a small 3D creature: a body shaped around a bendable spine, so every motion
- * (swimming, looking back, leaping) bends the whole body smoothly, like muscle, instead of
- * turning stiff flat pieces. Everything is built in code (no model files to download).
+ * Orca as a small 3D creature: one smooth skin around a bendable spine, so every motion
+ * (swimming, looking back, leaping) bends the whole body like muscle. Fins are part of the
+ * same skin, and the face (eyes, shine, cheeks, smile) is painted onto it, so nothing slides
+ * out of place when the body bends. Everything is built in code (no model files to download).
  *
  * The body lies along +X (nose at +X), up is +Y, and the camera looks from +Z at Orca's left side.
  */
@@ -13,95 +15,119 @@ export const LENGTH = 4;
 /** Body radius from tail (t = 0) to nose (t = 1). */
 const PROFILE: [number, number][] = [
   [0, 0.07], [0.08, 0.12], [0.2, 0.24], [0.35, 0.42], [0.5, 0.57], [0.62, 0.62], [0.74, 0.61],
-  [0.84, 0.55], [0.91, 0.45], [0.96, 0.32], [0.99, 0.16], [1, 0],
+  [0.84, 0.55], [0.91, 0.45], [0.955, 0.33], [1, 0],
 ];
+/** A smooth curve through the profile (no flat spots between points), with a round dome at the nose. */
 export function radius(t: number) {
-  for (let i = 1; i < PROFILE.length; i++) {
-    const [t1, r1] = PROFILE[i], [t0, r0] = PROFILE[i - 1];
-    if (t <= t1) {
-      const s = (t - t0) / (t1 - t0);
-      const smooth = s * s * (3 - 2 * s);
-      // the nose rounds off like a dome rather than a cone
-      return i === PROFILE.length - 1 ? r0 * Math.sqrt(Math.max(0, 1 - s * s)) : r0 + (r1 - r0) * smooth;
-    }
+  const P = PROFILE, n = P.length;
+  if (t >= P[n - 2][0]) {
+    // a round dome, plus a gentle term that matches the slope where it joins, so there is no crease
+    const [t0, r0] = P[n - 2], h = 1 - t0, s = (t - t0) / h;
+    const m = (P[n - 2][1] - P[n - 3][1]) / (P[n - 2][0] - P[n - 3][0]);
+    return r0 * Math.sqrt(Math.max(0, 1 - s * s)) + m * h * s * (1 - s) ** 2;
   }
-  return 0;
+  let i = 1;
+  while (t > P[i][0]) i++;
+  const [t0, r0] = P[i - 1], [t1, r1] = P[i];
+  const slope = (k: number) => (k <= 0 ? (P[1][1] - P[0][1]) / (P[1][0] - P[0][0])
+    : (P[k + 1][1] - P[k - 1][1]) / (P[k + 1][0] - P[k - 1][0]));
+  const h = t1 - t0, s = (t - t0) / h;
+  const m0 = slope(i - 1) * h, m1 = slope(i) * h;
+  return (2 * s ** 3 - 3 * s ** 2 + 1) * r0 + (s ** 3 - 2 * s ** 2 + s) * m0 + (-2 * s ** 3 + 3 * s ** 2) * r1 + (s ** 3 - s ** 2) * m1;
 }
 const xAt = (t: number) => t * LENGTH - LENGTH / 2;
+const tAt = (x: number) => Math.min(1, Math.max(0, (x + LENGTH / 2) / LENGTH));
+/** Cross-section: a slightly flattened belly, a little narrower than tall. */
+const ringPoint = (t: number, a: number) => {
+  const r = radius(t), up = Math.sin(a);
+  return [r * up * (up < 0 ? 0.86 : 1), r * 0.82 * Math.cos(a)] as const;
+};
 
-/** The spine: where each bone sits (t), from the middle out to the nose and out to the flukes. */
-export const SPINE = { root: 0.6, f1: 0.78, f2: 0.92, b1: 0.48, b2: 0.36, b3: 0.25, b4: 0.14, b5: 0.04 } as const;
+/** The spine: where each bone sits along the body, from the middle out to the nose, and out to the flukes. */
+export const SPINE = {
+  root: 0.6, f1: 0.71, f2: 0.82, f3: 0.92,
+  b1: 0.5, b2: 0.4, b3: 0.3, b4: 0.2, b5: 0.11, b6: 0.04,
+} as const;
 export type BoneName = keyof typeof SPINE;
-const FRONT: BoneName[] = ['root', 'f1', 'f2'];
-const BACK: BoneName[] = ['root', 'b1', 'b2', 'b3', 'b4', 'b5'];
+export const FRONT: BoneName[] = ['root', 'f1', 'f2', 'f3'];
+export const BACK: BoneName[] = ['root', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6'];
 
 export interface Palette { dark: string; light: string; saddle: string; blush: string }
 
 export interface Rig {
   group: THREE.Group;
   bones: Record<BoneName, THREE.Bone>;
-  materials: THREE.Material[];
   dispose(): void;
 }
 
-function toonGradient() {
-  const data = new Uint8Array([120, 190, 255]);
-  const tex = new THREE.DataTexture(data, 3, 1, THREE.RedFormat);
-  tex.minFilter = tex.magFilter = THREE.NearestFilter;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-/** Which bone owns a point along the body, and the next one out, for smooth blending at the joints. */
-function skinFor(t: number, index: Record<BoneName, number>): [number[], number[]] {
-  const chain = t >= SPINE.root ? FRONT : BACK;
-  const ts = chain.map(b => SPINE[b]);
-  const forward = chain === FRONT;
-  // find the segment [ts[i], ts[i+1]) that contains t (outward from the root)
-  let i = 0;
-  while (i < ts.length - 1 && (forward ? t >= ts[i + 1] : t <= ts[i + 1])) i++;
-  const own = index[chain[i]];
-  const next = i < chain.length - 1 ? index[chain[i + 1]] : own;
-  const parent = i > 0 ? index[chain[i - 1]] : own;
-  const span = i < ts.length - 1 ? ts[i + 1] - ts[i] : (forward ? 1 - ts[i] : -ts[i]);
-  const s = Math.min(1, Math.max(0, (t - ts[i]) / span));
-  const sm = (a: number, b: number, x: number) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
-  const wParent = i > 0 ? 0.5 * (1 - sm(0, 0.5, s)) : 0;
-  const wNext = i < chain.length - 1 ? 0.5 * sm(0.5, 1, s) : 0;
-  return [[own, parent, next, 0], [1 - wParent - wNext, wParent, wNext, 0]];
+/**
+ * Smooth skinning: each point follows the bones near it, weighted by distance (a soft bell curve),
+ * so the body curves evenly instead of creasing at the joints. A bone moves the stretch of body
+ * between it and the next bone outward, so that is where it "lives".
+ */
+function skinFor(t: number, index: Record<BoneName, number>) {
+  const homes: [number, number][] = [];   // [bone index, centre of the stretch it moves]
+  for (const chain of [FRONT, BACK]) chain.forEach((n, i) => {
+    if (n === 'root' && chain === BACK) return;   // the root is counted once, around the middle
+    const here = SPINE[n], out = i < chain.length - 1 ? SPINE[chain[i + 1]] : (chain === FRONT ? 1 : 0);
+    homes.push([index[n], n === 'root' ? SPINE.root : (here + out) / 2]);
+  });
+  const SIGMA = 0.055;
+  const w = homes.map(([b, c]) => [b, Math.exp(-(((t - c) / SIGMA) ** 2))] as [number, number]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const total = w.reduce((s, [, v]) => s + v, 0) || 1;
+  return { i: w.map(([b]) => b), w: w.map(([, v]) => v / total) };
 }
 
 const smooth = (a: number, b: number, x: number) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 
+/** Where the face sits: t along the body, and the angle around it (0 = side, π/2 = back). */
+const EYE = { t: 0.868, a: 0.3 }, CHEEK = { t: 0.935, a: -0.2 };
+type Colours = Record<'dark' | 'light' | 'saddle' | 'blush', THREE.Color>;
+
 /**
- * Black, white and grey markings, by position on the body (t along, a around: a = π/2 is the back).
- * Each patch is a soft-edged mask, so the edges are smooth curves rather than steps.
+ * The skin: markings and face as soft-edged shapes, by position on the body (t along, a around).
+ * Face distances are measured in body units, so round things stay round.
  */
-function markingAt(t: number, a: number, p: { dark: THREE.Color; light: THREE.Color; saddle: THREE.Color }) {
-  const up = Math.sin(a), side = Math.abs(Math.cos(a));
+function skinColour(t: number, a: number, c: Colours, out: THREE.Color) {
+  const up = Math.sin(a), side = Math.cos(a), r = radius(t) || 0.001;
   const inT = (t0: number, t1: number, w = 0.02) => smooth(t0 - w, t0 + w, t) * (1 - smooth(t1 - w, t1 + w, t));
-  // white chin and belly (rising a little towards the chin)
   const belly = inT(0.5, 0.99) * smooth(-0.05, 0.05, -0.36 - up + (t > 0.88 ? (t - 0.88) * 1.2 : 0));
-  // white flank patch sweeping up towards the tail
   const flank = inT(0.23, 0.53) * smooth(-0.05, 0.05, Math.min(0.2 - 2.4 * Math.abs(t - 0.4) - up, -0.02 + (0.53 - t) * 1.3 - up));
-  // eye patch, above and behind the eye
-  const eye = smooth(0.3, 0.45, side) * smooth(-0.15, 0.15, 1 - ((t - 0.83) / 0.06) ** 2 - ((up - 0.42) / 0.22) ** 2);
-  // grey saddle behind the dorsal fin
+  // the white eye patch sits above and just behind the eye
+  const patch = smooth(0.3, 0.45, Math.abs(side)) * smooth(-0.15, 0.15, 1 - ((t - 0.832) / 0.058) ** 2 - ((up - 0.44) / 0.2) ** 2);
   const saddle = inT(0.4, 0.53, 0.03) * smooth(0.72, 0.85, up);
-  const white = Math.max(belly, flank, eye);
-  return p.dark.clone().lerp(p.saddle, saddle * 0.8).lerp(p.light, white);
+  out.copy(c.dark).lerp(c.saddle, saddle * 0.8).lerp(c.light, Math.max(belly, flank, patch));
+
+  // the face, the same on both sides (the right side is mirrored onto the left)
+  const fa = side >= 0 ? a : Math.PI - a;
+  const d = (p: { t: number; a: number }) => [(t - p.t) * LENGTH, (fa - p.a) * r * 0.9] as const;
+  const [cx, cy] = d(CHEEK);
+  out.lerp(c.blush, 0.5 * (1 - smooth(0.55, 1, Math.hypot(cx / 0.075, cy / 0.042))));
+  // a small smile along the mouth line
+  const st = (t - 0.95) / 0.042;
+  if (st > 0 && st < 1) {
+    const my = (fa + 0.62) * r * 0.9 + 0.035 * Math.sin(Math.PI * st);
+    out.lerp(c.dark, 1 - smooth(0.006, 0.012, Math.abs(my)));
+  }
+  // a big, friendly oval eye at the front edge of the white patch, with a shine
+  const [ex, ey] = d(EYE);
+  out.lerp(c.dark, 1 - smooth(0.85, 1, Math.hypot(ex / 0.052, ey / 0.064)));
+  out.lerp(c.light, 1 - smooth(0.5, 1, Math.hypot((ex - 0.015) / 0.019, (ey - 0.022) / 0.019)));
+  out.lerp(c.light, 0.85 * (1 - smooth(0.4, 1, Math.hypot((ex + 0.017) / 0.009, (ey + 0.024) / 0.009))));
+  return out;
 }
 
-/** Paint the markings once into a texture that wraps round the body, so every edge is a smooth curve. */
-function markingTexture(colors: { dark: THREE.Color; light: THREE.Color; saddle: THREE.Color }) {
-  const W = 1024, H = 512;
+/** Paint the skin once into a texture that wraps round the body, so every edge is a smooth curve. */
+function skinTexture(colors: Colours) {
+  const W = 1536, H = 768;
   const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d')!;
   const img = ctx.createImageData(W, H);
+  const c = new THREE.Color();
   for (let y = 0; y < H; y++) {
-    const a = -Math.PI / 2 + (y / H) * Math.PI * 2;   // seam along the belly, out of sight
+    const a = -Math.PI / 2 + (y / H) * Math.PI * 2;   // the seam runs along the belly, out of sight
     for (let x = 0; x < W; x++) {
-      const c = markingAt(x / (W - 1), a, colors);
+      skinColour(x / (W - 1), a, colors, c);
       const i = (y * W + x) * 4;
       img.data[i] = c.r * 255; img.data[i + 1] = c.g * 255; img.data[i + 2] = c.b * 255; img.data[i + 3] = 255;
     }
@@ -113,19 +139,29 @@ function markingTexture(colors: { dark: THREE.Color; light: THREE.Color; saddle:
   return tex;
 }
 
+/** A plain dark spot on the skin, for the fins (on the back, behind the head). */
+const DARK_UV = [0.7, 0.5] as const;
+
+/** Give a fin the same skinning as the body around it, so it moves with the skin. */
+function skinned(geo: THREE.BufferGeometry, index: Record<BoneName, number>) {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  const n = g.attributes.position.count, si: number[] = [], sw: number[] = [], uv: number[] = [];
+  for (let k = 0; k < n; k++) {
+    const { i, w } = skinFor(tAt(g.attributes.position.getX(k)), index);
+    while (i.length < 4) { i.push(0); w.push(0); }
+    si.push(...i); sw.push(...w); uv.push(...DARK_UV);
+  }
+  g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+  g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  return g;
+}
+
 export function buildOrca(palette: Palette): Rig {
-  const toLinear = (c: string) => new THREE.Color(c);
-  const colors = { dark: toLinear(palette.dark), light: toLinear(palette.light), saddle: toLinear(palette.saddle) };
-  // painted in sRGB (what the CSS colours are), shown through the material in linear space
-  const srgb = { dark: colors.dark.clone().convertLinearToSRGB(), light: colors.light.clone().convertLinearToSRGB(), saddle: colors.saddle.clone().convertLinearToSRGB() };
-  const skin = markingTexture(srgb);
-  const gradientMap = toonGradient();
-  const bodyMat = new THREE.MeshToonMaterial({ map: skin, gradientMap });
-  const darkMat = new THREE.MeshToonMaterial({ color: colors.dark, gradientMap });
-  const lightMat = new THREE.MeshToonMaterial({ color: colors.light, gradientMap });
-  const eyeMat = new THREE.MeshBasicMaterial({ color: colors.dark });
-  const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const blushMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(palette.blush), transparent: true, opacity: 0.55 });
+  // painted in sRGB (what the CSS colours are); the texture is marked sRGB so it shows true
+  const srgb = (s: string) => new THREE.Color(s).convertLinearToSRGB();
+  const skin = skinTexture({ dark: srgb(palette.dark), light: srgb(palette.light), saddle: srgb(palette.saddle), blush: srgb(palette.blush) });
+  const material = new THREE.MeshStandardMaterial({ map: skin, roughness: 0.62, metalness: 0 });
 
   // --- bones: a chain from the middle to the nose, and from the middle to the flukes ---
   const bones = {} as Record<BoneName, THREE.Bone>;
@@ -139,101 +175,78 @@ export function buildOrca(palette: Palette): Rig {
   link(FRONT); link(BACK);
   const index = Object.fromEntries(names.map((n, i) => [n, i])) as Record<BoneName, number>;
 
-  // --- body: rings of vertices around the spine ---
-  const RINGS = 140, AROUND = 56;
-  const pos: number[] = [], uv: number[] = [], skinI: number[] = [], skinW: number[] = [], idx: number[] = [];
+  // --- body: rings of points around the spine ---
+  const RINGS = 160, AROUND = 64;
+  const pos: number[] = [], uv: number[] = [], si: number[] = [], sw: number[] = [], idx: number[] = [];
   for (let i = 0; i <= RINGS; i++) {
-    const t = i / RINGS, r = radius(t), x = xAt(t);
-    const [si, sw] = skinFor(t, index);
+    const t = i / RINGS, x = xAt(t);
+    const s = skinFor(t, index);
+    while (s.i.length < 4) { s.i.push(0); s.w.push(0); }
     for (let j = 0; j <= AROUND; j++) {
       const a = -Math.PI / 2 + (j / AROUND) * Math.PI * 2;
-      const up = Math.sin(a);
-      pos.push(x, r * up * (up < 0 ? 0.86 : 1), r * 0.82 * Math.cos(a));
-      uv.push(t, j / AROUND);
-      skinI.push(...si); skinW.push(...sw);
+      const [y, z] = ringPoint(t, a);
+      pos.push(x, y, z); uv.push(t, j / AROUND);
+      si.push(...s.i); sw.push(...s.w);
     }
   }
   for (let i = 0; i < RINGS; i++) for (let j = 0; j < AROUND; j++) {
     const a = i * (AROUND + 1) + j, b = a + AROUND + 1;
     idx.push(a, b, a + 1, b, b + 1, a + 1);
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(skinI, 4));
-  geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skinW, 4));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  const body = new THREE.SkinnedMesh(geo, bodyMat);
-  body.add(bones.root);
-  body.bind(new THREE.Skeleton(names.map(n => bones[n])));
+  const bodyIndexed = new THREE.BufferGeometry();
+  bodyIndexed.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  bodyIndexed.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  bodyIndexed.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+  bodyIndexed.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+  bodyIndexed.setIndex(idx);
+  bodyIndexed.computeVertexNormals();
+  const body = bodyIndexed.toNonIndexed();
 
-  // things attached to a bone move with it; positions are given in body space and converted
-  const attach = (bone: BoneName, obj: THREE.Object3D, x: number, y: number, z: number) => {
-    const world = new THREE.Vector3(); bones[bone].updateWorldMatrix(true, false); bones[bone].getWorldPosition(world);
-    obj.position.set(x - world.x, y - world.y, z - world.z);
-    bones[bone].add(obj);
-  };
+  const extrude = (shape: THREE.Shape, depth: number) =>
+    new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: depth * 0.45, bevelSize: 0.03, bevelSegments: 3, curveSegments: 16 });
 
-  // --- dorsal fin: tall, swept back ---
+  // --- dorsal fin: tall, swept back, sunk a little into the back so it grows out of it ---
   const fin = new THREE.Shape();
-  fin.moveTo(0.4, 0); fin.bezierCurveTo(0.3, 0.3, 0.12, 0.62, -0.02, 0.8);
-  fin.bezierCurveTo(0.06, 0.82, -0.02, 0.3, -0.3, 0); fin.lineTo(0.4, 0);
-  const finGeo = new THREE.ExtrudeGeometry(fin, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 });
-  finGeo.translate(0, 0, -0.03);
-  attach('b1', new THREE.Mesh(finGeo, darkMat), xAt(0.52), radius(0.52) * 0.9, 0);
+  fin.moveTo(0.42, -0.12); fin.bezierCurveTo(0.3, 0.3, 0.12, 0.62, -0.02, 0.8);
+  fin.bezierCurveTo(0.06, 0.82, -0.02, 0.3, -0.32, -0.12); fin.lineTo(0.42, -0.12);
+  const finGeo = extrude(fin, 0.07);
+  finGeo.translate(xAt(0.52), radius(0.52) * 0.92, -0.035);
 
-  // --- flippers: big paddles under the chest ---
+  // --- flippers: big paddles under the chest, rooted in the body ---
   const flip = new THREE.Shape();
-  flip.moveTo(0, 0); flip.bezierCurveTo(0.12, -0.05, 0.1, -0.42, -0.08, -0.55);
-  flip.bezierCurveTo(-0.22, -0.6, -0.24, -0.4, -0.16, -0.22); flip.lineTo(0, 0);
-  const flipGeo = new THREE.ExtrudeGeometry(flip, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2 });
-  for (const side of [1, -1]) {
-    const m = new THREE.Mesh(flipGeo, darkMat);
-    m.rotation.x = side * 0.5;
-    attach('root', m, xAt(0.7), -radius(0.7) * 0.55, side * radius(0.7) * 0.68);
-  }
+  flip.moveTo(0.06, 0.06); flip.bezierCurveTo(0.14, -0.05, 0.1, -0.42, -0.08, -0.56);
+  flip.bezierCurveTo(-0.22, -0.62, -0.26, -0.4, -0.16, -0.18); flip.lineTo(0.06, 0.06);
+  const flippers = [1, -1].map(side => {
+    const g = extrude(flip, 0.045);
+    g.rotateX(side * 0.55);
+    g.translate(xAt(0.71), -radius(0.71) * 0.5, side * radius(0.71) * 0.62);
+    return g;
+  });
 
-  // --- flukes: wide and horizontal, with a notch in the middle ---
+  // --- flukes: wide and horizontal, with a notch in the middle, joined to the tail stock ---
   const fl = new THREE.Shape();
-  fl.moveTo(0.1, 0); fl.bezierCurveTo(-0.05, 0.25, -0.3, 0.5, -0.5, 0.62);
+  fl.moveTo(0.14, 0); fl.bezierCurveTo(-0.05, 0.25, -0.3, 0.5, -0.5, 0.62);
   fl.bezierCurveTo(-0.38, 0.4, -0.32, 0.15, -0.26, 0); fl.bezierCurveTo(-0.32, -0.15, -0.38, -0.4, -0.5, -0.62);
-  fl.bezierCurveTo(-0.3, -0.5, -0.05, -0.25, 0.1, 0);
-  const flGeo = new THREE.ExtrudeGeometry(fl, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2 });
-  flGeo.rotateX(Math.PI / 2); flGeo.scale(1.25, 1, 1.25);
-  attach('b5', new THREE.Mesh(flGeo, darkMat), xAt(0.03), 0, 0);
+  fl.bezierCurveTo(-0.3, -0.5, -0.05, -0.25, 0.14, 0);
+  const flukes = extrude(fl, 0.05);
+  flukes.rotateX(Math.PI / 2); flukes.scale(1.25, 1, 1.25);
+  flukes.translate(xAt(0.035), 0.025, 0);
 
-  // --- face: eyes with a shine, rosy cheeks, a little smile (both sides) ---
-  const eyeGeo = new THREE.SphereGeometry(0.068, 20, 14), shineGeo = new THREE.SphereGeometry(0.024, 10, 8);
-  const blushGeo = new THREE.SphereGeometry(0.07, 16, 8); blushGeo.scale(1, 0.5, 0.25);
-  for (const side of [1, -1]) {
-    const tE = 0.885, rE = radius(tE), aE = 0.2;
-    const ez = side * rE * 0.82 * Math.cos(aE) * 0.98, ey = rE * Math.sin(aE);
-    const eye = new THREE.Mesh(eyeGeo, eyeMat); eye.scale.set(1, 1.15, 0.6);
-    attach('f1', eye, xAt(tE), ey, ez);
-    const shine = new THREE.Mesh(shineGeo, shineMat);
-    attach('f1', shine, xAt(tE) + 0.022, ey + 0.03, ez + side * 0.04);
-    const tB = 0.93, rB = radius(tB);
-    const blush = new THREE.Mesh(blushGeo, blushMat);
-    attach('f2', blush, xAt(tB), -rB * 0.15, side * rB * 0.8);
-    const smile = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(
-      new THREE.Vector3(xAt(0.935), -rB * 0.42, side * rB * 0.72),
-      new THREE.Vector3(xAt(0.965), -rB * 0.62, side * rB * 0.62),
-      new THREE.Vector3(xAt(0.99), -rB * 0.36, side * rB * 0.4)), 8, 0.012, 6), eyeMat);
-    const w = new THREE.Vector3(); bones.f2.getWorldPosition(w);
-    smile.position.set(-w.x, -w.y, -w.z); bones.f2.add(smile);
-  }
-  void lightMat;
+  // body and fins as one skin, one material
+  const keep = ['position', 'uv', 'skinIndex', 'skinWeight', 'normal'];
+  const parts = [body, ...[finGeo, ...flippers, flukes].map(g => skinned(g, index))];
+  parts.forEach(p => { for (const name of Object.keys(p.attributes)) if (!keep.includes(name)) p.deleteAttribute(name); });
+  const merged = mergeGeometries(parts)!;
+
+  const mesh = new THREE.SkinnedMesh(merged, material);
+  mesh.add(bones.root);
+  mesh.bind(new THREE.Skeleton(names.map(n => bones[n])));
+  mesh.frustumCulled = false;
 
   const group = new THREE.Group();
-  group.add(body);
-  const materials = [bodyMat, darkMat, lightMat, eyeMat, shineMat, blushMat];
+  group.add(mesh);
   return {
-    group, bones, materials,
-    dispose() {
-      group.traverse(o => { if ((o as THREE.Mesh).geometry) (o as THREE.Mesh).geometry.dispose(); });
-      materials.forEach(m => m.dispose());
-      gradientMap.dispose(); skin.dispose();
-    },
+    group, bones,
+    dispose() { merged.dispose(); bodyIndexed.dispose(); parts.forEach(g => g.dispose()); material.dispose(); skin.dispose(); },
   };
 }
