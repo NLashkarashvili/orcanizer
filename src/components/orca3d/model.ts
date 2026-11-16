@@ -81,7 +81,7 @@ function skinFor(t: number, index: Record<BoneName, number>) {
 const smooth = (a: number, b: number, x: number) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 
 /** Where the face sits: t along the body, and the angle around it (0 = side, π/2 = back). */
-const EYE = { t: 0.868, a: 0.3 }, CHEEK = { t: 0.935, a: -0.2 };
+const EYE = { t: 0.912, a: 0.2 }, CHEEK = { t: 0.945, a: -0.22 };
 type Colours = Record<'dark' | 'light' | 'saddle' | 'blush', THREE.Color>;
 
 /**
@@ -109,11 +109,12 @@ function skinColour(t: number, a: number, c: Colours, out: THREE.Color) {
     const my = (fa + 0.62) * r * 0.9 + 0.035 * Math.sin(Math.PI * st);
     out.lerp(c.dark, 1 - smooth(0.006, 0.012, Math.abs(my)));
   }
-  // a big, friendly oval eye at the front edge of the white patch, with a shine
+  // the eye sits on the dark skin just in front of and below the white patch (as on a real orca):
+  // a small white eye, a dark pupil looking forward, and a tiny shine (like Orca's 2D drawing)
   const [ex, ey] = d(EYE);
-  out.lerp(c.dark, 1 - smooth(0.85, 1, Math.hypot(ex / 0.052, ey / 0.064)));
-  out.lerp(c.light, 1 - smooth(0.5, 1, Math.hypot((ex - 0.015) / 0.019, (ey - 0.022) / 0.019)));
-  out.lerp(c.light, 0.85 * (1 - smooth(0.4, 1, Math.hypot((ex + 0.017) / 0.009, (ey + 0.024) / 0.009))));
+  out.lerp(c.light, 1 - smooth(0.85, 1, Math.hypot(ex / 0.062, ey / 0.068)));
+  out.lerp(c.dark, 1 - smooth(0.8, 1, Math.hypot((ex - 0.012) / 0.042, (ey - 0.003) / 0.048)));
+  out.lerp(c.light, 1 - smooth(0.45, 1, Math.hypot((ex - 0.024) / 0.014, (ey - 0.02) / 0.014)));
   return out;
 }
 
