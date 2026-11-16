@@ -83,3 +83,15 @@ describe('where your time went', () => {
   });
 });
 
+
+describe('how long did it take', () => {
+  it('slides from 5 minutes to 8 hours, finer for short tasks', async () => {
+    const { TIME_STOPS } = await import('../components/Sheets');
+    expect(TIME_STOPS[0]).toBe(5);
+    expect(TIME_STOPS.at(-1)).toBe(480);
+    expect(TIME_STOPS).toContain(55);        // 5-minute steps under an hour
+    expect(TIME_STOPS).toContain(165);       // 15-minute steps up to 3 hours
+    expect(TIME_STOPS).toContain(270);       // half hours after that
+    expect([...TIME_STOPS].sort((a, b) => a - b)).toEqual(TIME_STOPS);
+  });
+});

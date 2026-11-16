@@ -6,23 +6,41 @@ import { fmt } from '../lib/format';
 import type { Sample, Task } from '../store/types';
 
 /** Asked when a task is ticked off without the timer, so time estimates still improve. */
+/** Slider stops: 5-minute steps up to an hour, 15 minutes up to 3 hours, then half hours up to 8 hours. */
+export const TIME_STOPS = [
+  ...Array.from({ length: 12 }, (_, i) => (i + 1) * 5),
+  ...Array.from({ length: 8 }, (_, i) => 75 + i * 15),
+  ...Array.from({ length: 10 }, (_, i) => 210 + i * 30),
+];
+const nearestStop = (m: number) => TIME_STOPS.reduce((best, x, i) => (Math.abs(x - m) < Math.abs(TIME_STOPS[best] - m) ? i : best), 0);
+
 export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sample[]; onAnswer: (minutes: number | null) => void }) {
   // The quick answer is what was planned for this task (Orca's estimate), so answering it leaves the plan in balance.
   const planned = engine.predict(samples, task.title, task.guess).min;
-  const quick = [...new Set([...(task.guess && task.guess !== planned ? [task.guess] : []), 15, 30, 45, 60, 90, 120])].filter(m => m !== planned);
+  const [i, setI] = useState(() => nearestStop(planned));
+  const value = TIME_STOPS[i];
+  const frac = (m: number) => nearestStop(m) / (TIME_STOPS.length - 1);
+  // The thumb's centre travels between 17px and (width − 17px), so marks follow the same path.
+  const at = (m: number) => `calc(17px + ${frac(m)} * (100% - 34px))`;
+  const c = copy.timeCheck;
   return (
     <div id="sheet" className="show">
       <div className="scrim" onClick={() => onAnswer(null)} />
-      <div className="panel">
-        <h3>{copy.timeCheck.title}</h3>
+      <div className="panel timecheck">
+        <h3>{c.title}</h3>
         <p>{task.title}</p>
-        <button className="same" onClick={() => onAnswer(planned)}>{copy.timeCheck.asPlanned(planned)}</button>
-        <div className="times">
-          {quick.slice(0, 6).map(m => (
-            <button key={m} onClick={() => onAnswer(m)}>{fmt(m)}{m === task.guess && <small>{copy.timeCheck.yourGuess}</small>}</button>
-          ))}
+        <button className="same" onClick={() => onAnswer(planned)}>{c.asPlanned(planned)}</button>
+        <div className="tc-or">{c.orSlide}</div>
+        <div className="tc-value" aria-live="polite">{fmt(value)}</div>
+        <div className="tc-slider">
+          <input type="range" min={0} max={TIME_STOPS.length - 1} step={1} value={i} aria-label={c.sliderLabel} aria-valuetext={fmt(value)}
+            style={{ ['--p' as string]: `${(i / (TIME_STOPS.length - 1)) * 100}%` }}
+            onChange={e => setI(Number(e.target.value))} />
+          {task.guess && <span className="tc-mark" style={{ left: at(task.guess) }} title={c.yourGuess}>{c.yourGuess}</span>}
         </div>
-        <button className="skip" onClick={() => onAnswer(null)}>{copy.timeCheck.skip}</button>
+        <div className="tc-scale" aria-hidden="true">{[5, 60, 180, 480].map(m => <span key={m} style={{ left: at(m) }}>{fmt(m)}</span>)}</div>
+        <button className="cta" onClick={() => onAnswer(value)}>{c.save(fmt(value))}</button>
+        <button className="skip" onClick={() => onAnswer(null)}>{c.skip}</button>
       </div>
     </div>
   );

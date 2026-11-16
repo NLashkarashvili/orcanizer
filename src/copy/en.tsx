@@ -131,6 +131,9 @@ export const copy = {
     title: 'Nice! How long did it take?',
     asPlanned: (m: number) => `About what we planned · ~${fmt(m)}`,
     yourGuess: 'your guess',
+    orSlide: 'or slide to the real time',
+    sliderLabel: 'How long it took',
+    save: (t: string) => `It took ${t}`,
     skip: 'Skip',
   },
 
