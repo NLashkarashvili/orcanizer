@@ -11,10 +11,10 @@ import { useId } from 'react';
  * It has a simple "skeleton": the body is split into three segments that bend at two joints,
  * so the tail can curl and beat up and down like a real orca instead of the whole drawing tilting.
  *
- * Looks:  plain · crown (the day's one thing) · royal (crown + golden trident) · phial (a little glass bottle of light floating ahead: goals)
+ * Looks:  plain · crown (the day's one thing) · royal (crown + golden trident)
  * Poses:  rest (gently curled, slow beat) · swim (faster beat) · stand (upright on its tail, curled)
  */
-export type OrcaLook = 'plain' | 'crown' | 'royal' | 'phial';
+export type OrcaLook = 'plain' | 'crown' | 'royal';
 export type OrcaPose = 'still' | 'rest' | 'swim' | 'stand';
 
 // Joints in drawing coordinates: where the rear body meets the torso, and where the flukes meet the tail stock.
@@ -54,12 +54,11 @@ export function Orca({ size = 48, look = 'plain', pose = 'still', sleepy = false
   const p = POSES[pose];
   const crowned = look === 'crown' || look === 'royal';
   return (
-    <svg className={`orca-svg pose-${pose} ${className}`} width={size} height={(size * 90) / 160} viewBox="0 0 160 90" overflow="visible" aria-hidden="true">
+    <svg className={`orca-svg pose-${pose} ${className}`} width={size} height={(size * 90) / 160} viewBox="0 0 160 90" aria-hidden="true">
       <defs>
         <clipPath id={`${id}-front`}><rect x="70" y="-60" width="120" height="200" /></clipPath>
         <clipPath id={`${id}-mid`}><rect x="22" y="-60" width="62" height="200" /></clipPath>
         <clipPath id={`${id}-tail`}><rect x="-20" y="-60" width="56" height="200" /></clipPath>
-        <radialGradient id={`${id}-light`}><stop offset="0" stopColor="var(--phial-light)" stopOpacity=".95" /><stop offset="1" stopColor="var(--phial-light)" stopOpacity="0" /></radialGradient>
       </defs>
 
       {look === 'royal' && (
@@ -114,16 +113,6 @@ export function Orca({ size = 48, look = 'plain', pose = 'still', sleepy = false
           <circle cx="126" cy="18" r="1.6" fill="var(--accent)" />
         </g>
       )}
-      {look === 'phial' && (
-        /* a little phial: a glass bottle of light, floating ahead to show the way */
-        <g className="orca-phial" transform="translate(180 30) scale(1.35) translate(-153 -67)">
-          <circle className="orca-phial-glow" cx="153" cy="67" r="15" fill={`url(#${id}-light)`} />
-          <path d="M152 58.5 h2 v2.6 C 156.4 63, 156.6 68.5, 155.4 71.6 C 154.8 73.4, 153.9 74.6, 153 74.8 C 152.1 74.6, 151.2 73.4, 150.6 71.6 C 149.4 68.5, 149.6 63, 152 61.1 Z"
-            fill="var(--phial)" stroke="var(--phial-edge)" strokeWidth=".7" strokeLinejoin="round" />
-          <rect x="151.6" y="56.6" width="2.8" height="2.4" rx=".7" fill="var(--cork)" />
-          <path d="M151.3 64.5 C 150.9 66.5, 151 69.5, 151.7 71.5" stroke="#fff" strokeWidth=".9" strokeLinecap="round" fill="none" opacity=".9" />
-        </g>
-      )}
       {/* flipper, with a small paddle in rhythm with the tail */}
       <g>
         {p.amp > 0 && !reduceMotion() && (
@@ -153,5 +142,25 @@ export function Sparkle({ size = 12, className = '' }: { size?: number; classNam
     <svg className={className} width={size} height={size} viewBox="0 0 10 10" aria-hidden="true">
       <path d="M5 0 C 5.6 3.6, 6.4 4.4, 10 5 C 6.4 5.6, 5.6 6.4, 5 10 C 4.4 6.4, 3.6 5.6, 0 5 C 3.6 4.4, 4.4 3.6, 5 0 Z" fill="var(--gold)" />
     </svg>
+  );
+}
+
+/**
+ * A little phial: a slender glass bottle of light. It floats on its own just ahead of Orca
+ * (on Goals), so Orca looks like it is following the light rather than carrying it.
+ */
+export function Phial({ size = 24, className = '' }: { size?: number; className?: string }) {
+  const id = useId().replace(/:/g, '');
+  return (
+    <span className={`phial ${className}`} aria-hidden="true">
+      <svg width={size} height={size * 1.25} viewBox="136 50 34 42.5">
+        <defs><radialGradient id={`${id}-light`}><stop offset="0" stopColor="var(--phial-light)" stopOpacity=".95" /><stop offset="1" stopColor="var(--phial-light)" stopOpacity="0" /></radialGradient></defs>
+        <circle className="phial-glow" cx="153" cy="67" r="16" fill={`url(#${id}-light)`} />
+        <path d="M152 58.5 h2 v2.6 C 156.4 63, 156.6 68.5, 155.4 71.6 C 154.8 73.4, 153.9 74.6, 153 74.8 C 152.1 74.6, 151.2 73.4, 150.6 71.6 C 149.4 68.5, 149.6 63, 152 61.1 Z"
+          fill="var(--phial)" stroke="var(--phial-edge)" strokeWidth=".7" strokeLinejoin="round" />
+        <rect x="151.6" y="56.6" width="2.8" height="2.4" rx=".7" fill="var(--cork)" />
+        <path d="M151.3 64.5 C 150.9 66.5, 151 69.5, 151.7 71.5" stroke="#fff" strokeWidth=".9" strokeLinecap="round" fill="none" opacity=".9" />
+      </svg>
+    </span>
   );
 }

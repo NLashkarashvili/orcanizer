@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import { copy } from '../copy/en';
 import { confetti } from '../lib/confetti';
-import { Orca, Sparkle } from './Orca';
+import { Orca, Phial, Sparkle } from './Orca';
 
 /** The golden ring: a metal band with a shine, so it reads as a ring and not a circle. */
-function Ring({ size = 24 }: { size?: number }) {
+function Ring({ size = 30 }: { size?: number }) {
   return (
     <svg viewBox="0 0 20 20" width={size} height={size}>
       <circle cx="10" cy="10" r="7.4" fill="none" stroke="url(#q-gold)" strokeWidth="3.4" />
@@ -34,8 +34,8 @@ const SPARKS: [number, number][] = [
 const STARS: [number, number][] = [[-52, -88], [50, -96], [-6, -118], [74, -62], [-78, -58]];
 
 /**
- * A goal's last step is done: the quest is over. Orca swims up to a golden ring, which pulls it in
- * (Orca wriggles and fights it a little, then vanishes),
+ * A goal's last step is done: the quest is over. Orca swims up to a golden ring; a fiery eye opens in it,
+ * watches Orca and pulls it in (Orca wriggles and fights it a little, then vanishes); the eye closes,
  * pops back out of it, then flicks the ring with its tail into the volcano, which erupts happily (and smiles).
  * With reduced motion the scene simply shows Orca and the smiling volcano.
  */
@@ -74,15 +74,26 @@ export function QuestDone({ emoji, title, onClose }: { emoji: string; title: str
           {[0, 1, 2].map(i => <i key={i} className={`q-puff p${i}`} />)}
 
           <span className="q-orca"><span className="q-flip">
-            <Orca size={104} look="phial" pose="swim" />
+            <Orca size={104} pose="swim" />
           </span></span>
 
+          <Phial size={26} className="q-phial" />
           <svg width="0" height="0" style={{ position: 'absolute' }}><defs>
             <linearGradient id="q-gold" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stopColor="#FFE9A3" /><stop offset=".45" stopColor="var(--gold)" /><stop offset="1" stopColor="var(--gold-edge)" />
             </linearGradient></defs></svg>
           {[3, 2, 1].map(e => <FlyingRing key={e} echo={e} />)}
           <FlyingRing />
+          {/* a fiery eye opens in the ring, watches Orca, and pulls it in; then it closes for good */}
+          <span className="q-eye">
+            <svg viewBox="0 0 20 12" width="20" height="12">
+              <defs><radialGradient id="q-eye-fire" cx=".5" cy=".5" r=".6">
+                <stop offset="0" stopColor="#FFE07A" /><stop offset=".45" stopColor="#FF8A3D" /><stop offset="1" stopColor="#D9381E" />
+              </radialGradient></defs>
+              <path d="M1 6 Q 10 -2.5 19 6 Q 10 14.5 1 6 Z" fill="url(#q-eye-fire)" />
+              <ellipse className="q-pupil" cx="10" cy="6" rx="1.3" ry="4.4" fill="#2A120A" />
+            </svg>
+          </span>
           {/* shimmer ripples as Orca vanishes into the ring and comes back out */}
           <i className="q-ripple r-in" /><i className="q-ripple r-out" />
 
