@@ -20,6 +20,15 @@ export function swim(rig: Rig, time: number, strength = 1, speed = 1) {
   const amp = [0.025, 0.04, 0.055, 0.075, 0.1, 0.16];
   BACK.forEach((n, i) => { rig.bones[n].rotation.z += strength * amp[i] * Math.sin(w - i * 0.55); });
   FRONT.forEach((n, i) => { rig.bones[n].rotation.z += strength * 0.012 * Math.sin(w + 0.9 + i * 0.3); });
+  // the fins are soft and follow a beat late: the flukes flex past the tail stock, the flippers
+  // paddle gently, and the tall dorsal fin sways a little
+  const b = rig.bones;
+  b.fluke.rotation.z += strength * 0.32 * Math.sin(w - 6 * 0.55 - 0.9);
+  b.flipNear.rotation.z += strength * 0.16 * Math.sin(w + 0.6);
+  b.flipFar.rotation.z += strength * 0.16 * Math.sin(w + 0.9);
+  b.flipNear.rotation.x -= strength * 0.06 * (1 + Math.sin(w + 1.4));
+  b.flipFar.rotation.x += strength * 0.06 * (1 + Math.sin(w + 1.7));
+  b.dorsal.rotation.x += strength * 0.035 * Math.sin(w * 0.5 + 0.8);
 }
 
 /**
@@ -34,6 +43,10 @@ export function curl(rig: Rig, k: number, side = -1) {
   // turn the head round over the shoulder, towards the viewer and the tail, so both eyes show
   [0.3, 0.42, 0.36].forEach((v, i) => { rig.bones[FRONT[i]].rotation.y += side * k * v; });
   rig.bones.root.rotation.x += side * k * 0.15;
+  // the flukes curl with the tail, the near flipper lifts a little, the dorsal fin leans into the turn
+  rig.bones.fluke.rotation.z -= k * 0.22;
+  rig.bones.flipNear.rotation.x -= k * 0.25;
+  rig.bones.dorsal.rotation.x -= side * k * 0.08;
 }
 
 /**
@@ -42,18 +55,30 @@ export function curl(rig: Rig, k: number, side = -1) {
  */
 export function laugh(rig: Rig, time: number, k: number) {
   if (k <= 0) return;
-  const ha = Math.abs(Math.sin(time * Math.PI * 3.2));   // about three "ha"s a second
-  rig.mouth = k * (0.55 + 0.45 * ha);
-  [0.05, 0.08, 0.07].forEach((v, i) => { rig.bones[FRONT[i]].rotation.z += k * (v + 0.05 * ha); });
+  const b = rig.bones;
+  const ha = Math.sin(time * Math.PI * 3) ** 2;        // smooth "ha-ha-ha", three a second
+  rig.mouth = k * (0.6 + 0.4 * ha);
+  // the head tips back with laughter and bobs with each "ha"; the body gives a little shake
+  [0.06, 0.1, 0.09].forEach((v, i) => { b[FRONT[i]].rotation.z += k * (v + 0.06 * ha); });
+  b.root.rotation.z += k * 0.03 * ha;
   // the head turns round to laugh at us
-  [-0.18, -0.26, -0.22].forEach((v, i) => { rig.bones[FRONT[i]].rotation.y += k * v; });
-  BACK.forEach((n, i) => { rig.bones[n].rotation.z += k * 0.04 * (i + 1) / 6 * Math.sin(time * 14 - i * 0.5); });
+  [-0.18, -0.26, -0.22].forEach((v, i) => { b[FRONT[i]].rotation.y += k * v; });
+  // the flippers flap happily (a beat apart), and the flukes flick
+  b.flipNear.rotation.x -= k * (0.25 + 0.45 * Math.sin(time * Math.PI * 6) ** 2);
+  b.flipFar.rotation.x += k * (0.25 + 0.45 * Math.sin(time * Math.PI * 6 + 0.6) ** 2);
+  b.flipNear.rotation.z += k * 0.2; b.flipFar.rotation.z += k * 0.2;
+  b.fluke.rotation.z += k * 0.25 * Math.sin(time * Math.PI * 3 - 1);
+  BACK.forEach((n, i) => { b[n].rotation.z += k * 0.03 * (i + 1) / 6 * Math.sin(time * Math.PI * 3 - i * 0.5); });
 }
 
 /** Arch the whole body (positive = nose and tail up, like a banana; negative = hunched). */
 export function arch(rig: Rig, k: number) {
   [0.08, 0.08, 0.06].forEach((v, i) => { rig.bones[FRONT[i]].rotation.z += k * v; });
   BACK.forEach((n, i) => { rig.bones[n].rotation.z += -k * (0.05 + i * 0.015); });
+  // flukes follow the curve, flippers tuck in to the body
+  rig.bones.fluke.rotation.z -= k * 0.25;
+  rig.bones.flipNear.rotation.x += k * 0.2; rig.bones.flipFar.rotation.x -= k * 0.2;
+  rig.bones.flipNear.rotation.z -= k * 0.3; rig.bones.flipFar.rotation.z -= k * 0.3;
 }
 
 export const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
