@@ -11,7 +11,7 @@
   --sea-back: #CBE6F2; --sea-front: rgba(108,190,218,.72);
   --sea-drop: #5DB8DA;
   --rock: #9A8073; --rock-shade: #7E655A; --lava: #FF7A3D;
-  --star: #FFFFFF; --star-edge: #E3A92B; --star-light: #FFE08A;
+  --phial: #DDF3FF; --phial-edge: #8FB8CF; --phial-light: #FFE08A; --cork: #8A5A35;
   /* every Orca face shares one soft, milky blue; the expression is drawn in a deeper blue */
   --face: #9FCBF5; --face-ink: #24538F;
   --tank-top: #8FD3E6; --tank-deep: #3BA6CB; --tank-low-top: #BFDDE0; --tank-low-deep: #8DB9BD; --tank-puddle-top: #E9D4A6; --tank-puddle-deep: #CDAF73;
@@ -31,7 +31,7 @@
     --sea-back: #16304A; --sea-front: rgba(46,127,163,.72);
     --sea-drop: #7CC6E6;
     --rock: #4E4140; --rock-shade: #3C3231; --lava: #FF8A4D;
-    --star: #FFFFFF; --star-edge: #F7C24F; --star-light: #FFF1C2;
+    --phial: #EAF8FF; --phial-edge: #9CC4DA; --phial-light: #FFF1C2; --cork: #B98256;
     --face: #A9D2F8; --face-ink: #1F4A82;
     --tank-top: #2E7FA3; --tank-deep: #174A66; --tank-low-top: #3F6F78; --tank-low-deep: #26464D; --tank-puddle-top: #8A7444; --tank-puddle-deep: #5E4E2E;
     --shadow: 0 1px 2px rgba(0,0,0,.3);
@@ -743,9 +743,8 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 @keyframes q-ringglow { 0%, 100% { transform: none; } 30% { filter: drop-shadow(0 0 9px var(--gold)); transform: scale(1.25); } 60% { filter: drop-shadow(0 0 6px var(--gold)); transform: scale(.95) rotate(8deg); } }
 @keyframes q-tumble { 25%, 75% { transform: scaleX(.3); } 50% { transform: none; } }
 
-/* Goals: Orca and its guiding star next to the tagline */
+/* Goals: Orca and its phial of light next to the tagline */
 .goal-lead { display: flex; align-items: center; gap: 10px; }
 .goal-lead .orca-svg { flex: none; }
-.orca-star path { filter: drop-shadow(0 0 1.5px var(--gold)); }
-.orca-star-glow { transform-box: fill-box; transform-origin: center; animation: star-glow 2.4s ease-in-out infinite; }
+.orca-phial-glow { transform-box: fill-box; transform-origin: center; animation: star-glow 2.4s ease-in-out infinite; }
 @keyframes star-glow { 0%, 100% { transform: scale(.85); opacity: .75; } 50% { transform: scale(1.2); opacity: 1; } }

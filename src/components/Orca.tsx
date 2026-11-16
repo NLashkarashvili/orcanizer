@@ -11,10 +11,10 @@ import { useId } from 'react';
  * It has a simple "skeleton": the body is split into three segments that bend at two joints,
  * so the tail can curl and beat up and down like a real orca instead of the whole drawing tilting.
  *
- * Looks:  plain · crown (the day's one thing) · royal (crown + golden trident) · star (a guiding star of light ahead of Orca: goals)
+ * Looks:  plain · crown (the day's one thing) · royal (crown + golden trident) · phial (a little glass bottle of light floating ahead: goals)
  * Poses:  rest (gently curled, slow beat) · swim (faster beat) · stand (upright on its tail, curled)
  */
-export type OrcaLook = 'plain' | 'crown' | 'royal' | 'star';
+export type OrcaLook = 'plain' | 'crown' | 'royal' | 'phial';
 export type OrcaPose = 'still' | 'rest' | 'swim' | 'stand';
 
 // Joints in drawing coordinates: where the rear body meets the torso, and where the flukes meet the tail stock.
@@ -59,7 +59,7 @@ export function Orca({ size = 48, look = 'plain', pose = 'still', sleepy = false
         <clipPath id={`${id}-front`}><rect x="70" y="-60" width="120" height="200" /></clipPath>
         <clipPath id={`${id}-mid`}><rect x="22" y="-60" width="62" height="200" /></clipPath>
         <clipPath id={`${id}-tail`}><rect x="-20" y="-60" width="56" height="200" /></clipPath>
-        <radialGradient id={`${id}-light`}><stop offset="0" stopColor="var(--star-light)" stopOpacity=".95" /><stop offset="1" stopColor="var(--star-light)" stopOpacity="0" /></radialGradient>
+        <radialGradient id={`${id}-light`}><stop offset="0" stopColor="var(--phial-light)" stopOpacity=".95" /><stop offset="1" stopColor="var(--phial-light)" stopOpacity="0" /></radialGradient>
       </defs>
 
       {look === 'royal' && (
@@ -114,13 +114,14 @@ export function Orca({ size = 48, look = 'plain', pose = 'still', sleepy = false
           <circle cx="126" cy="18" r="1.6" fill="var(--accent)" />
         </g>
       )}
-      {look === 'star' && (
-        /* a guiding star of light, just ahead of Orca */
-        <g className="orca-star" transform="translate(166 40) scale(1.35) translate(-166 -40)">
-          <circle className="orca-star-glow" cx="166" cy="40" r="15" fill={`url(#${id}-light)`} />
-          <path d="M166 31 C 166.8 37, 168 38.6, 173.5 40 C 168 41.4, 166.8 43, 166 49 C 165.2 43, 164 41.4, 158.5 40 C 164 38.6, 165.2 37, 166 31 Z"
-            fill="var(--star)" stroke="var(--star-edge)" strokeWidth="1" strokeLinejoin="round" />
-          <path d="M166 35.5 L 167.6 40 L 166 44.5 L 164.4 40 Z" fill="#fff" opacity=".9" />
+      {look === 'phial' && (
+        /* a little phial: a glass bottle of light, floating ahead to show the way */
+        <g className="orca-phial" transform="translate(172 44) scale(1.3) translate(-153 -67)">
+          <circle className="orca-phial-glow" cx="153" cy="67" r="15" fill={`url(#${id}-light)`} />
+          <path d="M150.6 60.2 h4.8 v2.6 c 2.6 1.2, 3.8 3.4, 3.8 5.8 c 0 3.4, -2.8 5.8, -6.2 5.8 s -6.2 -2.4, -6.2 -5.8 c 0 -2.4, 1.2 -4.6, 3.8 -5.8 Z"
+            fill="var(--phial)" stroke="var(--phial-edge)" strokeWidth=".8" strokeLinejoin="round" />
+          <rect x="150.2" y="58.4" width="5.6" height="2.4" rx=".8" fill="var(--cork)" />
+          <circle cx="151" cy="67" r="1.2" fill="#fff" opacity=".9" />
         </g>
       )}
       {/* flipper, with a small paddle in rhythm with the tail */}

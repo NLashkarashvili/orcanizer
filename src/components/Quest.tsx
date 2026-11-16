@@ -53,7 +53,7 @@ export function QuestDone({ emoji, title, onClose }: { emoji: string; title: str
           {[0, 1, 2].map(i => <i key={i} className={`q-puff p${i}`} />)}
 
           <span className="q-orca"><span className="q-flip">
-            <Orca size={104} look="star" pose="swim" />
+            <Orca size={104} look="phial" pose="swim" />
           </span></span>
 
           <span className="q-ring"><span className="q-ringpop"><span className="q-ringx"><span className="q-ringy">
