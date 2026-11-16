@@ -58,6 +58,20 @@ describe('App', () => {
     expect(screen.getByText('on Today ☀️')).toBeTruthy();
   });
 
+  it('ends a goal with a quest-complete scene after its last step', async () => {
+    await renderApp('?demo');
+    fireEvent.click(screen.getByText('See your full week'));
+    fireEvent.click(screen.getByText('Goals'));
+    const card = screen.getByText('Make a short film').closest('.goal')!;
+    const open = () => [...card.querySelectorAll('.step:not(.done) .scheck')] as HTMLElement[];
+    while (open().length > 1) fireEvent.click(open()[0]);
+    expect(screen.queryByText('Quest complete! 👑')).toBeNull();
+    fireEvent.click(open()[0]);
+    expect(screen.getByText('Quest complete! 👑')).toBeTruthy();
+    fireEvent.click(screen.getByText('Back to the sea 🌊'));
+    expect(screen.queryByText('Quest complete! 👑')).toBeNull();
+  });
+
   it('celebrates every finished week, once', async () => {
     const start = new Date(Date.now() - 14 * 864e5).toLocaleDateString('en-CA');   // day 15: week 2 just finished
     localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: start, revealSeen: true, celebratedWeek: 0 }));

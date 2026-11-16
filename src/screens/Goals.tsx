@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Journey } from '../components/Journey';
+import { QuestDone } from '../components/Quest';
 import { copy } from '../copy/en';
 import { quarterLabel, quarterOf, weeksToGo } from '../lib/dates';
 import { confetti } from '../lib/confetti';
@@ -15,6 +16,7 @@ export function Goals({ state, actions }: { state: AppState; actions: Actions })
   const [emoji, setEmoji] = useState(0);
   const q = quarterOf(), year = new Date().getFullYear();
   const goals = state.goals.filter(g => g.quarter === q);
+  const [quest, setQuest] = useState<Goal | null>(null);
 
   return (
     <>
@@ -22,7 +24,8 @@ export function Goals({ state, actions }: { state: AppState; actions: Actions })
       <p className="lead">{copy.goals.lead}</p>
       <div className="seasonbar"><b>{copy.goals.season(quarterLabel(q))}</b><span>{copy.goals.weeksToGo(weeksToGo())}</span></div>
 
-      {goals.map(g => <GoalCard key={g.id} goal={g} state={state} actions={actions} />)}
+      {goals.map(g => <GoalCard key={g.id} goal={g} state={state} actions={actions} onComplete={() => setQuest(g)} />)}
+      {quest && <QuestDone emoji={quest.emoji} title={quest.title} onClose={() => setQuest(null)} />}
 
       {goals.length < MAX_GOALS ? (
         <form className="addgoal" onSubmit={e => {
@@ -53,7 +56,7 @@ export function Goals({ state, actions }: { state: AppState; actions: Actions })
   );
 }
 
-function GoalCard({ goal, state, actions }: { goal: Goal; state: AppState; actions: Actions }) {
+function GoalCard({ goal, state, actions, onComplete }: { goal: Goal; state: AppState; actions: Actions; onComplete: () => void }) {
   const [step, setStep] = useState('');
   const [open, setOpen] = useState(false);
   const done = goal.milestones.filter(m => m.done).length, total = goal.milestones.length;
@@ -74,7 +77,9 @@ function GoalCard({ goal, state, actions }: { goal: Goal; state: AppState; actio
         <div key={m.id} className={`step ${m.done ? 'done' : ''}`}>
           <button className="scheck" aria-label="Step done" onClick={() => {
             actions.toggleMilestone(goal.id, m.id);
-            if (!m.done) confetti(innerWidth / 2, innerHeight / 2.5, done + 1 === total ? 44 : 14);
+            if (m.done) return;
+            if (done + 1 === total) onComplete();   // the last step: the quest is over
+            else confetti(innerWidth / 2, innerHeight / 2.5, 14);
           }}>{m.done ? '✓' : ''}</button>
           <span className="st">{m.title}</span>
           {!m.done && (onToday(m.id)
