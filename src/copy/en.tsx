@@ -230,7 +230,7 @@ export const copy = {
 
   goals: {
     title: 'Goals',
-    lead: 'Even the smallest step can change the course of the future.',
+    lead: <>Even the <em>smallest step</em> can change the course of the future.</>,
     season: (label: string) => `This season · ${label}`,
     weeksToGo: (n: number) => `${plural(n, 'week')} to go`,
     complete: 'Done ✨',

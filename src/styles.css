@@ -174,7 +174,8 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .fhide { margin-top: 18px; opacity: .5; font-weight: 700; color: var(--focus-ink); }
 
 /* goals */
-.seasonbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--sun-soft); border-radius: 18px; padding: 14px 16px; margin-bottom: 14px; font-size: 14px; }
+.seasonbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--sky-soft); color: var(--ink); border-radius: 18px; padding: 14px 16px; margin-bottom: 14px; font-size: 14px; }
+.seasonbar span { color: var(--sky); font-weight: 800; }
 .seasonbar b { font-weight: 900; }
 .goal { background: var(--card); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px; animation: pop .25s ease; }
 .goal.complete { box-shadow: inset 0 0 0 2px var(--mint), var(--shadow); }
@@ -412,7 +413,7 @@ button.orca { padding: 0; flex: none; }
   animation: rise-bubble 3s ease-in infinite; }
 .j-rise.r1 { left: 8px; } .j-rise.r2 { left: 40px; width: 4px; height: 4px; animation-delay: 1s; } .j-rise.r3 { left: 22px; animation-delay: 2s; }
 @keyframes rise-bubble { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -30px); } }
-.j-say { position: absolute; left: calc(100% - 2px); bottom: 30px; white-space: nowrap; background: var(--card); color: var(--ink);
+.j-say { position: absolute; left: calc(100% - 2px); bottom: 36px; white-space: nowrap; background: var(--card); color: var(--ink);
   font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 12px; box-shadow: var(--shadow), 0 0 0 1px var(--line);
   line-height: 1.2; opacity: 0; animation: say 7s ease-in-out 1s infinite; pointer-events: none; z-index: 2; }
 .j-say::after { content: ""; position: absolute; left: -5px; bottom: 7px; border: 5px solid transparent; border-right-color: var(--card); border-left: 0; }
@@ -734,14 +735,14 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
   89.0% { transform: scale(.04) rotate(25deg); transform-origin: 12% 55%; opacity: 1; animation-timing-function: cubic-bezier(.2,.9,.3,1.3); }
   100% { transform: none; transform-origin: 12% 55%; opacity: 1; }
 }
-.q-flip { display: block; transform-origin: 50% 55%; animation: q-lookback 1.2s ease-in-out 3.6s; }
+.q-flip { display: block; transform-origin: 85% 55%; animation: q-lookback 1.2s ease-in-out 3.6s; }
 @keyframes q-lookback {
   0% { transform: none; }
-  25% { transform: scaleX(-1); }
-  38% { transform: scaleX(-1) translateY(-3px) rotate(4deg); }
-  55% { transform: scaleX(-1); animation-timing-function: cubic-bezier(.5,0,.6,1); }
-  80% { transform: scaleX(1) rotate(20deg); }
-  92% { transform: rotate(-9deg); }
+  22% { transform: translateX(5px) rotate(-4deg); }
+  42% { transform: translateX(6px) rotate(-6deg); }
+  62% { transform: translateX(6px) rotate(-11deg); animation-timing-function: cubic-bezier(.5,0,.4,1); }
+  78% { transform: translateX(3px) rotate(20deg); }
+  90% { transform: rotate(-5deg); }
   100% { transform: none; }
 }
 /* the ring: appears, glows while Orca is inside it, then flies into the fire */
@@ -786,9 +787,12 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 @keyframes q-tumble { 25%, 75% { transform: scaleX(.3); } 50% { transform: none; } }
 
 /* Goals: Orca and its phial of light next to the tagline */
-.goal-lead { display: flex; align-items: center; gap: 20px; }
-.gl-art { position: relative; flex: none; line-height: 0; padding: 14px 24px 0 0; }
-.gl-phial { position: absolute; right: 2px; top: 0; }
+.goal-lead { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; padding: 14px 16px 14px 12px; border-radius: 20px;
+  background: linear-gradient(135deg, var(--sky-soft), color-mix(in srgb, var(--sky) 22%, var(--bg))); }
+.gl-text { font-size: 15px; font-weight: 800; line-height: 1.45; text-wrap: balance; color: var(--ink); }
+.gl-text em { font-style: normal; color: var(--sky); }
+.gl-art { position: relative; flex: none; line-height: 0; padding: 8px 18px 0 0; }
+.gl-phial { position: absolute; right: 0; top: -4px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 /* the phial floats on its own, ahead of Orca: its own gentle drift, not Orca's swim */
 .phial { display: inline-block; line-height: 0; animation: phial-drift 3.4s ease-in-out infinite; }
@@ -796,5 +800,5 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .phial-glow { transform-box: fill-box; transform-origin: center; animation: phial-glow 2.4s ease-in-out infinite; }
 @keyframes phial-glow { 0%, 100% { transform: scale(.85); opacity: .75; } 50% { transform: scale(1.2); opacity: 1; } }
 @keyframes phial-drift { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-5px) rotate(4deg); } }
-.j-phial { position: absolute; left: calc(100% + 8px); bottom: 16px; animation-delay: -1.2s; }
+.j-phial { position: absolute; left: calc(100% + 6px); bottom: 4px; animation-delay: -1.2s; }
 .q-phial { position: absolute; left: 136px; top: 70px; z-index: 2; }

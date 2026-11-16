@@ -22,7 +22,7 @@ export function Goals({ state, actions }: { state: AppState; actions: Actions })
   return (
     <>
       <h2 className="sr-only">{copy.goals.title}</h2>
-      <p className="lead goal-lead"><span className="gl-art"><Orca size={58} pose="rest" /><Phial size={18} className="gl-phial" /></span><span>{copy.goals.lead}</span></p>
+      <p className="goal-lead"><span className="gl-art"><Orca size={58} pose="rest" /><Phial size={18} className="gl-phial" /></span><span className="gl-text">{copy.goals.lead}</span></p>
       <div className="seasonbar"><b>{copy.goals.season(quarterLabel(q))}</b><span>{copy.goals.weeksToGo(weeksToGo())}</span></div>
 
       {goals.map(g => <GoalCard key={g.id} goal={g} state={state} actions={actions} onComplete={() => setQuest(g)} />)}
