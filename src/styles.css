@@ -691,21 +691,21 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .quest { position: relative; width: 280px; height: 180px; margin: 30px auto 6px; clip-path: inset(-200px -60px 0 0); }
 .quest .q-wave { position: absolute; left: 0; bottom: 0; width: 100%; height: 26px; z-index: 3; }
 .quest .q-wave path { fill: var(--sky-soft); }
-/* the volcano, which erupts (happily) at 4.0s */
-.q-volcano { overflow: visible; position: absolute; right: 6px; bottom: 14px; width: 130px; height: 110px; animation: q-shake .5s ease-in-out 4.0s; }
+/* the volcano, which erupts (happily) at 4.90s */
+.q-volcano { overflow: visible; position: absolute; right: 6px; bottom: 14px; width: 130px; height: 110px; animation: q-shake .5s ease-in-out 4.90s; }
 .q-rock { fill: var(--rock); }
 .q-rock-shade { fill: var(--rock-shade); }
 .q-lava { fill: var(--lava); }
-.q-glow { fill: var(--gold); opacity: .22; transform-box: fill-box; transform-origin: center; animation: q-erupt 1.4s ease-out 4.0s; }
+.q-glow { fill: var(--gold); opacity: .22; transform-box: fill-box; transform-origin: center; animation: q-erupt 1.4s ease-out 4.90s; }
 @keyframes q-erupt { 0% { opacity: .22; transform: scale(1); } 15% { opacity: .75; transform: scale(1.7); } 100% { opacity: .22; transform: scale(1); } }
-.q-fountain { fill: var(--lava); transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); animation: q-fountain 1.3s cubic-bezier(.2,.9,.3,1) 3.95s; }
+.q-fountain { fill: var(--lava); transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); animation: q-fountain 1.3s cubic-bezier(.2,.9,.3,1) 4.85s; }
 @keyframes q-fountain { 0% { transform: scaleY(0); } 25% { transform: scaleY(1.15); } 60% { transform: scaleY(.8); } 100% { transform: scaleY(0); } }
-.q-face { opacity: 1; animation: q-face .5s ease-out 4.30s backwards; }
+.q-face { opacity: 1; animation: q-face .5s ease-out 5.20s backwards; }
 .q-face path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; opacity: .75; }
 .q-face ellipse { fill: #FF8A73; opacity: .55; }
 @keyframes q-face { from { opacity: 0; transform: translateY(4px); } }
 .q-shock { position: absolute; left: 189px; top: 56px; width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--gold); opacity: 0;
-  animation: q-shock .8s ease-out 4.0s backwards; }
+  animation: q-shock .8s ease-out 4.90s backwards; }
 @keyframes q-shock { 0% { opacity: 0; transform: scale(.2); } 10% { opacity: 1; } 100% { opacity: 0; transform: scale(4.2); } }
 @keyframes q-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-2px); } 40% { transform: translateX(2px); } 60% { transform: translateX(-1.5px); } 80% { transform: translateX(1px); } }
 .q-spark { position: absolute; left: 205px; top: 72px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); opacity: 0; z-index: 1;
@@ -716,49 +716,56 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 @keyframes q-spark { 0% { opacity: 0; transform: none; } 10% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.6) rotate(120deg); } }
 .q-puff { position: absolute; left: 201px; top: 66px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); opacity: 0;
   animation: q-puff 1.3s ease-out backwards; }
-.q-puff.p0 { animation-delay: 4.05s; } .q-puff.p1 { animation-delay: 4.20s; left: 193px; } .q-puff.p2 { animation-delay: 4.35s; left: 209px; }
+.q-puff.p0 { animation-delay: 4.95s; } .q-puff.p1 { animation-delay: 5.10s; left: 193px; } .q-puff.p2 { animation-delay: 5.25s; left: 209px; }
 @keyframes q-puff { 0% { opacity: 0; transform: none; } 15% { opacity: .45; } 100% { opacity: 0; transform: translateY(-46px) scale(2.2); } }
 /* Orca swims into the ring head first and vanishes, then pops back out of it, tail at the ring */
-.q-orca { position: absolute; left: 18px; bottom: 18px; line-height: 0; z-index: 2; animation: q-dive 2.7s backwards; }
+.q-orca { position: absolute; left: 18px; bottom: 18px; line-height: 0; z-index: 2; animation: q-dive 3.55s backwards; }
 @keyframes q-dive {
   0% { transform: translateX(-200px); transform-origin: 97% 55%; opacity: 1; animation-timing-function: cubic-bezier(.3,.6,.5,1); }
-  48% { transform: translateX(-89px); transform-origin: 97% 55%; opacity: 1; animation-timing-function: ease-in; }
-  59% { transform: translateX(-89px) scale(.04) rotate(-25deg); transform-origin: 97% 55%; opacity: 0; }
-  84% { transform: scale(.04) rotate(25deg); transform-origin: 12% 55%; opacity: 0; }
-  85% { transform: scale(.04) rotate(25deg); transform-origin: 12% 55%; opacity: 1; animation-timing-function: cubic-bezier(.2,.9,.3,1.3); }
+  33.8% { transform: translateX(-89px); transform-origin: 97% 55%; animation-timing-function: ease-in-out; }
+  38.0% { transform: translateX(-100px) rotate(-9deg); transform-origin: 97% 55%; animation-timing-function: ease-in-out; }
+  42.3% { transform: translateX(-84px) rotate(7deg); transform-origin: 97% 55%; animation-timing-function: ease-in-out; }
+  46.5% { transform: translateX(-102px) rotate(-10deg); transform-origin: 97% 55%; animation-timing-function: ease-in-out; }
+  50.7% { transform: translateX(-85px) rotate(6deg); transform-origin: 97% 55%; animation-timing-function: ease-in-out; }
+  54.9% { transform: translateX(-95px) rotate(-5deg); transform-origin: 97% 55%; animation-timing-function: ease-in-out; }
+  59.2% { transform: translateX(-89px); transform-origin: 97% 55%; opacity: 1; animation-timing-function: ease-in; }
+  67.6% { transform: translateX(-89px) scale(.04) rotate(-25deg); transform-origin: 97% 55%; opacity: 0; }
+  88.5% { transform: scale(.04) rotate(25deg); transform-origin: 12% 55%; opacity: 0; }
+  89.0% { transform: scale(.04) rotate(25deg); transform-origin: 12% 55%; opacity: 1; animation-timing-function: cubic-bezier(.2,.9,.3,1.3); }
   100% { transform: none; transform-origin: 12% 55%; opacity: 1; }
 }
-.q-flip { display: block; transform-origin: 90% 55%; animation: q-flick .5s ease-in-out 2.75s; }
+.q-flip { display: block; transform-origin: 90% 55%; animation: q-flick .5s ease-in-out 3.65s; }
 @keyframes q-flick { 0%, 100% { transform: none; } 55% { transform: rotate(16deg); } 80% { transform: rotate(-12deg); } }
 /* the ring: appears, glows while Orca is inside it, then flies into the fire */
-.q-ring { position: absolute; left: 18px; top: 116px; width: 24px; height: 24px; line-height: 0; z-index: 4; opacity: 0; animation: q-ring-life 4.05s linear both; }
-@keyframes q-ring-life { 0%, 4% { opacity: 0; } 10%, 96% { opacity: 1; } 100% { opacity: 0; } }
+.q-ring { position: absolute; left: 18px; top: 116px; width: 24px; height: 24px; line-height: 0; z-index: 4; opacity: 0; animation: q-ring-life 4.95s linear both; }
+@keyframes q-ring-life { 0%, 3% { opacity: 0; } 8%, 97% { opacity: 1; } 100% { opacity: 0; } }
 .q-ring span { display: block; }
 .q-ringpop { animation: q-ringpop .5s cubic-bezier(.2,.9,.3,1.4) .15s backwards; }
 @keyframes q-ringpop { from { transform: scale(0) rotate(-90deg); } }
-.q-ringx { animation: q-ringx .95s linear 3.02s both; }
+.q-ringx { animation: q-ringx .95s linear 3.92s both; }
 @keyframes q-ringx { from { transform: none; } to { transform: translateX(179px); } }
-.q-ringy { animation: q-ringy .95s 3.02s both; }
+.q-ringy { animation: q-ringy .95s 3.92s both; }
 @keyframes q-ringy {
   0% { transform: none; animation-timing-function: cubic-bezier(.2,.6,.4,1); }
   45% { transform: translateY(-112px); animation-timing-function: cubic-bezier(.6,0,.8,.4); }
   100% { transform: translateY(-52px) scale(.5); }
 }
-.q-ring svg { overflow: visible; filter: drop-shadow(0 0 2px var(--gold)); animation: q-ringglow 1s ease-in-out 1.5s, q-tumble .95s linear 3.02s; }
+.q-ring svg { overflow: visible; filter: drop-shadow(0 0 2px var(--gold)); animation: q-ringshake .9s ease-in-out 1.2s, q-ringglow 1s ease-in-out 2.4s, q-tumble .95s linear 3.92s; }
 @keyframes q-ringglow { 0%, 100% { transform: none; } 30% { filter: drop-shadow(0 0 4px var(--gold)); transform: scale(1.25); } 60% { filter: drop-shadow(0 0 3px var(--gold)); transform: scale(.95) rotate(8deg); } }
-.q-ring.q-echo { opacity: 0; animation: q-echo-life .95s linear calc(3.02s + var(--lag)) both; z-index: 3; }
+.q-ring.q-echo { opacity: 0; animation: q-echo-life .95s linear calc(3.92s + var(--lag)) both; z-index: 3; }
 .q-echo .q-ringpop { animation: none; }
-.q-echo .q-ringx, .q-echo .q-ringy { animation-delay: calc(3.02s + var(--lag)); }
-.q-echo svg { animation: q-tumble .95s linear calc(3.02s + var(--lag)); filter: blur(.6px) drop-shadow(0 0 4px var(--gold)); }
+.q-echo .q-ringx, .q-echo .q-ringy { animation-delay: calc(3.92s + var(--lag)); }
+.q-echo svg { animation: q-tumble .95s linear calc(3.92s + var(--lag)); filter: blur(.6px) drop-shadow(0 0 4px var(--gold)); }
 @keyframes q-echo-life { 0% { opacity: 0; } 10%, 85% { opacity: var(--o); } 100% { opacity: 0; } }
 .q-ripple { position: absolute; left: 14px; top: 112px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--gold); opacity: 0; z-index: 4;
   box-shadow: 0 0 8px var(--gold); animation: q-ripple .7s ease-out backwards; }
-.q-ripple.r-in { animation-delay: 1.5s; } .q-ripple.r-out { animation-delay: 2.28s; }
+.q-ripple.r-in { animation-delay: 2.4s; } .q-ripple.r-out { animation-delay: 3.15s; }
 @keyframes q-ripple { 0% { opacity: 0; transform: scale(.5); } 15% { opacity: .9; } 100% { opacity: 0; transform: scale(2.6); } }
+@keyframes q-ringshake { 0%, 100% { transform: none; } 15%, 45%, 75% { transform: translateX(-2px) rotate(-12deg); } 30%, 60%, 90% { transform: translateX(2px) rotate(12deg); } }
 @keyframes q-tumble { 25%, 75% { transform: scaleX(.3); } 50% { transform: none; } }
 
 /* Goals: Orca and its phial of light next to the tagline */
-.goal-lead { display: flex; align-items: center; gap: 10px; }
+.goal-lead { display: flex; align-items: center; gap: 24px; }
 .goal-lead .orca-svg { flex: none; }
 .orca-phial-glow { transform-box: fill-box; transform-origin: center; animation: star-glow 2.4s ease-in-out infinite; }
 @keyframes star-glow { 0%, 100% { transform: scale(.85); opacity: .75; } 50% { transform: scale(1.2); opacity: 1; } }
