@@ -634,3 +634,13 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .rt-name { font-size: 14px; font-weight: 800; text-align: left; }
 .daysheet { max-height: 92vh; overflow-y: auto; }
 .daysheet h3 { margin: 4px 0 6px; }
+
+/* categories, like a money app: a row per category, its tasks inside */
+.bd-emoji { font-size: 15px; }
+.bd-tasks { display: grid; gap: 2px; padding: 4px 0 2px; }
+.bd-tline { width: 100%; display: flex; justify-content: space-between; gap: 8px; padding: 7px 4px; background: none; border: 0; border-top: 1px solid var(--line);
+  color: inherit; font: inherit; font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; }
+.bd-tline:disabled { cursor: default; }
+.bd-tline em { font-style: normal; color: var(--muted); font-size: 12px; }
+.bd-tmin { color: var(--muted); white-space: nowrap; }
+.bd-tmin b.over { color: var(--accent); } .bd-tmin b.under { color: var(--mint); }

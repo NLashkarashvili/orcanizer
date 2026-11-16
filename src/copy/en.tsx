@@ -180,13 +180,10 @@ export const copy = {
     monthDots: { title: 'Your month at a glance' },
     breakdown: {
       title: 'Where your time went',
-      other: (t: string) => `+ ${t} on other things`,
       onTime: 'on time',
-      hint: 'Tap a bar to group it into a project',
-      groupInto: 'Group into',
-      newGroup: 'New group…',
-      inGroup: 'In this group',
-      ungroup: (title: string) => `Take ${title} out`,
+      hint: 'Tap a category to see what’s inside, and a task to move it',
+      moveTo: 'Move to',
+      newGroup: 'Your own…',
       add: 'Add',
       overall: (m: number) => Math.abs(m) <= 5 ? 'Overall: right on your estimates 🎯'
         : m > 0 ? `Overall: ${fmt(m)} more than you estimated`

@@ -137,43 +137,63 @@ export function MonthDots({ days, now = new Date() }: { days: Record<string, Day
 }
 
 /**
- * Where the time went: the biggest tasks by time. Each bar shows the estimate in teal,
- * extra time as a coral piece labelled "+51m", or time saved as a dotted ghost labelled "−10m".
+ * Where the time went, like a money app: categories (Work, Admin, Health…) largest first, each bar showing
+ * the estimate in teal plus extra time as a coral "+51m" or time saved as a dotted "−10m".
+ * Tap a category to see its tasks; tap a task to move it to another category or one of your own.
  */
 export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: string, name: string | null) => void }) {
   const t = copy.week.breakdown;
   const [open, setOpen] = useState<string | null>(null);
+  const [moving, setMoving] = useState<string | null>(null);
   if (!b.items.length) return null;
   const span = Math.max(...b.items.map(i => i.minutes + Math.max(0, -(i.balance ?? 0))));
   const pct = (m: number) => `${(Math.max(0, m) / span) * 100}%`;
+  const bar = (minutes: number, balance: number | null) => {
+    const bal = Math.round(balance ?? 0), over = bal > 5 ? bal : 0, under = bal < -5 ? -bal : 0;
+    return {
+      ok: balance != null && !over && !under,
+      track: (
+        <span className="bd-track">
+          <i className="est" style={{ width: pct(minutes - over) }} />
+          {over > 0 && <i className="extra" style={{ width: pct(over) }}>{over / span >= 0.12 && <b>+{fmt(over)}</b>}</i>}
+          {under > 0 && <i className="saved" style={{ width: pct(under) }}>{under / span >= 0.12 && <b>−{fmt(under)}</b>}</i>}
+        </span>
+      ),
+    };
+  };
   return (
     <div className="breakdown">
       <div className="dp-title">{t.title}</div>
-      {b.items.map(item => {
-        const bal = Math.round(item.balance ?? 0), over = bal > 5 ? bal : 0, under = bal < -5 ? -bal : 0;
-        const key = `${item.group ? 'g' : 't'}:${item.label}`, isOpen = open === key;
-        const row = <>
-          <span className="bd-label">
-            {item.group && <span className="bd-folder" aria-hidden="true">🗂️ </span>}
-            {item.goalEmoji ? `${item.goalEmoji} ` : ''}{item.label}{item.count > 1 ? <em> ×{item.count}</em> : null}
-          </span>
-          <span className="bd-time">{fmt(item.minutes)}{item.balance != null && !over && !under && <span className="bal ok">{t.onTime}</span>}</span>
-          <span className="bd-track">
-            <i className="est" style={{ width: pct(item.minutes - over) }} />
-            {over > 0 && <i className="extra" style={{ width: pct(over) }}><b>+{fmt(over)}</b></i>}
-            {under > 0 && <i className="saved" style={{ width: pct(under) }}><b>−{fmt(under)}</b></i>}
-          </span>
-        </>;
-        if (!onGroup) return <div key={key} className="bd-row">{row}</div>;
+      {b.items.map(cat => {
+        const isOpen = open === cat.id, main = bar(cat.minutes, cat.balance);
         return (
-          <div key={key} className={`bd-item ${isOpen ? 'open' : ''}`}>
-            <button className="bd-row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : key)}>{row}</button>
-            {isOpen && <GroupPicker item={item} names={b.groupNames}
-              onPick={(title, name) => { onGroup(title, name); setOpen(null); }} />}
+          <div key={cat.id} className={`bd-item ${isOpen ? 'open' : ''}`}>
+            <button className="bd-row" aria-expanded={isOpen} onClick={() => { setOpen(isOpen ? null : cat.id); setMoving(null); }}>
+              <span className="bd-label"><span className="bd-emoji" aria-hidden="true">{cat.emoji}</span> {cat.name}<em> · {cat.tasks.length}</em></span>
+              <span className="bd-time">{fmt(cat.minutes)}{main.ok && <span className="bal ok">{t.onTime}</span>}</span>
+              {main.track}
+            </button>
+            {isOpen && <div className="bd-tasks">
+              {cat.tasks.map(line => {
+                const bal = Math.round(line.balance ?? 0);
+                return (
+                  <div key={line.label} className="bd-task">
+                    <button className="bd-tline" disabled={!onGroup} aria-expanded={moving === line.label}
+                      onClick={() => setMoving(moving === line.label ? null : line.label)}>
+                      <span>{line.goalEmoji ? `${line.goalEmoji} ` : ''}{line.label}{line.count > 1 ? <em> ×{line.count}</em> : null}</span>
+                      <span className="bd-tmin">{fmt(line.minutes)}{bal > 5 ? <b className="over"> +{fmt(bal)}</b> : bal < -5 ? <b className="under"> −{fmt(-bal)}</b> : null}</span>
+                    </button>
+                    {moving === line.label && onGroup && (
+                      <MovePicker current={cat.id} choices={b.choices}
+                        onPick={name => { onGroup(line.label, name); setMoving(null); }} />
+                    )}
+                  </div>
+                );
+              })}
+            </div>}
           </div>
         );
       })}
-      {b.otherMinutes > 0 && <div className="bd-other">{t.other(fmt(b.otherMinutes))}</div>}
       {b.balance != null && (
         <div className={`bd-overall ${b.balance > 5 ? 'over' : b.balance < -5 ? 'under' : ''}`}>{t.overall(b.balance)}</div>
       )}
@@ -182,28 +202,17 @@ export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: 
   );
 }
 
-/** Put a task into one of the user's groups (or a new one), or take tasks out of a group. Chips, no dropdowns. */
-function GroupPicker({ item, names, onPick }: {
-  item: Breakdown['items'][number]; names: string[]; onPick: (title: string, name: string | null) => void;
-}) {
+/** Move a task to another category, or a new one of your own. Chips, no dropdowns. */
+function MovePicker({ current, choices, onPick }: { current: string; choices: Breakdown['choices']; onPick: (name: string | null) => void }) {
   const t = copy.week.breakdown;
   const [draft, setDraft] = useState('');
-  if (item.group) {
-    return (
-      <div className="bd-pick">
-        <span className="bd-pick-l">{t.inGroup}</span>
-        {item.titles.map(title => (
-          <button key={title} className="gchip" aria-label={t.ungroup(title)} onClick={() => onPick(title, null)}>{title} <b aria-hidden="true">×</b></button>
-        ))}
-      </div>
-    );
-  }
-  const title = item.titles[0];
   return (
     <div className="bd-pick">
-      <span className="bd-pick-l">{t.groupInto}</span>
-      {names.map(n => <button key={n} className="gchip" onClick={() => onPick(title, n)}>{n}</button>)}
-      <form className="bd-new" onSubmit={e => { e.preventDefault(); if (draft.trim()) onPick(title, draft); }}>
+      <span className="bd-pick-l">{t.moveTo}</span>
+      {choices.filter(c => c.id !== current).map(c => (
+        <button key={c.id} className="gchip" onClick={() => onPick(c.name)}><span aria-hidden="true">{c.emoji}</span> {c.name}</button>
+      ))}
+      <form className="bd-new" onSubmit={e => { e.preventDefault(); if (draft.trim()) onPick(draft); }}>
         <input value={draft} onChange={e => setDraft(e.target.value)} placeholder={t.newGroup} maxLength={40} aria-label={t.newGroup} />
         {draft.trim() && <button type="submit" className="gchip on">{t.add}</button>}
       </form>

@@ -56,28 +56,30 @@ describe('month time budget', () => {
 });
 
 describe('where your time went', () => {
-  it('adds up repeated tasks and compares real time with the estimate', async () => {
+  const done = (id: string, title: string, guess: number | null, actual: number, estimate?: number) =>
+    task(id, { title, guess, actual, estimate, done: true, doneDate: today() });
+
+  it('sorts tasks into categories like a money app, adding up repeats and extra time', async () => {
     const { timeBreakdown } = await import('./breakdown');
     const s = emptyState();
-    const done = (id: string, title: string, guess: number | null, actual: number, estimate?: number) =>
-      task(id, { title, guess, actual, estimate, done: true, doneDate: today() });
-    s.tasks = [done('a', 'Gym', 60, 70), done('b', 'gym ', 60, 50), done('c', 'Emails', null, 40, 30)];
+    s.tasks = [done('a', 'Gym', 60, 70), done('b', 'gym ', 60, 50), done('c', 'Reply to emails', null, 40, 30),
+      done('d', 'Pay bills', 20, 30), done('e', 'Laundry', 30, 30), done('f', 'Mystery thing', 10, 10)];
     const b = timeBreakdown(s, today(), today());
-    expect(b.items.map(i => [i.label, i.minutes, i.count, i.balance])).toEqual([['Gym', 120, 2, 0], ['Emails', 40, 1, 10]]);
-    expect(b.balance).toBe(10);
+    expect(b.items.map(i => [i.name, i.minutes, i.count, i.balance])).toEqual([
+      ['Health', 120, 2, 0], ['Admin', 70, 2, 20], ['Home', 30, 1, 0], ['Other', 10, 1, 0]]);
+    expect(b.items[0].tasks.map(t => [t.label, t.count])).toEqual([['Gym', 2]]);
+    expect(b.balance).toBe(20);
   });
 
-  it("adds up the user's own groups under the group's name, with their extra time", async () => {
+  it("puts a task in the user's chosen category, built-in or their own", async () => {
     const { timeBreakdown } = await import('./breakdown');
     const s = emptyState();
-    const done = (id: string, title: string, guess: number, actual: number) =>
-      task(id, { title, guess, actual, done: true, doneDate: today() });
-    s.tasks = [done('a', 'Write chapter', 60, 90), done('b', 'Read sources', 30, 40), done('c', 'Emails', 20, 20)];
-    s.groups = { 'write chapter': 'Thesis', 'read sources': 'Thesis' };
+    s.tasks = [done('a', 'Write chapter', 60, 90), done('b', 'Read sources', 30, 40), done('c', 'Reply to emails', 20, 20)];
+    s.groups = { 'write chapter': 'Thesis', 'read sources': 'Thesis', 'reply to emails': 'work' };
     const b = timeBreakdown(s, today(), today());
-    expect(b.items.map(i => [i.label, i.minutes, i.count, i.balance, !!i.group])).toEqual([['Thesis', 130, 2, 40, true], ['Emails', 20, 1, 0, false]]);
-    expect(b.items[0].titles).toEqual(['Write chapter', 'Read sources']);
-    expect(b.groupNames).toEqual(['Thesis']);
+    expect(b.items.map(i => [i.name, i.emoji, i.custom, i.minutes, i.balance])).toEqual([
+      ['Thesis', '🗂️', true, 130, 40], ['Work', '💼', false, 20, 0]]);
+    expect(b.choices.at(-1)?.name).toBe('Thesis');
   });
 });
 
