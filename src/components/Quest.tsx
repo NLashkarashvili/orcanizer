@@ -14,14 +14,14 @@ const SPARKS: [number, number][] = [
 const STARS: [number, number][] = [[-52, -88], [50, -96], [-6, -118], [74, -62], [-78, -58]];
 
 /**
- * A goal's last step is done: the quest is over. Orca slips a golden ring onto its fin, vanishes,
- * pops back, then flicks the ring with its tail into the volcano, which erupts happily (and smiles).
+ * A goal's last step is done: the quest is over. Orca swims into a golden ring and vanishes,
+ * pops back out of it, then flicks the ring with its tail into the volcano, which erupts happily (and smiles).
  * With reduced motion the scene simply shows Orca and the smiling volcano.
  */
 export function QuestDone({ emoji, title, onClose }: { emoji: string; title: string; onClose: () => void }) {
   useEffect(() => {
     if (reduceMotion()) return;
-    const t = setTimeout(() => confetti(innerWidth / 2 + 60, innerHeight / 2 - 110, 40), 3250);
+    const t = setTimeout(() => confetti(innerWidth / 2 + 60, innerHeight / 2 - 110, 40), 4050);
     return () => clearTimeout(t);
   }, []);
   const c = copy.quest;
@@ -45,19 +45,19 @@ export function QuestDone({ emoji, title, onClose }: { emoji: string; title: str
           </svg>
           <i className="q-shock" />
           {SPARKS.map(([dx, dy], i) => (
-            <i key={i} className="q-spark" style={{ ['--dx' as string]: `${dx}px`, ['--dy' as string]: `${dy}px`, animationDelay: `${3.2 + (i % 4) * 0.08}s` }} />
+            <i key={i} className="q-spark" style={{ ['--dx' as string]: `${dx}px`, ['--dy' as string]: `${dy}px`, animationDelay: `${4 + (i % 4) * 0.08}s` }} />
           ))}
           {STARS.map(([dx, dy], i) => (
-            <span key={i} className="q-spark q-star" style={{ ['--dx' as string]: `${dx}px`, ['--dy' as string]: `${dy}px`, animationDelay: `${3.25 + i * 0.07}s` }}><Sparkle size={14} /></span>
+            <span key={i} className="q-spark q-star" style={{ ['--dx' as string]: `${dx}px`, ['--dy' as string]: `${dy}px`, animationDelay: `${4.05 + i * 0.07}s` }}><Sparkle size={14} /></span>
           ))}
           {[0, 1, 2].map(i => <i key={i} className={`q-puff p${i}`} />)}
 
-          <span className="q-orca"><span className="q-ghost"><span className="q-flip">
+          <span className="q-orca"><span className="q-flip">
             <Orca size={104} look="hobbit" pose="swim" />
-          </span></span></span>
+          </span></span>
 
-          <span className="q-ring"><span className="q-ringdrop"><span className="q-ringx"><span className="q-ringy">
-            <svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="7" /></svg>
+          <span className="q-ring"><span className="q-ringpop"><span className="q-ringx"><span className="q-ringy">
+            <svg viewBox="0 0 20 20" width="24" height="24"><circle cx="10" cy="10" r="7.5" /></svg>
           </span></span></span></span>
 
           <svg className="q-wave" viewBox="0 0 160 16" preserveAspectRatio="none"><path d="M0 9 Q10 3 20 9 T40 9 T60 9 T80 9 T100 9 T120 9 T140 9 T160 9 V16 H0 Z" /></svg>
