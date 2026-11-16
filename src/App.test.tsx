@@ -21,7 +21,7 @@ describe('App', () => {
     expect(screen.getByText('What fills your weekdays?')).toBeTruthy();
     fireEvent.click(screen.getByText('Uni or college'));
     fireEvent.click(screen.getByText('Part-time job'));
-    expect(screen.getByText(/My guess: about 1h 30m a weekday/)).toBeTruthy();
+    expect(document.querySelector('.db-guess b')?.textContent).toBe('1h 30m');   // Orca's guess for a weekday
     fireEvent.click(screen.getByText('Continue'));
     expect(screen.getByText('Anything you do regularly?')).toBeTruthy();
     fireEvent.click(screen.getByText('Gym'));
@@ -65,11 +65,11 @@ describe('App', () => {
     const card = screen.getByText('Make a short film').closest('.goal')!;
     const open = () => [...card.querySelectorAll('.step:not(.done) .scheck')] as HTMLElement[];
     while (open().length > 1) fireEvent.click(open()[0]);
-    expect(screen.queryByText('Quest complete! 👑')).toBeNull();
+    expect(screen.queryByText('Quest complete! 🎉')).toBeNull();
     fireEvent.click(open()[0]);
-    expect(screen.getByText('Quest complete! 👑')).toBeTruthy();
+    expect(screen.getByText('Quest complete! 🎉')).toBeTruthy();
     fireEvent.click(screen.getByText('Back to the sea 🌊'));
-    expect(screen.queryByText('Quest complete! 👑')).toBeNull();
+    expect(screen.queryByText('Quest complete! 🎉')).toBeNull();
   });
 
   it('celebrates every finished week, once', async () => {

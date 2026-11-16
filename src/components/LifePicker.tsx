@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { copy } from '../copy/en';
 import {
-  lifeDay, ROUTINE_PRESETS, STUDY_DEFAULTS, WORK_DEFAULTS,
+  lifeDay, REST_RANGE, REST_SHARE, ROUTINE_PRESETS, STUDY_DEFAULTS, WORK_DEFAULTS,
   type DayShape, type Routine, type StudyKind, type WorkKind,
 } from '../insights/life';
 import { fmt, uid } from '../lib/format';
@@ -102,23 +102,39 @@ export function RoutineSetup({ value, onChange }: { value: DayShape; onChange: (
   );
 }
 
-/** Orca's guess: how a weekday splits up, and the room left for your list. */
-export function DayBar({ shape }: { shape: DayShape }) {
+/**
+ * Orca's guess: the room for your list on a weekday and at weekends, how a weekday splits up,
+ * and a slider to choose more list time or more rest & fun.
+ */
+export function DayBar({ shape, onChange }: { shape: DayShape; onChange?: (d: DayShape) => void }) {
   const d = lifeDay(shape, false), weekend = lifeDay(shape, true).room;
   const parts = [
     [d.workInList ? 'worklist' : 'work', d.work], ['study', d.study], ['travel', d.travel], ['routines', d.routines],
     ['everyday', d.everyday], ['chores', d.chores], ['list', d.list], ['rest', d.rest],
   ] as const;
+  const share = shape.restShare ?? REST_SHARE;
   return (
     <div className="daybar">
-      <div className="db-guess" aria-live="polite">{c.guess(fmt(d.room), fmt(weekend), d.workInList)}</div>
+      <div className="db-head">{c.guessTitle}</div>
+      <div className="db-guess" aria-live="polite">
+        <div><b>{fmt(d.room)}</b><span>{c.guessWeekday(d.workInList)}</span></div>
+        <div><b>{fmt(weekend)}</b><span>{c.guessWeekend}</span></div>
+      </div>
       <div className="db-track" aria-hidden="true">
         {parts.map(([k, m]) => m > 0 && <i key={k} className={`db-${k}`} style={{ flexGrow: m }} />)}
       </div>
       <div className="db-legend">
-        {parts.map(([k, m]) => m > 0 && <span key={k}><i className={`db-${k}`} />{c.parts[k]} {fmt(m)}</span>)}
+        {parts.map(([k, m]) => m > 0 && <span key={k}><i className={`db-${k}`} />{c.parts[k]}<b>{fmt(m)}</b></span>)}
         {d.doubled > 0 && <span className="db-orca">🐋 {c.orcaModePlus(fmt(d.doubled))}</span>}
       </div>
+      {onChange && <label className="db-share">
+        <span className="db-share-l">{c.shareTitle}</span>
+        <input type="range" min={REST_RANGE[0] * 100} max={REST_RANGE[1] * 100} step={5} value={Math.round(share * 100)}
+          aria-valuetext={c.shareValue(Math.round(share * 100))}
+          style={{ ['--p' as string]: `${((share - REST_RANGE[0]) / (REST_RANGE[1] - REST_RANGE[0])) * 100}%` }}
+          onChange={e => onChange({ ...shape, restShare: Number(e.target.value) / 100 })} />
+        <span className="db-share-ends" aria-hidden="true"><span>{c.moreList}</span><span>{c.moreRest}</span></span>
+      </label>}
     </div>
   );
 }

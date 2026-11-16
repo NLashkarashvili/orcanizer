@@ -19,7 +19,8 @@ export interface Work { kind: WorkKind; hours: number; commute: number; inList: 
 export interface Study { kind: StudyKind; hours: number; travel: number; double?: boolean }
 /** Something done regularly, e.g. the gym 3× a week for an hour. */
 export interface Routine { id: string; name: string; emoji: string; minutes: number; perWeek: number; double?: boolean }
-export interface DayShape { work?: Work; study?: Study; routines: Routine[] }
+/** `restShare`: how much of your own time is kept for rest & fun (dragged by the user; default 40%). */
+export interface DayShape { work?: Work; study?: Study; routines: Routine[]; restShare?: number }
 
 /** Defaults for a new choice (all minutes). */
 export const WORK_DEFAULTS: Record<WorkKind, Omit<Work, 'kind'>> = {
@@ -32,11 +33,13 @@ export const STUDY_DEFAULTS: Record<StudyKind, Omit<Study, 'kind'>> = {
 };
 export const ROUTINE_PRESETS: Omit<Routine, 'id'>[] = [
   { name: 'Gym', emoji: '🏋️', minutes: 60, perWeek: 3 },
-  { name: 'Run', emoji: '🏃', minutes: 30, perWeek: 3 },
-  { name: 'Yoga', emoji: '🧘', minutes: 45, perWeek: 2 },
-  { name: 'Swim', emoji: '🏊', minutes: 45, perWeek: 2 },
   { name: 'Sport', emoji: '⚽', minutes: 90, perWeek: 1 },
+  { name: 'Yoga', emoji: '🧘', minutes: 45, perWeek: 2 },
   { name: 'Music', emoji: '🎸', minutes: 45, perWeek: 2 },
+  { name: 'Language', emoji: '🗣️', minutes: 60, perWeek: 1 },
+  { name: 'Volunteer', emoji: '🤝', minutes: 120, perWeek: 1 },
+  { name: 'Clubs', emoji: '🎲', minutes: 90, perWeek: 1 },
+  { name: 'School run', emoji: '🚸', minutes: 30, perWeek: 5 },
 ];
 
 const AWAKE = 16 * 60;
@@ -46,6 +49,8 @@ export const EVERYDAY = 150;
 export const CHORES = 90;
 /** The share of your own time kept for rest and fun, and never less than an hour. */
 export const REST_SHARE = 0.4;
+/** How far the rest & fun share can be dragged. */
+export const REST_RANGE = [0.2, 0.7] as const;
 const MIN_REST = 60;
 /** There is always at least an hour for your list. */
 const MIN_ROOM = 60;
@@ -84,7 +89,7 @@ export function lifeDay(shape: DayShape | undefined, weekend: boolean) {
   let list: number, rest: number;
   if (!shape) { list = UNKNOWN_ROOM; rest = Math.max(0, own - list); }
   else {
-    rest = Math.min(own, Math.max(MIN_REST, own * REST_SHARE));
+    rest = Math.min(own, Math.max(MIN_REST, own * (shape.restShare ?? REST_SHARE)));
     list = Math.max(MIN_ROOM, Math.round((own - rest) / 15) * 15);
     rest = Math.max(0, own - list);
   }

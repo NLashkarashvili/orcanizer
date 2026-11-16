@@ -1,25 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { copy } from '../copy/en';
 import { confetti } from '../lib/confetti';
-import { Orca } from './Orca';
+import { Orca, Sparkle } from './Orca';
 
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Sparks thrown out of the crater: sideways reach and height (px). */
-const SPARKS: [number, number][] = [[-30, -44], [-14, -60], [0, -68], [14, -58], [28, -46], [-22, -30], [22, -32]];
+const SPARKS: [number, number][] = [
+  [-60, -50], [-44, -78], [-24, -96], [0, -104], [24, -94], [46, -80], [62, -52],
+  [-36, -40], [36, -42], [-14, -64], [14, -66], [-70, -16], [70, -18], [0, -48],
+];
+/** Little star-shaped flames among the sparks. */
+const STARS: [number, number][] = [[-52, -88], [50, -96], [-6, -118], [74, -62], [-78, -58]];
 
 /**
  * A goal's last step is done: the quest is over. Orca slips a golden ring onto its fin, vanishes,
- * pops back, then flicks the ring with its tail into the volcano, which erupts. Orca gets its crown.
- * With reduced motion the scene simply shows the crowned Orca and the sleeping volcano.
+ * pops back, then flicks the ring with its tail into the volcano, which erupts happily (and smiles).
+ * With reduced motion the scene simply shows Orca and the smiling volcano.
  */
 export function QuestDone({ emoji, title, onClose }: { emoji: string; title: string; onClose: () => void }) {
-  const [crowned, setCrowned] = useState(reduceMotion);
   useEffect(() => {
     if (reduceMotion()) return;
-    const t1 = setTimeout(() => setCrowned(true), 3400);
-    const t2 = setTimeout(() => confetti(innerWidth / 2, innerHeight / 2 - 80, 30), 3300);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    const t = setTimeout(() => confetti(innerWidth / 2 + 60, innerHeight / 2 - 110, 40), 3250);
+    return () => clearTimeout(t);
   }, []);
   const c = copy.quest;
   return (
@@ -33,14 +36,24 @@ export function QuestDone({ emoji, title, onClose }: { emoji: string; title: str
             <path className="q-rock-shade" d="M65 19 Q74 19 83 24 L128 110 L84 110 Q76 70 66 30 Z" />
             <ellipse className="q-lava" cx="65" cy="21" rx="16" ry="4.5" />
             <path className="q-lava" d="M58 23 Q56 34 59 42 Q62 34 61 23 Z M70 23 Q73 30 71 36 Q68 30 68 23 Z" />
+            <path className="q-fountain" d="M57 21 C 55 6, 60 -14, 65 -24 C 70 -14, 75 6, 73 21 Z" />
+            <g className="q-face">
+              <path d="M53 66 Q 57 61 61 66 M69 66 Q 73 61 77 66" />
+              <path d="M57 74 Q 65 82 73 74" />
+              <ellipse cx="50" cy="73" rx="4" ry="2.2" /><ellipse cx="80" cy="73" rx="4" ry="2.2" />
+            </g>
           </svg>
+          <i className="q-shock" />
           {SPARKS.map(([dx, dy], i) => (
-            <i key={i} className="q-spark" style={{ ['--dx' as string]: `${dx}px`, ['--dy' as string]: `${dy}px`, animationDelay: `${3.2 + (i % 3) * 0.06}s` }} />
+            <i key={i} className="q-spark" style={{ ['--dx' as string]: `${dx}px`, ['--dy' as string]: `${dy}px`, animationDelay: `${3.2 + (i % 4) * 0.08}s` }} />
+          ))}
+          {STARS.map(([dx, dy], i) => (
+            <span key={i} className="q-spark q-star" style={{ ['--dx' as string]: `${dx}px`, ['--dy' as string]: `${dy}px`, animationDelay: `${3.25 + i * 0.07}s` }}><Sparkle size={14} /></span>
           ))}
           {[0, 1, 2].map(i => <i key={i} className={`q-puff p${i}`} />)}
 
           <span className="q-orca"><span className="q-ghost"><span className="q-flip">
-            <Orca size={104} look={crowned ? 'crown' : 'plain'} pose={crowned ? 'rest' : 'swim'} />
+            <Orca size={104} look="hobbit" pose="swim" />
           </span></span></span>
 
           <span className="q-ring"><span className="q-ringdrop"><span className="q-ringx"><span className="q-ringy">

@@ -11,10 +11,10 @@ import { useId } from 'react';
  * It has a simple "skeleton": the body is split into three segments that bend at two joints,
  * so the tail can curl and beat up and down like a real orca instead of the whole drawing tilting.
  *
- * Looks:  plain · crown (the day's one thing) · royal (crown + golden trident)
+ * Looks:  plain · crown (the day's one thing) · royal (crown + golden trident) · hobbit (cloak, leaf brooch, curls: goals)
  * Poses:  rest (gently curled, slow beat) · swim (faster beat) · stand (upright on its tail, curled)
  */
-export type OrcaLook = 'plain' | 'crown' | 'royal';
+export type OrcaLook = 'plain' | 'crown' | 'royal' | 'hobbit';
 export type OrcaPose = 'still' | 'rest' | 'swim' | 'stand';
 
 // Joints in drawing coordinates: where the rear body meets the torso, and where the flukes meet the tail stock.
@@ -97,7 +97,17 @@ export function Orca({ size = 48, look = 'plain', pose = 'still', sleepy = false
         <path fill="var(--orca-belly)" d="M150.5 49 C 147 52.5, 140 54.5, 128 55.5 C 112 57, 94 56.5, 78 55 C 90 61, 112 64, 132 61 C 143 59, 149.5 54.5, 150.5 49 Z" />
       </g>
       <path fill="var(--orca)" d="M80 32 C 84 22, 84 12, 81 3 C 90 11, 99 21, 104 31 Z" />
+      {look === 'hobbit' && <>
+        {/* a little travelling cloak over the shoulders, pinned with a leaf */}
+        <path fill="var(--cloak)" d="M117 31 C 110 28.5, 100 28, 92 30 C 88 32.5, 84.5 35, 81 37 C 84 43, 84.5 49, 82.5 55 C 87 52, 91 54.5, 95.5 51.5 C 99.5 54, 104 51.5, 108.5 52.5 C 111 45, 114 38, 117 31 Z" />
+        <path fill="var(--cloak-shade)" d="M92 30 C 88 32.5, 84.5 35, 81 37 C 84 43, 84.5 49, 82.5 55 C 85 53.4, 87.5 53.2, 90 53.4 C 91.5 45, 92.5 37, 92 30 Z" />
+      </>}
       <ellipse fill="var(--orca-belly)" cx="121" cy="38.5" rx="10" ry="3.6" transform="rotate(-10 121 38.5)" />
+      {look === 'hobbit' && <>
+        <path d="M110 42 C 113 38, 117.5 38, 118 41 C 115.5 43.5, 112.5 44, 110 42 Z" fill="var(--leaf)" stroke="var(--gold-edge)" strokeWidth=".7" />
+        {/* curly hair */}
+        <path fill="var(--curls)" d="M118.5 32.5 C 117.5 29, 121 27.2, 123 29 C 123.6 26, 127.8 25.6, 128.6 28.4 C 130.2 26.4, 134 27.6, 133.4 30.4 C 135.6 30.4, 136.6 33, 135 34.2 C 129 32, 124 31.8, 118.5 32.5 Z" />
+      </>}
       {sleepy
         ? <path d="M129.8 43 Q 132.8 46.2 135.8 43" stroke="var(--orca-belly)" strokeWidth="1.5" fill="none" strokeLinecap="round" />
         : <>

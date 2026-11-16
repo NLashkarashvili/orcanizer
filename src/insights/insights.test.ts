@@ -65,6 +65,8 @@ describe('budget and layout', () => {
     expect(lifeRoom({ work: { ...fulltime, commute: 0 }, routines: [] }, mon)).toBe(150);       // from home → 2h30
     expect(lifeRoom({ work: { ...fulltime, commute: 0, inList: true }, routines: [] }, mon)).toBe(630);   // work tasks planned here too
     expect(lifeRoom({ work: { ...fulltime, double: true }, routines: [] }, mon)).toBe(165);     // Orca mode: reading on the commute
+    expect(lifeRoom({ routines: [], restShare: 0.2 }, mon)).toBe(570);                          // dragged to more list: 80% of 12h
+    expect(lifeRoom({ routines: [], restShare: 0.7 }, mon)).toBe(210);                          // more rest & fun: 30% of 12h
     expect(lifeRoom({ work: { kind: 'parttime', hours: 240, commute: 30, inList: false },
       study: { kind: 'uni', hours: 240, travel: 60 }, routines: [] }, mon)).toBe(90);
     expect(lifeRoom({ routines: [] }, mon)).toBe(435);                                          // open days: 12h own time → 7h15

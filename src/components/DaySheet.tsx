@@ -15,7 +15,7 @@ export function DaySheet({ value, onSave, onClose }: { value: DayShape; onSave: 
         <WeekdaySetup value={day} onChange={setDay} />
         <h3>{c.routinesTitle}</h3>
         <RoutineSetup value={day} onChange={setDay} />
-        <DayBar shape={day} />
+        <DayBar shape={day} onChange={setDay} />
         <button className="cta" onClick={() => { onSave(day); onClose(); }}>{c.done}</button>
       </div>
     </div>

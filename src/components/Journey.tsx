@@ -13,7 +13,7 @@ const WAVES = `M0 10 ${Array.from({ length: 40 }, (_, i) => `Q ${i * 15 + 7.5} $
 
 /**
  * A goal as a swim: one bubble per step along the waves. Orca waits at the next step,
- * hopping out of the water like a dolphin, and wears its crown once every step is done.
+ * hopping out of the water like a dolphin, in its little travelling cloak.
  */
 export function Journey({ steps, seed = '' }: { steps: Milestone[]; seed?: string }) {
   if (!steps.length) return null;
@@ -36,7 +36,7 @@ export function Journey({ steps, seed = '' }: { steps: Milestone[]; seed?: strin
       ))}
       <span className="j-finish" style={{ left: `${x(n)}%` }}>🏁</span>
       <span className={`j-orca ${complete ? 'arrived' : ''} ${x(at) > 55 ? 'say-left' : ''}`} style={{ left: `${x(at)}%` }}>
-        <Orca size={60} look={complete ? 'crown' : 'plain'} pose={complete ? 'rest' : 'swim'} />
+        <Orca size={60} look="hobbit" pose={complete ? 'rest' : 'swim'} />
         {!complete && <>
           {SPLASH.map(([dx, h, anim], i) => <i key={i} className="j-drop" style={{ ['--dx' as string]: `${dx}px`, ['--h' as string]: `${h}px`, ['--anim' as string]: anim }} />)}
           <i className="j-ring" style={{ ['--anim' as string]: 'ring-exit' }} /><i className="j-ring" style={{ ['--anim' as string]: 'ring-entry' }} />

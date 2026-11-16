@@ -11,6 +11,7 @@
   --sea-back: #CBE6F2; --sea-front: rgba(108,190,218,.72);
   --sea-drop: #5DB8DA;
   --rock: #9A8073; --rock-shade: #7E655A; --lava: #FF7A3D;
+  --cloak: #5F8F4E; --cloak-shade: #4A7540; --leaf: #8BC36A; --curls: #8A5A35;
   /* every Orca face shares one soft, milky blue; the expression is drawn in a deeper blue */
   --face: #9FCBF5; --face-ink: #24538F;
   --tank-top: #8FD3E6; --tank-deep: #3BA6CB; --tank-low-top: #BFDDE0; --tank-low-deep: #8DB9BD; --tank-puddle-top: #E9D4A6; --tank-puddle-deep: #CDAF73;
@@ -30,6 +31,7 @@
     --sea-back: #16304A; --sea-front: rgba(46,127,163,.72);
     --sea-drop: #7CC6E6;
     --rock: #4E4140; --rock-shade: #3C3231; --lava: #FF8A4D;
+    --cloak: #6E9E5A; --cloak-shade: #557F46; --leaf: #A4D67F; --curls: #B98256;
     --face: #A9D2F8; --face-ink: #1F4A82;
     --tank-top: #2E7FA3; --tank-deep: #174A66; --tank-low-top: #3F6F78; --tank-low-deep: #26464D; --tank-puddle-top: #8A7444; --tank-puddle-deep: #5E4E2E;
     --shadow: 0 1px 2px rgba(0,0,0,.3);
@@ -135,8 +137,8 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .ob .big { font-size: 64px; animation: bob 4s ease-in-out infinite; }
 .ob h1 { font-size: 32px; margin: 12px 0 8px; }
 .ob p { color: var(--muted); font-size: 17px; margin: 0 0 24px; }
-.ob input { width: 100%; font-size: 22px; font-weight: 800; padding: 16px 18px; border-radius: 18px; border: 2px solid var(--line); background: var(--card); outline: 0; margin-bottom: 18px; }
-.ob input:focus { border-color: var(--accent); }
+.ob > input { width: 100%; font-size: 22px; font-weight: 800; padding: 16px 18px; border-radius: 18px; border: 2px solid var(--line); background: var(--card); outline: 0; margin-bottom: 18px; }
+.ob > input:focus { border-color: var(--accent); }
 .cta { width: 100%; background: var(--accent); color: #fff; font-weight: 900; font-size: 18px; padding: 16px; border-radius: 18px; }
 .cta:disabled { opacity: .35; }
 .stepdots { display: flex; gap: 6px; margin-bottom: 28px; }
@@ -598,22 +600,36 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .bc-change { margin-left: 6px; font: inherit; font-size: 13px; font-weight: 900; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 
 /* Orca's guess of a weekday, as a 16-hour bar */
-.daybar { margin-top: 6px; text-align: left; }
-.db-guess { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+.daybar { margin: 6px 0 22px; padding: 12px 14px 14px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); text-align: left; }
+.db-head { font-size: 12px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.db-guess { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 12px; }
+.db-guess div { display: grid; }
+.db-guess b { font-size: 24px; font-weight: 900; letter-spacing: -.01em; color: var(--mint); line-height: 1.15; }
+.db-guess span { font-size: 12px; font-weight: 700; color: var(--muted); }
 .db-track { display: flex; height: 16px; border-radius: 8px; overflow: hidden; gap: 2px; }
 .db-track i { display: block; flex-basis: 0; transition: flex-grow .5s cubic-bezier(.2,.8,.3,1); }
-.db-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
-.db-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
-.db-fixed { background: var(--muted); opacity: .55; }
-.db-everyday { background: var(--sky); opacity: .45; }
-.db-chores { background: var(--sun); opacity: .7; }
+.db-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px; margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.db-legend > span { display: flex; align-items: center; gap: 6px; }
+.db-legend b { margin-left: auto; color: var(--ink); font-weight: 800; }
+.db-legend i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+/* one family of sea blues for what's fixed, fading lighter; mint for your list, pale mint for rest & fun */
+.db-work, .db-study { background: color-mix(in srgb, var(--sky) 90%, var(--bg)); }
+.db-travel { background: color-mix(in srgb, var(--sky) 72%, var(--bg)); }
+.db-routines { background: color-mix(in srgb, var(--sky) 58%, var(--bg)); }
+.db-everyday { background: color-mix(in srgb, var(--sky) 44%, var(--bg)); }
+.db-chores { background: color-mix(in srgb, var(--sky) 30%, var(--bg)); }
 .db-list { background: var(--mint); }
-.db-work, .db-study { background: var(--muted); opacity: .55; }
-.db-worklist { background: var(--mint); opacity: .55; }
-.db-travel { background: var(--muted); opacity: .3; }
-.db-routines { background: var(--accent); opacity: .55; }
-.db-orca { font-weight: 800; color: var(--mint); }
-.db-rest { background: var(--mint-soft); box-shadow: inset 0 0 0 1.5px var(--mint); }
+.db-worklist { background: color-mix(in srgb, var(--mint) 75%, var(--sky)); }
+.db-rest { background: color-mix(in srgb, var(--mint) 32%, var(--bg)); }
+.db-orca { grid-column: 1 / -1; font-weight: 800; color: var(--mint); }
+.db-share { display: grid; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.db-share-l { font-size: 13px; font-weight: 800; color: var(--ink); }
+.db-share input { -webkit-appearance: none; appearance: none; width: 100%; height: 12px; border-radius: 6px; margin: 4px 0; cursor: pointer; outline: none;
+  background: linear-gradient(90deg, var(--mint) 0 var(--p), color-mix(in srgb, var(--mint) 32%, var(--bg)) var(--p) 100%); }
+.db-share input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: var(--card); border: 4px solid var(--mint); box-shadow: var(--shadow); }
+.db-share input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--card); border: 4px solid var(--mint); box-shadow: var(--shadow); }
+.db-share input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--sky); outline-offset: 2px; }
+.db-share-ends { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); }
 
 /* hours, commute and regular things: small steppers, no dropdowns */
 .lp-detail { display: grid; gap: 6px; padding: 8px 10px; border-radius: 14px; background: var(--surface); }
@@ -626,12 +642,14 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .lp-yesno span { flex: 1; text-align: left; }
 .lp-yesno button, .orcamode, .rt-chips button { font: inherit; font-size: 13px; font-weight: 800; padding: 7px 12px; border-radius: 14px; border: 0;
   background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; }
+.rt-chips button { display: flex; align-items: center; justify-content: center; gap: 5px; height: 40px; padding: 0 8px; white-space: nowrap; }
 .lp-yesno button.on, .rt-chips button.on { background: var(--mint); color: #fff; box-shadow: none; }
 .orcamode { justify-self: start; font-size: 12px; padding: 6px 10px; color: var(--muted); }
 .orcamode.on { background: var(--face); color: var(--face-ink); box-shadow: none; }
 .routines { display: grid; gap: 8px; margin: 8px 0 12px; width: 100%; }
-.rt-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.rt-new input { width: 150px; font: inherit; font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 14px; border: 1.5px dashed var(--line); background: var(--card); color: var(--ink); }
+.rt-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.rt-new { grid-column: 1 / -1; }
+.rt-new input { width: 100%; height: 40px; font: inherit; font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 14px; border: 1.5px dashed var(--line); background: var(--card); color: var(--ink); }
 .rt-row { display: grid; gap: 4px; padding: 8px 10px; border-radius: 14px; background: var(--surface); }
 .rt-name { font-size: 14px; font-weight: 800; text-align: left; }
 .daysheet { max-height: 92vh; overflow-y: auto; }
@@ -664,20 +682,32 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .tc-scale span { position: absolute; transform: translateX(-50%); }
 
 /* Quest complete: Orca wears the ring, vanishes, pops back, and flicks the ring into the volcano */
-.quest { position: relative; width: 280px; height: 180px; margin: -12px auto 6px; overflow: hidden; }
+.quest { position: relative; width: 280px; height: 180px; margin: 30px auto 6px; clip-path: inset(-200px -60px 0 -60px); }
 .quest .q-wave { position: absolute; left: 0; bottom: 0; width: 100%; height: 26px; z-index: 3; }
 .quest .q-wave path { fill: var(--sky-soft); }
 .q-volcano { overflow: visible; position: absolute; right: 6px; bottom: 14px; width: 130px; height: 110px; animation: q-shake .5s ease-in-out 3.2s; }
 .q-rock { fill: var(--rock); }
 .q-rock-shade { fill: var(--rock-shade); }
 .q-lava { fill: var(--lava); }
-.q-glow { fill: var(--gold); opacity: .3; transform-box: fill-box; transform-origin: center; animation: q-erupt 1.4s ease-out 3.2s; }
-@keyframes q-erupt { 0% { opacity: .3; transform: scale(1); } 20% { opacity: .95; transform: scale(1.7); } 100% { opacity: .3; transform: scale(1); } }
+.q-glow { fill: var(--gold); opacity: .22; transform-box: fill-box; transform-origin: center; animation: q-erupt 1.4s ease-out 3.2s; }
+@keyframes q-erupt { 0% { opacity: .22; transform: scale(1); } 15% { opacity: .75; transform: scale(1.7); } 100% { opacity: .22; transform: scale(1); } }
+.q-fountain { fill: var(--lava); transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); animation: q-fountain 1.3s cubic-bezier(.2,.9,.3,1) 3.15s; }
+@keyframes q-fountain { 0% { transform: scaleY(0); } 25% { transform: scaleY(1.15); } 60% { transform: scaleY(.8); } 100% { transform: scaleY(0); } }
+/* the volcano is happy about it */
+.q-face { opacity: 1; animation: q-face .5s ease-out 3.5s backwards; }
+.q-face path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; opacity: .75; }
+.q-face ellipse { fill: #FF8A73; opacity: .55; }
+@keyframes q-face { from { opacity: 0; transform: translateY(4px); } }
+.q-shock { position: absolute; left: 189px; top: 56px; width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--gold); opacity: 0;
+  animation: q-shock .8s ease-out 3.2s backwards; }
+@keyframes q-shock { 0% { opacity: 0; transform: scale(.2); } 10% { opacity: 1; } 100% { opacity: 0; transform: scale(4.2); } }
 @keyframes q-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-2px); } 40% { transform: translateX(2px); } 60% { transform: translateX(-1.5px); } 80% { transform: translateX(1px); } }
-.q-spark { position: absolute; left: 206px; top: 73px; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); opacity: 0; z-index: 1;
-  animation: q-spark .9s ease-out backwards; }
-.q-spark:nth-of-type(even) { background: var(--lava); }
-@keyframes q-spark { 0% { opacity: 0; transform: none; } 10% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.5); } }
+.q-spark { position: absolute; left: 205px; top: 72px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); opacity: 0; z-index: 1;
+  animation: q-spark 1.2s cubic-bezier(.15,.8,.35,1) backwards; }
+.q-spark:nth-of-type(3n+2) { background: var(--lava); }
+.q-spark:nth-of-type(3n) { background: var(--accent); }
+.q-spark.q-star { background: none; width: 14px; height: 14px; left: 202px; top: 69px; line-height: 0; }
+@keyframes q-spark { 0% { opacity: 0; transform: none; } 10% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.6) rotate(120deg); } }
 .q-puff { position: absolute; left: 201px; top: 66px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); opacity: 0;
   animation: q-puff 1.3s ease-out backwards; }
 .q-puff.p0 { animation-delay: 3.25s; } .q-puff.p1 { animation-delay: 3.4s; left: 193px; } .q-puff.p2 { animation-delay: 3.55s; left: 209px; }
@@ -704,3 +734,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .q-ring circle { fill: none; stroke: var(--gold); stroke-width: 3.2; }
 @keyframes q-ringglow { 50% { filter: drop-shadow(0 0 7px var(--gold)); } }
 @keyframes q-tumble { 25%, 75% { transform: scaleX(.3); } 50% { transform: none; } }
+
+/* Goals: the hobbit Orca next to the tagline */
+.goal-lead { display: flex; align-items: center; gap: 10px; }
+.goal-lead .orca-svg { flex: none; }
