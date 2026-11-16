@@ -87,7 +87,7 @@ const smooth = (a: number, b: number, x: number) => { const k = Math.min(1, Math
 /** Where the face sits: t along the body, and the angle around it (0 = side, π/2 = back). */
 const EYE = { t: 0.912, a: 0.2 }, CHEEK = { t: 0.905, a: -0.12 };
 type Colours = Record<'dark' | 'light' | 'saddle' | 'blush', THREE.Color>;
-const MOUTH = new THREE.Color('#5A1F2E'), TONGUE = new THREE.Color('#FF8A96');
+const MOUTH = new THREE.Color('#7A2A3A'), TONGUE = new THREE.Color('#FF8A96'), TOOTH = new THREE.Color('#FFFDF7');
 
 /**
  * The skin: markings and face as soft-edged shapes, by position on the body (t along, a around).
@@ -108,35 +108,35 @@ function skinColour(t: number, a: number, c: Colours, out: THREE.Color, mouth = 
   const d = (p: { t: number; a: number }) => [(t - p.t) * LENGTH, (fa - p.a) * r * 0.9] as const;
   const [cx, cy] = d(CHEEK);
   out.lerp(c.blush, 0.5 * (1 - smooth(0.55, 1, Math.hypot(cx / 0.075, cy / 0.042))));
-  // Orca's usual closed smile: it runs back from the snout and curls up at the corner, towards the
-  // cheek, with a little dimple at the end (fading out while Orca laughs)
-  const closed = 1 - Math.min(1, mouth * 4);
-  const st = (t - 0.912) / 0.078;   // 0 = the corner, 1 = the tip of the snout
-  if (closed > 0 && st > 0 && st < 1) {
-    const lift = 0.085 * (1 - st) ** 3 - 0.03 * Math.sin(Math.PI * st);   // corner up, middle dipping down
-    const my = (fa + 0.66) * r * 0.9 - lift;
+  // The mouth. Its upper lip is always Orca's smile line: it runs back from the snout and curls up
+  // at the corner, with a little dimple. When Orca laughs (mouth > 0), the jaw drops like a real
+  // orca's, hinged at the corner and opening widest at the snout: pink inside, a tongue, and rows of
+  // small white teeth on both jaws. Closing simply brings the jaw back up onto the smile line.
+  const st = (t - 0.912) / 0.078;   // 0 = the corner (the hinge), 1 = near the tip of the snout
+  if (st > 0 && (st < 1 || mouth > 0)) {
+    const k = r * 0.9;                                                    // angle → body units here
+    const lift = 0.085 * (1 - Math.min(st, 1)) ** 3 - 0.03 * Math.sin(Math.PI * Math.min(st, 1));
+    const smile = -0.66 + lift / k;                                       // the smile line (as an angle)
+    const gape = mouth * 0.3 * Math.min(st, 1.15) ** 0.7;                // how wide the mouth is open here (body units)
+    // the snout lifts (most of the opening, so it shows from the side) and the jaw drops a little
+    const upper = smile + 0.65 * gape / k, lower = smile - 0.35 * gape / k;
+    const below = (upper - fa) * k, above = (fa - lower) * k;            // depth into the mouth from each lip
+    if (gape > 0.003 && below > 0 && above > 0) {
+      out.copy(MOUTH).lerp(TONGUE, smooth(-0.004, 0.004, gape * 0.4 - above) * smooth(0.3, 0.6, st));
+      // interlocking cone teeth along both jaws (only where the mouth is open enough to show them)
+      const along = (t - 0.912) * LENGTH / 0.042, tooth = Math.min(0.03, gape * 0.28);
+      const cone = (phase: number) => 1 - Math.abs((phase - Math.floor(phase)) - 0.5) * 2;   // 0 … 1 … 0
+      const top = smooth(-0.003, 0.003, tooth * cone(along) - below);
+      const bottom = smooth(-0.003, 0.003, tooth * cone(along + 0.5) - above);
+      out.lerp(TOOTH, Math.max(top, bottom) * smooth(0.12, 0.25, st));
+    }
+    // the lips: a fine dark line, slightly thicker in the middle (once open, a line on each jaw)
     const thick = 0.008 + 0.01 * Math.sin(Math.PI * Math.min(1, st * 1.5));
-    out.lerp(c.dark, closed * (1 - smooth(thick * 0.55, thick, Math.abs(my))));
+    const fade = st < 1 ? 1 : 1 - smooth(1, 1.12, st);
+    out.lerp(c.dark, fade * (1 - smooth(thick * 0.55, thick, Math.min(Math.abs(below), Math.abs(above)))));
   }
   const [dx, dy] = d({ t: 0.912, a: -0.66 + 0.085 / (radius(0.912) * 0.9) });
-  out.lerp(c.dark, closed * (1 - smooth(0.4, 1, Math.hypot(dx / 0.014, dy / 0.014))));
-
-  // laughing: the jaw drops into a wide open grin with a pink tongue. It is drawn by height on the
-  // head (not by angle round the body), so the two sides join up round the front of the snout.
-  const x = (t - 1) * LENGTH, h = up * r;           // along the head (0 = the tip) and height
-  const XC = (0.912 - 1) * LENGTH;                  // the corner of the mouth
-  const s = (x - XC) / -XC;                         // 0 = the corner, 1 = the tip
-  if (mouth > 0 && s > -0.1 && up < 0) {
-    const front = 1 - Math.abs(side);               // seen from the front, it curves up to the cheeks
-    const upper = -0.19 + 0.07 * Math.max(0, 1 - s) ** 3 + 0.03 * (1 - front);
-    const open = mouth * (0.11 + 0.03 * front) * Math.sin((Math.PI / 2) * Math.min(1, Math.max(0, s) / 0.5));
-    const lower = upper - open, edge = 0.005, show = Math.min(1, mouth * 4);
-    const inside = smooth(-edge, edge, upper - h) * smooth(-edge, edge, h - lower);
-    out.lerp(MOUTH, inside).lerp(TONGUE, inside * smooth(-edge, edge, lower + open * 0.45 - h));
-    const lip = Math.min(Math.abs(h - upper), Math.abs(h - lower));
-    out.lerp(c.dark, show * (1 - smooth(0.005, 0.01, lip)) * smooth(-0.06, 0, s));
-    out.lerp(c.dark, show * (1 - smooth(0.4, 1, Math.hypot(x - XC, h - (-0.19 + 0.07 + 0.03 * (1 - front))) / 0.016)));
-  }
+  out.lerp(c.dark, 1 - smooth(0.4, 1, Math.hypot(dx / 0.014, dy / 0.014)));
   // the eye sits on the dark skin just in front of and below the white patch (as on a real orca):
   // a small white eye, a dark pupil looking forward, and a tiny shine (like Orca's 2D drawing)
   // (when laughing, the cheeks push up from below and the eye squints into a happy crescent)
@@ -151,7 +151,7 @@ function skinColour(t: number, a: number, c: Colours, out: THREE.Color, mouth = 
 
 const W = 1536, H = 768;
 /** The face strip: the columns from here to the nose are the only ones that change with the mouth. */
-const FACE_X = Math.floor(0.86 * (W - 1));
+const FACE_X = Math.floor(0.88 * (W - 1));
 
 /** Paint columns x0…W of the skin with the mouth open this far. */
 function paint(img: ImageData, x0: number, colors: Colours, mouth: number) {
@@ -180,7 +180,7 @@ function skinTexture(colors: Colours) {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
 
-  const STEPS = 6, faces: (ImageData | undefined)[] = [];
+  const STEPS = 10, faces: (ImageData | undefined)[] = [];
   const face = (k: number) => {
     if (!faces[k]) { const f = new ImageData(W - FACE_X, H); paint(f, FACE_X, colors, k / STEPS); faces[k] = f; }
     return faces[k]!;
