@@ -81,9 +81,9 @@ export const copy = {
     next: 'Continue',
     discoveryTitle: 'Your first week is a discovery week.',
     discoveryPoints: [
-      ['📝', 'Add everything on your mind. No limits.'],
-      ['▶️', "Press play when you start, or just tell me the time when you're done."],
-      ['📊', 'On day 8, discover how your first week went.'],
+      ['🦪', 'The world is your oyster: add whatever you like.'],
+      ['▶️', "Press play when you start, or tell me the time when you're done."],
+      ['📊', 'Watch your week fill in day by day. On day 8, Orca shows you what it learned.'],
     ] as const,
     start: 'Start my week',
   },
