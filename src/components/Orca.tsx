@@ -116,12 +116,12 @@ export function Orca({ size = 48, look = 'plain', pose = 'still', sleepy = false
       )}
       {look === 'phial' && (
         /* a little phial: a glass bottle of light, floating ahead to show the way */
-        <g className="orca-phial" transform="translate(172 44) scale(1.3) translate(-153 -67)">
+        <g className="orca-phial" transform="translate(172 44) scale(1.35) translate(-153 -67)">
           <circle className="orca-phial-glow" cx="153" cy="67" r="15" fill={`url(#${id}-light)`} />
-          <path d="M150.6 60.2 h4.8 v2.6 c 2.6 1.2, 3.8 3.4, 3.8 5.8 c 0 3.4, -2.8 5.8, -6.2 5.8 s -6.2 -2.4, -6.2 -5.8 c 0 -2.4, 1.2 -4.6, 3.8 -5.8 Z"
-            fill="var(--phial)" stroke="var(--phial-edge)" strokeWidth=".8" strokeLinejoin="round" />
-          <rect x="150.2" y="58.4" width="5.6" height="2.4" rx=".8" fill="var(--cork)" />
-          <circle cx="151" cy="67" r="1.2" fill="#fff" opacity=".9" />
+          <path d="M152 58.5 h2 v2.6 C 156.4 63, 156.6 68.5, 155.4 71.6 C 154.8 73.4, 153.9 74.6, 153 74.8 C 152.1 74.6, 151.2 73.4, 150.6 71.6 C 149.4 68.5, 149.6 63, 152 61.1 Z"
+            fill="var(--phial)" stroke="var(--phial-edge)" strokeWidth=".7" strokeLinejoin="round" />
+          <rect x="151.6" y="56.6" width="2.8" height="2.4" rx=".7" fill="var(--cork)" />
+          <path d="M151.3 64.5 C 150.9 66.5, 151 69.5, 151.7 71.5" stroke="#fff" strokeWidth=".9" strokeLinecap="round" fill="none" opacity=".9" />
         </g>
       )}
       {/* flipper, with a small paddle in rhythm with the tail */}

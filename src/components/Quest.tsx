@@ -3,6 +3,26 @@ import { copy } from '../copy/en';
 import { confetti } from '../lib/confetti';
 import { Orca, Sparkle } from './Orca';
 
+/** The golden ring: a metal band with a shine, so it reads as a ring and not a circle. */
+function Ring({ size = 24 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 20 20" width={size} height={size}>
+      <circle cx="10" cy="10" r="7.4" fill="none" stroke="url(#q-gold)" strokeWidth="3.4" />
+      <circle cx="10" cy="10" r="5.6" fill="none" stroke="var(--gold-edge)" strokeWidth=".6" opacity=".8" />
+      <path d="M4.6 7.2 A 6.4 6.4 0 0 1 9.4 3.3" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" fill="none" opacity=".85" />
+    </svg>
+  );
+}
+
+/** The ring's flight: across, and up then down, with a tumble. Echoes trail behind it, a little later each. */
+function FlyingRing({ echo }: { echo?: number }) {
+  return (
+    <span className={`q-ring ${echo ? 'q-echo' : ''}`} style={echo ? { ['--lag' as string]: `${echo * 0.06}s`, ['--o' as string]: `${0.5 - echo * 0.14}` } : undefined}>
+      <span className="q-ringpop"><span className="q-ringx"><span className="q-ringy"><Ring /></span></span></span>
+    </span>
+  );
+}
+
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Sparks thrown out of the crater: sideways reach and height (px). */
@@ -56,9 +76,14 @@ export function QuestDone({ emoji, title, onClose }: { emoji: string; title: str
             <Orca size={104} look="phial" pose="swim" />
           </span></span>
 
-          <span className="q-ring"><span className="q-ringpop"><span className="q-ringx"><span className="q-ringy">
-            <svg viewBox="0 0 20 20" width="24" height="24"><circle cx="10" cy="10" r="7.5" /></svg>
-          </span></span></span></span>
+          <svg width="0" height="0" style={{ position: 'absolute' }}><defs>
+            <linearGradient id="q-gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#FFE9A3" /><stop offset=".45" stopColor="var(--gold)" /><stop offset="1" stopColor="var(--gold-edge)" />
+            </linearGradient></defs></svg>
+          {[3, 2, 1].map(e => <FlyingRing key={e} echo={e} />)}
+          <FlyingRing />
+          {/* shimmer ripples as Orca vanishes into the ring and comes back out */}
+          <i className="q-ripple r-in" /><i className="q-ripple r-out" />
 
           <svg className="q-wave" viewBox="0 0 160 16" preserveAspectRatio="none"><path d="M0 9 Q10 3 20 9 T40 9 T60 9 T80 9 T100 9 T120 9 T140 9 T160 9 V16 H0 Z" /></svg>
         </div>
