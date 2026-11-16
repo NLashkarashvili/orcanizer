@@ -58,11 +58,18 @@ describe('budget and layout', () => {
   it("starts from what fills the weekdays: less room on a full-time workday, more at the weekend", async () => {
     const { lifeRoom } = await import('./life');
     const mon = '2026-11-16', sat = '2026-11-21';
-    // own time = 16h − 2h30 everyday − 1h30 chores − fixed hours; the list gets ~60%, rest & fun ~40%
-    expect(lifeRoom(['fulltime'], mon)).toBe(105);              // 3h own time → 1h45
-    expect(lifeRoom(['uni', 'parttime'], mon)).toBe(120);       // 3h30 own time → 2h
-    expect(lifeRoom([], mon)).toBe(435);                        // 12h own time → 7h15, no ceiling
-    expect(lifeRoom(['fulltime'], sat)).toBe(435);
+    // own time = 16h − 2h30 everyday − 1h30 chores − work/study − travel − regular things;
+    // the list gets ~60% of it, rest & fun ~40% (at least 1h)
+    const fulltime = { kind: 'fulltime' as const, hours: 480, commute: 60, inList: false };
+    expect(lifeRoom({ work: fulltime, routines: [] }, mon)).toBe(105);                          // 3h own time → 1h45
+    expect(lifeRoom({ work: { ...fulltime, commute: 0 }, routines: [] }, mon)).toBe(150);       // from home → 2h30
+    expect(lifeRoom({ work: { ...fulltime, commute: 0, inList: true }, routines: [] }, mon)).toBe(630);   // work tasks planned here too
+    expect(lifeRoom({ work: { ...fulltime, double: true }, routines: [] }, mon)).toBe(165);     // Orca mode: reading on the commute
+    expect(lifeRoom({ work: { kind: 'parttime', hours: 240, commute: 30, inList: false },
+      study: { kind: 'uni', hours: 240, travel: 60 }, routines: [] }, mon)).toBe(90);
+    expect(lifeRoom({ routines: [] }, mon)).toBe(435);                                          // open days: 12h own time → 7h15
+    expect(lifeRoom({ routines: [{ id: 'g', name: 'Gym', emoji: '🏋️', minutes: 60, perWeek: 3 }] }, mon)).toBe(420);
+    expect(lifeRoom({ work: fulltime, routines: [] }, sat)).toBe(435);
     expect(lifeRoom(undefined, mon)).toBe(DEFAULT_BUDGET);
   });
 

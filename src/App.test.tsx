@@ -21,6 +21,10 @@ describe('App', () => {
     expect(screen.getByText('What fills your weekdays?')).toBeTruthy();
     fireEvent.click(screen.getByText('Uni or college'));
     fireEvent.click(screen.getByText('Part-time job'));
+    expect(screen.getByText(/My guess: about 1h 30m a weekday/)).toBeTruthy();
+    fireEvent.click(screen.getByText('Continue'));
+    expect(screen.getByText('Anything you do regularly?')).toBeTruthy();
+    fireEvent.click(screen.getByText('Gym'));
     fireEvent.click(screen.getByText('Continue'));
     fireEvent.click(screen.getByText('Start my week'));
     expect(screen.getByText(/Nila/)).toBeTruthy();

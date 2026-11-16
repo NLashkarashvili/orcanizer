@@ -3,7 +3,7 @@ import { clamp, sum } from '../lib/format';
 import { elapsed, isStar, isVisible, peekDay } from '../store/state';
 import type { AppState, DayStats, Sample, Task } from '../store/types';
 import { engine } from './engine';
-import { CHORES, isChore, isWeekend, lifeRoom, UNKNOWN_ROOM } from './life';
+import { CHORES, isChore, isWeekend, lifeRoom, shapeOf, UNKNOWN_ROOM } from './life';
 
 export const DEFAULT_BUDGET = UNKNOWN_ROOM;   // minutes for your list per day, for someone who skipped the life question
 
@@ -19,8 +19,9 @@ export function budget(s: Pick<AppState, 'days'> & { profile?: AppState['profile
     .filter(([d, v]) => d < today() && d < dayKey && d >= (s.profile?.lifeSince ?? '') && listWorked(v) >= 15)
     .sort(([a], [b]) => (a < b ? -1 : 1));
   const same = past.filter(([d]) => isWeekend(d) === isWeekend(dayKey)).slice(-10);
-  const pick = same.length >= 3 ? same : past.length >= 3 && !s.profile?.life ? past.slice(-14) : null;
-  if (!pick) return { b: lifeRoom(s.profile?.life, dayKey), learned: false };
+  const shape = shapeOf(s.profile);
+  const pick = same.length >= 3 ? same : past.length >= 3 && !shape ? past.slice(-14) : null;
+  if (!pick) return { b: lifeRoom(shape, dayKey), learned: false };
   return { b: clamp(sum(pick, ([, v]) => listWorked(v)) / pick.length, 60, 600), learned: true };
 }
 

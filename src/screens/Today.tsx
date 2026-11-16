@@ -4,6 +4,7 @@ import { Logo } from '../components/Logo';
 import { TaskCard } from '../components/TaskCard';
 import { copy } from '../copy/en';
 import { budget, layout } from '../insights/plan';
+import { shapeOf } from '../insights/life';
 import { today } from '../lib/dates';
 import type { Actions } from '../store/actions';
 import { DEMO, dayNum, inDiscovery, peekDay } from '../store/state';
@@ -11,8 +12,8 @@ import type { AppState, Task } from '../store/types';
 
 const RING = 2 * Math.PI * 24;
 
-export function Today({ state, actions, now, onDone, onOrca }: {
-  state: AppState; actions: Actions; now: number; onDone: (task: Task, rect?: DOMRect) => void; onOrca: () => void;
+export function Today({ state, actions, now, onDone, onOrca, onSetupDay }: {
+  state: AppState; actions: Actions; now: number; onDone: (task: Task, rect?: DOMRect) => void; onOrca: () => void; onSetupDay?: () => void;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const d = peekDay(state), B = budget(state), L = layout(state, now);
@@ -46,6 +47,7 @@ export function Today({ state, actions, now, onDone, onOrca }: {
         <button className="orca" onClick={onOrca} aria-label={copy.orcaSheet.open} title={copy.orcaSheet.open}><Logo size={54} /><span className="logo-bubbles" aria-hidden="true"><i /><i /><i /></span></button>
       </header>
 
+      {!DEMO && onSetupDay && !shapeOf(state.profile) && <button className="banner sky" onClick={onSetupDay}>{copy.life.setupBanner}</button>}
       {DEMO && <a className="banner sun" href="./" style={{ textDecoration: 'none', color: 'inherit' }}>{copy.today.demo}</a>}
       {inDiscovery(state) && (
         <div className="banner sky">

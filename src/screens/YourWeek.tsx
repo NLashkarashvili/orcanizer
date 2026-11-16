@@ -7,6 +7,7 @@ import { copy } from '../copy/en';
 import { engine } from '../insights/engine';
 import { timeBreakdown } from '../insights/breakdown';
 import { monthBudget } from '../insights/month';
+import { shapeOf } from '../insights/life';
 import { partsOfDay } from '../insights/week';
 import type { WeekReview } from '../insights/week';
 import type { Actions } from '../store/actions';
@@ -30,7 +31,7 @@ const Tiles = ({ tiles }: { tiles: [ReactNode, string][] }) => (
 
 type View = 'week' | 'month';
 
-export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; actions: Actions; onOpenGoals: () => void }) {
+export function YourWeek({ state, actions, onOpenGoals, onSetupDay }: { state: AppState; actions: Actions; onOpenGoals: () => void; onSetupDay?: () => void }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [moreIdeas, setMoreIdeas] = useState(false);
   const [view, setView] = useState<View>('week');
@@ -61,7 +62,7 @@ export function YourWeek({ state, actions, onOpenGoals }: { state: AppState; act
       <>
         {state.orcanizedMonth !== thisMonth && <Orcanizing what="month" onDone={() => actions.markMonthOrcanized(thisMonth)} />}
         {header('', '')}
-        <TimeBudget b={b} life={state.profile?.life} onLife={actions.setLife} />
+        <TimeBudget b={b} hasFixed={!!(shapeOf(state.profile)?.work || shapeOf(state.profile)?.study)} onEdit={onSetupDay} />
         <Tiles tiles={tiles.slice(0, 3)} />
         <TimeBreakdown b={timeBreakdown(state, `${today().slice(0, 7)}-01`, today())} onGroup={actions.setGroup} />
         <MonthDots days={state.days} />

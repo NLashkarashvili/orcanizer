@@ -1,24 +1,52 @@
 import { sum } from '../lib/format';
 
-/** What fills someone's weekdays. Any mix is allowed (e.g. uni + a part-time job). */
-export type Life = 'fulltime' | 'parttime' | 'school' | 'uni';
-export const LIVES: Life[] = ['fulltime', 'parttime', 'school', 'uni'];
-
 /*
- * Orca's starting guess for how much room a day has for your list, before it has learned your real pace.
- * Round numbers on purpose (not a study): a 16-hour awake day, minus everyday life (meals, body care),
- * minus a chores allowance, minus fixed hours on weekdays. What's left is your own time; about 60% of it
- * goes to your list and about 40% stays for rest and fun (the 60/40 rule). No ceiling: open days get more room.
+ * The shape of someone's days, from sign-up: work, study, and regular things like the gym.
+ * Orca uses it for its first guess of how much room each day has for the list, before it has
+ * learned the real pace. Everything has a sensible default and can be changed any time.
  */
+
+export type WorkKind = 'fulltime' | 'parttime';
+export type StudyKind = 'school' | 'uni';
+/** Older profiles stored only these kinds. */
+export type Life = WorkKind | StudyKind;
+
+/**
+ * `double` is Orca mode: doing two things at once (reading on the commute, a podcast at the gym),
+ * so that time also counts as room for the list.
+ */
+export interface Work { kind: WorkKind; hours: number; commute: number; inList: boolean; double?: boolean }
+export interface Study { kind: StudyKind; hours: number; travel: number; double?: boolean }
+/** Something done regularly, e.g. the gym 3× a week for an hour. */
+export interface Routine { id: string; name: string; emoji: string; minutes: number; perWeek: number; double?: boolean }
+export interface DayShape { work?: Work; study?: Study; routines: Routine[] }
+
+/** Defaults for a new choice (all minutes). */
+export const WORK_DEFAULTS: Record<WorkKind, Omit<Work, 'kind'>> = {
+  fulltime: { hours: 8 * 60, commute: 60, inList: false },
+  parttime: { hours: 4 * 60, commute: 30, inList: false },
+};
+export const STUDY_DEFAULTS: Record<StudyKind, Omit<Study, 'kind'>> = {
+  school: { hours: 6.5 * 60, travel: 30 },
+  uni: { hours: 4 * 60, travel: 60 },
+};
+export const ROUTINE_PRESETS: Omit<Routine, 'id'>[] = [
+  { name: 'Gym', emoji: '🏋️', minutes: 60, perWeek: 3 },
+  { name: 'Run', emoji: '🏃', minutes: 30, perWeek: 3 },
+  { name: 'Yoga', emoji: '🧘', minutes: 45, perWeek: 2 },
+  { name: 'Swim', emoji: '🏊', minutes: 45, perWeek: 2 },
+  { name: 'Sport', emoji: '⚽', minutes: 90, perWeek: 1 },
+  { name: 'Music', emoji: '🎸', minutes: 45, perWeek: 2 },
+];
+
 const AWAKE = 16 * 60;
 /** Meals, body care, getting ready. */
 export const EVERYDAY = 150;
 /** Chores and errands. Chore tasks you add use this first, so they don't eat into your list. */
 export const CHORES = 90;
-/** Fixed weekday hours, including getting there. Self-study and homework belong on the list. */
-const FIXED: Record<Life, number> = { fulltime: 9 * 60, parttime: 4.5 * 60, school: 7 * 60, uni: 4 * 60 };
-/** The share of your own time kept for rest and fun. */
+/** The share of your own time kept for rest and fun, and never less than an hour. */
 export const REST_SHARE = 0.4;
+const MIN_REST = 60;
 /** There is always at least an hour for your list. */
 const MIN_ROOM = 60;
 /** For people who skipped the question (and everyone from before it existed). */
@@ -26,22 +54,55 @@ export const UNKNOWN_ROOM = 4 * 60;
 
 export const isWeekend = (key: string) => [0, 6].includes(new Date(`${key}T12:00`).getDay());
 
-/** Work and study are one choice each (a job, and maybe studying too). */
-export const KIND: Record<Life, 'work' | 'study'> = { fulltime: 'work', parttime: 'work', school: 'study', uni: 'study' };
-
-/** How a 16-hour awake day splits up: fixed hours, everyday life, chores, room for your list, and rest & fun. */
-export function lifeDay(life: Life[] | undefined, weekend: boolean) {
-  const fixed = weekend || !life ? 0 : sum(life, l => FIXED[l]);
-  const own = Math.max(0, AWAKE - EVERYDAY - CHORES - fixed);
-  const list = life ? Math.max(MIN_ROOM, Math.round((own * (1 - REST_SHARE)) / 15) * 15) : UNKNOWN_ROOM;
-  // On very full days the minimum hour for your list comes out of everyday life.
-  const everyday = Math.max(0, Math.min(EVERYDAY, AWAKE - fixed - CHORES - list));
-  return { fixed, everyday, chores: CHORES, list, rest: Math.max(0, AWAKE - fixed - everyday - CHORES - list) };
+/** Read the day shape from a profile, including older profiles that only stored the kinds. */
+export function shapeOf(profile: { day?: DayShape; life?: Life[] } | null | undefined): DayShape | undefined {
+  if (profile?.day) return profile.day;
+  if (!profile?.life) return undefined;
+  const work = profile.life.find((l): l is WorkKind => l === 'fulltime' || l === 'parttime');
+  const study = profile.life.find((l): l is StudyKind => l === 'school' || l === 'uni');
+  return {
+    work: work ? { kind: work, ...WORK_DEFAULTS[work] } : undefined,
+    study: study ? { kind: study, ...STUDY_DEFAULTS[study] } : undefined,
+    routines: [],
+  };
 }
 
-/** Room for your own list on a given day, from what fills your weekdays. */
-export function lifeRoom(life: Life[] | undefined, dayKey: string): number {
-  return lifeDay(life, isWeekend(dayKey)).list;
+/**
+ * How a 16-hour awake day splits up. Work, study and travel only on weekdays; regular things like the gym
+ * are spread across the week. What's left is your own time: about 60% for your list, about 40% for rest & fun.
+ * Work hours count as list time when work tasks live in the list, and Orca-mode time (reading on the commute,
+ * a podcast at the gym) counts twice: as what it is, and as room for the list.
+ */
+export function lifeDay(shape: DayShape | undefined, weekend: boolean) {
+  const work = !weekend && shape?.work ? shape.work : undefined;
+  const study = !weekend && shape?.study ? shape.study : undefined;
+  const workHours = work?.hours ?? 0, studyHours = study?.hours ?? 0;
+  const travel = (work?.commute ?? 0) + (study?.travel ?? 0);
+  const perDay = (rs: Routine[]) => Math.round(sum(rs, r => r.minutes * r.perWeek) / 7);
+  const routines = perDay(shape?.routines ?? []);
+  const own = Math.max(0, AWAKE - EVERYDAY - CHORES - workHours - studyHours - travel - routines);
+  let list: number, rest: number;
+  if (!shape) { list = UNKNOWN_ROOM; rest = Math.max(0, own - list); }
+  else {
+    rest = Math.min(own, Math.max(MIN_REST, own * REST_SHARE));
+    list = Math.max(MIN_ROOM, Math.round((own - rest) / 15) * 15);
+    rest = Math.max(0, own - list);
+  }
+  // On very full days the minimum hour for your list comes out of everyday life.
+  const everyday = Math.max(0, Math.min(EVERYDAY, AWAKE - workHours - studyHours - travel - routines - CHORES - list - rest));
+  const workInList = !!work?.inList;
+  const doubled = (work?.double ? work.commute : 0) + (study?.double ? study.travel : 0)
+    + perDay((shape?.routines ?? []).filter(r => r.double));
+  return {
+    work: workHours, study: studyHours, travel, routines, everyday, chores: CHORES, list, rest, workInList, doubled,
+    /** Room for the list: your own share, plus work hours when work tasks are planned here, plus Orca-mode time. */
+    room: list + (workInList ? workHours : 0) + doubled,
+  };
+}
+
+/** Room for your list on a given day. */
+export function lifeRoom(shape: DayShape | undefined, dayKey: string): number {
+  return lifeDay(shape, isWeekend(dayKey)).room;
 }
 
 /** Tasks that look like chores or errands, so they can use the chores allowance first. */

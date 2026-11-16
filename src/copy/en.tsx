@@ -45,12 +45,27 @@ export const copy = {
 
   life: {
     title: 'What fills your weekdays?',
-    body: "Pick what fits, and I'll guess how much room your days have. You can change it any time.",
+    body: "Pick what fits, and I'll guess how much room your days have. Change anything any time.",
     options: { fulltime: ['💼', 'Full-time job'], parttime: ['⏰', 'Part-time job'], school: ['🏫', 'School'], uni: ['🎓', 'Uni or college'] } as Record<Life, readonly [string, string]>,
     none: 'None of these',
     kinds: { work: 'Work', study: 'Study' },
-    guess: (weekday: string, weekend: string) => `My guess: about ${weekday} a weekday for your list, ${weekend} at weekends.`,
-    parts: { fixed: 'Work & study', everyday: 'Everyday life', chores: 'Chores', list: 'Your list', rest: 'Rest & fun' },
+    hours: 'Hours a day', commute: 'Commute', fromHome: '🏠 From home', classes: 'Classes a day', travel: 'Getting there',
+    inList: 'Plan work tasks here too?', yes: 'Yes', no: 'No',
+    routinesTitle: 'Anything you do regularly?',
+    routinesBody: "Like the gym or a class. I'll keep room for it, so your days stay realistic.",
+    somethingElse: '+ Something else',
+    howLong: 'How long', howOften: 'How often', perWeek: (n: number) => `${n}× a week`,
+    orcaModeCommute: 'Orca mode: read or listen on the way',
+    orcaModeRoutine: 'Orca mode: podcast or audiobook too',
+    orcaModeHelp: 'Orca mode: two things at once, so this time also counts for your list',
+    orcaModePlus: (t: string) => `Orca mode +${t} for your list`,
+    guess: (weekday: string, weekend: string, work: boolean) =>
+      `My guess: about ${weekday} a weekday for your list${work ? ' (work included)' : ''}, ${weekend} at weekends.`,
+    parts: { work: 'Work', worklist: 'Work (planned here)', study: 'Study', travel: 'Getting there', routines: 'Regular things',
+      everyday: 'Everyday life', chores: 'Chores', list: 'Your list', rest: 'Rest & fun' },
+    setupBanner: <>🐋 <b>Tell me about your weekdays</b> so I can size your days better.</>,
+    sheetTitle: 'Your days',
+    done: 'Done',
   },
 
   onboarding: {

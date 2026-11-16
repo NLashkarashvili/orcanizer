@@ -1,0 +1,23 @@
+import { useState } from 'react';
+import { copy } from '../copy/en';
+import type { DayShape } from '../insights/life';
+import { DayBar, RoutineSetup, WeekdaySetup } from './LifePicker';
+
+/** Change the shape of your days any time: work, study, regular things, with Orca's guess live underneath. */
+export function DaySheet({ value, onSave, onClose }: { value: DayShape; onSave: (d: DayShape) => void; onClose: () => void }) {
+  const [day, setDay] = useState(value);
+  const c = copy.life;
+  return (
+    <div id="sheet" className="show">
+      <div className="scrim" onClick={onClose} />
+      <div className="panel daysheet" role="dialog" aria-label={c.sheetTitle}>
+        <h3>{c.title}</h3>
+        <WeekdaySetup value={day} onChange={setDay} />
+        <h3>{c.routinesTitle}</h3>
+        <RoutineSetup value={day} onChange={setDay} />
+        <DayBar shape={day} />
+        <button className="cta" onClick={() => { onSave(day); onClose(); }}>{c.done}</button>
+      </div>
+    </div>
+  );
+}

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { FocusOverlay } from './components/FocusOverlay';
 import { OrcaSheet } from './components/OrcaSheet';
+import { DaySheet } from './components/DaySheet';
+import { shapeOf } from './insights/life';
 import { TimeCheck, WeekPopup } from './components/Sheets';
 import { TabBar, type View } from './components/TabBar';
 import { confetti } from './lib/confetti';
@@ -17,12 +19,13 @@ export default function App() {
   const { state, actions } = useApp();
   const [view, setView] = useState<View>('today');
   const [asking, setAsking] = useState<string | null>(null);
-  const [orcaOpen, setOrcaOpen] = useState(false);   // task waiting for "how long did it take?"
+  const [orcaOpen, setOrcaOpen] = useState(false);
+  const [dayOpen, setDayOpen] = useState(false);   // the 'your days' sheet   // task waiting for "how long did it take?"
   const active = running(state);
   const now = useTick(active ? 1000 : null);
 
   if (!state.profile) {
-    return <div className="app"><Onboarding onFinish={(name, life) => { actions.finishOnboarding(name, life); confetti(innerWidth / 2, innerHeight / 3, 30); }} /></div>;
+    return <div className="app"><Onboarding onFinish={(name, day) => { actions.finishOnboarding(name, day); confetti(innerWidth / 2, innerHeight / 3, 30); }} /></div>;
   }
 
   const go = (v: View) => {
@@ -48,8 +51,8 @@ export default function App() {
   return (
     <>
       <div className="app">
-        {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onOrca={() => setOrcaOpen(true)} />}
-        {view === 'week' && <YourWeek state={state} actions={actions} onOpenGoals={() => go('goals')} />}
+        {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onOrca={() => setOrcaOpen(true)} onSetupDay={() => setDayOpen(true)} />}
+        {view === 'week' && <YourWeek state={state} actions={actions} onOpenGoals={() => go('goals')} onSetupDay={() => setDayOpen(true)} />}
         {view === 'goals' && <Goals state={state} actions={actions} />}
         <TabBar view={view} showGoals={goalsOpen(state)} go={go} />
       </div>
@@ -67,6 +70,7 @@ export default function App() {
         }} />
       )}
 
+      {dayOpen && <DaySheet value={shapeOf(state.profile) ?? { routines: [] }} onSave={actions.setDay} onClose={() => setDayOpen(false)} />}
       {orcaOpen && <OrcaSheet notes={state.feedback ?? []} actions={actions} onClose={() => setOrcaOpen(false)} />}
 
       {celebrate != null && !askingTask && !orcaOpen && (

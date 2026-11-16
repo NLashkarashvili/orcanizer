@@ -1,48 +1,123 @@
+import { useState } from 'react';
 import { copy } from '../copy/en';
-import { KIND, lifeDay, LIVES, type Life } from '../insights/life';
-import { fmt } from '../lib/format';
+import {
+  lifeDay, ROUTINE_PRESETS, STUDY_DEFAULTS, WORK_DEFAULTS,
+  type DayShape, type Routine, type StudyKind, type WorkKind,
+} from '../insights/life';
+import { fmt, uid } from '../lib/format';
 
-/**
- * What fills the weekdays: one choice for work and one for study (tap again to clear),
- * with Orca's guess of the day shown live underneath as a 16-hour bar.
- */
-export function LifePicker({ value, onChange }: { value: Life[]; onChange: (life: Life[]) => void }) {
-  const toggle = (l: Life) => onChange(value.includes(l) ? value.filter(x => x !== l) : [...value.filter(x => KIND[x] !== KIND[l]), l]);
-  const row = (kind: 'work' | 'study') => (
-    <div className="lp-row">
-      <span className="lp-kind">{copy.life.kinds[kind]}</span>
-      {LIVES.filter(l => KIND[l] === kind).map(l => {
-        const [emoji, label] = copy.life.options[l];
-        return (
-          <button key={l} type="button" className={value.includes(l) ? 'on' : ''} aria-pressed={value.includes(l)} onClick={() => toggle(l)}>
-            <span className="e" aria-hidden="true">{emoji}</span>{label}
-          </button>
-        );
-      })}
+const c = copy.life;
+
+/** Orca mode: do two things at once (read on the commute, a podcast at the gym). */
+function OrcaMode({ on, label, onChange }: { on: boolean; label: string; onChange: (on: boolean) => void }) {
+  return (
+    <button type="button" className={`orcamode ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => onChange(!on)} title={c.orcaModeHelp}>
+      <span aria-hidden="true">🐋</span> {label}
+    </button>
+  );
+}
+
+/** − value + : small, friendly, no dropdowns. */
+function Stepper({ label, value, step, min, max, onChange, show = fmt }: {
+  label: string; value: number; step: number; min: number; max: number; onChange: (v: number) => void; show?: (v: number) => string;
+}) {
+  return (
+    <div className="stepper">
+      <span className="st-l">{label}</span>
+      <button type="button" aria-label={`${label} −`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}>−</button>
+      <b>{value === 0 && label === c.commute ? c.fromHome : show(value)}</b>
+      <button type="button" aria-label={`${label} +`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}>+</button>
     </div>
   );
+}
+
+/** Work and study: one choice each (tap again to clear), then their hours and travel, with defaults. */
+export function WeekdaySetup({ value, onChange }: { value: DayShape; onChange: (d: DayShape) => void }) {
+  const setWork = (kind: WorkKind) => onChange({ ...value, work: value.work?.kind === kind ? undefined : { kind, ...WORK_DEFAULTS[kind] } });
+  const setStudy = (kind: StudyKind) => onChange({ ...value, study: value.study?.kind === kind ? undefined : { kind, ...STUDY_DEFAULTS[kind] } });
+  const w = value.work, s = value.study;
+  const chip = (on: boolean, key: WorkKind | StudyKind, onClick: () => void) => {
+    const [emoji, label] = c.options[key];
+    return <button key={key} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={onClick}><span className="e" aria-hidden="true">{emoji}</span>{label}</button>;
+  };
   return (
-    <div className="lifepick" role="group" aria-label={copy.life.title}>
-      {row('work')}
-      {row('study')}
-      <DayBar life={value} />
+    <div className="lifepick" role="group" aria-label={c.title}>
+      <div className="lp-row"><span className="lp-kind">{c.kinds.work}</span>
+        {chip(w?.kind === 'fulltime', 'fulltime', () => setWork('fulltime'))}
+        {chip(w?.kind === 'parttime', 'parttime', () => setWork('parttime'))}
+      </div>
+      {w && <div className="lp-detail">
+        <Stepper label={c.hours} value={w.hours} step={30} min={60} max={12 * 60} onChange={hours => onChange({ ...value, work: { ...w, hours } })} />
+        <Stepper label={c.commute} value={w.commute} step={15} min={0} max={4 * 60} onChange={commute => onChange({ ...value, work: { ...w, commute } })} />
+        {w.commute > 0 && <OrcaMode on={!!w.double} label={c.orcaModeCommute} onChange={double => onChange({ ...value, work: { ...w, double } })} />}
+        <div className="lp-yesno"><span>{c.inList}</span>
+          <button type="button" className={w.inList ? 'on' : ''} aria-pressed={w.inList} onClick={() => onChange({ ...value, work: { ...w, inList: true } })}>{c.yes}</button>
+          <button type="button" className={!w.inList ? 'on' : ''} aria-pressed={!w.inList} onClick={() => onChange({ ...value, work: { ...w, inList: false } })}>{c.no}</button>
+        </div>
+      </div>}
+      <div className="lp-row"><span className="lp-kind">{c.kinds.study}</span>
+        {chip(s?.kind === 'school', 'school', () => setStudy('school'))}
+        {chip(s?.kind === 'uni', 'uni', () => setStudy('uni'))}
+      </div>
+      {s && <div className="lp-detail">
+        <Stepper label={c.classes} value={s.hours} step={30} min={60} max={10 * 60} onChange={hours => onChange({ ...value, study: { ...s, hours } })} />
+        <Stepper label={c.travel} value={s.travel} step={15} min={0} max={3 * 60} onChange={travel => onChange({ ...value, study: { ...s, travel } })} />
+        {s.travel > 0 && <OrcaMode on={!!s.double} label={c.orcaModeCommute} onChange={double => onChange({ ...value, study: { ...s, double } })} />}
+      </div>}
+    </div>
+  );
+}
+
+/** Regular things like the gym: tap to add, then how long and how often. */
+export function RoutineSetup({ value, onChange }: { value: DayShape; onChange: (d: DayShape) => void }) {
+  const [draft, setDraft] = useState('');
+  const has = (name: string) => value.routines.find(r => r.name.toLowerCase() === name.toLowerCase());
+  const toggle = (p: Omit<Routine, 'id'>) => {
+    const found = has(p.name);
+    onChange({ ...value, routines: found ? value.routines.filter(r => r !== found) : [...value.routines, { id: uid(), ...p }] });
+  };
+  const edit = (r: Routine, change: Partial<Routine>) => onChange({ ...value, routines: value.routines.map(x => (x === r ? { ...x, ...change } : x)) });
+  const custom = value.routines.filter(r => !ROUTINE_PRESETS.some(p => p.name === r.name));
+  return (
+    <div className="routines">
+      <div className="rt-chips">
+        {[...ROUTINE_PRESETS, ...custom].map(p => (
+          <button key={p.name} type="button" className={has(p.name) ? 'on' : ''} aria-pressed={!!has(p.name)} onClick={() => toggle(p)}>
+            <span aria-hidden="true">{p.emoji}</span> {p.name}
+          </button>
+        ))}
+        <form className="rt-new" onSubmit={e => { e.preventDefault(); if (draft.trim() && !has(draft.trim())) { toggle({ name: draft.trim().slice(0, 30), emoji: '⭐', minutes: 60, perWeek: 1 }); setDraft(''); } }}>
+          <input value={draft} onChange={e => setDraft(e.target.value)} placeholder={c.somethingElse} aria-label={c.somethingElse} maxLength={30} />
+        </form>
+      </div>
+      {value.routines.map(r => (
+        <div key={r.id} className="rt-row">
+          <span className="rt-name"><span aria-hidden="true">{r.emoji}</span> {r.name}</span>
+          <Stepper label={c.howLong} value={r.minutes} step={15} min={15} max={4 * 60} onChange={minutes => edit(r, { minutes })} />
+          <Stepper label={c.howOften} value={r.perWeek} step={1} min={1} max={7} show={n => c.perWeek(n)} onChange={perWeek => edit(r, { perWeek })} />
+          <OrcaMode on={!!r.double} label={c.orcaModeRoutine} onChange={double => edit(r, { double })} />
+        </div>
+      ))}
     </div>
   );
 }
 
 /** Orca's guess: how a weekday splits up, and the room left for your list. */
-export function DayBar({ life }: { life: Life[] }) {
-  const d = lifeDay(life, false), weekend = lifeDay(life, true).list;
-  const parts = [['fixed', d.fixed], ['everyday', d.everyday], ['chores', d.chores], ['list', d.list], ['rest', d.rest]] as const;
-  const c = copy.life;
+export function DayBar({ shape }: { shape: DayShape }) {
+  const d = lifeDay(shape, false), weekend = lifeDay(shape, true).room;
+  const parts = [
+    [d.workInList ? 'worklist' : 'work', d.work], ['study', d.study], ['travel', d.travel], ['routines', d.routines],
+    ['everyday', d.everyday], ['chores', d.chores], ['list', d.list], ['rest', d.rest],
+  ] as const;
   return (
     <div className="daybar">
-      <div className="db-guess" aria-live="polite">{c.guess(fmt(d.list), fmt(weekend))}</div>
+      <div className="db-guess" aria-live="polite">{c.guess(fmt(d.room), fmt(weekend), d.workInList)}</div>
       <div className="db-track" aria-hidden="true">
         {parts.map(([k, m]) => m > 0 && <i key={k} className={`db-${k}`} style={{ flexGrow: m }} />)}
       </div>
       <div className="db-legend">
         {parts.map(([k, m]) => m > 0 && <span key={k}><i className={`db-${k}`} />{c.parts[k]} {fmt(m)}</span>)}
+        {d.doubled > 0 && <span className="db-orca">🐋 {c.orcaModePlus(fmt(d.doubled))}</span>}
       </div>
     </div>
   );

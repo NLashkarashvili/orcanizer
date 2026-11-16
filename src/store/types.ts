@@ -1,4 +1,4 @@
-import type { Life } from '../insights/life';
+import type { DayShape, Life } from '../insights/life';
 
 export type Repeat = 'daily' | 'weekdays' | 'weekly';
 
@@ -70,9 +70,9 @@ export interface FeedbackNote { id: string; ts: number; reaction?: 'love' | 'ok'
 
 export interface AppState {
   /** timeZone is recorded for future time-zone-aware features (travel, syncing). */
-  /** life: what fills their weekdays (from onboarding), used for Orca's first guess of each day's room.
-   *  lifeSince: when it was last set; Orca only learns the real pace from days after that. */
-  profile: { name: string; timeZone?: string; life?: Life[]; lifeSince?: string } | null;
+  /** day: the shape of their days (work, study, regular things), used for Orca's first guess of each day's room.
+   *  life: the older, simpler version of it. lifeSince: when it was last set; Orca only learns the real pace after that. */
+  profile: { name: string; timeZone?: string; day?: DayShape; life?: Life[]; lifeSince?: string } | null;
   startDate: string | null;
   tasks: Task[];
   days: Record<string, DayStats>;
