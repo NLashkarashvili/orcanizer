@@ -253,8 +253,9 @@ function paintMouth(img: ImageData, open: number, c: { dark: THREE.Color; mouth:
     for (let px = 0; px < MW; px++) {
       const n = ((px / (MW - 1)) * 2 - 1) / CORNER;           // −1 … 1 between the corners
       const an = Math.min(1, Math.abs(n));
-      // the upper lip: a gentle smile, lowest under the snout, curling up at the corners
-      const upper = lipHeight(an);
+      // the upper lip: a gentle smile, lowest under the snout, curling up at the corners; when laughing
+      // the upper jaw bows down in the middle into a U (concave up), like a big grin
+      const upper = lipHeight(an) - 0.035 * open * (1 - an * an);
       // the jaw opens from the corners like a hinge, widest at the front
       const gape = open * 0.17 * Math.max(0, 1 - an * an) ** 0.7;
       const lower = upper - gape;
@@ -264,10 +265,10 @@ function paintMouth(img: ImageData, open: number, c: { dark: THREE.Color; mouth:
       if (gape > 0.002 && an < 1) {
         const inside = smooth(-e, e, upper - y) * smooth(-e, e, y - lower);
         if (inside > 0) {
-          // the palate is a firm band under the upper teeth; behind it a darker throat gives the mouth
-          // depth (crisp edges, no soft gradients, so it doesn't read as dough)
+          // from above we mostly see the upper teeth, with only a thin strip of palate behind them;
+          // then a darker throat gives the mouth depth (crisp edges, so it doesn't read as dough)
           const d = (upper - y) / gape;
-          const throat = smooth(0.3, 0.38, d) * (1 - smooth(0.82, 0.9, an));
+          const throat = smooth(0.26, 0.31, d) * (1 - smooth(0.82, 0.9, an));
           col.lerp(c.deep, throat);
           // a round tongue resting on the lower jaw, with a crisp edge and a little groove down the middle
           const tg = Math.hypot(n / 0.55, (y - (lower + 0.12 * gape)) / (0.4 * gape + 0.001));
@@ -275,12 +276,21 @@ function paintMouth(img: ImageData, open: number, c: { dark: THREE.Color; mouth:
           col.lerp(c.tongue, tongue);
           col.lerp(c.mouth, tongue * (1 - smooth(0.006, 0.012, Math.abs(n) * PHI * CORNER * 0.42)) * smooth(0.2, 0.5, 1 - tg) * 0.5);
           // small cone teeth on both jaws, a little apart, only where the mouth is open enough
-          const tooth = Math.min(0.024, gape * 0.22), along = n * 5.5;
-          const cone = (ph: number) => 1 - Math.abs(ph - Math.floor(ph) - 0.5) * 2;
-          const teeth = Math.max(smooth(-e / 2, e / 2, tooth * cone(along) - (upper - y)), smooth(-e / 2, e / 2, tooth * cone(along + 0.5) - (y - lower)));
+          // the top row is a full set: taller and closer together; the bottom row stays small
+          const toothU = Math.min(0.036, gape * 0.24), toothL = Math.min(0.022, gape * 0.18), along = n * 5.5;
+          const cone = (ph: number) => Math.min(1, (1 - Math.abs(ph - Math.floor(ph) - 0.5) * 2) * 1.25);
+          const teeth = Math.max(smooth(-e / 2, e / 2, toothU * cone(n * 7) - (upper - y)), smooth(-e / 2, e / 2, toothL * cone(along + 0.5) - (y - lower)));
           col.lerp(c.tooth, teeth * smooth(0.95, 0.75, an));
           alpha = inside;
         }
+      }
+      // outside the mouth, the soft edges of the lines and the jaw fade out in dark, never in pink
+      if (alpha === 0) col.copy(c.dark);
+      // while laughing, the dark upper jaw comes all the way down to the teeth (no white strip above them)
+      if (open > 0 && an < 1) {
+        const cover = smooth(-e, e, y - upper) * smooth(-e, e, lipHeight(an) + 0.075 * Math.min(1, open * 3) * (1 - an * an) - y) * (1 - smooth(0.8, 1, an));
+        col.lerp(c.dark, cover);
+        alpha = Math.max(alpha, cover);
       }
       // the lips: a fine dark line, thinner towards the corners (the lower one only once open)
       const thick = 0.009 + 0.005 * (1 - an);
