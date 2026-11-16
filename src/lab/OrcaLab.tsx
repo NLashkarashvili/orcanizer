@@ -14,6 +14,7 @@ const script: Script = (rig, real, body) => {
   swim(rig, t, 1 - 0.7 * look - 0.6 * joy);
   curl(rig, look);
   laugh(rig, t, joy);
+  body.rotation.y -= 0.45 * joy;                    // swing round to face us while laughing
   if (leap > 0 && leap < 1) {
     const h = 4 * leap * (1 - leap);                 // up and down in an arc
     body.position.set(-0.8 + 1.6 * leap, -0.5 + h * 1.1, 0);
