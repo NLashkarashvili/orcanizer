@@ -81,7 +81,7 @@ function skinFor(t: number, index: Record<BoneName, number>) {
 const smooth = (a: number, b: number, x: number) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 
 /** Where the face sits: t along the body, and the angle around it (0 = side, π/2 = back). */
-const EYE = { t: 0.912, a: 0.2 }, CHEEK = { t: 0.945, a: -0.22 };
+const EYE = { t: 0.912, a: 0.2 }, CHEEK = { t: 0.925, a: -0.3 };
 type Colours = Record<'dark' | 'light' | 'saddle' | 'blush', THREE.Color>;
 
 /**
@@ -103,12 +103,17 @@ function skinColour(t: number, a: number, c: Colours, out: THREE.Color) {
   const d = (p: { t: number; a: number }) => [(t - p.t) * LENGTH, (fa - p.a) * r * 0.9] as const;
   const [cx, cy] = d(CHEEK);
   out.lerp(c.blush, 0.5 * (1 - smooth(0.55, 1, Math.hypot(cx / 0.075, cy / 0.042))));
-  // a small smile along the mouth line
-  const st = (t - 0.95) / 0.042;
+  // a happy smile along the mouth line: it runs back from the snout and curls up at the corner,
+  // towards the cheek, with a little dimple at the end (thicker in the middle, fine at both ends)
+  const st = (t - 0.912) / 0.078;   // 0 = the corner, 1 = the tip of the snout
   if (st > 0 && st < 1) {
-    const my = (fa + 0.62) * r * 0.9 + 0.035 * Math.sin(Math.PI * st);
-    out.lerp(c.dark, 1 - smooth(0.006, 0.012, Math.abs(my)));
+    const lift = 0.085 * (1 - st) ** 3 - 0.03 * Math.sin(Math.PI * st);   // corner up, middle dipping down
+    const my = (fa + 0.66) * r * 0.9 - lift;
+    const thick = 0.008 + 0.01 * Math.sin(Math.PI * Math.min(1, st * 1.5));
+    out.lerp(c.dark, 1 - smooth(thick * 0.55, thick, Math.abs(my)));
   }
+  const [dx, dy] = d({ t: 0.912, a: -0.66 + 0.085 / (radius(0.912) * 0.9) });
+  out.lerp(c.dark, 1 - smooth(0.4, 1, Math.hypot(dx / 0.014, dy / 0.014)));
   // the eye sits on the dark skin just in front of and below the white patch (as on a real orca):
   // a small white eye, a dark pupil looking forward, and a tiny shine (like Orca's 2D drawing)
   const [ex, ey] = d(EYE);
