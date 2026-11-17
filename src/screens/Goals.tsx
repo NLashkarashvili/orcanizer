@@ -86,7 +86,10 @@ function GoalCard({ goal, state, actions, onComplete }: { goal: Goal; state: App
   return (
     <div ref={card} className={`goal ${complete ? 'complete' : ''}`}>
       <div className="ghead" onClick={() => setOpen(!open)}>
-        <span className="gemoji">{goal.emoji}</span>
+        <button className="gemoji" title={copy.goals.changeIcon} aria-label={copy.goals.changeIcon} onClick={e => {
+          e.stopPropagation();   // tapping the icon changes it; it doesn't open the card
+          actions.setGoalEmoji(goal.id, GOAL_EMOJI[(GOAL_EMOJI.indexOf(goal.emoji) + 1) % GOAL_EMOJI.length]);
+        }}>{goal.emoji}</button>
         <div>
           <div className="gt">{goal.title}</div>
           <div className="gsub">{complete ? copy.goals.complete : total ? copy.goals.steps(done, total) : copy.goals.firstStep}</div>

@@ -169,6 +169,11 @@ export function makeActions(update: Update) {
       s.goals.push({ id: uid(), title, emoji, quarter: quarterOf(), milestones: [] });
     }),
 
+    setGoalEmoji: (goalId: string, emoji: string) => update(s => {
+      const g = goal(s, goalId);
+      if (g) g.emoji = emoji;
+    }),
+
     addMilestone: (goalId: string, title: string) => update(s => {
       goal(s, goalId)?.milestones.push({ id: uid(), title, done: false });
     }),
