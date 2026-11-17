@@ -12,9 +12,11 @@ const css = (name: string, fallback: string) =>
  * Orca in 3D, drawn into a transparent canvas. three.js is loaded only when this is shown,
  * so the rest of the app stays light. `view` is how many world units fit across the canvas.
  */
-export function Orca3D({ width, height, script, view = 5.6, className = '', style, onFail }: {
+export function Orca3D({ width, height, script, view = 5.6, className = '', style, onFail, star = false, onStar }: {
   width: number; height: number; script: Script; view?: number; className?: string;
   style?: React.CSSProperties;
+  /** Give Orca its silver star on the nose; `onStar` hears where it is on the canvas (px), every frame. */
+  star?: boolean; onStar?: (x: number, y: number) => void;
   /** Called if 3D can't be drawn here (no WebGL, or three.js failed to load), so the caller can show 2D. */
   onFail?: () => void;
 }) {
@@ -23,6 +25,8 @@ export function Orca3D({ width, height, script, view = 5.6, className = '', styl
   scriptRef.current = script;
   const failRef = useRef(onFail);
   failRef.current = onFail;
+  const starRef = useRef(onStar);
+  starRef.current = onStar;
 
   useEffect(() => {
     let stop = false, frame = 0, cleanup = () => {};
@@ -55,8 +59,9 @@ export function Orca3D({ width, height, script, view = 5.6, className = '', styl
       const rig = buildOrca({
         dark: css('--orca', '#0F2233'), light: css('--orca-belly', '#FFFFFF'),
         saddle: css('--orca-saddle-3d', '#7E8C99'), blush: '#FF8A73',
-      });
+      }, { star });
       const body = new THREE.Group();
+      const at = new THREE.Vector3();
       body.add(rig.group);
       scene.add(body);
 
@@ -69,13 +74,17 @@ export function Orca3D({ width, height, script, view = 5.6, className = '', styl
         scriptRef.current(rig, t, body);
         rig.update();
         renderer.render(scene, camera);
+        if (rig.star && starRef.current) {
+          rig.star.getWorldPosition(at).project(camera);
+          starRef.current((at.x + 1) / 2 * width, (1 - at.y) / 2 * height);
+        }
         frame = requestAnimationFrame(tick);
       };
       tick();
       cleanup = () => { cancelAnimationFrame(frame); rig.dispose(); renderer.dispose(); };
     })();
     return () => { stop = true; cleanup(); };
-  }, [width, height, view]);
+  }, [width, height, view, star]);
 
   return <canvas ref={canvas} className={className} width={width} height={height} style={{ ...style, width, height }} aria-hidden="true" />;
 }

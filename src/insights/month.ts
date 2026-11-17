@@ -42,7 +42,7 @@ export interface MonthBudget {
   perDay: number;
   learned: boolean;
   finished: number;
-  crowned: number;
+  starred: number;
   goalSteps: number;
   mult: number;
   guessN: number;
@@ -75,7 +75,7 @@ export function monthBudget(s: AppState, now = new Date(), todayKey = today()): 
     weekend: budget(s, nextDay(todayKey, isWeekend)).b,
     used, left: rest, planned, unplanned: rest - planned, daysLeft,
     finished: sum(days, ([, v]) => v.done),
-    crowned: days.filter(([, v]) => v.star).length,
+    starred: days.filter(([, v]) => v.star).length,
     goalSteps: doneThisMonth.filter(t => t.goalId).length,
     mult: multiplier(s.samples),
     guessN: s.samples.filter(x => x.guess).length,

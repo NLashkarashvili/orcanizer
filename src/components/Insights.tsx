@@ -6,7 +6,7 @@ import type { Breakdown } from '../insights/breakdown';
 import type { MonthBudget } from '../insights/month';
 import { PARTS, type PartOfDay } from '../insights/week';
 import { useEffect, useState } from 'react';
-import { Crown, Orca, Sparkle } from './Orca';
+import { Star, Orca, Sparkle } from './Orca';
 
 /** Four soft columns: how many things got finished in each part of the day. */
 export function DayParts({ parts, peak }: { parts: Record<PartOfDay, number>; peak: PartOfDay | null }) {
@@ -105,7 +105,7 @@ export function TimeBudget({ b, hasFixed, onEdit }: { b: MonthBudget; hasFixed?:
   );
 }
 
-/** The month at a glance: one soft dot per day, bigger when more got finished, a crown on crowned days. */
+/** The month at a glance: one soft dot per day, bigger when more got finished, a star on starred days. */
 export function MonthDots({ days, now = new Date() }: { days: Record<string, DayStats>; now?: Date }) {
   const y = now.getFullYear(), m = now.getMonth();
   const count = new Date(y, m + 1, 0).getDate();
@@ -127,7 +127,7 @@ export function MonthDots({ days, now = new Date() }: { days: Record<string, Day
             <span key={k} className={`md-day ${k === t ? 'today' : ''} ${k > t ? 'future' : ''}`}
               title={`${k}: ${n} finished${v?.mood ? `, felt ${MOODS[v.mood - 1][1]}` : ''}`}>
               <i style={{ width: size, height: size, opacity: n ? 1 : 0.35 }} />
-              {v?.star && <b className="md-crown"><Crown on size={11} /></b>}
+              {v?.star && <b className="md-star"><Star on size={11} /></b>}
             </span>
           );
         })}

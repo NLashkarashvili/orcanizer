@@ -43,7 +43,7 @@ describe('finish and undo', () => {
     expect(Math.round(s.days[today()].worked)).toBe(25);
   });
 
-  it('removes the crown from the day and reopens the goal step', () => {
+  it('removes the star from the day and reopens the goal step', () => {
     const { s, actions } = setup();
     actions.addGoal('Make a short film', '🎬');
     const g = s.goals[0];

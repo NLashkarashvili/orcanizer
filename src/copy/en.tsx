@@ -99,7 +99,7 @@ export const copy = {
     over: (extra: number) => `About ${fmt(extra)} won't fit today. It's safe below the line.`,
     endline: '🌙 your day realistically ends here',
     allClear: 'All orcanized! Enjoy the rest of your day.',
-    emptyHint: <>Nothing to orcanize yet. What's on your mind?<br />Crown the one thing that would make today count 👑</>,
+    emptyHint: <>Nothing to orcanize yet. What's on your mind?<br />Star the one thing that would make today count ✨</>,
     doneHead: (n: number) => `✓ Done today · ${n}`,
     undoTitle: 'Tap to undo',
     addPlaceholder: "What's on your mind?",
@@ -109,7 +109,7 @@ export const copy = {
     remove: 'Remove',
     repeat: (r: string | null | undefined) => (r ? `↻ ${({ daily: 'Every day', weekdays: 'Weekdays', weekly: 'Every week' } as Record<string, string>)[r]}` : '↻ Repeat'),
     repeatChip: (r: string) => `↻ ${({ daily: 'daily', weekdays: 'weekdays', weekly: 'weekly' } as Record<string, string>)[r]}`,
-    starTitle: "Crown today's one thing",
+    starTitle: "Star today's one thing",
   },
 
   why(w: Why): string {
@@ -161,7 +161,7 @@ export const copy = {
     /** Small number tiles: [value, label]. */
     tiles: {
       finished: 'things finished',
-      stars: 'crowned tasks done',
+      stars: 'starred tasks done',
       pace: (n: number) => `~${n} a day`,
       paceLabel: 'natural pace',
       mult: (m: number) => `${m.toFixed(1)}×`,
@@ -221,8 +221,8 @@ export const copy = {
         case 'happyAmount': return <>On the days that felt best, you finished about <b>{plural(t.n, 'thing')}</b>. That might be your happy amount.</>;
         case 'longList': return <>You added <b>{t.added}</b> things and finished <b>{t.done}</b>. That gap isn't you being slow, the list is just long. Try keeping about <b>{t.sweet}</b> things above the line each day.</>;
         case 'multiplier': return <>Things take you about {t.mult.toFixed(1)}× your first guess. That's very human. I already add it for you, so trust the 🔮 times.</>;
-        case 'peak': return <>You finish the most in the <b>{t.peak}</b>. That's the perfect time for your crowned task.</>;
-        case 'star': return <>Crown one thing each morning. Finishing it is what makes a day count.</>;
+        case 'peak': return <>You finish the most in the <b>{t.peak}</b>. That's the perfect time for your starred task.</>;
+        case 'star': return <>Star one thing each morning. Finishing it is what makes a day count.</>;
         case 'balanced': return <>Honestly? This was a balanced week. Keep the same rhythm.</>;
       }
     },

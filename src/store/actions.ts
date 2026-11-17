@@ -50,7 +50,7 @@ export function makeActions(update: Update) {
       s.tasks = s.tasks.filter(x => x.id !== id);
     }),
 
-    /** One crown per day: crowning a task un-crowns the others. */
+    /** One star per day: starring a task un-stars the others. */
     toggleStar: (id: string) => update(s => {
       const t = task(s, id);
       if (!t) return;

@@ -23,7 +23,7 @@ export interface Task {
   estimate?: number;
   /** Set while the focus timer is running. */
   startedAt: number | null;
-  /** The day this task was crowned as the day's one thing, if any. */
+  /** The day this task was starred as the day's one thing, if any. */
   starDate: string | null;
   goalId?: string | null;
   msId?: string | null;

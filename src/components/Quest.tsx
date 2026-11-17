@@ -118,6 +118,8 @@ export function QuestDone({ emoji, title, onClose }: { emoji: string; title: str
           </span>
           {/* shimmer ripples as Orca vanishes into the ring and comes back out */}
           <i className="q-ripple r-in" /><i className="q-ripple r-out" />
+          {/* the flash where Orca's tail strikes the ring */}
+          <i className="q-hit" />
 
           <svg className="q-wave" viewBox="0 0 160 16" preserveAspectRatio="none"><path d="M0 9 Q10 3 20 9 T40 9 T60 9 T80 9 T100 9 T120 9 T140 9 T160 9 V16 H0 Z" /></svg>
         </div>

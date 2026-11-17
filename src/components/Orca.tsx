@@ -11,10 +11,10 @@ import { useId } from 'react';
  * It has a simple "skeleton": the body is split into three segments that bend at two joints,
  * so the tail can curl and beat up and down like a real orca instead of the whole drawing tilting.
  *
- * Looks:  plain · crown (the day's one thing) · royal (crown + golden trident)
+ * Looks:  plain · star (with the silver star floating above its nose)
  * Poses:  rest (gently curled, slow beat) · swim (faster beat) · stand (upright on its tail, curled)
  */
-export type OrcaLook = 'plain' | 'crown' | 'royal';
+export type OrcaLook = 'plain' | 'star';
 export type OrcaPose = 'still' | 'rest' | 'swim' | 'stand';
 
 // Joints in drawing coordinates: where the rear body meets the torso, and where the flukes meet the tail stock.
@@ -52,7 +52,6 @@ export function Orca({ size = 48, look = 'plain', pose = 'still', sleepy = false
 }) {
   const id = useId().replace(/:/g, '');
   const p = POSES[pose];
-  const crowned = look === 'crown' || look === 'royal';
   return (
     <svg className={`orca-svg pose-${pose} ${className}`} width={size} height={(size * 90) / 160} viewBox="0 0 160 90" aria-hidden="true">
       <defs>
@@ -61,16 +60,6 @@ export function Orca({ size = 48, look = 'plain', pose = 'still', sleepy = false
         <clipPath id={`${id}-tail`}><rect x="-20" y="-60" width="56" height="200" /></clipPath>
       </defs>
 
-      {look === 'royal' && (
-        <g className="orca-trident" transform="translate(88 90) rotate(52)">
-          <path d="M0 0 L0 -96" stroke="var(--gold-edge)" strokeWidth="2.6" strokeLinecap="round" />
-          <path d="M-9 -84 Q 0 -79 9 -84" stroke="var(--gold-edge)" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-          <path d="M-9 -84 L-9 -96 M9 -84 L9 -96 M0 -84 L0 -102" stroke="var(--gold-edge)" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M-11.5 -94 L-9 -99 L-6.5 -94 M6.5 -94 L9 -99 L11.5 -94 M-2.6 -100 L0 -106 L2.6 -100" stroke="var(--gold-edge)"
-            strokeWidth="2" fill="none" strokeLinejoin="round" strokeLinecap="round" />
-          <path className="orca-trident-spark" d="M0 -118 C .7 -113.6, 1.6 -112.7, 6 -112 C 1.6 -111.3, .7 -110.4, 0 -106 C -.7 -110.4, -1.6 -111.3, -6 -112 C -1.6 -112.7, -.7 -113.6, 0 -118 Z" fill="var(--gold)" />
-        </g>
-      )}
 
       {/* rear body, bending at the hip */}
       <g className="orca-rear"><g transform={`rotate(${p.hip} ${HIP[0]} ${HIP[1]})`}>
@@ -109,10 +98,11 @@ export function Orca({ size = 48, look = 'plain', pose = 'still', sleepy = false
         </>}
       <path d="M137 53.5 Q 143 56.5 149 51.5" stroke="var(--orca)" strokeWidth="1.6" fill="none" strokeLinecap="round" />
       <ellipse fill="#FF8A73" opacity=".65" cx="136" cy="49.5" rx="3" ry="1.5" />
-      {crowned && (
-        <g transform="rotate(8 126 31)">
-          <path d="M116 31 L117.5 21 L122 26.5 L126 18 L130 26.5 L134.5 21 L136 31 Z" fill="var(--gold)" stroke="var(--gold-edge)" strokeWidth=".9" strokeLinejoin="round" />
-          <circle cx="126" cy="18" r="1.6" fill="var(--accent)" />
+      {look === 'star' && (
+        <g className="orca-star" transform="translate(147 27)">
+          <circle cx="12" cy="12" r="9" fill="var(--silver-glow)" opacity=".5" />
+          <path d={STAR_PATH} fill="var(--star)" stroke="var(--star-edge)" strokeWidth=".8" strokeLinejoin="round" />
+          <circle cx="12" cy="12" r="1.9" fill="var(--star-heart)" />
         </g>
       )}
       {/* flipper, with a small paddle in rhythm with the tail */}
@@ -128,13 +118,15 @@ export function Orca({ size = 48, look = 'plain', pose = 'still', sleepy = false
   );
 }
 
-/** The crown that marks today's one thing. Outline when off, gold when on. */
-export function Crown({ on, size = 20 }: { on: boolean; size?: number }) {
+/** The silver star that marks today's one thing: a little starburst of starlight, with a bright heart.
+ * Outline when off, silver when on. */
+const STAR_PATH = 'M12 1 L12.92 9.78 L16.38 7.62 L14.22 11.08 L23 12 L14.22 12.92 L16.38 16.38 L12.92 14.22 L12 23 L11.08 14.22 L7.62 16.38 L9.78 12.92 L1 12 L9.78 11.08 L7.62 7.62 L11.08 9.78 Z';
+export function Star({ on, size = 20 }: { on: boolean; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M3 18 L4.5 7 L9 12 L12 4.5 L15 12 L19.5 7 L21 18 Z" strokeLinejoin="round" strokeWidth="1.8"
-        fill={on ? 'var(--gold)' : 'none'} stroke={on ? 'var(--gold-edge)' : 'currentColor'} />
-      {on && <circle cx="12" cy="4.5" r="1.6" fill="var(--accent)" />}
+      <path d={STAR_PATH} strokeLinejoin="round" strokeWidth={on ? 0.9 : 1.5}
+        fill={on ? 'var(--star)' : 'none'} stroke={on ? 'var(--star-edge)' : 'currentColor'} />
+      {on && <circle cx="12" cy="12" r="1.9" fill="var(--star-heart)" />}
     </svg>
   );
 }

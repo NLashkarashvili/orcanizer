@@ -1,5 +1,5 @@
 :root {
-  /* Ocean theme: deep-sea ink, sea teal, coral, crown gold */
+  /* Ocean theme: deep-sea ink, sea teal, coral, gold, starlight silver */
   --bg: #F3F7F8; --surface: #E3EFF3; --card: #FFFFFF; --ink: #0F2233; --muted: #6B7D8C; --line: #E1E9ED;
   --accent: #FF6B4A; --accent-soft: #FFE7E0;
   --sun: #F5B83D; --sun-soft: #FFF4DA;
@@ -11,6 +11,7 @@
   --sea-back: #CBE6F2; --sea-front: rgba(108,190,218,.72);
   --sea-drop: #5DB8DA;
   --silver: #B9C8D8; --silver-2: #DCE5EF; --silver-glow: rgba(120,150,180,.55);
+  --star: #A6BACF; --star-edge: #6B839D; --star-heart: #FFFFFF;
   --rock: #9A8073; --rock-shade: #7E655A; --lava: #FF7A3D;
   --phial: #DDF3FF; --phial-edge: #8FB8CF; --phial-light: #FFE08A; --cork: #8A5A35;
   /* every Orca face shares one soft, milky blue; the expression is drawn in a deeper blue */
@@ -33,6 +34,7 @@
     --sea-back: #16304A; --sea-front: rgba(46,127,163,.72);
     --sea-drop: #7CC6E6;
     --silver: #FFFFFF; --silver-2: #CFDCEA; --silver-glow: rgba(220,235,255,.8);
+    --star: #E8F0FA; --star-edge: #B7C9DD; --star-heart: #FFFFFF;
     --rock: #4E4140; --rock-shade: #3C3231; --lava: #FF8A4D;
     --phial: #EAF8FF; --phial-edge: #9CC4DA; --phial-light: #FFF1C2; --cork: #B98256;
     --face: #A9D2F8; --face-ink: #1F4A82;
@@ -273,7 +275,7 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 /* the stream of light from the trident */
 .reveal .beam { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
 .reveal .orca-svg.pose-stand { transform: rotate(-62deg); }
-.reveal .beam path { fill: none; stroke: url(#beam-g); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 4px var(--gold));
+.reveal .beam path { fill: none; stroke: url(#beam-g); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 4px var(--silver-glow));
   stroke-dasharray: 420; stroke-dashoffset: 420; opacity: 0; animation: cast-beam 1.7s ease-out forwards; }
 @keyframes cast-beam { 0% { opacity: 1; stroke-dashoffset: 420; } 40% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 0; } }
 .reveal .rider { position: absolute; left: 0; top: 0; line-height: 0; z-index: 3; offset-rotate: 0deg; opacity: 0;
@@ -288,9 +290,10 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .reveal .burst { position: absolute; line-height: 0; opacity: 0; animation: burst-in 1.4s ease-out backwards; }
 @keyframes burst-in { 0% { opacity: 0; transform: scale(.2) rotate(0); } 25% { opacity: 1; transform: scale(1.3) rotate(45deg); } 100% { opacity: 0; transform: scale(.8) rotate(90deg); } }
 
-/* crown (today's one thing) */
+/* the silver star (today's one thing) */
 .icon.star { color: var(--muted); }
-.icon.star.on { color: var(--gold); }
+.icon.star.on { color: var(--star-edge); }
+.icon.star.on svg, .bstar svg, .md-star svg, .tile-star { filter: drop-shadow(0 0 2px var(--silver-glow)); }
 .bstar { line-height: 0; }
 
 /* the week's numbers unlock one by one after Orca's leap */
@@ -346,7 +349,7 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .md-day i { display: block; border-radius: 50%; background: var(--mint); animation: pop .4s ease backwards; }
 .md-day.future i { background: var(--line); }
 .md-day.today { box-shadow: inset 0 0 0 2px var(--accent-soft); }
-.md-crown { position: absolute; top: -3px; right: 0; line-height: 0; }
+.md-star { position: absolute; top: -3px; right: 0; line-height: 0; }
 
 /* a goal as a swim: bubbles on a deeper two-layer sea, Orca diving in and out like a dolphin */
 .journey { position: relative; height: 92px; margin: 0; }
@@ -858,3 +861,17 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 @keyframes starbit { 0% { opacity: 0; transform: scale(.4); } 20% { opacity: 1; transform: scale(1); } 60% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(.7); } }
 /* the 3D Orca's canvas lies over the whole quest scene (and above it, for the leap) */
 .q-orca3d { position: absolute; left: 0; z-index: 2; pointer-events: none; }
+/* Orca comes in front of the ring for the tail strike (it was behind it, going in and out of the ring) */
+.q-orca3d { animation: q-to-front .01s linear 3.9s forwards; }
+@keyframes q-to-front { to { z-index: 5; } }
+/* a little burst where the tail hits the ring */
+.q-hit { position: absolute; left: 12px; top: 116px; width: 36px; height: 36px; border-radius: 50%; opacity: 0; z-index: 6; pointer-events: none;
+  background: radial-gradient(circle, #FFF6D0 0 20%, color-mix(in srgb, var(--gold) 70%, transparent) 38%, transparent 70%);
+  animation: q-hit .45s ease-out 4.88s backwards; }
+@keyframes q-hit { 0% { opacity: 0; transform: scale(.3); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.9); } }
+/* the end-of-week reveal: the 3D Orca's canvas, its bottom edge at the waterline (so the rest of Orca is under the sea) */
+.reveal-3d { position: absolute; left: 0; z-index: 0; pointer-events: none; }
+/* silver, not gold: the star on Orca's nose, its sparkles and the stream of light */
+.silver path { fill: var(--silver); }
+.silver { filter: drop-shadow(0 0 3px var(--silver-glow)); }
+

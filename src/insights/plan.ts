@@ -30,7 +30,7 @@ export const remaining = (t: Task, samples: Sample[], now = Date.now()) =>
 
 /**
  * Split open tasks into what fits today and what doesn't, like a spending forecast for time.
- * The crowned task always fits; after the first task that doesn't fit, the rest go below the line.
+ * The starred task always fits; after the first task that doesn't fit, the rest go below the line.
  */
 export function layout(s: AppState, now = Date.now()) {
   const open = s.tasks.filter(t => !t.done && isVisible(t)).sort((a, b) => Number(isStar(b)) - Number(isStar(a)) || a.ts - b.ts);

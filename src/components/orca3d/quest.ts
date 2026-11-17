@@ -3,8 +3,8 @@ import { arch, bump, clamp01, curl, ease, laugh, swim } from './motion';
 
 /*
  * Orca's part in the quest scene, in 3D, on the same clock as the scene's CSS (seconds since it opened):
- *   0–1.2   swims up to the golden ring        1.2–2.1  the ring's eye pulls; Orca wriggles and fights it
- *   2.1–2.4 pulled into the ring, gone         3.15     pops back out of it, tail first at the ring
+ *   0–1.2   swims up to the golden ring        1.2–1.95 the ring's eye pulls; Orca wriggles and fights it
+ *   1.95–2.45 turns nose first into the ring and spirals into it   3.15–3.75 comes back out towards us, turns side on
  *   3.55–4.4 looks back over its shoulder      4.15–5  a wave down its body flicks the ring away with its tail (it flies at 4.9)
  *   5.95    the volcano erupts; Orca leaps with a barrel roll and splashes down at 7.65
  *   8.4–10.6 laughs, facing us; then floats along happily
@@ -31,11 +31,11 @@ export function questScript(start: number, clock: () => number = () => performan
     const nose = wx(RING.x) - HALF;        // Orca's middle when its nose is at the ring
     const ringX = wx(RING.x), ringY = wy(RING.y);
 
-    if (t < 2.1) {
+    if (t < 1.95) {
       // swim up to the ring, then wriggle and fight its pull
       const k = ease(clamp01(t / 1.2));
-      const fight = clamp01((t - 1.2) / 0.9);
-      const wob = fight > 0 && fight < 1 ? Math.sin(fight * Math.PI * 5) * (1 - fight * 0.5) : 0;
+      const fight = clamp01((t - 1.2) / 0.75);
+      const wob = fight > 0 && fight < 1 ? Math.sin(fight * Math.PI * 4) * (1 - fight * 0.4) : 0;
       swim(rig, t, 1, 1 + fight * 1.6);
       curl(rig, 0.35 * Math.abs(wob), wob > 0 ? -1 : 1);
       body.position.set(nose - 7 * (1 - k) - 0.25 * Math.abs(wob), REST_Y, 0);
@@ -43,29 +43,38 @@ export function questScript(start: number, clock: () => number = () => performan
       body.rotation.y = 0.25 * wob;
       return;
     }
-    if (t < 2.4) {
-      // pulled in, nose first, shrinking into the ring with a twist
-      const k = ease((t - 2.1) / 0.3), sc = 1 - 0.96 * k;
-      swim(rig, t, 1, 2.5);
+    if (t < 2.45) {
+      // the pull wins: Orca turns nose first into the ring and spirals down into it like a whirlpool,
+      // getting smaller and further away, the tail thrashing last
+      const turn = ease((t - 1.95) / 0.18);
+      const k = ease((t - 2.05) / 0.4), sc = 1 - 0.97 * k;
+      swim(rig, t, 1 + k, 2.8);
       body.scale.setScalar(sc);
-      body.position.set(ringX - HALF * sc, ringY + (REST_Y - ringY) * (1 - k), 0);
-      body.rotation.x = -k * 1.2;
+      // the nose points into the screen, at the ring's centre; the body trails out towards us
+      const yaw = turn * 1.35;
+      body.rotation.y = yaw;
+      body.rotation.x = k * k * Math.PI * 3;                 // the whirl
+      body.position.set(ringX - HALF * sc * Math.cos(yaw), ringY + (REST_Y - ringY) * (1 - turn), HALF * sc * Math.sin(yaw));
       return;
     }
     if (t < 3.15) { body.visible = false; return; }
-    if (t < 3.55) {
-      // pops back out of the ring, tail first at it
-      const k = outBack(clamp01((t - 3.15) / 0.4)), sc = 0.04 + 0.96 * k;
+    if (t < 3.75) {
+      // comes back out of the ring towards us, growing, then turns side on and swims off it
+      const k = outBack(clamp01((t - 3.15) / 0.4)), sc = 0.04 + 0.96 * clamp01(k) + 0.04 * (k - clamp01(k));
+      const turn = ease((t - 3.4) / 0.35);
       swim(rig, t, 1, 1.5);
-      body.scale.setScalar(sc);
-      body.position.set(ringX + HALF * sc + (HOME - ringX - HALF) * clamp01(k), ringY + (REST_Y - ringY) * clamp01(k), 0);
-      body.rotation.x = (1 - clamp01(k)) * 1.4;
+      body.scale.setScalar(sc * (1 + 0.06 * Math.max(0, k - 1)));
+      const yaw = -1.35 * (1 - turn);                       // nose towards us, then round to the side
+      body.rotation.y = yaw;
+      body.rotation.x = (1 - clamp01(k)) * -Math.PI * 2;  // unwinding out of the whirl
+      const cx = ringX + HALF * sc * Math.cos(yaw), cz = -HALF * sc * Math.sin(yaw);
+      body.position.set(cx + (HOME - ringX - HALF) * turn, ringY + (REST_Y - ringY) * clamp01(k), cz);
       return;
     }
 
     body.position.set(HOME, REST_Y, 0);
     // looks back at the ring over its shoulder, then turns back and flicks it away with its tail
-    const look = ease((t - 3.6) / 0.45) * (1 - ease((t - 4.15) / 0.45));
+    const look = ease((t - 3.75) / 0.35) * (1 - ease((t - 4.15) / 0.45));
     const flick = bump(t, 4.25, 5.25);
     // the leap: a crouch, up with a barrel roll, and down with a splash at 7.65
     const leap = (t - 6.1) / 1.55;

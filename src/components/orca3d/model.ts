@@ -65,7 +65,51 @@ export interface Rig {
   mouth: number;
   /** Bring the face up to date with `mouth` (call once per frame, after the motion). */
   update(): void;
+  /** The silver star floating just above Orca's nose, if it has one (a motion may turn or twinkle it). */
+  star?: THREE.Object3D;
   dispose(): void;
+}
+
+/** The silver star: a fine starburst like a jewel of starlight (four long rays, four shorter ones, and tiny
+ * ones between), a glowing white gem at its heart, and a soft halo that twinkles (`userData.halo`). */
+function silverStar() {
+  const shape = new THREE.Shape();
+  const N = 32, R = 0.36, valley = 0.058;
+  for (let i = 0; i <= N; i++) {
+    const a = Math.PI / 2 + (i * Math.PI * 2) / N;
+    const ray = i % 2 === 0 ? [1, 0.36, 0.6, 0.36][(i / 2) % 4] : 0;
+    const r = ray ? R * ray : valley;
+    if (i === 0) shape.moveTo(Math.cos(a) * r, Math.sin(a) * r); else shape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.01, bevelSegments: 2 });
+  geo.center();
+  const material = new THREE.MeshStandardMaterial({
+    color: new THREE.Color('#F2F6FC').convertLinearToSRGB(), metalness: 0.7, roughness: 0.2,
+    emissive: new THREE.Color('#DCE8FF').convertLinearToSRGB(), emissiveIntensity: 0.7,
+  });
+  const star = new THREE.Mesh(geo, material);
+  // the gem at its heart
+  const gemGeo = new THREE.IcosahedronGeometry(0.055, 1);
+  const gemMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f8ff, emissiveIntensity: 1.4, roughness: 0.1 });
+  const gem = new THREE.Mesh(gemGeo, gemMat);
+  gem.position.z = 0.03;
+  star.add(gem);
+  // a soft halo of light round it, always facing us
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d')!;
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,255,255,0.95)'); grad.addColorStop(0.18, 'rgba(225,236,255,0.6)');
+  grad.addColorStop(0.5, 'rgba(190,214,255,0.18)'); grad.addColorStop(1, 'rgba(190,214,255,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+  const haloTex = new THREE.CanvasTexture(c);
+  const haloMat = new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const halo = new THREE.Sprite(haloMat);
+  halo.scale.setScalar(0.95);
+  star.add(halo);
+  star.userData.halo = halo;
+  star.add(new THREE.PointLight(0xdfeaff, 1.2, 2.2));
+  return { star, dispose() { geo.dispose(); material.dispose(); gemGeo.dispose(); gemMat.dispose(); haloTex.dispose(); haloMat.dispose(); } };
 }
 
 /**
@@ -373,7 +417,7 @@ function mouthPatch(index: Record<string, number>, dark: THREE.Color, light: THR
   };
 }
 
-export function buildOrca(palette: Palette): Rig {
+export function buildOrca(palette: Palette, opts: { star?: boolean } = {}): Rig {
   // painted in sRGB (what the CSS colours are); the texture is marked sRGB so it shows true
   const srgb = (s: string) => new THREE.Color(s).convertLinearToSRGB();
   const skin = skinTexture({ dark: srgb(palette.dark), light: srgb(palette.light), saddle: srgb(palette.saddle), blush: srgb(palette.blush) });
@@ -484,10 +528,16 @@ export function buildOrca(palette: Palette): Rig {
   mouthMesh.frustumCulled = false;
   mouthMesh.renderOrder = 1;
   group.add(mouthMesh);
+  // the silver star, floating just above the tip of the nose (it rides on the head bone)
+  const star = opts.star ? silverStar() : null;
+  if (star) {
+    star.star.position.set(xAt(1) + 0.42 - xAt(SPINE.f3), 0.05, 0);
+    bones.f3.add(star.star);
+  }
   const rig: Rig = {
-    group, bones, mouth: 0,
+    group, bones, mouth: 0, star: star?.star,
     update() { skin.setMouth(rig.mouth); lips.setOpen(rig.mouth); },
-    dispose() { merged.dispose(); bodyIndexed.dispose(); parts.forEach(g => g.dispose()); material.dispose(); skin.dispose(); lips.dispose(); },
+    dispose() { merged.dispose(); bodyIndexed.dispose(); parts.forEach(g => g.dispose()); material.dispose(); skin.dispose(); lips.dispose(); star?.dispose(); },
   };
   return rig;
 }

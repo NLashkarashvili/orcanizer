@@ -6,7 +6,7 @@ import { TimeBudget } from './Insights';
 
 const budget = (unplanned: number): MonthBudget => ({
   label: 'November', used: 1000, left: 5000, planned: 5000 - unplanned, unplanned, daysLeft: 17,
-  finished: 10, crowned: 4, goalSteps: 2, mult: 1.5, guessN: 5, perDay: 150, learned: false, weekday: 150, weekend: 360,
+  finished: 10, starred: 4, goalSteps: 2, mult: 1.5, guessN: 5, perDay: 150, learned: false, weekday: 150, weekend: 360,
 });
 afterEach(cleanup);
 
