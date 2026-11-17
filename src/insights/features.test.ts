@@ -72,10 +72,11 @@ describe('where your time went', () => {
   });
 
   it('knows self-care and love, and treats goal tasks as side projects', async () => {
-    const { categorize } = await import('./categories');
+    const { categorize, categoryByName } = await import('./categories');
     expect(categorize('Evening bath').name).toBe('Self-care');
+    expect(categoryByName('Hobbies & side projects').id).toBe('hobbies');   // its old name still finds it
     expect(categorize('Call grandma').name).toBe('Love & people');
-    expect(categorize('Storyboard scene 2', {}, true).name).toBe('Hobbies & side projects');
+    expect(categorize('Storyboard scene 2', {}, true).name).toBe('Hobbies & making');
     expect(categorize('Storyboard scene 2').name).toBe('Other');
   });
 
@@ -86,7 +87,7 @@ describe('where your time went', () => {
     s.groups = { 'write chapter': 'Thesis', 'read sources': 'Thesis', 'reply to emails': 'work' };
     const b = timeBreakdown(s, today(), today());
     expect(b.items.map(i => [i.name, i.emoji, i.custom, i.minutes, i.balance])).toEqual([
-      ['Thesis', '🗂️', true, 130, 40], ['Work', '💼', false, 20, 0]]);
+      ['Thesis', '🧭', true, 130, 40], ['Work', '💼', false, 20, 0]]);
     expect(b.choices.at(-1)?.name).toBe('Thesis');
   });
 });
