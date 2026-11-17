@@ -12,7 +12,8 @@ const SPLASH: [number, number, string][] = [
 const WAVES = `M0 10 ${Array.from({ length: 40 }, (_, i) => `Q ${i * 15 + 7.5} ${i % 2 ? 16 : 4} ${(i + 1) * 15} 10`).join(' ')} V 20 H 0 Z`;
 
 /**
- * A goal as a swim: one bubble per step along the waves. Orca waits at the next step,
+ * A goal as a swim: one bubble per step along the waves, filled in order as steps get done (in any
+ * order), so Orca always swims forward when something is finished. Orca waits at the next bubble,
  * hopping out of the water like a dolphin, following a little phial of light that floats on its own just ahead.
  */
 export function Journey({ steps, seed = '' }: { steps: Milestone[]; seed?: string }) {
@@ -21,7 +22,7 @@ export function Journey({ steps, seed = '' }: { steps: Milestone[]; seed?: strin
   const done = steps.filter(m => m.done).length;
   const complete = done === n;
   const x = (i: number) => 7 + (i / n) * 84;                  // % positions; the finish buoy sits at i = n
-  const at = complete ? n : steps.findIndex(m => !m.done);
+  const at = done;                                            // how far Orca has swum, whichever steps were done
 
   return (
     <div className="journey" aria-label={`${done} of ${n} steps`}>
@@ -32,7 +33,7 @@ export function Journey({ steps, seed = '' }: { steps: Milestone[]; seed?: strin
         <svg viewBox="0 0 600 20" preserveAspectRatio="none"><path d={WAVES} /></svg>
       </div>
       {steps.map((m, i) => (
-        <span key={m.id} className={`j-bubble ${m.done ? 'done' : ''}`} style={{ left: `${x(i)}%` }} title={m.title} />
+        <span key={m.id} className={`j-bubble ${i < done ? 'done' : ''}`} style={{ left: `${x(i)}%` }} />
       ))}
       <span className="j-finish" style={{ left: `${x(n)}%` }}>🏁</span>
       <span className={`j-orca ${complete ? 'arrived' : ''} ${x(at) > 55 ? 'say-left' : ''}`} style={{ left: `${x(at)}%` }}>
