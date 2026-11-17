@@ -841,3 +841,5 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .starbit { position: fixed; z-index: 30; pointer-events: none; line-height: 0; filter: drop-shadow(0 0 3px var(--silver-glow));
   animation: starbit 1.7s cubic-bezier(.25,.6,.35,1) backwards; }
 @keyframes starbit { 0% { opacity: 0; transform: scale(.4); } 20% { opacity: 1; transform: scale(1); } 60% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(.7); } }
+/* the 3D Orca's canvas lies over the whole quest scene (and above it, for the leap) */
+.q-orca3d { position: absolute; left: 0; z-index: 2; pointer-events: none; }

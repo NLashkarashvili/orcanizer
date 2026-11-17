@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Journey } from '../components/Journey';
 import { Orca, Phial } from '../components/Orca';
 import { QuestDone } from '../components/Quest';
@@ -11,6 +11,12 @@ import type { AppState, Goal } from '../store/types';
 const GOAL_EMOJI = ['🎯', '🎬', '📚', '🚀', '🌿', '🎨', '💪', '✈️', '💛'];
 const MAX_GOALS = 3;
 
+const preload3D = () => {
+  if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const go = () => { import('three').catch(() => {}); import('../components/orca3d/model').catch(() => {}); };
+  if ('requestIdleCallback' in window) requestIdleCallback(go); else setTimeout(go, 1500);
+};
+
 /** One season (quarter) at a time, at most three goals, each broken into small steps. */
 export function Goals({ state, actions }: { state: AppState; actions: Actions }) {
   const [title, setTitle] = useState('');
@@ -18,6 +24,8 @@ export function Goals({ state, actions }: { state: AppState; actions: Actions })
   const q = quarterOf(), year = new Date().getFullYear();
   const goals = state.goals.filter(g => g.quarter === q);
   const [quest, setQuest] = useState<Goal | null>(null);
+  // get the 3D Orca ready in the background, so it's there the moment a quest is done
+  useEffect(() => { preload3D(); }, []);
 
   return (
     <>

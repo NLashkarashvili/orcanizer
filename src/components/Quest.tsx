@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { copy } from '../copy/en';
 import { stars } from '../lib/stars';
 import { Orca, Phial, Sparkle } from './Orca';
+import { Orca3D } from './orca3d/Orca3D';
+import { QUEST_CANVAS, questScript } from './orca3d/quest';
 
 /** The golden ring: a metal band with a shine, so it reads as a ring and not a circle. */
 function Ring({ size = 30 }: { size?: number }) {
@@ -23,6 +25,13 @@ function FlyingRing({ echo }: { echo?: number }) {
   );
 }
 
+/** Dev only: ?questAt=4.2 freezes the 3D Orca at that moment (for checking the scene frame by frame). */
+const frozenAt = () => (import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('questAt') ?? NaN) : NaN);
+const makeScript = () => {
+  const now = performance.now(), at = frozenAt();
+  return questScript(now, Number.isNaN(at) ? undefined : () => now + at * 1000);
+};
+
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Sparks thrown out of the crater: sideways reach and height (px). */
@@ -41,12 +50,15 @@ const STARS: [number, number][] = [[-52, -88], [50, -96], [-6, -118], [74, -62],
  * With reduced motion the scene simply shows Orca and the smiling volcano.
  */
 export function QuestDone({ emoji, title, onClose }: { emoji: string; title: string; onClose: () => void }) {
+  // Orca is in 3D, on the scene's clock; the drawn 2D Orca stays for reduced motion, or if 3D can't run
+  const [flat, setFlat] = useState(reduceMotion);
+  const [script] = useState(makeScript);
   useEffect(() => {
     if (reduceMotion()) return;
     const at = (sel: string, dy = 0) => { const r = document.querySelector(sel)?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + dy] as const : null; };
     const t1 = setTimeout(() => { const p = at('.q-volcano', 20); if (p) stars(p[0], p[1], 14, 'gold'); }, 5930);
     // a few golden stars around Orca at the top of its leap
-    const t2 = setTimeout(() => { const p = at('.q-orca .orca-svg', 20); if (p) stars(p[0], p[1], 8, 'gold'); }, 6750);
+    const t2 = setTimeout(() => { const q = document.querySelector('.quest')?.getBoundingClientRect(); if (q) stars(q.left + 80, q.top + 40, 8, 'gold'); }, 6750);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
   const c = copy.quest;
@@ -78,9 +90,14 @@ export function QuestDone({ emoji, title, onClose }: { emoji: string; title: str
           {/* sea drops when Orca splashes back down after its leap */}
           {[-26, -14, -4, 8, 18, 30].map((dx, i) => <i key={i} className="q-splash" style={{ ['--dx' as string]: `${dx}px`, ['--h' as string]: `${30 + (i % 3) * 12}px` }} />)}
 
-          <span className="q-orca"><span className="q-flip">
-            <span className="q-dance"><Orca size={104} pose="swim" /></span>
-          </span></span>
+          {flat ? (
+            <span className="q-orca"><span className="q-flip">
+              <span className="q-dance"><Orca size={104} pose="swim" /></span>
+            </span></span>
+          ) : (
+            <Orca3D className="q-orca3d" width={QUEST_CANVAS.width} height={QUEST_CANVAS.height} view={QUEST_CANVAS.view}
+              style={{ top: QUEST_CANVAS.top }} script={script} onFail={() => setFlat(true)} />
+          )}
 
           <Phial size={26} className="q-phial" />
           <svg width="0" height="0" style={{ position: 'absolute' }}><defs>

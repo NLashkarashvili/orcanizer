@@ -12,24 +12,32 @@ const css = (name: string, fallback: string) =>
  * Orca in 3D, drawn into a transparent canvas. three.js is loaded only when this is shown,
  * so the rest of the app stays light. `view` is how many world units fit across the canvas.
  */
-export function Orca3D({ width, height, script, view = 5.6, className = '' }: {
+export function Orca3D({ width, height, script, view = 5.6, className = '', style, onFail }: {
   width: number; height: number; script: Script; view?: number; className?: string;
+  style?: React.CSSProperties;
+  /** Called if 3D can't be drawn here (no WebGL, or three.js failed to load), so the caller can show 2D. */
+  onFail?: () => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scriptRef = useRef(script);
   scriptRef.current = script;
+  const failRef = useRef(onFail);
+  failRef.current = onFail;
 
   useEffect(() => {
     let stop = false, frame = 0, cleanup = () => {};
     (async () => {
-      const THREE = await import('three');
-      const { buildOrca } = await import('./model');
-      const { rest } = await import('./motion');
+      let THREE: typeof THREE_NS, buildOrca: typeof import('./model').buildOrca, rest: typeof import('./motion').rest;
+      try {
+        THREE = await import('three');
+        ({ buildOrca } = await import('./model'));
+        ({ rest } = await import('./motion'));
+      } catch { if (!stop) failRef.current?.(); return; }
       if (stop || !canvas.current) return;
       let renderer: THREE_NS.WebGLRenderer;
       try {
         renderer = new THREE.WebGLRenderer({ canvas: canvas.current, alpha: true, antialias: true });
-      } catch { return; }   // no WebGL: the scene simply goes without Orca
+      } catch { failRef.current?.(); return; }   // no WebGL
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
       renderer.setSize(width, height, false);
 
@@ -69,5 +77,5 @@ export function Orca3D({ width, height, script, view = 5.6, className = '' }: {
     return () => { stop = true; cleanup(); };
   }, [width, height, view]);
 
-  return <canvas ref={canvas} className={className} width={width} height={height} style={{ width, height }} aria-hidden="true" />;
+  return <canvas ref={canvas} className={className} width={width} height={height} style={{ ...style, width, height }} aria-hidden="true" />;
 }
