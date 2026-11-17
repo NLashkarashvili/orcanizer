@@ -10,7 +10,7 @@ export interface Category { id: string; name: string; emoji: string }
 const BUILT_IN: (Category & { match?: RegExp })[] = [
   { id: 'work', name: 'Work', emoji: '💼',
     match: /\b(meetings?|presentations?|report|pull request|review|clients?|deadline|slides|team|office|code|coding|pipeline|deploy|bugs?|standup|cv|resume|job|interviews?|invoices?|work)\b/i },
-  { id: 'study', name: 'Study', emoji: '🕯️',
+  { id: 'study', name: 'Study', emoji: '📚',
     match: /\b(study|studying|homework|assignments?|essay|exams?|revise|revision|lectures?|thesis|coursework|class|module|quiz|seminar)\b/i },
   { id: 'selfcare', name: 'Self-care', emoji: '🧘',
     match: /\b(rest|nap|meditat\w*|therapy|therapist|journal\w*|skincare|bath|spa|massage|nails|hair ?cut|haircut|self[- ]care|me time|relax\w*|sleep in)\b/i },
@@ -22,8 +22,8 @@ const BUILT_IN: (Category & { match?: RegExp })[] = [
     match: /\b(film|movie|shoot|bake|baking|bread|cake|draw|drawing|paint|painting|music|guitar|piano|sing|photo\w*|craft|knit\w*|gardening|game|gaming|blog|side project|app|podcast episode)\b/i },
   { id: 'growing', name: 'Growing', emoji: '🌱',
     match: /\b(read|reading|book|chapters?|paper|course|learn|learning|language|spanish|french|german|duolingo|tutorial|podcast|practice|practise)\b/i },
-  { id: 'home', name: 'Home', emoji: '🏡', match: /\b(home|house|flat|diy|repair|plumber|move house)\b/i },
-  { id: 'admin', name: 'Life admin', emoji: '🗝️',
+  { id: 'home', name: 'Home', emoji: '🏠', match: /\b(home|house|flat|diy|repair|plumber|move house)\b/i },
+  { id: 'admin', name: 'Life admin', emoji: '📨',
     match: /\b(emails?|inbox|reply|messages|bills?|tax|taxes|forms?|bank|insurance|appointments?|renew\w*|paperwork|admin|plan|planning|schedule|calendar|budget|visa)\b/i },
   { id: 'other', name: 'Other', emoji: '✨' },
 ];
@@ -37,10 +37,10 @@ export const groupKey = (title: string) => title.trim().toLowerCase();
 /** Names a built-in category had before, so tasks already moved into it stay there. */
 const OLD_NAMES: Record<string, string> = { 'hobbies & side projects': 'hobbies' };
 
-/** A category by its name (or id): one of the built-in ones, or the user's own (shown with a compass). */
+/** A category by its name (or id): one of the built-in ones, or the user's own (shown with a folder). */
 export function categoryByName(name: string): Category {
   const lower = name.trim().toLowerCase(), n = OLD_NAMES[lower] ?? lower;
-  return CATEGORIES.find(c => c.name.toLowerCase() === n || c.id === n) ?? { id: `own:${n}`, name: name.trim(), emoji: '🧭' };
+  return CATEGORIES.find(c => c.name.toLowerCase() === n || c.id === n) ?? { id: `own:${n}`, name: name.trim(), emoji: '🗂️' };
 }
 
 const byId = (id: string) => CATEGORIES.find(c => c.id === id)!;

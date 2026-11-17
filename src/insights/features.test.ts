@@ -87,7 +87,7 @@ describe('where your time went', () => {
     s.groups = { 'write chapter': 'Thesis', 'read sources': 'Thesis', 'reply to emails': 'work' };
     const b = timeBreakdown(s, today(), today());
     expect(b.items.map(i => [i.name, i.emoji, i.custom, i.minutes, i.balance])).toEqual([
-      ['Thesis', '🧭', true, 130, 40], ['Work', '💼', false, 20, 0]]);
+      ['Thesis', '🗂️', true, 130, 40], ['Work', '💼', false, 20, 0]]);
     expect(b.choices.at(-1)?.name).toBe('Thesis');
   });
 });
