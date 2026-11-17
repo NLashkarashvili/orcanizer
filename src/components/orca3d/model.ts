@@ -269,13 +269,11 @@ function paintMouth(img: ImageData, open: number, c: { dark: THREE.Color; light:
           // a little dark throat deep inside, and a broad soft tongue lying in the lower jaw, whose white
           // rim carries a row of bigger teeth pointing up
           const d = (upper - y) / gape;
-          const throat = 1 - smooth(0.85, 1, Math.hypot(n / 0.5, (d - 0.5) / 0.22));
+          const throat = 0.85 * (1 - smooth(0.7, 1, Math.hypot(n / 0.4, (d - 0.5) / 0.22)));
           col.lerp(c.deep, throat);
-          const tg = Math.hypot(n / 0.8, (y - (lower + 0.24 * gape)) / (0.3 * gape + 0.001));
+          const tg = Math.hypot(n / 0.62, (y - (lower + 0.1 * gape)) / (0.5 * gape + 0.001));
           const tongue = 1 - smooth(0.95, 1, tg);
           col.lerp(c.tongue, tongue);
-          // a soft groove down the middle of the tongue
-          col.lerp(c.deep, 0.35 * tongue * (1 - smooth(0.004, 0.01, Math.abs(n) * PHI * CORNER * 0.42)) * smooth(0.3, 0.6, 1 - tg));
           // the gum along the lower jaw, in front of the tongue
           const gum = 1 - smooth(0.13, 0.17, (y - lower) / gape);
           col.lerp(c.gum, gum * (1 - tongue * 0.6));
@@ -339,7 +337,7 @@ function mouthPatch(index: Record<string, number>, dark: THREE.Color, light: THR
   const canvas = document.createElement('canvas'); canvas.width = MW; canvas.height = MH;
   const ctx = canvas.getContext('2d')!;
   const srgb = (h: string) => new THREE.Color(h).convertLinearToSRGB();   // painted as written (sRGB)
-  const colours = { dark, light, mouth: srgb('#E9B6BC'), deep: srgb('#A86C7E'), tongue: srgb('#E6A9C0'), gum: srgb('#F7E6E4'), tooth: srgb('#FFF6E2') };
+  const colours = { dark, light, mouth: srgb('#E9B6BC'), deep: srgb('#B88294'), tongue: srgb('#DC98B3'), gum: srgb('#F7E6E4'), tooth: srgb('#FFF6E2') };
   const STEPS = 16, frames: (ImageData | undefined)[] = [];
   const frame = (k: number) => {
     if (!frames[k]) { const f = ctx.createImageData(MW, MH); paintMouth(f, k / STEPS, colours); frames[k] = f; }
