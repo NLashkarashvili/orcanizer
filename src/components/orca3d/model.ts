@@ -257,7 +257,7 @@ function paintMouth(img: ImageData, open: number, c: { dark: THREE.Color; light:
       // the upper jaw bows down in the middle into a U (concave up), like a big grin
       const upper = lipHeight(an) - 0.035 * open * (1 - an * an);
       // the jaw opens from the corners like a hinge, widest at the front
-      const gape = open * 0.21 * Math.max(0, 1 - an * an) ** 0.7;
+      const gape = open * 0.23 * Math.max(0, 1 - an ** 1.15) * (1 - 0.25 * an * an * (1 - an));
       const lower = upper - gape;
       let alpha = 0;
       col.copy(c.mouth);

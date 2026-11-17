@@ -59,7 +59,7 @@ export function laugh(rig: Rig, time: number, k: number) {
   const ha = Math.sin(time * Math.PI * 3) ** 2;        // smooth "ha-ha-ha", three a second
   rig.mouth = k * (0.6 + 0.4 * ha);
   // the head tips back with laughter and bobs with each "ha"; the body gives a little shake
-  [0.06, 0.1, 0.09].forEach((v, i) => { b[FRONT[i]].rotation.z += k * (v + 0.06 * ha); });
+  [0.1, 0.16, 0.14].forEach((v, i) => { b[FRONT[i]].rotation.z += k * (v + 0.05 * ha); });
   b.root.rotation.z += k * 0.03 * ha;
   // the head turns round to laugh at us
   [-0.18, -0.26, -0.22].forEach((v, i) => { b[FRONT[i]].rotation.y += k * v; });
