@@ -31,8 +31,9 @@ export function WeekStrip({ days, end, picked, onPick }: {
           <div key={d.key} className={`col ${d.key === today() ? 'now' : ''} ${d.key === picked ? 'picked' : ''}`}
             title={`${n} finished`} onClick={() => onPick(d.key)}>
             <div className="barwrap">
-              {v?.star && <span className="bstar"><Star on size={14} /></span>}
-              <div className={`bar ${n ? '' : 'zero'}`} style={{ height: `${n ? Math.max(14, (n / max) * 100) : 4}%`, animationDelay: `${i * 0.05}s` }} />
+              <div className={`bar ${n ? '' : 'zero'}`} style={{ height: `${n ? Math.max(14, (n / max) * 100) : 4}%`, animationDelay: `${i * 0.05}s` }}>
+                {v?.star && <span className="bstar"><Star on size={16} /></span>}
+              </div>
             </div>
             <div className="dl">{d.letter}</div>
             <div className="dm">{v?.mood ? <OrcaFace mood={v.mood} size={28} /> : '·'}</div>

@@ -233,11 +233,13 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 140px; position: relative; }
 .strip .fill { position: absolute; inset: 0 0 50px; pointer-events: none; display: grid; place-items: center; color: var(--muted); font-weight: 700; font-size: 14px; }
 .col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.barwrap { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
+.barwrap { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; padding-top: 20px; }
 .bar { width: 100%; max-width: 30px; border-radius: 9px; background: var(--mint); animation: grow .5s cubic-bezier(.2,.8,.3,1) backwards; }
 .bar.zero { background: var(--line); }
 @keyframes grow { from { height: 0; } }
-.bstar { position: absolute; top: -2px; color: var(--sun); font-size: 13px; }
+/* the day's star floats just above its own bar */
+.bar { position: relative; }
+.bstar { position: absolute; left: 50%; bottom: calc(100% + 3px); transform: translateX(-50%); }
 .mood { background: var(--card); border-radius: 20px; padding: 14px 16px; box-shadow: var(--shadow); margin-top: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .mood span { font-weight: 800; font-size: 15px; }
 .mood .faces { display: flex; gap: 4px; }
@@ -875,3 +877,5 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .silver path { fill: var(--silver); }
 .silver { filter: drop-shadow(0 0 3px var(--silver-glow)); }
 
+/* the stars over the week's bars shine a little brighter, with a soft glow of starlight */
+.bstar svg { filter: drop-shadow(0 0 1.5px var(--star-heart)) drop-shadow(0 0 5px var(--silver-glow)); }
