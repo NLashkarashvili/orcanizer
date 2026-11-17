@@ -12,11 +12,13 @@ const css = (name: string, fallback: string) =>
  * Orca in 3D, drawn into a transparent canvas. three.js is loaded only when this is shown,
  * so the rest of the app stays light. `view` is how many world units fit across the canvas.
  */
-export function Orca3D({ width, height, script, view = 5.6, className = '', style, onFail, star = false, onStar }: {
+export function Orca3D({ width, height, script, view = 5.6, className = '', style, onFail, star = false, onStar, onReady }: {
   width: number; height: number; script: Script; view?: number; className?: string;
   style?: React.CSSProperties;
   /** Give Orca its silver star on the nose; `onStar` hears where it is on the canvas (px), every frame. */
   star?: boolean; onStar?: (x: number, y: number) => void;
+  /** Called once Orca has been drawn for the first time (so a stand-in can step aside). */
+  onReady?: () => void;
   /** Called if 3D can't be drawn here (no WebGL, or three.js failed to load), so the caller can show 2D. */
   onFail?: () => void;
 }) {
@@ -27,6 +29,8 @@ export function Orca3D({ width, height, script, view = 5.6, className = '', styl
   failRef.current = onFail;
   const starRef = useRef(onStar);
   starRef.current = onStar;
+  const readyRef = useRef(onReady);
+  readyRef.current = onReady;
 
   useEffect(() => {
     let stop = false, frame = 0, cleanup = () => {};
@@ -81,6 +85,7 @@ export function Orca3D({ width, height, script, view = 5.6, className = '', styl
         frame = requestAnimationFrame(tick);
       };
       tick();
+      readyRef.current?.();
       cleanup = () => { cancelAnimationFrame(frame); rig.dispose(); renderer.dispose(); };
     })();
     return () => { stop = true; cleanup(); };

@@ -447,7 +447,12 @@ button.orca { padding: 0; flex: none; }
 .og-loop { position: absolute; inset: 0; animation: og-circle 2s linear infinite; }
 .og-orca { position: absolute; left: 50%; top: 6px; margin-left: -37px; line-height: 0; transform: scaleX(-1); }
 @keyframes og-circle { to { transform: rotate(-360deg); } }
-.og-stage .og-icons { position: absolute; left: 50%; top: 50%; margin: -13px 0 0 -13px; }
+/* the silver star in the middle twinkles; the 3D Orca's canvas is centred on the stage */
+.og-star { position: absolute; left: 50%; top: 50%; margin: -23px 0 0 -23px; line-height: 0; z-index: 1;
+  filter: drop-shadow(0 0 3px var(--star-heart)) drop-shadow(0 0 10px var(--silver-glow)); animation: og-twinkle 1.6s ease-in-out infinite; }
+@keyframes og-twinkle { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.15) rotate(22.5deg); } }
+.og-3d { position: absolute; left: 50%; top: 50%; margin: -110px 0 0 -120px; z-index: 2; pointer-events: none; }
+.og-glint { box-shadow: none; line-height: 0; }
 .og-rise { position: absolute; bottom: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--sky); opacity: 0;
   animation: og-rise 1.8s ease-out infinite; }
 @keyframes og-rise { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: .8; } 50% { transform: translate(4px, -60px); }

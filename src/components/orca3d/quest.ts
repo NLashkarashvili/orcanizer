@@ -90,6 +90,11 @@ export function questScript(start: number, clock: () => number = () => performan
       rig.bones[n].rotation.z -= (0.05 + 0.045 * i) * wave((t - 4.3 - i * 0.045) / 0.75);
     });
     rig.bones.fluke.rotation.z -= 0.55 * wave((t - 4.3 - 6 * 0.045 - 0.05) / 0.75);
+    // for the strike Orca sinks a little and tips its nose up, so its flukes sit just under the ring,
+    // then sweep up into the ring's bottom edge
+    const under = ease((t - 4.05) / 0.35) * (1 - ease((t - 5.0) / 0.5));
+    body.position.y -= 0.5 * under;
+    body.rotation.z += 0.14 * under;
     // the body rocks gently against the swing
     rig.bones.root.rotation.z += 0.06 * wave((t - 4.25) / 0.75);
     laugh(rig, t, joy);
