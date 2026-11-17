@@ -735,28 +735,41 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
   100% { transform: none; transform-origin: 12% 55%; opacity: 1; }
 }
 .q-flip { display: block; transform-origin: 80% 55%; animation: q-lookback 1.6s ease-in-out 3.55s; }
-/* and a little happy dance once the volcano has it */
-.q-dance { display: block; transform-origin: 50% 55%; animation: q-dance 2.4s ease-in-out 5.95s; }
-@keyframes q-dance {
-  0% { transform: none; }
-  10% { transform: translateY(6px) scale(1.05, .92); }
-  30% { transform: translateY(-56px) rotate(-55deg); }
-  50% { transform: translateY(-72px) rotate(110deg); }
-  62% { transform: translateY(-42px) rotate(290deg); }
-  72% { transform: translateY(8px) rotate(388deg); }
-  82% { transform: translateY(-5px) rotate(354deg); }
-  92% { transform: translateY(0) rotate(363deg); }
-  100% { transform: rotate(360deg); }
+/* and a little happy dance once the volcano has it: the hop, the spin and the squash each have their own
+   smooth timing (rising slows to the top, falling speeds up, the spin turns evenly), so it flows */
+.q-dance { display: block; transform-origin: 50% 55%;
+  animation: q-hop 2.4s linear 5.95s, q-spin 2.4s linear 5.95s, q-squash 2.4s linear 5.95s; }
+@keyframes q-hop {
+  0% { translate: 0 0; animation-timing-function: cubic-bezier(.4,0,.6,1); }
+  10% { translate: 0 6px; animation-timing-function: cubic-bezier(.15,.65,.35,1); }
+  41% { translate: 0 -74px; animation-timing-function: cubic-bezier(.65,0,.85,.35); }
+  72% { translate: 0 6px; animation-timing-function: cubic-bezier(.3,.6,.5,1); }
+  84% { translate: 0 -5px; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  100% { translate: 0 0; }
+}
+@keyframes q-spin {
+  0% { rotate: 0deg; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  12% { rotate: -14deg; animation-timing-function: cubic-bezier(.4,0,.35,1); }
+  72% { rotate: 368deg; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  86% { rotate: 357deg; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  100% { rotate: 360deg; }
+}
+@keyframes q-squash {
+  0%, 30%, 64%, 100% { scale: 1; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  10% { scale: 1.06 .9; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  17% { scale: .94 1.08; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  74% { scale: 1.08 .9; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  86% { scale: .98 1.03; animation-timing-function: cubic-bezier(.45,0,.55,1); }
 }
 .q-splash { position: absolute; left: 78px; bottom: 16px; width: 4px; height: 4px; border-radius: 50%; background: var(--silver-2); box-shadow: 0 0 3px var(--silver-glow); opacity: 0; z-index: 1;
   animation: q-splash .8s cubic-bezier(.2,.7,.4,1) 7.65s backwards; }
 @keyframes q-splash { 0% { opacity: 0; transform: none; } 10% { opacity: 1; } 50% { opacity: 1; transform: translate(calc(var(--dx) * .6), calc(var(--h) * -1)); } 100% { opacity: 0; transform: translate(var(--dx), -4px); } }
 @keyframes q-lookback {
-  0%, 55% { transform: translateX(0); }
-  25%, 50% { transform: translateX(4px) translateY(-2px); }
-  68% { transform: rotate(-10deg); animation-timing-function: cubic-bezier(.5,0,.4,1); }
-  85% { transform: rotate(20deg); }
-  94% { transform: rotate(-5deg); }
+  0% { transform: none; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  25%, 50% { transform: translate(4px, -2px); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  62% { transform: rotate(-8deg); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  82% { transform: rotate(18deg); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  93% { transform: rotate(-4deg); animation-timing-function: cubic-bezier(.45,0,.55,1); }
   100% { transform: none; }
 }
 /* the twist: Orca's head and front turn back over its shoulder towards the ring, the tail curls up a little */
@@ -764,16 +777,18 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .quest .orca-front { animation: q-twist-front 1.6s ease-in-out 3.55s; }
 .quest .orca-rear { animation: q-twist-rear 1.6s ease-in-out 3.55s; }
 @keyframes q-twist-front {
-  0%, 72%, 100% { transform: none; }
-  12% { transform: rotate(-7deg); }
-  28% { transform: rotate(16deg) scale(-.58, 1.1); }
-  38% { transform: rotate(9deg) scale(-.6, 1.1); }
-  48% { transform: rotate(18deg) scale(-.56, 1.1); }
-  60% { transform: rotate(-5deg) scale(.85, 1.02); }
+  0%, 100% { transform: none; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  12% { transform: rotate(-6deg); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  30% { transform: rotate(14deg) scale(-.58, 1.1); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  50% { transform: rotate(17deg) scale(-.57, 1.1); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  64% { transform: rotate(-4deg) scale(.85, 1.02); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  76% { transform: none; }
 }
 @keyframes q-twist-rear {
-  0%, 72%, 100% { transform: none; }
-  28% { transform: rotate(14deg); } 36% { transform: rotate(22deg); } 44% { transform: rotate(10deg); } 52% { transform: rotate(18deg); }
+  0%, 100% { transform: none; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  30% { transform: rotate(15deg); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  52% { transform: rotate(19deg); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  76% { transform: none; }
 }
 .quest .orca-eye { transform-box: fill-box; transform-origin: center; animation: q-blink .25s ease-in-out 4.2s; }
 @keyframes q-blink { 50% { transform: scaleY(.1); } }

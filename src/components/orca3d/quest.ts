@@ -5,7 +5,7 @@ import { arch, bump, clamp01, curl, ease, laugh, swim } from './motion';
  * Orca's part in the quest scene, in 3D, on the same clock as the scene's CSS (seconds since it opened):
  *   0–1.2   swims up to the golden ring        1.2–2.1  the ring's eye pulls; Orca wriggles and fights it
  *   2.1–2.4 pulled into the ring, gone         3.15     pops back out of it, tail first at the ring
- *   3.55–5  looks back over its shoulder        4.7–5.1  flicks the ring away with its tail (it flies at 4.9)
+ *   3.55–4.4 looks back over its shoulder      4.15–5  a wave down its body flicks the ring away with its tail (it flies at 4.9)
  *   5.95    the volcano erupts; Orca leaps with a barrel roll and splashes down at 7.65
  *   8.4–10.6 laughs, facing us; then floats along happily
  */
@@ -65,8 +65,8 @@ export function questScript(start: number, clock: () => number = () => performan
 
     body.position.set(HOME, REST_Y, 0);
     // looks back at the ring over its shoulder, then turns back and flicks it away with its tail
-    const look = ease((t - 3.6) / 0.45) * (1 - ease((t - 4.55) / 0.35));
-    const flick = bump(t, 4.7, 5.15);
+    const look = ease((t - 3.6) / 0.45) * (1 - ease((t - 4.15) / 0.45));
+    const flick = bump(t, 4.25, 5.25);
     // the leap: a crouch, up with a barrel roll, and down with a splash at 7.65
     const leap = (t - 6.1) / 1.55;
     // a laugh at us once it has landed
@@ -74,10 +74,15 @@ export function questScript(start: number, clock: () => number = () => performan
     const calm = t > 10.8 ? 0.6 : 1;
     swim(rig, t, (1 - 0.7 * look - 0.6 * joy - 0.8 * flick) * calm, calm < 1 ? 0.7 : 1);
     curl(rig, look);
-    // the tail flick: the tail stock beats down hard then whips up under the ring
-    const whip = Math.sin(clamp01((t - 4.7) / 0.45) * Math.PI * 2);
-    (['b3', 'b4', 'b5', 'b6'] as const).forEach((n, i) => { rig.bones[n].rotation.z += flick * whip * (0.12 + 0.08 * i); });
-    rig.bones.fluke.rotation.z += flick * whip * 0.5;
+    // the tail flick: a wave that rolls down the body to the flukes, each part a beat after the last,
+    // winding down first, sweeping up under the ring (it flies at 4.9), and settling, with no snap
+    const wave = (x: number) => (x <= 0 || x >= 1 ? 0 : -Math.sin(x * Math.PI * 2) * Math.sin(x * Math.PI));
+    (['b1', 'b2', 'b3', 'b4', 'b5', 'b6'] as const).forEach((n, i) => {
+      rig.bones[n].rotation.z -= (0.05 + 0.045 * i) * wave((t - 4.3 - i * 0.045) / 0.75);
+    });
+    rig.bones.fluke.rotation.z -= 0.55 * wave((t - 4.3 - 6 * 0.045 - 0.05) / 0.75);
+    // the body rocks gently against the swing
+    rig.bones.root.rotation.z += 0.06 * wave((t - 4.25) / 0.75);
     laugh(rig, t, joy);
     body.rotation.y -= 0.45 * joy;
     // a crouch before the jump
