@@ -8,7 +8,9 @@ import { stars } from '../lib/stars';
 import type { Actions } from '../store/actions';
 import type { AppState, Goal } from '../store/types';
 
-const GOAL_EMOJI = ['🎯', '🎬', '📚', '🚀', '🌿', '🎨', '💪', '✈️', '💛'];
+/** Goal icons with a quest feel: target, scroll (study), map (travel), volcano (big challenges), leaf (health),
+ *  sail (new beginnings), bow (skills), candle (learning), quill (creative), heart (people). */
+const GOAL_EMOJI = ['🎯', '📜', '🗺️', '🌋', '🌿', '⛵', '🏹', '🕯️', '🪶', '💛'];
 const MAX_GOALS = 3;
 
 const preload3D = () => {
