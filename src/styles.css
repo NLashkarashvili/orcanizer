@@ -13,7 +13,6 @@
   --silver: #B9C8D8; --silver-2: #DCE5EF; --silver-glow: rgba(120,150,180,.55);
   --star: #A6BACF; --star-edge: #6B839D; --star-heart: #FFFFFF;
   --rock: #9A8073; --rock-shade: #7E655A; --lava: #FF7A3D;
-  --lh-tower: #FFFFFF; --lh-stripe: #F08A6E; --lh-dark: #2A4157; --lh-lamp: #FFE9A8; --lh-rock: #7F93A6; --lh-rock-top: #A3B4C4;
   --phial: #DDF3FF; --phial-edge: #8FB8CF; --phial-light: #FFE08A; --cork: #8A5A35;
   /* every Orca face shares one soft, milky blue; the expression is drawn in a deeper blue */
   --face: #9FCBF5; --face-ink: #24538F;
@@ -37,7 +36,6 @@
     --silver: #FFFFFF; --silver-2: #CFDCEA; --silver-glow: rgba(220,235,255,.8);
     --star: #E8F0FA; --star-edge: #B7C9DD; --star-heart: #FFFFFF;
     --rock: #4E4140; --rock-shade: #3C3231; --lava: #FF8A4D;
-    --lh-tower: #E8F0F4; --lh-stripe: #E07A62; --lh-dark: #9CB2C6; --lh-lamp: #FFF1C2; --lh-rock: #2E4258; --lh-rock-top: #44607A;
     --phial: #EAF8FF; --phial-edge: #9CC4DA; --phial-light: #FFF1C2; --cork: #B98256;
     --face: #A9D2F8; --face-ink: #1F4A82;
     --orca-saddle-3d: #6F8BA1;
@@ -373,13 +371,17 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .j-bubble:nth-child(2n) { animation-delay: .8s; }
 .j-bubble.done { background: var(--mint); box-shadow: inset 0 0 0 2px var(--mint), inset 3px -3px 0 rgba(255,255,255,.45); }
 @keyframes bob-b { 50% { transform: translateY(-3px); } }
-.j-end { position: absolute; bottom: 8px; z-index: 2; margin-left: -13px; line-height: 0; }
-.j-finish svg { overflow: visible; }
-.lh-glow { transform-box: fill-box; transform-origin: center; animation: phial-glow 2.4s ease-in-out infinite; opacity: .55; }
-.j-finish.lit .lh-glow { animation: lh-bright 1.8s ease-in-out infinite; opacity: 1; }
-@keyframes lh-bright { 0%, 100% { transform: scale(1.3); } 50% { transform: scale(1.7); } }
-.lh-beams { transform-origin: 13px 10px; animation: lh-sweep 3.2s ease-in-out infinite; }
-@keyframes lh-sweep { 0%, 100% { opacity: .45; transform: scaleX(.85); } 50% { opacity: .8; transform: scaleX(1); } }
+.j-end { position: absolute; bottom: 30px; z-index: 2; margin-left: -12px; line-height: 0; }
+/* the star over the water at the end of the swim, with its shimmer on the waves below */
+.j-star { display: inline-block; line-height: 0; opacity: .8; filter: drop-shadow(0 0 3px var(--silver-glow));
+  animation: j-star 3.2s ease-in-out infinite; }
+@keyframes j-star { 0%, 100% { transform: translateY(0) scale(.95); } 50% { transform: translateY(-3px) scale(1.05); } }
+.j-glimmer { position: absolute; left: 4px; top: 30px; width: 16px; height: 3px; border-radius: 50%; background: var(--silver-2);
+  opacity: .35; filter: blur(1px); animation: j-glimmer 3.2s ease-in-out infinite; }
+@keyframes j-glimmer { 0%, 100% { transform: scaleX(.7); opacity: .25; } 50% { transform: scaleX(1.15); opacity: .5; } }
+.j-finish.lit .j-star { opacity: 1; filter: drop-shadow(0 0 3px var(--star-heart)) drop-shadow(0 0 10px var(--silver-glow));
+  animation: og-twinkle 1.8s ease-in-out infinite; }
+.j-finish.lit .j-glimmer { opacity: .7; width: 22px; left: 1px; }
 .j-orca { position: absolute; bottom: 4px; margin-left: -30px; line-height: 0; z-index: 3; transition: left .8s cubic-bezier(.3,1.3,.5,1); }
 .j-orca .orca-svg { transform-origin: 50% 60%; animation: porpoise 2.8s cubic-bezier(.45,0,.55,1) infinite; }
 /* a dolphin-style hop: the nose leads up, the body follows the arc, then dives back in */
