@@ -180,14 +180,14 @@ export const copy = {
     parts: {
       title: 'When things got done',
       names: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', night: 'Night' } as Record<PartOfDay, string>,
-      peak: (p: PartOfDay) => `${p === 'night' ? 'Nights' : `${p[0].toUpperCase()}${p.slice(1)}s`} are your strongest time`,
+      peak: (p: PartOfDay) => `Your ${p}s shine ${({ morning: '🌅', afternoon: '☀️', evening: '🌇', night: '🌙' } as Record<PartOfDay, string>)[p]}`,
       empty: 'Fills in as you finish things',
     },
     monthDots: { title: 'Your month at a glance' },
     breakdown: {
       title: 'Where your time went',
       onTime: 'on time',
-      hint: 'Tap a category to see what’s inside, and a task to move it',
+      hint: 'Tap to open · tap a task to move it',
       hintLabel: 'How to use this',
       moveTo: 'Move to',
       newGroup: 'Your own…',

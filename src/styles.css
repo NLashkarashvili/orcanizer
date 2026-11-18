@@ -321,7 +321,8 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 
 /* when things got done */
 .dayparts { background: var(--card); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); margin-bottom: 12px; }
-.dp-title { font-size: 12px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+/* card titles: sentence case, like the rest of the app's headings */
+.dp-title, .bc-title { font-size: 16px; font-weight: 900; color: var(--ink); margin-bottom: 10px; }
 .dp-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .dp { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 5px; padding: 6px 7px; border-radius: 12px; background: var(--bg); }
 .dp.peak { box-shadow: inset 0 0 0 2px var(--gold); }
@@ -336,7 +337,6 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 /* time budget, like a spending budget */
 .budgetcard { background: var(--card); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px; animation: pop .35s ease; }
 .bc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-.bc-title { font-size: 12px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .bc-big { font-size: 26px; font-weight: 900; letter-spacing: -.02em; color: var(--mint); margin-top: 2px; }
 .bc-big.over { color: var(--sun); font-size: 20px; }
 .used { background: var(--mint); }
@@ -618,10 +618,15 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .gchip b { margin-left: 4px; color: var(--muted); }
 .bd-new { display: flex; gap: 6px; }
 .bd-new input { width: 120px; font: inherit; font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 14px; border: 1.5px dashed var(--line); background: var(--card); color: var(--ink); }
-.bd-hint { margin: -2px 0 10px; font-size: 12px; font-weight: 700; color: var(--muted); }
 .bd-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .bd-head .dp-title { margin-bottom: 0; }
 /* a tiny ? that shows how to use the list, for anyone curious */
+.bd-tip { position: relative; }
+.bd-hint { position: absolute; right: 0; top: calc(100% + 6px); z-index: 6; white-space: nowrap; padding: 5px 10px; border-radius: 12px;
+  background: var(--card); color: var(--muted); font-size: 12px; font-weight: 800; line-height: 1.2; box-shadow: var(--shadow), 0 0 0 1px var(--line);
+  opacity: 0; transform: translateY(-3px); pointer-events: none; transition: opacity .15s, transform .15s; }
+/* hover (or keyboard focus) on a computer, a tap on a phone */
+.bd-tip:hover .bd-hint, .bd-tip:focus-within .bd-hint, .bd-tip.on .bd-hint { opacity: 1; transform: none; }
 .bd-help { width: 20px; height: 20px; border-radius: 50%; font-size: 11px; font-weight: 900; line-height: 1; color: var(--muted);
   box-shadow: inset 0 0 0 1.5px var(--line); display: grid; place-items: center; }
 .bd-help.on { color: var(--card); background: var(--muted); box-shadow: none; }

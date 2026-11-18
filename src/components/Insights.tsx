@@ -166,9 +166,11 @@ export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: 
     <div className="breakdown">
       <div className="bd-head">
         <div className="dp-title">{t.title}</div>
-        {onGroup && <button className={`bd-help ${help ? 'on' : ''}`} aria-label={t.hintLabel} aria-expanded={help} onClick={() => setHelp(!help)}>?</button>}
+        {onGroup && <span className={`bd-tip ${help ? 'on' : ''}`}>
+          <button className={`bd-help ${help ? 'on' : ''}`} aria-label={t.hintLabel} aria-expanded={help} onClick={() => setHelp(!help)} onBlur={() => setHelp(false)}>?</button>
+          <span className="bd-hint" role="tooltip">{t.hint}</span>
+        </span>}
       </div>
-      {help && onGroup && <div className="bd-hint">{t.hint}</div>}
       {/* one summary on top: time used out of the free time, and how it compared to the estimates */}
       <div className="bd-used">
         {b.room > 0 && <>
