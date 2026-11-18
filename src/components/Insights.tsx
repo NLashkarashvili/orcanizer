@@ -147,19 +147,23 @@ export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: 
   const [moving, setMoving] = useState<string | null>(null);
   if (!b.items.length) return null;
   const span = Math.max(...b.items.map(i => i.minutes + Math.max(0, -(i.balance ?? 0))));
-  // Every block is in proportion to its time. Each extra/saved block also gets the same small room for its
-  // number (LABEL), so even +5m can say so, while bigger differences stay bigger by exactly their time.
-  const LABEL = 44;
-  const pct = (m: number, label = false) => `calc(${label ? LABEL : 0}px + (100% - ${LABEL}px) * ${Math.max(0, m) / span})`;
+  // Scaling: a bar's length grows with the square root of its time, so short categories still have room
+  // (and longer ones are still longer). Inside a bar, the split is exact: the coral (or striped) part is its
+  // true share of that category's time, so +18m on 48m looks big and +18m on 5h looks small.
   const bar = (minutes: number, balance: number | null) => {
     const bal = Math.round(balance ?? 0), over = bal > 5 ? bal : 0, under = bal < -5 ? -bal : 0;
+    const whole = minutes + under;
+    const len = `${Math.sqrt(Math.max(0, whole) / span) * 100}%`;
+    const share = (m: number) => `max(34px, ${(m / whole) * 100}%)`;   // never too small to hold its number
     return {
       ok: balance != null && !over && !under,
       track: (
         <span className="bd-track">
-          <i className="est" style={{ width: pct(minutes - over) }} />
-          {over > 0 && <i className="extra" style={{ width: pct(over, true) }}><b>+{fmt(over)}</b></i>}
-          {under > 0 && <i className="saved" style={{ width: pct(under, true) }}><b>−{fmt(under)}</b></i>}
+          <span className="bd-fill" style={{ width: len }}>
+            <i className="est" />
+            {over > 0 && <i className="extra" style={{ flexBasis: share(over) }}><b>+{fmt(over)}</b></i>}
+            {under > 0 && <i className="saved" style={{ flexBasis: share(under) }}><b>−{fmt(under)}</b></i>}
+          </span>
         </span>
       ),
     };
