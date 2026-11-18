@@ -147,7 +147,10 @@ export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: 
   const [moving, setMoving] = useState<string | null>(null);
   if (!b.items.length) return null;
   const span = Math.max(...b.items.map(i => i.minutes + Math.max(0, -(i.balance ?? 0))));
-  const pct = (m: number) => `${(Math.max(0, m) / span) * 100}%`;
+  // Every block is in proportion to its time. Each extra/saved block also gets the same small room for its
+  // number (LABEL), so even +5m can say so, while bigger differences stay bigger by exactly their time.
+  const LABEL = 44;
+  const pct = (m: number, label = false) => `calc(${label ? LABEL : 0}px + (100% - ${LABEL}px) * ${Math.max(0, m) / span})`;
   const bar = (minutes: number, balance: number | null) => {
     const bal = Math.round(balance ?? 0), over = bal > 5 ? bal : 0, under = bal < -5 ? -bal : 0;
     return {
@@ -155,8 +158,8 @@ export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: 
       track: (
         <span className="bd-track">
           <i className="est" style={{ width: pct(minutes - over) }} />
-          {over > 0 && <i className="extra" style={{ width: pct(over) }}><b>+{fmt(over)}</b></i>}
-          {under > 0 && <i className="saved" style={{ width: pct(under) }}><b>−{fmt(under)}</b></i>}
+          {over > 0 && <i className="extra" style={{ width: pct(over, true) }}><b>+{fmt(over)}</b></i>}
+          {under > 0 && <i className="saved" style={{ width: pct(under, true) }}><b>−{fmt(under)}</b></i>}
         </span>
       ),
     };
