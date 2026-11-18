@@ -155,8 +155,8 @@ export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: 
       track: (
         <span className="bd-track">
           <i className="est" style={{ width: pct(minutes - over) }} />
-          {over > 0 && <i className="extra" style={{ width: pct(over) }}><b className={over / span >= 0.12 ? '' : 'out'}>+{fmt(over)}</b></i>}
-          {under > 0 && <i className="saved" style={{ width: pct(under) }}><b className={under / span >= 0.12 ? '' : 'out'}>−{fmt(under)}</b></i>}
+          {over > 0 && <i className="extra" style={{ width: pct(over) }}><b>+{fmt(over)}</b></i>}
+          {under > 0 && <i className="saved" style={{ width: pct(under) }}><b>−{fmt(under)}</b></i>}
         </span>
       ),
     };
