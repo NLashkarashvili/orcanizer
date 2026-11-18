@@ -145,7 +145,6 @@ export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: 
   const t = copy.week.breakdown;
   const [open, setOpen] = useState<string | null>(null);
   const [moving, setMoving] = useState<string | null>(null);
-  const [help, setHelp] = useState(false);
   if (!b.items.length) return null;
   const span = Math.max(...b.items.map(i => i.minutes + Math.max(0, -(i.balance ?? 0))));
   const pct = (m: number) => `${(Math.max(0, m) / span) * 100}%`;
@@ -156,8 +155,8 @@ export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: 
       track: (
         <span className="bd-track">
           <i className="est" style={{ width: pct(minutes - over) }} />
-          {over > 0 && <i className="extra" style={{ width: pct(over) }}>{over / span >= 0.12 && <b>+{fmt(over)}</b>}</i>}
-          {under > 0 && <i className="saved" style={{ width: pct(under) }}>{under / span >= 0.12 && <b>−{fmt(under)}</b>}</i>}
+          {over > 0 && <i className="extra" style={{ width: pct(over) }}><b className={over / span >= 0.12 ? '' : 'out'}>+{fmt(over)}</b></i>}
+          {under > 0 && <i className="saved" style={{ width: pct(under) }}><b className={under / span >= 0.12 ? '' : 'out'}>−{fmt(under)}</b></i>}
         </span>
       ),
     };
@@ -171,7 +170,10 @@ export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: 
           <span className="bd-k">{t.usedLabel}</span>
           <b>{fmt(b.total)}</b>
           <span className="bd-s">{b.total <= b.room ? t.ofFree(b.room) : t.moreFree(b.room)}</span>
-          <span className="bd-used-track"><i style={{ width: `${Math.min(100, (b.total / b.room) * 100)}%` }} /></span>
+          <span className="bd-used-track">
+            <i className="est" style={{ width: `${Math.min(100, ((b.total - Math.max(0, b.balance ?? 0)) / Math.max(b.room, b.total)) * 100)}%` }} />
+            {(b.balance ?? 0) > 5 && <i className="extra" style={{ width: `${(b.balance! / Math.max(b.room, b.total)) * 100}%` }} />}
+          </span>
         </div>}
         {b.balance != null && b.estimated != null && <div className="bd-block">
           <span className="bd-k">{t.estLabel}</span>
@@ -179,21 +181,13 @@ export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: 
           <span className={`bd-s bd-bal ${b.balance > 5 ? 'over' : b.balance < -5 ? 'under' : ''}`}>{t.vsEstimate(b.balance)}</span>
         </div>}
       </div>
-      {/* the hint sits right above the categories it explains */}
-      <div className="bd-head">
-        <span className="bd-k">{t.byCategory}</span>
-        {onGroup && <span className={`bd-tip ${help ? 'on' : ''}`}>
-          <button className={`bd-help ${help ? 'on' : ''}`} aria-label={t.hintLabel} aria-expanded={help} onClick={() => setHelp(!help)} onBlur={() => setHelp(false)}>?</button>
-          <span className="bd-hint" role="tooltip">{t.hint}</span>
-        </span>}
-      </div>
       {b.items.map(cat => {
         const isOpen = open === cat.id, main = bar(cat.minutes, cat.balance);
         return (
           <div key={cat.id} className={`bd-item ${isOpen ? 'open' : ''}`}>
             <button className="bd-row" aria-expanded={isOpen} onClick={() => { setOpen(isOpen ? null : cat.id); setMoving(null); }}>
               <span className="bd-label"><span className="bd-emoji" aria-hidden="true">{cat.emoji}</span> {cat.name}<em> · {cat.tasks.length}</em></span>
-              <span className="bd-time">{fmt(cat.minutes)}{main.ok && <span className="bal ok">{t.onTime}</span>}</span>
+              <span className="bd-time">{fmt(cat.minutes)}{main.ok && <span className="bal ok">{t.onTime}</span>}<span className="bd-chev" aria-hidden="true">›</span></span>
               {main.track}
             </button>
             {isOpen && <div className="bd-tasks">
@@ -213,6 +207,7 @@ export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: 
                   </div>
                 );
               })}
+              {onGroup && <div className="bd-hint">{t.hint}</div>}
             </div>}
           </div>
         );

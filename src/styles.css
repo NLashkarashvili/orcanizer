@@ -530,6 +530,8 @@ button.orca { padding: 0; flex: none; }
 .bd-track i.saved { border-radius: 0 8px 8px 0; box-shadow: inset 0 0 0 1.5px var(--mint); background: repeating-linear-gradient(90deg, rgba(47,190,175,.28) 0 4px, transparent 4px 7px); animation-delay: .35s; }
 .bd-track i b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 10px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; }
 .bd-track i.saved b { color: var(--mint); }
+.bd-track i b.out { inset: 0 auto 0 100%; padding-left: 6px; overflow: visible; color: var(--accent); }
+.bd-track i.saved b.out { color: var(--mint); }
 .bd-other { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px; }
 
 /* thinking Orca: floating, with a thought cloud */
@@ -615,17 +617,10 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .gchip b { margin-left: 4px; color: var(--muted); }
 .bd-new { display: flex; gap: 6px; }
 .bd-new input { width: 120px; font: inherit; font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 14px; border: 1.5px dashed var(--line); background: var(--card); color: var(--ink); }
-.bd-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 /* a tiny ? that shows how to use the list, for anyone curious */
-.bd-tip { position: relative; }
-.bd-hint { position: absolute; left: 0; top: calc(100% + 6px); z-index: 6; white-space: nowrap; padding: 5px 10px; border-radius: 12px;
-  background: var(--card); color: var(--muted); font-size: 12px; font-weight: 800; line-height: 1.2; box-shadow: var(--shadow), 0 0 0 1px var(--line);
-  opacity: 0; transform: translateY(-3px); pointer-events: none; transition: opacity .15s, transform .15s; }
-/* hover (or keyboard focus) on a computer, a tap on a phone */
-.bd-tip:hover .bd-hint, .bd-tip:focus-within .bd-hint, .bd-tip.on .bd-hint { opacity: 1; transform: none; }
-.bd-help { width: 20px; height: 20px; border-radius: 50%; font-size: 11px; font-weight: 900; line-height: 1; color: var(--muted);
-  box-shadow: inset 0 0 0 1.5px var(--line); display: grid; place-items: center; }
-.bd-help.on { color: var(--card); background: var(--muted); box-shadow: none; }
+.bd-hint { padding: 4px 0 2px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.bd-chev { display: inline-block; margin-left: 6px; font-size: 16px; line-height: 0; color: var(--muted); transition: transform .2s; }
+.bd-item.open .bd-chev { transform: rotate(90deg); }
 /* the summary: two soft blocks like the parts of the day */
 .bd-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
 .bd-block { display: flex; flex-direction: column; gap: 1px; padding: 9px 11px; border-radius: 12px; background: var(--bg); min-width: 0; }
@@ -633,8 +628,11 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .bd-k { font-size: 12px; font-weight: 800; color: var(--muted); }
 .bd-s { font-size: 12px; font-weight: 700; color: var(--muted); }
 .bd-bal.over { color: var(--accent); } .bd-bal.under { color: var(--mint); }
-.bd-used-track { display: block; height: 5px; margin-top: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.bd-used-track i { display: block; height: 100%; border-radius: 3px; background: var(--sky); }
+.bd-used-track { display: flex; height: 6px; margin-top: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bd-used-track i { display: block; height: 100%; }
+.bd-used-track i.est { background: var(--mint); border-radius: 3px 0 0 3px; }
+.bd-used-track i.est:last-child { border-radius: 3px; }
+.bd-used-track i.extra { background: var(--accent); border-radius: 0 3px 3px 0; }
 .gchip { font: inherit; font-size: 13px; font-weight: 800; padding: 6px 12px; border-radius: 14px; border: 0; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; }
 .gchip.on { background: var(--mint); color: #fff; box-shadow: none; }
 

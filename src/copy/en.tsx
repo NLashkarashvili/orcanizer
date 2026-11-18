@@ -187,8 +187,7 @@ export const copy = {
     breakdown: {
       title: 'Where your time went',
       onTime: 'on time',
-      hint: 'Tap to open · tap a task to move it',
-      hintLabel: 'How to use this',
+      hint: 'Tap a task to move it to another category',
       moveTo: 'Move to',
       newGroup: 'Your own…',
       add: 'Add',
@@ -198,7 +197,6 @@ export const copy = {
       moreFree: (room: number) => `more than ${fmt(room)} free 🌊`,
       estLabel: 'Estimated',
       vsEstimate: (m: number) => Math.abs(m) <= 5 ? 'right on it 🎯' : m > 0 ? `took ${fmt(m)} more` : `${fmt(-m)} less 🎉`,
-      byCategory: 'By category',
     },
     month: {
       title: (label: string) => `Your ${label}`,
