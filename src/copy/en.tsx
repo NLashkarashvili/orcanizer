@@ -192,13 +192,13 @@ export const copy = {
       moveTo: 'Move to',
       newGroup: 'Your own…',
       add: 'Add',
-      /** Time spent out of the period's free time (time is like money with a fixed income: it can't go into overdraft). */
-      used: (total: number, room: number) => total <= room
-        ? <><b>{fmt(total)}</b> of your {fmt(room)} free time</>
-        : <><b>{fmt(total)}</b>: you found more time than the {fmt(room)} Orca expected 🌊</>,
-      overall: (m: number, est: number) => Math.abs(m) <= 5 ? `Right on the ${fmt(est)} you estimated 🎯`
-        : m > 0 ? `${fmt(m)} more than the ${fmt(est)} you estimated`
-        : `${fmt(-m)} less than the ${fmt(est)} you estimated 🎉`,
+      /** The summary blocks. Time is like money with a fixed income: it can't go into overdraft. */
+      usedLabel: 'Time spent',
+      ofFree: (room: number) => `of ${fmt(room)} free`,
+      moreFree: (room: number) => `more than ${fmt(room)} free 🌊`,
+      estLabel: 'Estimated',
+      vsEstimate: (m: number) => Math.abs(m) <= 5 ? 'right on it 🎯' : m > 0 ? `took ${fmt(m)} more` : `${fmt(-m)} less 🎉`,
+      byCategory: 'By category',
     },
     month: {
       title: (label: string) => `Your ${label}`,

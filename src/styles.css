@@ -580,9 +580,6 @@ button.orca { position: relative; }
 .bal.over { color: var(--accent); background: var(--accent-soft); }
 .bal.under { color: var(--mint); background: var(--mint-soft); }
 .bal.ok { color: var(--muted); background: var(--bg); }
-.bd-overall { margin-top: 6px; font-size: 12px; font-weight: 800; color: var(--muted); }
-.bd-overall.over { color: var(--accent); }
-.bd-overall.under { color: var(--mint); }
 .orca-face { display: inline-block; vertical-align: -4px; }
 .mood .faces button { display: grid; place-items: center; }
 .dm { display: grid; place-items: center; }
@@ -618,11 +615,10 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .gchip b { margin-left: 4px; color: var(--muted); }
 .bd-new { display: flex; gap: 6px; }
 .bd-new input { width: 120px; font: inherit; font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 14px; border: 1.5px dashed var(--line); background: var(--card); color: var(--ink); }
-.bd-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.bd-head .dp-title { margin-bottom: 0; }
+.bd-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 /* a tiny ? that shows how to use the list, for anyone curious */
 .bd-tip { position: relative; }
-.bd-hint { position: absolute; right: 0; top: calc(100% + 6px); z-index: 6; white-space: nowrap; padding: 5px 10px; border-radius: 12px;
+.bd-hint { position: absolute; left: 0; top: calc(100% + 6px); z-index: 6; white-space: nowrap; padding: 5px 10px; border-radius: 12px;
   background: var(--card); color: var(--muted); font-size: 12px; font-weight: 800; line-height: 1.2; box-shadow: var(--shadow), 0 0 0 1px var(--line);
   opacity: 0; transform: translateY(-3px); pointer-events: none; transition: opacity .15s, transform .15s; }
 /* hover (or keyboard focus) on a computer, a tap on a phone */
@@ -630,11 +626,14 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .bd-help { width: 20px; height: 20px; border-radius: 50%; font-size: 11px; font-weight: 900; line-height: 1; color: var(--muted);
   box-shadow: inset 0 0 0 1.5px var(--line); display: grid; place-items: center; }
 .bd-help.on { color: var(--card); background: var(--muted); box-shadow: none; }
-/* the period's free time, like a month's income, and how much of it the list used */
-.bd-used { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-.bd-used-text { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
-.bd-used-text b { color: var(--ink); font-weight: 900; }
-.bd-used-track { display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+/* the summary: two soft blocks like the parts of the day */
+.bd-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.bd-block { display: flex; flex-direction: column; gap: 1px; padding: 9px 11px; border-radius: 12px; background: var(--bg); min-width: 0; }
+.bd-block b { font-size: 18px; font-weight: 900; line-height: 1.2; color: var(--ink); }
+.bd-k { font-size: 12px; font-weight: 800; color: var(--muted); }
+.bd-s { font-size: 12px; font-weight: 700; color: var(--muted); }
+.bd-bal.over { color: var(--accent); } .bd-bal.under { color: var(--mint); }
+.bd-used-track { display: block; height: 5px; margin-top: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .bd-used-track i { display: block; height: 100%; border-radius: 3px; background: var(--sky); }
 .gchip { font: inherit; font-size: 13px; font-weight: 800; padding: 6px 12px; border-radius: 14px; border: 0; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; }
 .gchip.on { background: var(--mint); color: #fff; box-shadow: none; }

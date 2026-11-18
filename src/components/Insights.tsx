@@ -164,22 +164,28 @@ export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: 
   };
   return (
     <div className="breakdown">
+      <div className="dp-title">{t.title}</div>
+      {/* the summary as two soft blocks, like the parts of the day: free time used, and the estimate */}
+      <div className="bd-sum">
+        {b.room > 0 && <div className="bd-block">
+          <span className="bd-k">{t.usedLabel}</span>
+          <b>{fmt(b.total)}</b>
+          <span className="bd-s">{b.total <= b.room ? t.ofFree(b.room) : t.moreFree(b.room)}</span>
+          <span className="bd-used-track"><i style={{ width: `${Math.min(100, (b.total / b.room) * 100)}%` }} /></span>
+        </div>}
+        {b.balance != null && b.estimated != null && <div className="bd-block">
+          <span className="bd-k">{t.estLabel}</span>
+          <b>{fmt(b.estimated)}</b>
+          <span className={`bd-s bd-bal ${b.balance > 5 ? 'over' : b.balance < -5 ? 'under' : ''}`}>{t.vsEstimate(b.balance)}</span>
+        </div>}
+      </div>
+      {/* the hint sits right above the categories it explains */}
       <div className="bd-head">
-        <div className="dp-title">{t.title}</div>
+        <span className="bd-k">{t.byCategory}</span>
         {onGroup && <span className={`bd-tip ${help ? 'on' : ''}`}>
           <button className={`bd-help ${help ? 'on' : ''}`} aria-label={t.hintLabel} aria-expanded={help} onClick={() => setHelp(!help)} onBlur={() => setHelp(false)}>?</button>
           <span className="bd-hint" role="tooltip">{t.hint}</span>
         </span>}
-      </div>
-      {/* one summary on top: time used out of the free time, and how it compared to the estimates */}
-      <div className="bd-used">
-        {b.room > 0 && <>
-          <div className="bd-used-text">{t.used(b.total, b.room)}</div>
-          <span className="bd-used-track"><i style={{ width: `${Math.min(100, (b.total / b.room) * 100)}%` }} /></span>
-        </>}
-        {b.balance != null && b.estimated != null && (
-          <div className={`bd-overall ${b.balance > 5 ? 'over' : b.balance < -5 ? 'under' : ''}`}>{t.overall(b.balance, b.estimated)}</div>
-        )}
       </div>
       {b.items.map(cat => {
         const isOpen = open === cat.id, main = bar(cat.minutes, cat.balance);
