@@ -69,6 +69,9 @@ describe('where your time went', () => {
       ['Body', 120, 2, 0], ['Life admin', 70, 2, 20], ['Home', 30, 1, 0], ['Other', 10, 1, 0]]);
     expect(b.items[0].tasks.map(t => [t.label, t.count])).toEqual([['Gym', 2]]);
     expect(b.balance).toBe(20);
+    expect(b.estimated).toBe(210);                      // the estimates behind that balance: 60 + 60 + 30 + 20 + 30 + 10
+    expect(b.room).toBeGreaterThan(90);                 // a day's free time: room for the list plus chores
+    expect(timeBreakdown(s, daysAgo(6), today()).room).toBeGreaterThan(b.room * 5);   // a week holds seven days of it
   });
 
   it('knows self-care and love, and treats goal tasks as side projects', async () => {

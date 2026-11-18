@@ -1,5 +1,8 @@
 import { sum } from '../lib/format';
 import type { AppState } from '../store/types';
+import { dateKey } from '../lib/dates';
+import { CHORES } from './life';
+import { budget } from './plan';
 import { categorize, categoryByName, CATEGORIES, groupKey, type Category } from './categories';
 
 export { groupKey };
@@ -26,6 +29,10 @@ export interface Breakdown {
   items: BreakdownItem[];
   total: number;
   balance: number | null;
+  /** What the tasks that have a balance were estimated to take (the user's guess, else Orca's). */
+  estimated: number | null;
+  /** Free time across the days: each day's room for the list plus the chores allowance, like a month's income. */
+  room: number;
   /** Every category a task can be moved to: the built-in ones, then the user's own. */
   choices: Category[];
 }
@@ -39,7 +46,7 @@ const addBalance = (a: number | null, diff: number | null) => (diff == null ? a 
  */
 export function timeBreakdown(s: AppState, from: string, to: string): Breakdown {
   const cats = new Map<string, BreakdownItem>();
-  let overall: number | null = null;
+  let overall: number | null = null, estimated: number | null = null;
   for (const t of s.tasks) {
     if (!t.done || !t.doneDate || t.doneDate < from || t.doneDate > to) continue;
     const minutes = t.actual >= 1 ? t.actual : (t.assumed ?? 0);
@@ -55,10 +62,22 @@ export function timeBreakdown(s: AppState, from: string, to: string): Breakdown 
     if (goal) line.goalEmoji = goal.emoji;
     c.minutes += minutes; c.count++; c.balance = addBalance(c.balance, diff);
     overall = addBalance(overall, diff);
+    if (diff != null) estimated = (estimated ?? 0) + estimate!;
     cats.set(cat.id, c);
   }
   const items = [...cats.values()].sort((a, b) => b.minutes - a.minutes);
   items.forEach(c => c.tasks.sort((a, b) => b.minutes - a.minutes));
   const own = [...new Set(Object.values(s.groups ?? {}))].map(categoryByName).filter(c => c.id.startsWith('own:'));
-  return { items, total: sum(items, c => c.minutes), balance: overall, choices: [...CATEGORIES, ...own] };
+  return { items, total: sum(items, c => c.minutes), balance: overall, estimated, room: freeTime(s, from, to), choices: [...CATEGORIES, ...own] };
+}
+
+/** Free time from one day to another (inclusive): each day's room for the list, plus the chores allowance.
+ *  Days before the person started using the app don't count. */
+export function freeTime(s: AppState, from: string, to: string): number {
+  if (s.startDate && s.startDate > from) from = s.startDate;
+  let room = 0;
+  for (let d = new Date(`${from}T12:00`), k = from; k <= to; d.setDate(d.getDate() + 1), k = dateKey(d)) {
+    room += budget(s, k).b + CHORES;
+  }
+  return room;
 }

@@ -188,12 +188,17 @@ export const copy = {
       title: 'Where your time went',
       onTime: 'on time',
       hint: 'Tap a category to see what’s inside, and a task to move it',
+      hintLabel: 'How to use this',
       moveTo: 'Move to',
       newGroup: 'Your own…',
       add: 'Add',
-      overall: (m: number) => Math.abs(m) <= 5 ? 'Overall: right on your estimates 🎯'
-        : m > 0 ? `Overall: ${fmt(m)} more than you estimated`
-        : `Overall: ${fmt(-m)} less than you estimated 🎉`,
+      /** Time spent out of the period's free time (time is like money with a fixed income: it can't go into overdraft). */
+      used: (total: number, room: number) => total <= room
+        ? <><b>{fmt(total)}</b> of your {fmt(room)} free time</>
+        : <><b>{fmt(total)}</b>: you found more time than the {fmt(room)} Orca expected 🌊</>,
+      overall: (m: number, est: number) => Math.abs(m) <= 5 ? `Right on the ${fmt(est)} you estimated 🎯`
+        : m > 0 ? `${fmt(m)} more than the ${fmt(est)} you estimated`
+        : `${fmt(-m)} less than the ${fmt(est)} you estimated 🎉`,
     },
     month: {
       title: (label: string) => `Your ${label}`,

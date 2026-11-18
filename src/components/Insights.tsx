@@ -145,6 +145,7 @@ export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: 
   const t = copy.week.breakdown;
   const [open, setOpen] = useState<string | null>(null);
   const [moving, setMoving] = useState<string | null>(null);
+  const [help, setHelp] = useState(false);
   if (!b.items.length) return null;
   const span = Math.max(...b.items.map(i => i.minutes + Math.max(0, -(i.balance ?? 0))));
   const pct = (m: number) => `${(Math.max(0, m) / span) * 100}%`;
@@ -163,7 +164,21 @@ export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: 
   };
   return (
     <div className="breakdown">
-      <div className="dp-title">{t.title}</div>
+      <div className="bd-head">
+        <div className="dp-title">{t.title}</div>
+        {onGroup && <button className={`bd-help ${help ? 'on' : ''}`} aria-label={t.hintLabel} aria-expanded={help} onClick={() => setHelp(!help)}>?</button>}
+      </div>
+      {help && onGroup && <div className="bd-hint">{t.hint}</div>}
+      {/* one summary on top: time used out of the free time, and how it compared to the estimates */}
+      <div className="bd-used">
+        {b.room > 0 && <>
+          <div className="bd-used-text">{t.used(b.total, b.room)}</div>
+          <span className="bd-used-track"><i style={{ width: `${Math.min(100, (b.total / b.room) * 100)}%` }} /></span>
+        </>}
+        {b.balance != null && b.estimated != null && (
+          <div className={`bd-overall ${b.balance > 5 ? 'over' : b.balance < -5 ? 'under' : ''}`}>{t.overall(b.balance, b.estimated)}</div>
+        )}
+      </div>
       {b.items.map(cat => {
         const isOpen = open === cat.id, main = bar(cat.minutes, cat.balance);
         return (
@@ -194,10 +209,6 @@ export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: 
           </div>
         );
       })}
-      {b.balance != null && (
-        <div className={`bd-overall ${b.balance > 5 ? 'over' : b.balance < -5 ? 'under' : ''}`}>{t.overall(b.balance)}</div>
-      )}
-      {onGroup && !open && <div className="bd-hint">{t.hint}</div>}
     </div>
   );
 }
