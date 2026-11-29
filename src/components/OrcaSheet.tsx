@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { copy } from '../copy/en';
 import type { Actions } from '../store/actions';
-import { DEMO } from '../store/state';
 import type { FeedbackNote } from '../store/types';
 import { Orca } from './Orca';
 import { OrcaFace } from './OrcaFace';
@@ -40,7 +39,6 @@ export function OrcaSheet({ notes, actions, onClose }: { notes: FeedbackNote[]; 
         <p className="os-privacy">{o.privacy}</p>
         <div className="os-links">
           {notes.length > 0 && <button onClick={() => setShowNotes(!showNotes)}>{o.notes(notes.length)}</button>}
-          {!DEMO && <a href="./?demo">{o.demo}</a>}
           <button onClick={onClose}>{o.close}</button>
         </div>
         {showNotes && (

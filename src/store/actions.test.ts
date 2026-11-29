@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { today } from '../lib/dates';
 import { monthBudget } from '../insights/month';
 import { makeActions } from './actions';
-import { emptyState, MAX_SESSION_MIN } from './state';
+import { emptyState, fromBackup, MAX_SESSION_MIN } from './state';
 import type { AppState } from './types';
 
 function setup(extra: Partial<AppState> = {}) {
@@ -184,5 +184,41 @@ describe('what fills your weekdays', () => {
     expect(after.left).toBeLessThan(before.left);
     actions.setDay({ work: { kind: 'parttime', hours: 240, commute: 30, inList: false }, study: { kind: 'uni', hours: 240, travel: 60 }, routines: [] });
     expect(monthBudget(s, new Date()).weekday).toBe(90);
+  });
+});
+
+describe('You: name and data', () => {
+  it('changes the name, ignoring blanks', () => {
+    const { s, actions } = setup();
+    actions.setName('  Nini ');
+    expect(s.profile?.name).toBe('Nini');
+    actions.setName('   ');
+    expect(s.profile?.name).toBe('Nini');
+  });
+
+  it('a saved copy comes back exactly', () => {
+    const { s, actions } = setup();
+    actions.addTask('Read', 30);
+    const file = JSON.stringify({ app: 'orcanizer', version: 2, saved: 1, state: s });
+    const back = fromBackup(file);
+    expect(back?.tasks.map(t => t.title)).toEqual(['Read']);
+    const other = setup();
+    other.actions.replaceAll(back!);
+    expect(other.s.tasks.map(t => t.title)).toEqual(['Read']);
+    expect(other.s.profile?.name).toBe('Nila');
+  });
+
+  it('refuses files that are not Orcanizer data', () => {
+    expect(fromBackup('not json')).toBeNull();
+    expect(fromBackup('{"hello":1}')).toBeNull();
+    expect(fromBackup('{"tasks":[],"days":{},"profile":{"name":5}}')).toBeNull();
+    expect(fromBackup('[1,2]')).toBeNull();
+  });
+
+  it('start fresh forgets everything', () => {
+    const { s, actions } = setup();
+    actions.addTask('Read', 30);
+    actions.startFresh();
+    expect(s).toEqual(emptyState());
   });
 });

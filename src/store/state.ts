@@ -22,6 +22,20 @@ export function load(): AppState {
   }
 }
 
+const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+
+/** Read a saved copy (from "Save a copy"). Returns null unless it really looks like Orcanizer's data. */
+export function fromBackup(text: string): AppState | null {
+  let raw: unknown;
+  try { raw = JSON.parse(text); } catch { return null; }
+  const s = isObj(raw) && raw.app === 'orcanizer' ? raw.state : raw;
+  if (!isObj(s) || !Array.isArray(s.tasks) || !isObj(s.days)) return null;
+  if (s.profile != null && !(isObj(s.profile) && typeof s.profile.name === 'string')) return null;
+  if (s.goals != null && !Array.isArray(s.goals)) return null;
+  if (s.samples != null && !Array.isArray(s.samples)) return null;
+  return { ...emptyState(), ...(s as Partial<AppState>), focusOpen: false };
+}
+
 export function save(s: AppState) {
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage unavailable: keep working in memory */ }
 }

@@ -46,6 +46,11 @@ export function Orca3D({ width, height, script, view = 5.6, className = '', styl
       try {
         renderer = new THREE.WebGLRenderer({ canvas: canvas.current, alpha: true, antialias: true });
       } catch { failRef.current?.(); return; }   // no WebGL
+      // The browser can take the 3D drawing away later (after sleep, a long-open tab, or a GPU reset);
+      // the canvas then goes blank without an error, so hand over to the drawn Orca instead.
+      const lost = (e: Event) => { e.preventDefault(); if (!stop) failRef.current?.(); };
+      const el = canvas.current;
+      el.addEventListener('webglcontextlost', lost);
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
       renderer.setSize(width, height, false);
 
@@ -86,7 +91,7 @@ export function Orca3D({ width, height, script, view = 5.6, className = '', styl
       };
       tick();
       readyRef.current?.();
-      cleanup = () => { cancelAnimationFrame(frame); rig.dispose(); renderer.dispose(); };
+      cleanup = () => { el.removeEventListener('webglcontextlost', lost); cancelAnimationFrame(frame); rig.dispose(); renderer.dispose(); };
     })();
     return () => { stop = true; cleanup(); };
   }, [width, height, view, star]);

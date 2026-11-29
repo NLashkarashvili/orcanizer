@@ -9,6 +9,7 @@ import { confetti } from './lib/confetti';
 import { Goals } from './screens/Goals';
 import { Onboarding } from './screens/Onboarding';
 import { Today } from './screens/Today';
+import { You } from './screens/You';
 import { weekTiles, YourWeek } from './screens/YourWeek';
 import { engine } from './insights/engine';
 import { elapsed, goalsOpen, isStar, running, weekToCelebrate } from './store/state';
@@ -54,6 +55,7 @@ export default function App() {
         {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onOrca={() => setOrcaOpen(true)} onSetupDay={() => setDayOpen(true)} />}
         {view === 'week' && <YourWeek state={state} actions={actions} onOpenGoals={() => go('goals')} onSetupDay={() => setDayOpen(true)} />}
         {view === 'goals' && <Goals state={state} actions={actions} />}
+        {view === 'you' && <You state={state} actions={actions} onSetupDay={() => setDayOpen(true)} />}
         <TabBar view={view} showGoals={goalsOpen(state)} go={go} />
       </div>
 

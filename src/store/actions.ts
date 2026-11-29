@@ -3,7 +3,7 @@ import { isChore, type DayShape } from '../insights/life';
 import { nextOccurrence, quarterOf, timeZone, today } from '../lib/dates';
 import { uid } from '../lib/format';
 import { engine } from '../insights/engine';
-import { dayOf, isStar, running, sessionMinutes } from './state';
+import { dayOf, emptyState, isStar, running, sessionMinutes } from './state';
 import type { AppState, FeedbackNote, Repeat, Task } from './types';
 
 /** Apply a change to a copy of the state. */
@@ -35,6 +35,20 @@ export function makeActions(update: Update) {
 
     /** Change the shape of the days (a new job, starting uni, a new gym habit). Orca starts learning the new pace afresh. */
     setDay: (day: DayShape) => update(s => { if (s.profile) { s.profile.day = day; delete s.profile.life; s.profile.lifeSince = today(); } }),
+
+    setName: (name: string) => update(s => { if (s.profile && name.trim()) s.profile.name = name.trim().slice(0, 40); }),
+
+    /** Put back a saved copy, replacing everything on this device. */
+    replaceAll: (next: AppState) => update(s => {
+      for (const k of Object.keys(s)) delete (s as unknown as Record<string, unknown>)[k];
+      Object.assign(s, structuredClone(next));
+    }),
+
+    /** Forget everything on this device and start again from the welcome screen. */
+    startFresh: () => update(s => {
+      for (const k of Object.keys(s)) delete (s as unknown as Record<string, unknown>)[k];
+      Object.assign(s, emptyState());
+    }),
 
     /** Keep the stored time zone current (e.g. after travelling). */
     syncTimeZone: () => update(s => { if (s.profile && s.profile.timeZone !== timeZone()) s.profile.timeZone = timeZone(); }),

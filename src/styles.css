@@ -1,6 +1,6 @@
 :root {
   /* Ocean theme: deep-sea ink, sea teal, coral, gold, starlight silver */
-  --bg: #F3F7F8; --surface: #E3EFF3; --card: #FFFFFF; --ink: #0F2233; --muted: #6B7D8C; --line: #E1E9ED;
+  --bg: #F3F7F8; --surface: #E3EFF3; --card: #FFFFFF; --ink: #0F2233; --muted: #6B7D8C; --line: #E1E9ED; --danger: #D93F3F;
   --accent: #FF6B4A; --accent-soft: #FFE7E0;
   --sun: #F5B83D; --sun-soft: #FFF4DA;
   --gold: #F5B83D; --gold-edge: #D99A1E;
@@ -23,7 +23,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0A1621; --surface: #0F2131; --card: #122231; --ink: #E8F0F4; --muted: #8BA0AF; --line: #1E3243;
+    --bg: #0A1621; --surface: #0F2131; --card: #122231; --ink: #E8F0F4; --muted: #8BA0AF; --line: #1E3243; --danger: #FF6B6B;
     --accent: #FF7F62; --accent-soft: #3A2420;
     --sun: #F7C24F; --sun-soft: #33301F;
     --gold: #F7C24F; --gold-edge: #C9951F;
@@ -914,3 +914,33 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 
 /* the stars over the week's bars shine a little brighter, with a soft glow of starlight */
 .bstar svg { filter: drop-shadow(0 0 1.5px var(--star-heart)) drop-shadow(0 0 5px var(--silver-glow)); }
+
+/* Your Orca: grouped settings rows */
+.yo h2 { margin: 0; }
+.yo-hero { display: flex; align-items: center; gap: 14px; margin: 4px 0 22px; }
+.yo-hero p { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+.yo-head { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px 6px; }
+.yo-group { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; margin-bottom: 18px; }
+.yo-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 10px 16px; text-align: left; color: var(--ink); text-decoration: none; background: none; font: inherit; }
+.yo-row + .yo-row { border-top: 1px solid var(--line); }
+.yo-row:active { background: var(--surface); }
+.yo-ic { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--surface); font-size: 18px; }
+.yo-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.yo-txt b { font-size: 16px; font-weight: 800; }
+.yo-txt small { font-size: 13px; color: var(--muted); font-weight: 600; }
+.yo-right { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.yo-val { font-size: 15px; font-weight: 700; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yo-chev { font-style: normal; font-size: 22px; line-height: 1; opacity: .6; }
+.yo-row.edit input { flex: 1; min-width: 0; font: inherit; font-size: 16px; font-weight: 800; color: var(--ink); background: var(--surface); border: 0; border-radius: 10px; padding: 9px 12px; outline: 2px solid var(--accent); }
+.yo-done { font-weight: 900; color: var(--accent); padding: 8px 4px; }
+.yo-reset { justify-content: center; color: var(--danger); font-weight: 800; font-size: 16px; }
+.yo-sure { padding: 16px; }
+.yo-sure b { display: block; font-size: 17px; font-weight: 900; color: var(--danger); }
+.yo-sure p { margin: 6px 0 14px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.yo-btns { display: flex; gap: 10px; }
+.yo-btns button { flex: 1; padding: 13px; border-radius: 14px; font-size: 16px; font-weight: 900; }
+.yo-cancel { background: var(--surface); color: var(--ink); }
+.yo-danger { background: var(--danger); color: #fff; }
+.yo-foot { color: var(--muted); font-size: 13px; line-height: 1.45; margin: -8px 6px 18px; }
+.yo-foot.center { text-align: center; margin: 4px 0 8px; }
+.tabs button span .logo { display: block; margin: 0 auto; }

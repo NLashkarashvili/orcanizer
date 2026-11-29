@@ -41,7 +41,35 @@ export const copy = {
   },
 
   greet: (hour: number) => (hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'),
-  tabs: { today: 'Today', week: 'Your Week', goals: 'Goals' },
+  tabs: { today: 'Today', week: 'Your Week', goals: 'Goals', you: 'Your Orca' },
+
+  you: {
+    title: 'Your Orca',
+    lead: (name: string) => `Everything Orca knows about your days${name ? `, ${name}` : ''}.`,
+    nameLabel: 'Your name',
+    done: 'Done',
+    daysTitle: 'Your days',
+    daysBody: 'What fills your weekdays',
+    dataTitle: 'Your data',
+    saveCopy: 'Save a copy',
+    saveCopySub: 'Downloads a backup file',
+    bringBack: 'Bring back a copy',
+    bringBackSub: 'Open a backup file',
+    savedCopy: 'Saved to your Downloads ✓ Keep it somewhere safe: anyone with the file can read your plans.',
+    restoreAsk: 'Bring back this copy? It replaces what is on this device now.',
+    restored: 'Welcome back! Your copy is in place 🌊',
+    notACopy: "That file isn't an Orcanizer backup.",
+    demo: 'Try the demo week',
+    demoSub: 'A sample week. Your data stays untouched',
+    inDemo: "You're in the demo. Your own data is untouched",
+    leaveDemo: 'Back to your own Orcanizer',
+    reset: 'Reset Orcanizer',
+    resetAsk: 'Reset everything?',
+    resetBody: 'Your tasks, weeks and goals on this device will be deleted. Save a copy first if you might want them back.',
+    cancel: 'Cancel',
+    resetYes: 'Reset',
+    privacy: 'Everything stays on this device. Nothing is sent anywhere.',
+  },
 
   life: {
     title: 'What fills your weekdays?',
@@ -163,6 +191,7 @@ export const copy = {
       finished: 'things finished',
       stars: 'starred tasks done',
       pace: (n: number) => `~${n} a day`,
+      paceSoon: 'soon 🌱',
       paceLabel: 'natural pace',
       mult: (m: number) => `${m.toFixed(1)}×`,
       multLabel: 'vs. your guess',
@@ -222,7 +251,7 @@ export const copy = {
     tip(t: Tip): ReactNode {
       switch (t.kind) {
         case 'happyAmount': return <>On the days that felt best, you finished about <b>{plural(t.n, 'thing')}</b>. That might be your happy amount.</>;
-        case 'longList': return <>You added <b>{t.added}</b> things and finished <b>{t.done}</b>. That gap isn't you being slow, the list is just long. Try keeping about <b>{t.sweet}</b> things above the line each day.</>;
+        case 'longList': return <>You added <b>{t.added}</b> {t.added === 1 ? 'thing' : 'things'} and finished <b>{t.done}</b>. That gap isn't you being slow, the list is just long. Try keeping about <b>{t.sweet}</b> {t.sweet === 1 ? 'thing' : 'things'} above the line each day.</>;
         case 'multiplier': return <>Things take you about {t.mult.toFixed(1)}× your first guess. That's very human. I already add it for you, so trust the 🔮 times.</>;
         case 'peak': return <>You finish the most in the <b>{t.peak}</b>. That's the perfect time for your starred task.</>;
         case 'star': return <>Star one thing each morning. Finishing it is what makes a day count.</>;

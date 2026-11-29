@@ -18,7 +18,7 @@ import type { AppState } from '../store/types';
 /** The week's three headline numbers, shared by the review and Orca's summary popup. */
 export function weekTiles(r: WeekReview): [ReactNode, string][] {
   const t = copy.week.tiles;
-  return [[r.done, t.finished], [<>{r.stars} <Star on size={18} /></>, t.stars], [t.pace(r.sweet), t.paceLabel]];
+  return [[r.done, t.finished], [<>{r.stars} <Star on size={18} /></>, t.stars], [r.done ? t.pace(r.sweet) : t.paceSoon, t.paceLabel]];
 }
 
 const Tiles = ({ tiles }: { tiles: [ReactNode, string][] }) => (
