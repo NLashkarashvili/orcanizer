@@ -982,7 +982,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 
 /* Bring into today: one-tap ideas under your list, nothing added for you */
 .ideas { margin: 26px 0 8px; }
-.ideas-h { margin: 0 0 10px; font-size: 13px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.ideas-h { margin: 0 0 10px; font-size: 15px; font-weight: 800; color: var(--muted); }
 .ideas-g { display: grid; gap: 6px; margin-bottom: 12px; }
 .ideas-n { font-size: 13px; font-weight: 800; color: var(--muted); }
 .ideas-row { display: flex; flex-wrap: wrap; gap: 8px; }

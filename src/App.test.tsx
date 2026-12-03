@@ -30,7 +30,7 @@ describe('App', () => {
     expect(screen.getByText(/Nila/)).toBeTruthy();
     expect(screen.getByText(/Discovery week/)).toBeTruthy();
     expect(screen.getByText('Goals')).toBeTruthy();   // goals are there from day one
-    expect(screen.getByText('Bring into today')).toBeTruthy();   // ideas wait below, nothing is added for you
+    expect(screen.getByText('You might like to add')).toBeTruthy();   // ideas wait below, nothing is added for you
     expect(document.querySelectorAll('.task').length).toBe(0);
   });
 
