@@ -12,7 +12,7 @@ import { partsOfDay } from '../insights/week';
 import type { WeekReview } from '../insights/week';
 import type { Actions } from '../store/actions';
 import { daysAgo, today } from '../lib/dates';
-import { dayNum, goalsOpen, weekIdx } from '../store/state';
+import { dayNum, goalsNudge, weekIdx } from '../store/state';
 import type { AppState } from '../store/types';
 
 /** The week's three headline numbers, shared by the review and Orca's summary popup. */
@@ -124,7 +124,7 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay }: { state: A
     <>
       {state.orcanizedWeek !== reviewed && <Orcanizing what="week" onDone={() => actions.markOrcanized(reviewed)} />}
       {header(copy.week.title, copy.week.reviewLead)}
-      {goalsOpen(state) && !state.goalsSeen && <button className="banner sun" onClick={onOpenGoals}>{copy.week.goalsOpen}</button>}
+      {goalsNudge(state) && !state.goalsSeen && <button className="banner sun" onClick={onOpenGoals}>{copy.week.goalsOpen}</button>}
 
       {chart(1, r.bestMood ? copy.week.feltBest(r.bestDays, r.bestMood) : copy.week.chartCaption)}
 

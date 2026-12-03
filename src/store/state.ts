@@ -59,7 +59,8 @@ export function weekToCelebrate(s: AppState): number | null {
   const celebrated = s.celebratedWeek ?? (s.revealSeen ? 0 : -1);
   return finished >= 0 && finished > celebrated ? finished : null;
 }
-export const goalsOpen =(s: AppState) => DEMO || !inDiscovery(s);
+/** Goals are there from day one; the "goals are open" nudge waits until discovery week is over. */
+export const goalsNudge = (s: AppState) => DEMO || !inDiscovery(s);
 export const isStar = (t: Task) => t.starDate === today();
 /** Tasks scheduled for a later day (the next occurrence of a repeat) stay hidden until then. */
 export const isVisible = (t: Task, key = today()) => !t.showFrom || t.showFrom <= key;

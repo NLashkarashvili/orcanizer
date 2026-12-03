@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AddBar } from '../components/AddBar';
 import { Logo } from '../components/Logo';
+import { Suggestions } from '../components/Suggestions';
 import { TaskCard } from '../components/TaskCard';
 import { copy } from '../copy/en';
 import { budget, layout } from '../insights/plan';
@@ -53,7 +54,6 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
       {inDiscovery(state) && (
         <div className="banner sky">
           {copy.today.discovery(n)}
-          <div className="dots">{Array.from({ length: 7 }, (_, i) => <i key={i} className={i < n ? 'on' : ''} />)}</div>
         </div>
       )}
 
@@ -89,6 +89,8 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
           ))}
         </>
       )}
+
+      {!DEMO && <Suggestions state={state} onAdd={(title, minutes, fixed) => actions.addTask(title, minutes, fixed)} />}
 
       <AddBar samples={state.samples} onAdd={actions.addTask} />
     </>

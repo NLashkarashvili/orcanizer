@@ -3,7 +3,7 @@ import { Orca, Sparkle } from './Orca';
 import { Orca3D } from './orca3d/Orca3D';
 import { REVEAL_CANVAS, revealScript } from './orca3d/reveal';
 import { copy } from '../copy/en';
-import { engine } from '../insights/engine';
+import { estimate } from '../insights/estimate';
 import { fmt, parseTime } from '../lib/format';
 import type { Sample, Task } from '../store/types';
 
@@ -43,7 +43,7 @@ const nearestStop = (m: number) => TIME_STOPS.reduce((best, x, i) => (Math.abs(x
 
 export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sample[]; onAnswer: (minutes: number | null) => void }) {
   // The quick answer is what was planned for this task (Orca's estimate), so answering it leaves the plan in balance.
-  const planned = engine.predict(samples, task.title, task.guess).min;
+  const planned = estimate(samples, task).min;
   const [i, setI] = useState(() => nearestStop(planned));
   const value = TIME_STOPS[i];
   const frac = (m: number) => nearestStop(m) / (TIME_STOPS.length - 1);

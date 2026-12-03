@@ -99,6 +99,14 @@ describe('budget and layout', () => {
     expect(below.map(t => t.id)).toEqual(['b', 'c']);
   });
 
+  it('shows a work block at its own time, above the line, without filling the list', () => {
+    const s: AppState = { ...emptyState(), tasks: [task('Work', 300, { ts: 1, fixed: true }), task('a', 60, { ts: 2 })] };
+    const { above, below, planned } = layout(s);
+    expect(above.map(t => t.id)).toEqual(['Work', 'a']);
+    expect(below).toHaveLength(0);
+    expect(planned).toBe(90);   // only your list: 60 × 1.5
+  });
+
   it('keeps a started task above the line until it is ticked off, even after running long', () => {
     const s: AppState = { ...emptyState(), days: { [today()]: { added: 2, done: 0, worked: 177, star: false } }, tasks: [
       task('work', 10, { ts: 1, actual: 177 }), task('read', 60, { ts: 2 }),

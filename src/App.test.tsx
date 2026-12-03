@@ -29,7 +29,9 @@ describe('App', () => {
     fireEvent.click(screen.getByText('Start my week'));
     expect(screen.getByText(/Nila/)).toBeTruthy();
     expect(screen.getByText(/Discovery week/)).toBeTruthy();
-    expect(screen.queryByText('Goals')).toBeNull();   // goals unlock after discovery week
+    expect(screen.getByText('Goals')).toBeTruthy();   // goals are there from day one
+    expect(screen.getByText('Bring into today')).toBeTruthy();   // ideas wait below, nothing is added for you
+    expect(document.querySelectorAll('.task').length).toBe(0);
   });
 
   it('adds a task and asks how long it took when ticked off', async () => {

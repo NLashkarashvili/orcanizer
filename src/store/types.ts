@@ -32,6 +32,8 @@ export interface Task {
   showFrom?: string;
   /** The next occurrence created when this one was finished, so undo can remove it. */
   spawnedId?: string;
+  /** A fixed part of the day brought in from the suggestions (your job, the gym): Orca already set its time aside, so it doesn't use your list's room. */
+  fixed?: boolean;
 }
 
 export interface DayStats {
@@ -41,6 +43,8 @@ export interface DayStats {
   worked: number;
   /** The part of `worked` spent on chores, which comes out of the chores allowance, not your list's room. */
   chores?: number;
+  /** The part of `worked` spent on fixed parts of the day (your job, regular things). */
+  fixed?: number;
   star: boolean;
   /** 1–5, how the day felt. */
   mood?: number | null;

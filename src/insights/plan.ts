@@ -2,13 +2,13 @@ import { today } from '../lib/dates';
 import { clamp, sum } from '../lib/format';
 import { elapsed, isStar, isVisible, peekDay } from '../store/state';
 import type { AppState, DayStats, Sample, Task } from '../store/types';
-import { engine } from './engine';
+import { estimate } from './estimate';
 import { CHORES, isChore, isWeekend, lifeRoom, shapeOf, UNKNOWN_ROOM } from './life';
 
 export const DEFAULT_BUDGET = UNKNOWN_ROOM;   // minutes for your list per day, for someone who skipped the life question
 
 /** Minutes spent on the list itself (chores come out of their own allowance). */
-export const listWorked = (v: DayStats) => Math.max(0, v.worked - (v.chores ?? 0));
+export const listWorked = (v: DayStats) => Math.max(0, v.worked - (v.chores ?? 0) - (v.fixed ?? 0));
 
 /**
  * How much room a day has for your list. Orca's first guess comes from what fills your weekdays;
@@ -29,7 +29,7 @@ export function budget(s: Pick<AppState, 'days'> & { profile?: AppState['profile
 export const started = (t: Task) => !t.done && (!!t.startedAt || t.actual > 0);
 
 export const remaining = (t: Task, samples: Sample[], now = Date.now()) =>
-  Math.max(5, engine.predict(samples, t.title, t.guess).min - elapsed(t, now));
+  Math.max(5, estimate(samples, t).min - elapsed(t, now));
 
 /**
  * Split open tasks into what fits today and what doesn't, like a spending forecast for time.
@@ -45,6 +45,7 @@ export function layout(s: AppState, now = Date.now()) {
   let used = 0, spilled = false;
   for (const t of open) {
     const r = remaining(t, s.samples, now);
+    if (t.fixed) { above.push(t); continue; }   // your job or a regular thing: its time is already set aside
     if (isChore(t.title) && r <= choreRoom) { above.push(t); choreRoom -= r; continue; }
     // A task you've started stays in play until you tick it off, however long it has taken.
     if (isStar(t) || started(t) || (!spilled && used + r <= room)) { above.push(t); used += r; }

@@ -122,7 +122,7 @@ export const copy = {
 
   today: {
     demo: <>🎬 <b>Demo week.</b> Your real data is untouched. Tap here to leave the demo.</>,
-    discovery: (n: number) => <>🔍 <b>Discovery week</b> · day {n} of 7<br />Add as much as you like. On day 8, discover how your week went.</>,
+    discovery: (n: number) => <>🔍 <b>Discovery week</b> · day {n} of 7<br />On day 8, see your week at a glance.</>,
     freshTitle: 'A fresh page',
     fresh: (b: number, learned: boolean) => `Your day fits about ~${fmt(b)} of real work${learned ? '' : ' (my first guess)'}.`,
     planned: (p: number, b: number) => `~${fmt(p)} planned · fits ~${fmt(b)}`,
@@ -166,6 +166,14 @@ export const copy = {
     hide: 'Hide timer, keep it running',
   },
 
+  suggest: {
+    title: 'Bring into today',
+    work: 'Work', life: 'Regular things', chores: 'Chores',
+    workTitle: 'Work',
+    choreIdeas: [['🧺', 'Laundry', 30], ['🛒', 'Groceries', 45], ['🧽', 'Cleaning', 30], ['🍳', 'Cooking', 45]] as [string, string, number][],
+    bring: (t: string, m: string) => `Add ${t}, ${m}, to today`,
+  },
+
   longRun: {
     title: (t: string) => `The timer ran ${t}`,
     all: (t: string) => `Yes, count all ${t}`,
@@ -194,7 +202,7 @@ export const copy = {
 
   week: {
     title: 'Your Week',
-    discoveryLead: 'On day 8, discover how your week went.',
+    discoveryLead: 'On day 8, see your week at a glance.',
     discoveryHero: (n: number) => <><b>Discovery week · day {n} of 7</b><br /><span style={{ fontSize: 14 }}>Enjoy your week. Something nice is waiting for you on day 8 ✨</span></>,
     timerTip: 'Tip: tap ▶ when you start something, and your time estimates will fit you better and better.',
     reviewLead: "Here's your week, orcanized.",

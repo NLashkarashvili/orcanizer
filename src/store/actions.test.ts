@@ -61,6 +61,25 @@ describe('finish and undo', () => {
   });
 });
 
+describe('fixed parts of the day', () => {
+  it('a work block keeps its own time and does not use the list\'s room', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 3, 8, 0));
+    const { s, actions } = setup();
+    actions.addTask('Work', 300, true);
+    actions.addTask('Read paper', 60);
+    const id = s.tasks[0].id;
+    actions.play(id);
+    vi.advanceTimersByTime(300 * 60000);
+    actions.pause(id);
+    const d = s.days[today()];
+    expect(d.worked).toBe(300);
+    expect(d.fixed).toBe(300);
+    actions.finish(id);
+    expect(s.samples).toHaveLength(0);   // a work block doesn't teach Orca about your list
+  });
+});
+
 describe('long timer', () => {
   it('counts every minute of a long session', () => {
     vi.useFakeTimers();

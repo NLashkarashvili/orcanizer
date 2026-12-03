@@ -1,5 +1,5 @@
 import { copy } from '../copy/en';
-import { engine } from '../insights/engine';
+import { estimate } from '../insights/estimate';
 import { clock } from '../lib/format';
 import { elapsed } from '../store/state';
 import type { Sample, Task } from '../store/types';
@@ -10,7 +10,7 @@ const C = 2 * Math.PI * 52;
 export function FocusOverlay({ task, samples, now, onPause, onDone, onHide }: {
   task: Task; samples: Sample[]; now: number; onPause: () => void; onDone: () => void; onHide: () => void;
 }) {
-  const e = elapsed(task, now), p = engine.predict(samples, task.title, task.guess).min, over = e > p;
+  const e = elapsed(task, now), p = estimate(samples, task).min, over = e > p;
   return (
     <div id="overlay" className="show">
       <div className="focus">

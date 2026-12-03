@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Star } from './Orca';
 import { copy } from '../copy/en';
-import { engine } from '../insights/engine';
+import { estimate } from '../insights/estimate';
 import { fmt, parseTime } from '../lib/format';
 import { elapsed, isStar } from '../store/state';
 import type { Goal, Sample, Task } from '../store/types';
@@ -28,7 +28,7 @@ interface Props {
 export function TaskCard({ task, later, samples, goal, now, expanded, onToggleExpanded, onDone, onStar, onPlay, onPause, onOpenFocus, onRemove, onCycleRepeat, onSetTime }: Props) {
   const [fixing, setFixing] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
-  const p = engine.predict(samples, task.title, task.guess);
+  const p = estimate(samples, task);
   const run = !!task.startedAt, e = elapsed(task, now), star = isStar(task);
   const paused = !run && task.actual >= 1;   // started earlier, carries on with ▶ until ticked off
 

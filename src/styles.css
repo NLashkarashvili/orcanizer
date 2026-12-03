@@ -976,3 +976,14 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .chip-in { width: 110px; height: 28px; border-radius: 10px; border: 2px solid var(--accent); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; text-align: center; outline: 0; }
 .lr-in { width: 100%; height: 48px; margin: 8px 0 12px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 18px; font-weight: 800; text-align: center; outline: 0; }
 .lr-in:focus { border-color: var(--accent); }
+
+/* Bring into today: one-tap ideas under your list, nothing added for you */
+.ideas { margin: 26px 0 8px; }
+.ideas-h { margin: 0 0 10px; font-size: 13px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.ideas-g { display: grid; gap: 6px; margin-bottom: 12px; }
+.ideas-n { font-size: 13px; font-weight: 800; color: var(--muted); }
+.ideas-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.idea { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; border-radius: 14px; border: 1.5px dashed var(--line); background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.idea small { font-size: 12px; font-weight: 700; color: var(--muted); }
+.idea b { color: var(--accent); font-size: 16px; }
+.idea:hover { border-style: solid; border-color: var(--accent); }

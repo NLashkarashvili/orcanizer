@@ -1,8 +1,8 @@
+import { estimate } from './estimate';
 import { today } from '../lib/dates';
 import { sum } from '../lib/format';
 import { elapsed, isVisible } from '../store/state';
 import type { AppState } from '../store/types';
-import { engine } from './engine';
 import { budget, listWorked } from './plan';
 import { isChore, isWeekend } from './life';
 
@@ -60,7 +60,7 @@ export function monthBudget(s: AppState, now = new Date(), todayKey = today()): 
   const used = sum(days, ([, v]) => listWorked(v));
   // Chores are covered by their own daily allowance, so they don't count against the list.
   const open = s.tasks.filter(t => !t.done && isVisible(t) && !isChore(t.title));
-  const planned = sum(open, t => Math.max(0, engine.predict(s.samples, t.title, t.guess).min - elapsed(t)));
+  const planned = sum(open, t => Math.max(0, estimate(s.samples, t).min - elapsed(t)));
   // The room still left: today's room minus what's already been done today, plus every remaining day in full
   // (weekdays and weekends can have different room).
   const workedToday = s.days[todayKey] ? listWorked(s.days[todayKey]) : 0;

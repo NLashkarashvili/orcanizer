@@ -2,7 +2,7 @@ import { groupKey } from '../insights/breakdown';
 import { isChore, type DayShape } from '../insights/life';
 import { nextOccurrence, quarterOf, timeZone, today } from '../lib/dates';
 import { uid } from '../lib/format';
-import { engine } from '../insights/engine';
+import { estimate } from '../insights/estimate';
 import { dayOf, emptyState, isStar, running, sessionMinutes } from './state';
 import type { AppState, FeedbackNote, Repeat, Task } from './types';
 
@@ -16,7 +16,8 @@ const goal = (s: AppState, id: string) => s.goals.find(g => g.id === id);
 function addWork(s: AppState, t: Task, minutes: number, key?: string) {
   const d = dayOf(s, key);
   d.worked = Math.max(0, d.worked + minutes);
-  if (isChore(t.title)) d.chores = Math.max(0, (d.chores ?? 0) + minutes);
+  if (t.fixed) d.fixed = Math.max(0, (d.fixed ?? 0) + minutes);
+  else if (isChore(t.title)) d.chores = Math.max(0, (d.chores ?? 0) + minutes);
 }
 
 /** Stop the timer and count the session: its real length, or `minutes` when the person corrected it. */
@@ -53,8 +54,8 @@ export function makeActions(update: Update) {
     /** Keep the stored time zone current (e.g. after travelling). */
     syncTimeZone: () => update(s => { if (s.profile && s.profile.timeZone !== timeZone()) s.profile.timeZone = timeZone(); }),
 
-    addTask: (title: string, guess: number | null) => update(s => {
-      s.tasks.push({ id: uid(), title, guess, ts: Date.now(), created: today(), done: false, actual: 0, startedAt: null, starDate: null });
+    addTask: (title: string, guess: number | null, fixed = false) => update(s => {
+      s.tasks.push({ id: uid(), title, guess, ts: Date.now(), created: today(), done: false, actual: 0, startedAt: null, starDate: null, ...(fixed ? { fixed } : {}) });
       dayOf(s).added++;
     }),
 
@@ -104,11 +105,11 @@ export function makeActions(update: Update) {
       if (!t) return;
       stopTimer(s, t);
       s.focusOpen = false;
-      t.estimate = engine.predict(s.samples, t.title, t.guess).min;
+      t.estimate = estimate(s.samples, t).min;
       if (addMinutes) { t.actual += addMinutes; t.answered = addMinutes; addWork(s, t, addMinutes); }
       else if (t.actual < 2) {
         // Skipped "how long did it take?": assume Orca's estimate was spent, so the time budget stays honest.
-        t.assumed = engine.predict(s.samples, t.title, t.guess).min;
+        t.assumed = estimate(s.samples, t).min;
         addWork(s, t, t.assumed);
       }
       t.done = true; t.doneDate = today(); t.doneHour = new Date().getHours();
@@ -119,10 +120,10 @@ export function makeActions(update: Update) {
         const m = goal(s, t.goalId ?? '')?.milestones.find(x => x.id === t.msId);
         if (m) m.done = true;
       }
-      if (t.actual >= 2) s.samples.push({ id: t.id, title: t.title, guess: t.guess, actual: Math.round(t.actual), hour: t.doneHour });
+      if (t.actual >= 2 && !t.fixed) s.samples.push({ id: t.id, title: t.title, guess: t.guess, actual: Math.round(t.actual), hour: t.doneHour });
       if (t.repeat) {
         const next: Task = { id: uid(), title: t.title, guess: t.guess, ts: Date.now(), created: today(), done: false, actual: 0,
-          startedAt: null, starDate: null, repeat: t.repeat, showFrom: nextOccurrence(t.repeat, today()) };
+          startedAt: null, starDate: null, repeat: t.repeat, showFrom: nextOccurrence(t.repeat, today()), ...(t.fixed ? { fixed: true } : {}) };
         s.tasks.push(next);
         t.spawnedId = next.id;
       }
