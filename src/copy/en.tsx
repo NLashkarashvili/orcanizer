@@ -122,7 +122,9 @@ export const copy = {
 
   today: {
     demo: <>🎬 <b>Demo week.</b> Your real data is untouched. Tap here to leave the demo.</>,
-    discovery: (n: number) => <>🔍 <b>Discovery week</b> · day {n} of 7</>,
+    discoveryTitle: 'Discovery week',
+    discoveryDay: (n: number) => `Day ${n} of 7`,
+    discoveryLabel: (n: number) => `Discovery week, day ${n} of 7`,
     freshTitle: 'A fresh page',
     fresh: (b: number, learned: boolean) => `Your day fits about ~${fmt(b)} of real work${learned ? '' : ' (my first guess)'}.`,
     planned: (p: number, b: number) => `~${fmt(p)} planned · fits ~${fmt(b)}`,

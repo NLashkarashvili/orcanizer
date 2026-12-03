@@ -992,3 +992,14 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .sugg-g { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 18px; border: 0; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
 .sugg-g:hover, .sugg-g:focus-visible { background: var(--accent-soft); }
 .sugg-back { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-weight: 800; cursor: pointer; }
+
+/* Discovery week: a slim title with the seven days as a quiet track */
+.disc { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; padding: 14px 18px; border-radius: 18px;
+  background: linear-gradient(120deg, var(--sky-soft), color-mix(in srgb, var(--sky-soft) 40%, var(--card))); }
+.disc-t { display: grid; gap: 2px; }
+.disc-t b { font-size: 17px; font-weight: 900; letter-spacing: -.01em; }
+.disc-t span { font-size: 13px; font-weight: 700; color: var(--muted); }
+.disc-days { display: flex; gap: 5px; }
+.disc-days i { width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--sky) 22%, transparent); }
+.disc-days i.past { background: var(--sky); }
+.disc-days i.now { width: 22px; border-radius: 5px; background: var(--sky); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sky) 25%, transparent); }

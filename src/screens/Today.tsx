@@ -52,8 +52,11 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
       {!DEMO && onSetupDay && !shapeOf(state.profile) && <button className="banner sky" onClick={onSetupDay}>{copy.life.setupBanner}</button>}
       {DEMO && <a className="banner sun" href="./" style={{ textDecoration: 'none', color: 'inherit' }}>{copy.today.demo}</a>}
       {inDiscovery(state) && (
-        <div className="banner sky">
-          {copy.today.discovery(n)}
+        <div className="disc" role="status" aria-label={copy.today.discoveryLabel(n)}>
+          <div className="disc-t"><b>{copy.today.discoveryTitle}</b><span>{copy.today.discoveryDay(n)}</span></div>
+          <div className="disc-days" aria-hidden="true">
+            {Array.from({ length: 7 }, (_, i) => <i key={i} className={i < n - 1 ? 'past' : i === n - 1 ? 'now' : ''} />)}
+          </div>
         </div>
       )}
 
