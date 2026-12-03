@@ -1035,3 +1035,10 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
   padding: 6px 10px; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 800; white-space: nowrap; pointer-events: none; }
 .mo:first-child[data-tip]:hover::after { left: 0; transform: none; }
 .mo:last-child[data-tip]:hover::after { left: auto; right: 0; transform: none; }
+
+/* the quiet way into looking back, under the week and the month */
+.lookback { display: flex; align-items: center; gap: 12px; width: 100%; margin: 22px 0 8px; padding: 14px 16px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); text-align: left; font-size: 15px; font-weight: 800; color: var(--ink); }
+.lookback span:nth-child(2) { flex: 1; }
+.lookback i { font-style: normal; font-size: 20px; color: var(--muted); }
+.lookback-back { color: var(--accent); font-weight: 800; font-size: 15px; padding: 4px 0; margin-bottom: 4px; }
+.lookback-h { margin: 0 0 2px; }

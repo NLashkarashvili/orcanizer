@@ -43,8 +43,8 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay }: { state: A
       <div className="viewhead">
         <h2>{view === 'month' ? copy.week.month.title(monthBudget(state).label) : view === 'year' ? copy.week.year.title : title}</h2>
         <div className="seg" role="tablist">
-          {(['week', 'month', 'year'] as View[]).map(v => (
-            <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{copy.week.views[v]}</button>
+          {(['week', 'month'] as View[]).map(v => (
+            <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{copy.week.views[v as 'week' | 'month']}</button>
           ))}
         </div>
       </div>
@@ -52,7 +52,20 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay }: { state: A
     </>
   );
 
-  if (view === 'year') return <>{header('', '')}<YourYear state={state} actions={actions} /></>;
+  // Looking back further: its own page, reached from the link under the week (and the month), with a way back.
+  if (view === 'year') return (
+    <>
+      <button className="lookback-back" onClick={() => { setView('week'); scrollTo(0, 0); }}>‹ {copy.week.title}</button>
+      <h2 className="lookback-h">{copy.week.year.title}</h2>
+      <p className="lead">{copy.week.year.lead}</p>
+      <YourYear state={state} actions={actions} />
+    </>
+  );
+  const lookBack = (
+    <button className="lookback" onClick={() => { setView('year'); scrollTo(0, 0); }}>
+      <span aria-hidden="true">⏳</span><span>{copy.week.year.link}</span><i aria-hidden="true">›</i>
+    </button>
+  );
 
   if (view === 'month') {
     const b = monthBudget(state);
@@ -69,6 +82,7 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay }: { state: A
         <Tiles tiles={tiles.slice(0, 3)} />
         <TimeBreakdown b={timeBreakdown(state, `${today().slice(0, 7)}-01`, today())} onGroup={actions.setGroup} />
         <MonthDots days={state.days} />
+        {lookBack}
       </>
     );
   }
@@ -108,6 +122,7 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay }: { state: A
         <TimeBreakdown b={timeBreakdown(state, from, today())} onGroup={actions.setGroup} />
         {n >= 6 && feel(weekIdx(n))}
         <p className="lead" style={{ marginTop: 16 }}>{copy.week.timerTip}</p>
+        {lookBack}
       </>
     );
   }
@@ -137,6 +152,7 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay }: { state: A
       {otherTips.length > 0 && (moreIdeas
         ? otherTips.map((t, i) => <div key={i} className="tip">{copy.week.tip(t)}</div>)
         : <button className="moreideas" onClick={() => setMoreIdeas(true)}>{copy.week.moreIdeas(otherTips.length)}</button>)}
+      {lookBack}
     </>
   );
 }
