@@ -167,8 +167,7 @@ export const copy = {
   },
 
   suggest: {
-    title: 'You might like to add',
-    work: 'Work', life: 'Regular things', chores: 'Chores',
+    title: 'Suggested',
     workTitle: 'Work',
     choreIdeas: [['🧺', 'Laundry', 30], ['🛒', 'Groceries', 45], ['🧽', 'Cleaning', 30], ['🍳', 'Cooking', 45]] as [string, string, number][],
     bring: (t: string, m: string) => `Add ${t}, ${m}, to today`,

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AddBar } from '../components/AddBar';
 import { Logo } from '../components/Logo';
-import { Suggestions } from '../components/Suggestions';
+import { ideasFor } from '../components/Suggestions';
 import { TaskCard } from '../components/TaskCard';
 import { copy } from '../copy/en';
 import { budget, layout } from '../insights/plan';
@@ -90,9 +90,7 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
         </>
       )}
 
-      {!DEMO && <Suggestions state={state} onAdd={(title, minutes, fixed) => actions.addTask(title, minutes, fixed)} />}
-
-      <AddBar samples={state.samples} onAdd={actions.addTask} />
+      <AddBar samples={state.samples} ideas={DEMO ? [] : ideasFor(state)} onAdd={actions.addTask} />
     </>
   );
 }
