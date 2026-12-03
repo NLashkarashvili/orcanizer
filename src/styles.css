@@ -91,6 +91,9 @@ h1 { font-size: 28px; font-weight: 900; margin: 2px 0 0; letter-spacing: -.02em;
 .icon { flex: none; width: 36px; height: 36px; border-radius: 12px; font-size: 17px; display: grid; place-items: center; color: var(--muted); }
 .icon.play { background: var(--accent-soft); color: var(--accent); font-size: 13px; }
 .icon.play.on { background: var(--accent); color: #fff; }
+/* drawn shapes, so play and stop look the same on every device */
+.ic-play { width: 0; height: 0; margin-left: 3px; border-style: solid; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent currentColor; }
+.ic-stop { width: 12px; height: 12px; border-radius: 3px; background: currentColor; }
 .more { font-size: 13px; color: var(--muted); margin-top: 6px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
 .more button { color: var(--accent); font-weight: 700; font-size: 13px; padding: 0; }
 .endline { display: flex; align-items: center; gap: 10px; margin: 18px 4px 14px; color: var(--sun); font-size: 13px; font-weight: 800; }
@@ -970,7 +973,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .tabs button span .logo { display: block; margin: 0 auto; }
 
 /* a paused task: started, not finished, carries on with ▶ */
-.chip.paused { color: var(--accent); font-weight: 800; }
+.chip.paused { color: var(--muted); }
 .chip.paused { border: 0; background: none; font: inherit; font-size: inherit; padding: 0; cursor: pointer; }
 .chip.paused u { text-decoration: underline dotted; text-underline-offset: 3px; }
 .chip-in { width: 110px; height: 28px; border-radius: 10px; border: 2px solid var(--accent); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; text-align: center; outline: 0; }

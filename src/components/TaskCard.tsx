@@ -46,7 +46,7 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
                     onChange={ev => setFixing(ev.target.value)}
                     onBlur={() => { const m = parseTime(fixing, true); if (m != null) onSetTime(m); setFixing(null); }}
                     onKeyDown={ev => { if (ev.key === 'Enter') ev.currentTarget.blur(); if (ev.key === 'Escape') setFixing(null); }} />
-                : <button type="button" className="chip paused" title={copy.today.fixTime} onClick={() => setFixing(fmt(e))}>❚❚ {copy.today.paused} · <u>{fmt(e)}</u> / ~{fmt(p.min)}</button>
+                : <button type="button" className="chip paused" title={copy.today.fixTime} onClick={() => setFixing(fmt(e))}>⏱ <u>{fmt(e)}</u> / ~{fmt(p.min)}</button>
               : <span className="chip">⏱ {e >= 1 ? `${fmt(e)} / ` : ''}~{fmt(p.min)}</span>}
           {goal && <span className="chip goalchip">{goal.emoji} {goal.title}</span>}
           {task.repeat && <span className="chip">{copy.today.repeatChip(task.repeat)}</span>}
@@ -56,8 +56,8 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
         )}
       </div>
       <button className={`icon star ${star ? 'on' : ''}`} title={copy.today.starTitle} onClick={onStar}><Star on={star} /></button>
-      <button className={`icon play ${run ? 'on' : ''}`} aria-label={run ? 'Pause' : paused ? copy.today.resume : 'Start'} title={paused ? copy.today.resume : undefined} onClick={run ? onPause : onPlay}>
-        {run ? '❚❚' : '▶'}
+      <button className={`icon play ${run ? 'on' : ''}`} aria-label={run ? copy.today.stop : paused ? copy.today.resume : copy.today.start} title={run ? copy.today.stop : paused ? copy.today.resume : copy.today.start} onClick={run ? onPause : onPlay}>
+        <i className={run ? 'ic-stop' : 'ic-play'} aria-hidden="true" />
       </button>
     </div>
   );
