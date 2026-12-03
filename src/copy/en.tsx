@@ -161,10 +161,9 @@ export const copy = {
   focus: {
     label: 'In the zone',
     of: (p: number) => `of ~${fmt(p)}`,
-    past: 'past my guess, totally fine',
+    guessWas: (p: number) => `my guess was ~${fmt(p)}`,
     pause: 'Stop',
     done: 'Done ✓',
-    hide: 'Hide timer, keep it running',
   },
 
   suggest: {

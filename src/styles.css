@@ -186,7 +186,6 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .fbtns { display: flex; gap: 10px; }
 .fbtns button { flex: 1; padding: 16px; border-radius: 18px; font-weight: 900; font-size: 17px; background: rgba(255,255,255,.08); color: var(--focus-ink); }
 .fbtns button.go { background: var(--mint); color: #fff; }
-.fhide { margin-top: 18px; opacity: .5; font-weight: 700; color: var(--focus-ink); }
 
 /* goals */
 .seasonbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--sky-soft); color: var(--ink); border-radius: 18px; padding: 14px 16px; margin-bottom: 14px; font-size: 14px; }
