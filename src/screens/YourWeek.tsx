@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { DayParts, MonthDots, TimeBreakdown, TimeBudget } from '../components/Insights';
 import { Star } from '../components/Orca';
 import { Orcanizing } from '../components/Orcanizing';
+import { YourYear } from './YourYear';
 import { Faces, WeekStrip } from '../components/WeekBits';
 import { copy } from '../copy/en';
 import { engine } from '../insights/engine';
@@ -29,7 +30,7 @@ const Tiles = ({ tiles }: { tiles: [ReactNode, string][] }) => (
   </div>
 );
 
-type View = 'week' | 'month';
+type View = 'week' | 'month' | 'year';
 
 export function YourWeek({ state, actions, onOpenGoals, onSetupDay }: { state: AppState; actions: Actions; onOpenGoals: () => void; onSetupDay?: () => void }) {
   const [picked, setPicked] = useState<string | null>(null);
@@ -40,16 +41,18 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay }: { state: A
   const header = (title: string, lead: string) => (
     <>
       <div className="viewhead">
-        <h2>{view === 'month' ? copy.week.month.title(monthBudget(state).label) : title}</h2>
+        <h2>{view === 'month' ? copy.week.month.title(monthBudget(state).label) : view === 'year' ? copy.week.year.title : title}</h2>
         <div className="seg" role="tablist">
-          {(['week', 'month'] as View[]).map(v => (
+          {(['week', 'month', 'year'] as View[]).map(v => (
             <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{copy.week.views[v]}</button>
           ))}
         </div>
       </div>
-      <p className="lead">{view === 'month' ? copy.week.month.lead : lead}</p>
+      <p className="lead">{view === 'month' ? copy.week.month.lead : view === 'year' ? copy.week.year.lead : lead}</p>
     </>
   );
+
+  if (view === 'year') return <>{header('', '')}<YourYear state={state} actions={actions} /></>;
 
   if (view === 'month') {
     const b = monthBudget(state);

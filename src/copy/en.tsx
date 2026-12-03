@@ -235,7 +235,20 @@ export const copy = {
       return <>Felt best on <b>{list(keys.map(keys.length > 2 ? dayShort : dayName))}</b> {face}</>;
     },
     nextWeek: 'Try this next week',
-    views: { week: 'Week', month: 'Month' },
+    views: { week: 'Week', month: 'Month', year: 'Year' },
+    year: {
+      title: 'Looking back',
+      lead: 'Pick a time frame, like on a bank statement.',
+      frame: 'Time frame',
+      thisYear: (y: number) => `${y}`,
+      lastYear: (y: number) => `${y}`,
+      custom: 'Pick dates',
+      from: 'From', to: 'To',
+      finished: 'things finished', worked: 'focused', starred: 'starred days', goalSteps: 'goal steps',
+      monthByMonth: (y: number) => `${y}, month by month`,
+      monthTip: (m: string, h: string, n: number) => `${m} · ${h} · ${n} done`,
+      empty: 'Nothing finished in this time frame yet.',
+    },
     parts: {
       title: 'When things got done',
       names: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', night: 'Night' } as Record<PartOfDay, string>,
