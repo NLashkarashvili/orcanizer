@@ -23,15 +23,41 @@ function OrcaMode({ on, label, adds, onChange }: { on: boolean; label: string; a
   );
 }
 
-/** − value + : small, friendly, no dropdowns. */
-function Stepper({ label, value, step, min, max, onChange, show = fmt }: {
-  label: string; value: number; step: number; min: number; max: number; onChange: (v: number) => void; show?: (v: number) => string;
+/**
+ * Read a typed time: "1h 30m", "1:30", "1.5h", "45m". A plain number means hours when the
+ * stepper moves in half hours or more, and minutes otherwise. Null if it isn't a time.
+ */
+export function parseTime(text: string, hoursFirst: boolean): number | null {
+  const t = text.trim().toLowerCase().replace(',', '.');
+  let m: RegExpMatchArray | null;
+  if ((m = t.match(/^(\d+):(\d{1,2})$/))) return +m[1] * 60 + +m[2];
+  if ((m = t.match(/^(?:(\d+(?:\.\d+)?)\s*h\w*)?\s*(?:(\d+)\s*m\w*)?$/)) && (m[1] || m[2])) return Math.round((+(m[1] ?? 0)) * 60 + +(m[2] ?? 0));
+  if ((m = t.match(/^\d+(?:\.\d+)?$/))) return Math.round(+t * (hoursFirst ? 60 : 1));
+  return null;
+}
+
+/** − value + : small, friendly, no dropdowns. Tap the value to type an exact time. */
+function Stepper({ label, value, step, min, max, onChange, show = fmt, typed = true }: {
+  label: string; value: number; step: number; min: number; max: number; onChange: (v: number) => void; show?: (v: number) => string; typed?: boolean;
 }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    const v = draft == null ? null : parseTime(draft, step >= 30);
+    if (v != null) onChange(Math.min(max, Math.max(min, v)));
+    setDraft(null);
+  };
+  const shown = value === 0 && (label === c.commute || label === c.travel) ? c.fromHome : show(value);
   return (
     <div className="stepper">
       <span className="st-l">{label}</span>
       <button type="button" aria-label={`${label} −`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}>−</button>
-      <b>{value === 0 && label === c.commute ? c.fromHome : show(value)}</b>
+      {draft != null
+        ? <input className="st-in" autoFocus aria-label={label} value={draft} inputMode="text"
+            onChange={e => setDraft(e.target.value)} onBlur={commit}
+            onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') setDraft(null); }} />
+        : typed
+          ? <button type="button" className="st-v" aria-label={`${label}: ${shown}`} title={c.typeIt} onClick={() => setDraft(value ? fmt(value) : '')}>{shown}</button>
+          : <b>{shown}</b>}
       <button type="button" aria-label={`${label} +`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}>+</button>
     </div>
   );
@@ -100,7 +126,7 @@ export function RoutineSetup({ value, onChange }: { value: DayShape; onChange: (
         <div key={r.id} className="rt-row">
           <span className="rt-name"><span aria-hidden="true">{r.emoji}</span> {r.name}</span>
           <Stepper label={c.howLong} value={r.minutes} step={15} min={15} max={4 * 60} onChange={minutes => edit(r, { minutes })} />
-          <Stepper label={c.howOften} value={r.perWeek} step={1} min={1} max={7} show={n => c.perWeek(n)} onChange={perWeek => edit(r, { perWeek })} />
+          <Stepper label={c.howOften} value={r.perWeek} step={1} min={1} max={7} show={n => c.perWeek(n)} typed={false} onChange={perWeek => edit(r, { perWeek })} />
           <OrcaMode on={!!r.double} label={c.orcaModeRoutine} adds={Math.round(r.minutes * r.perWeek / 7)} onChange={double => edit(r, { double })} />
         </div>
       ))}

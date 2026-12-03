@@ -15,7 +15,7 @@ afterEach(cleanup);
 describe('App', () => {
   it('walks through onboarding to Today', async () => {
     await renderApp();
-    fireEvent.click(screen.getByText("Dive In 🌊"));
+    fireEvent.click(screen.getByText("Let's Get You Orcanized"));
     fireEvent.change(screen.getByPlaceholderText('Your name'), { target: { value: 'Nila' } });
     fireEvent.click(screen.getByText('Continue'));
     expect(screen.getByText('What fills your weekdays?')).toBeTruthy();

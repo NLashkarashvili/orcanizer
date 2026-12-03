@@ -77,7 +77,7 @@ export const copy = {
     options: { fulltime: ['💼', 'Full-time job'], parttime: ['⏰', 'Part-time job'], school: ['🏫', 'School'], uni: ['🎓', 'Uni or college'] } as Record<Life, readonly [string, string]>,
     none: 'None of these',
     kinds: { work: 'Work', study: 'Study' },
-    hours: 'Hours a day', commute: 'Commute', fromHome: '🏠 From home', classes: 'Classes a day', travel: 'Getting there',
+    hours: 'Hours a day', commute: 'Commute', fromHome: '🏠 0m', classes: 'Classes a day', travel: 'Commute', typeIt: 'Tap to type an exact time',
     inList: 'Plan work tasks here too?', yes: 'Yes', no: 'No',
     routinesTitle: 'Anything you do regularly?',
     routinesBody: "Sport, music, a class, the school run… I'll keep time for them, so your days stay realistic.",
@@ -105,8 +105,8 @@ export const copy = {
 
   onboarding: {
     hiTitle: "Hi, I'm Orca.",
-    hiBody: <>Let's orcanize days that actually fit <i>you</i>.</>,
-    begin: 'Dive In 🌊',
+    hiBody: <>Together we'll orcanize days that actually fit <i>you</i>.</>,
+    begin: "Let's Get You Orcanized",
     nameTitle: "What's your orca name? 🐋",
     namePlaceholder: 'Your name',
     next: 'Continue',
