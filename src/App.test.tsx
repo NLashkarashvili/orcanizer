@@ -28,7 +28,7 @@ describe('App', () => {
     fireEvent.click(screen.getByText('Continue'));
     fireEvent.click(screen.getByText('Start my week'));
     expect(screen.getByText(/Nila/)).toBeTruthy();
-    expect(screen.getByText(/Discovery week/)).toBeTruthy();
+    expect(screen.getByText(/Discovery Week/)).toBeTruthy();
     expect(screen.getByText('Goals')).toBeTruthy();   // goals are there from day one
     expect(document.querySelectorAll('.task').length).toBe(0);
     fireEvent.focus(screen.getByPlaceholderText("What's on your mind?"));

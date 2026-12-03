@@ -122,7 +122,7 @@ export const copy = {
 
   today: {
     demo: <>🎬 <b>Demo week.</b> Your real data is untouched. Tap here to leave the demo.</>,
-    discoveryTitle: 'Discovery week',
+    discoveryTitle: 'Discovery Week',
     discoveryDay: (n: number) => `Day ${n} of 7`,
     discoveryLabel: (n: number) => `Discovery week, day ${n} of 7`,
     freshTitle: 'A fresh page',
