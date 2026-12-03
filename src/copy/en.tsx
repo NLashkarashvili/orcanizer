@@ -122,7 +122,7 @@ export const copy = {
 
   today: {
     demo: <>🎬 <b>Demo week.</b> Your real data is untouched. Tap here to leave the demo.</>,
-    discovery: (n: number) => <>🔍 <b>Discovery week</b> · day {n} of 7<br />On day 8, see your week at a glance.</>,
+    discovery: (n: number) => <>🔍 <b>Discovery week</b> · day {n} of 7</>,
     freshTitle: 'A fresh page',
     fresh: (b: number, learned: boolean) => `Your day fits about ~${fmt(b)} of real work${learned ? '' : ' (my first guess)'}.`,
     planned: (p: number, b: number) => `~${fmt(p)} planned · fits ~${fmt(b)}`,
@@ -201,8 +201,7 @@ export const copy = {
 
   week: {
     title: 'Your Week',
-    discoveryLead: 'On day 8, see your week at a glance.',
-    discoveryHero: (n: number) => <><b>Discovery week · day {n} of 7</b><br /><span style={{ fontSize: 14 }}>Enjoy your week. Something nice is waiting for you on day 8 ✨</span></>,
+    discoveryLead: 'Your week so far. Your first insights arrive on day 8.',
     timerTip: 'Tip: tap ▶ when you start something, and your time estimates will fit you better and better.',
     reviewLead: "Here's your week, orcanized.",
     goalsOpen: <>🎯 <b>Goals are open now.</b> Every adventure starts with one small step →</>,

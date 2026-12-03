@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { DayParts, MonthDots, TimeBreakdown, TimeBudget } from '../components/Insights';
-import { Star, Orca } from '../components/Orca';
+import { Star } from '../components/Orca';
 import { Orcanizing } from '../components/Orcanizing';
 import { Faces, WeekStrip } from '../components/WeekBits';
 import { copy } from '../copy/en';
@@ -100,13 +100,6 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay }: { state: A
     return (
       <>
         {header(copy.week.title, copy.week.discoveryLead)}
-        <div className="hero">
-          <span className="mascot"><Orca size={70} pose="rest" /></span>
-          <div style={{ flex: 1 }}>
-            {copy.week.discoveryHero(n)}
-            <div className="dots">{Array.from({ length: 7 }, (_, i) => <i key={i} className={i < n ? 'on' : ''} />)}</div>
-          </div>
-        </div>
         {chart(0)}
         <DayParts parts={partsOfDay(thisWeekHours)} peak={null} />
         <TimeBreakdown b={timeBreakdown(state, from, today())} onGroup={actions.setGroup} />
