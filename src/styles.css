@@ -150,6 +150,7 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .ob > input:focus { border-color: var(--accent); }
 .cta { width: 100%; background: var(--accent); color: #fff; font-weight: 900; font-size: 18px; padding: 16px; border-radius: 18px; }
 .cta:disabled { opacity: .35; }
+.cta.fit { width: auto; align-self: flex-start; padding: 16px 36px; }
 .ob-top { display: flex; align-items: center; gap: 14px; min-height: 36px; margin-bottom: 28px; }
 .ob-back { color: var(--accent); font-weight: 800; font-size: 16px; padding: 6px 10px 6px 0; }
 .stepdots { display: flex; gap: 6px; }
@@ -967,3 +968,6 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .yo-foot { color: var(--muted); font-size: 13px; line-height: 1.45; margin: -8px 6px 18px; }
 .yo-foot.center { text-align: center; margin: 4px 0 8px; }
 .tabs button span .logo { display: block; margin: 0 auto; }
+
+/* a paused task: started, not finished, carries on with ▶ */
+.chip.paused { color: var(--accent); font-weight: 800; }

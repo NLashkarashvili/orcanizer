@@ -25,6 +25,9 @@ export function budget(s: Pick<AppState, 'days'> & { profile?: AppState['profile
   return { b: clamp(sum(pick, ([, v]) => listWorked(v)) / pick.length, 60, 600), learned: true };
 }
 
+/** Started (timer running, or paused with time on it) and not ticked off yet. */
+export const started = (t: Task) => !t.done && (!!t.startedAt || t.actual > 0);
+
 export const remaining = (t: Task, samples: Sample[], now = Date.now()) =>
   Math.max(5, engine.predict(samples, t.title, t.guess).min - elapsed(t, now));
 
@@ -43,7 +46,8 @@ export function layout(s: AppState, now = Date.now()) {
   for (const t of open) {
     const r = remaining(t, s.samples, now);
     if (isChore(t.title) && r <= choreRoom) { above.push(t); choreRoom -= r; continue; }
-    if (isStar(t) || (!spilled && used + r <= room)) { above.push(t); used += r; }
+    // A task you've started stays in play until you tick it off, however long it has taken.
+    if (isStar(t) || started(t) || (!spilled && used + r <= room)) { above.push(t); used += r; }
     else { spilled = true; below.push(t); }
   }
   /** Planned for the list today: done so far plus what's still open (chores within their allowance left out). */

@@ -134,6 +134,8 @@ export const copy = {
     emptyHint: <>Nothing to orcanize yet. What's on your mind?<br />Star the one thing that would make today count ✨</>,
     doneHead: (n: number) => `✓ Done today · ${n}`,
     undoTitle: 'Tap to undo',
+    paused: 'Paused',
+    resume: 'Carry on',
     addPlaceholder: "What's on your mind?",
     guessPlaceholder: 'min?',
     guessTitle: 'Your guess in minutes (optional)',

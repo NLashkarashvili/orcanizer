@@ -37,7 +37,7 @@ export function Onboarding({ onFinish }: { onFinish: (name: string, day: DayShap
         <div className="big"><Orca size={170} pose="rest" /></div>
         <h1>{o.hiTitle}</h1>
         <p>{o.hiBody}</p>
-        <button className="cta" onClick={() => go(1)}>{o.begin}</button>
+        <button className="cta fit" onClick={() => go(1)}>{o.begin}</button>
       </>}
 
       {step === 1 && <>

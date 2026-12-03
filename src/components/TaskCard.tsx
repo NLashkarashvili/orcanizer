@@ -27,6 +27,7 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
   const ref = useRef<HTMLDivElement>(null);
   const p = engine.predict(samples, task.title, task.guess);
   const run = !!task.startedAt, e = elapsed(task, now), star = isStar(task);
+  const paused = !run && task.actual >= 1;   // started earlier, carries on with ▶ until ticked off
 
   return (
     <div ref={ref} className={`task ${later ? 'later' : ''} ${star ? 'starred' : ''}`}>
@@ -36,7 +37,9 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
         <div className="chips">
           {run
             ? <span className="chip run" onClick={onOpenFocus}>● {fmt(e)} / ~{fmt(p.min)}</span>
-            : <span className="chip">⏱ {e >= 1 ? `${fmt(e)} / ` : ''}~{fmt(p.min)}</span>}
+            : paused
+              ? <span className="chip paused">❚❚ {copy.today.paused} · {fmt(e)} / ~{fmt(p.min)}</span>
+              : <span className="chip">⏱ {e >= 1 ? `${fmt(e)} / ` : ''}~{fmt(p.min)}</span>}
           {goal && <span className="chip goalchip">{goal.emoji} {goal.title}</span>}
           {task.repeat && <span className="chip">{copy.today.repeatChip(task.repeat)}</span>}
         </div>
@@ -45,7 +48,7 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
         )}
       </div>
       <button className={`icon star ${star ? 'on' : ''}`} title={copy.today.starTitle} onClick={onStar}><Star on={star} /></button>
-      <button className={`icon play ${run ? 'on' : ''}`} aria-label={run ? 'Pause' : 'Start'} onClick={run ? onPause : onPlay}>
+      <button className={`icon play ${run ? 'on' : ''}`} aria-label={run ? 'Pause' : paused ? copy.today.resume : 'Start'} title={paused ? copy.today.resume : undefined} onClick={run ? onPause : onPlay}>
         {run ? '❚❚' : '▶'}
       </button>
     </div>

@@ -98,6 +98,15 @@ describe('budget and layout', () => {
     expect(above.map(t => t.id)).toEqual(['star', 'a']);
     expect(below.map(t => t.id)).toEqual(['b', 'c']);
   });
+
+  it('keeps a started task above the line until it is ticked off, even after running long', () => {
+    const s: AppState = { ...emptyState(), days: { [today()]: { added: 2, done: 0, worked: 177, star: false } }, tasks: [
+      task('work', 10, { ts: 1, actual: 177 }), task('read', 60, { ts: 2 }),
+    ] };
+    const { above, below } = layout(s);
+    expect(above.map(t => t.id)).toEqual(['work']);
+    expect(below.map(t => t.id)).toEqual(['read']);
+  });
 });
 
 describe('weekReview', () => {
