@@ -170,6 +170,10 @@ export const copy = {
     title: 'Suggested',
     workTitle: 'Work',
     choreIdeas: [['🧺', 'Laundry', 30], ['🛒', 'Groceries', 45], ['🧽', 'Cleaning', 30], ['🍳', 'Cooking', 45]] as [string, string, number][],
+    workIdeas: [['📧', 'Emails', 30], ['🧠', 'Deep work', 120], ['👥', 'Meeting', 60]] as [string, string, number][],
+    hobbyIdeas: [['📖', 'Reading', 30], ['🚶', 'A walk', 30], ['🎨', 'Drawing', 45], ['🎸', 'Music practice', 30]] as [string, string, number][],
+    groups: { work: ['💼', 'Work'], regular: ['📌', 'Regular things'], chores: ['🧺', 'Chores'], hobbies: ['🎨', 'Hobbies'], again: ['🕘', 'Done before'] } as Record<string, [string, string]>,
+    back: 'All',
     bring: (t: string, m: string) => `Add ${t}, ${m}, to today`,
   },
 

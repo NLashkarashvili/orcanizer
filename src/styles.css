@@ -988,3 +988,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .sugg-t { flex: 1; }
 .sugg-i small { font-size: 13px; font-weight: 700; color: var(--muted); }
 .sugg-i b { color: var(--accent); font-size: 18px; width: 18px; text-align: center; }
+.sugg-groups { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 2px; }
+.sugg-g { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 18px; border: 0; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.sugg-g:hover, .sugg-g:focus-visible { background: var(--accent-soft); }
+.sugg-back { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-weight: 800; cursor: pointer; }

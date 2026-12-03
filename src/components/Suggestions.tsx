@@ -3,7 +3,10 @@ import { isWeekend, shapeOf } from '../insights/life';
 import { today } from '../lib/dates';
 import type { AppState } from '../store/types';
 
-export interface Idea { title: string; emoji?: string; minutes: number; fixed: boolean }
+export type Group = 'work' | 'regular' | 'chores' | 'hobbies' | 'again';
+export interface Idea { title: string; emoji?: string; minutes: number; fixed: boolean; group?: Group }
+/** How many ideas a category ever shows, so the list stays short. */
+export const PER_GROUP = 4;
 
 /**
  * What Orca can suggest in the add bar: your job on workdays, your regular things, everyday chores,
@@ -16,12 +19,14 @@ export function ideasFor(state: AppState): Idea[] {
   const past = new Map<string, Idea>();
   for (const s of [...state.samples].reverse()) {
     const k = s.title.trim().toLowerCase();
-    if (!past.has(k)) past.set(k, { title: s.title.trim(), minutes: Math.round(s.actual), fixed: false });
+    if (!past.has(k)) past.set(k, { title: s.title.trim(), minutes: Math.round(s.actual), fixed: false, group: 'again' });
   }
   const all: Idea[] = [
-    ...(shape?.work && !isWeekend(today()) ? [{ title: c.workTitle, emoji: '💼', minutes: Math.min(300, shape.work.hours), fixed: true }] : []),
-    ...(shape?.routines ?? []).map(r => ({ title: r.name, emoji: r.emoji === '⭐' ? undefined : r.emoji, minutes: r.minutes, fixed: true })),
-    ...c.choreIdeas.map(([emoji, title, minutes]) => ({ title, emoji, minutes, fixed: false })),
+    ...(shape?.work && !isWeekend(today()) ? [{ title: c.workTitle, emoji: '💼', minutes: Math.min(300, shape.work.hours), fixed: true, group: 'work' as const }] : []),
+    ...c.workIdeas.map(([emoji, title, minutes]) => ({ title, emoji, minutes, fixed: false, group: 'work' as const })),
+    ...(shape?.routines ?? []).map(r => ({ title: r.name, emoji: r.emoji === '⭐' ? undefined : r.emoji, minutes: r.minutes, fixed: true, group: 'regular' as const })),
+    ...c.choreIdeas.map(([emoji, title, minutes]) => ({ title, emoji, minutes, fixed: false, group: 'chores' as const })),
+    ...c.hobbyIdeas.map(([emoji, title, minutes]) => ({ title, emoji, minutes, fixed: false, group: 'hobbies' as const })),
     ...past.values(),
   ];
   const seen = new Set<string>();
@@ -36,3 +41,7 @@ export function matchIdeas(ideas: Idea[], typed: string, max = 5): Idea[] {
   const inside = ideas.filter(i => !i.title.toLowerCase().startsWith(q) && i.title.toLowerCase().includes(q));
   return [...starts, ...inside].filter(i => i.title.toLowerCase() !== q).slice(0, max);
 }
+
+/** The categories that have something to offer right now, in a steady order. */
+export const groupsOf = (ideas: Idea[]): Group[] =>
+  (['work', 'regular', 'chores', 'hobbies', 'again'] as Group[]).filter(g => ideas.some(i => i.group === g));

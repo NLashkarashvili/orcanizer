@@ -30,9 +30,13 @@ describe('App', () => {
     expect(screen.getByText(/Nila/)).toBeTruthy();
     expect(screen.getByText(/Discovery week/)).toBeTruthy();
     expect(screen.getByText('Goals')).toBeTruthy();   // goals are there from day one
+    expect(document.querySelectorAll('.task').length).toBe(0);
     fireEvent.focus(screen.getByPlaceholderText("What's on your mind?"));
     expect(screen.getByText('Suggested')).toBeTruthy();   // suggestions come up in the add bar; nothing is added for you
-    expect(document.querySelectorAll('.task').length).toBe(0);
+    fireEvent.click(screen.getByText('Chores'));
+    expect(screen.getByText('Laundry')).toBeTruthy();
+    fireEvent.click(screen.getByText('Laundry'));
+    expect(screen.getByText('Laundry').closest('.task')).toBeTruthy();   // one tap brings it into today
   });
 
   it('adds a task and asks how long it took when ticked off', async () => {
