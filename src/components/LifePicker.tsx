@@ -5,15 +5,21 @@ import {
   type DayShape, type Routine, type StudyKind, type WorkKind,
 } from '../insights/life';
 import { fmt, uid } from '../lib/format';
+import { Help } from './Help';
 
 const c = copy.life;
 
-/** Orca mode: do two things at once (read on the commute, a podcast at the gym). */
-function OrcaMode({ on, label, onChange }: { on: boolean; label: string; onChange: (on: boolean) => void }) {
+/** Orca mode: do two things at once (read on the commute, a podcast at the gym), so that time also counts for your list. */
+function OrcaMode({ on, label, adds, onChange }: { on: boolean; label: string; adds: number; onChange: (on: boolean) => void }) {
   return (
-    <button type="button" className={`orcamode ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => onChange(!on)} title={c.orcaModeHelp}>
-      <span aria-hidden="true">🐋</span> {label}
-    </button>
+    <div className={`orcamode ${on ? 'on' : ''}`}>
+      <button type="button" aria-pressed={on} onClick={() => onChange(!on)}>
+        <span className="om-ic" aria-hidden="true">🐋</span>
+        <span className="om-txt"><b>{c.orcaModeTitle}</b><small>{on ? c.orcaModeAdds(fmt(adds)) : label}</small></span>
+        <span className="om-switch" aria-hidden="true" />
+      </button>
+      <Help text={c.orcaModeHelp} label={c.orcaModeTitle} />
+    </div>
   );
 }
 
@@ -49,7 +55,7 @@ export function WeekdaySetup({ value, onChange }: { value: DayShape; onChange: (
       {w && <div className="lp-detail">
         <Stepper label={c.hours} value={w.hours} step={30} min={60} max={12 * 60} onChange={hours => onChange({ ...value, work: { ...w, hours } })} />
         <Stepper label={c.commute} value={w.commute} step={15} min={0} max={4 * 60} onChange={commute => onChange({ ...value, work: { ...w, commute } })} />
-        {w.commute > 0 && <OrcaMode on={!!w.double} label={c.orcaModeCommute} onChange={double => onChange({ ...value, work: { ...w, double } })} />}
+        {w.commute > 0 && <OrcaMode on={!!w.double} label={c.orcaModeCommute} adds={w.commute} onChange={double => onChange({ ...value, work: { ...w, double } })} />}
         <div className="lp-yesno"><span>{c.inList}</span>
           <button type="button" className={w.inList ? 'on' : ''} aria-pressed={w.inList} onClick={() => onChange({ ...value, work: { ...w, inList: true } })}>{c.yes}</button>
           <button type="button" className={!w.inList ? 'on' : ''} aria-pressed={!w.inList} onClick={() => onChange({ ...value, work: { ...w, inList: false } })}>{c.no}</button>
@@ -62,7 +68,7 @@ export function WeekdaySetup({ value, onChange }: { value: DayShape; onChange: (
       {s && <div className="lp-detail">
         <Stepper label={c.classes} value={s.hours} step={30} min={60} max={10 * 60} onChange={hours => onChange({ ...value, study: { ...s, hours } })} />
         <Stepper label={c.travel} value={s.travel} step={15} min={0} max={3 * 60} onChange={travel => onChange({ ...value, study: { ...s, travel } })} />
-        {s.travel > 0 && <OrcaMode on={!!s.double} label={c.orcaModeCommute} onChange={double => onChange({ ...value, study: { ...s, double } })} />}
+        {s.travel > 0 && <OrcaMode on={!!s.double} label={c.orcaModeCommute} adds={s.travel} onChange={double => onChange({ ...value, study: { ...s, double } })} />}
       </div>}
     </div>
   );
@@ -95,7 +101,7 @@ export function RoutineSetup({ value, onChange }: { value: DayShape; onChange: (
           <span className="rt-name"><span aria-hidden="true">{r.emoji}</span> {r.name}</span>
           <Stepper label={c.howLong} value={r.minutes} step={15} min={15} max={4 * 60} onChange={minutes => edit(r, { minutes })} />
           <Stepper label={c.howOften} value={r.perWeek} step={1} min={1} max={7} show={n => c.perWeek(n)} onChange={perWeek => edit(r, { perWeek })} />
-          <OrcaMode on={!!r.double} label={c.orcaModeRoutine} onChange={double => edit(r, { double })} />
+          <OrcaMode on={!!r.double} label={c.orcaModeRoutine} adds={Math.round(r.minutes * r.perWeek / 7)} onChange={double => edit(r, { double })} />
         </div>
       ))}
     </div>
@@ -115,7 +121,7 @@ export function DayBar({ shape, onChange }: { shape: DayShape; onChange?: (d: Da
   const share = shape.restShare ?? REST_SHARE;
   return (
     <div className="daybar">
-      <div className="db-head">{c.guessTitle}</div>
+      <div className="db-head">{c.guessTitle}<Help text={c.guessHelp} label={c.guessTitle} /></div>
       <div className="db-guess" aria-live="polite">
         <div><b>{fmt(d.room)}</b><span>{c.guessWeekday(d.workInList)}</span></div>
         <div><b>{fmt(weekend)}</b><span>{c.guessWeekend}</span></div>

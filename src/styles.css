@@ -140,14 +140,19 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 
 /* onboarding */
 .ob { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: 24px 0; }
-.ob .big { font-size: 64px; animation: bob 4s ease-in-out infinite; }
+.ob { animation: ob-in .28s cubic-bezier(.2,.8,.3,1); }
+@keyframes ob-in { from { opacity: 0; transform: translateX(24px); } }
+.ob .big { font-size: 64px; animation: bob 4s ease-in-out infinite, swim-in .7s cubic-bezier(.2,.8,.3,1); }
+@keyframes swim-in { from { opacity: 0; transform: translateX(-60px) rotate(-6deg); } }
 .ob h1 { font-size: 32px; margin: 12px 0 8px; }
 .ob p { color: var(--muted); font-size: 17px; margin: 0 0 24px; }
 .ob > input { width: 100%; font-size: 22px; font-weight: 800; padding: 16px 18px; border-radius: 18px; border: 2px solid var(--line); background: var(--card); outline: 0; margin-bottom: 18px; }
 .ob > input:focus { border-color: var(--accent); }
 .cta { width: 100%; background: var(--accent); color: #fff; font-weight: 900; font-size: 18px; padding: 16px; border-radius: 18px; }
 .cta:disabled { opacity: .35; }
-.stepdots { display: flex; gap: 6px; margin-bottom: 28px; }
+.ob-top { display: flex; align-items: center; gap: 14px; min-height: 36px; margin-bottom: 28px; }
+.ob-back { color: var(--accent); font-weight: 800; font-size: 16px; padding: 6px 10px 6px 0; }
+.stepdots { display: flex; gap: 6px; }
 .stepdots i { width: 8px; height: 8px; border-radius: 4px; background: var(--line); transition: .2s; }
 .stepdots i.on { width: 22px; background: var(--accent); }
 .li { display: flex; gap: 12px; margin-bottom: 14px; font-size: 17px; }
@@ -695,8 +700,24 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
   background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; }
 .rt-chips button { display: flex; align-items: center; justify-content: center; gap: 5px; height: 40px; padding: 0 8px; white-space: nowrap; }
 .lp-yesno button.on, .rt-chips button.on { background: var(--mint); color: #fff; box-shadow: none; }
-.orcamode { justify-self: start; font-size: 12px; padding: 6px 10px; color: var(--muted); }
-.orcamode.on { background: var(--face); color: var(--face-ink); box-shadow: none; }
+/* Orca mode: a small card with a switch, and a "?" that explains it */
+.orcamode { display: flex; align-items: center; gap: 4px; padding: 4px 6px 4px 4px; cursor: default; }
+.orcamode > button { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 6px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.om-ic { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--surface); font-size: 18px; }
+.om-txt { flex: 1; display: grid; line-height: 1.25; }
+.om-txt b { font-size: 14px; font-weight: 800; }
+.om-txt small { font-size: 12px; font-weight: 700; color: var(--muted); }
+.orcamode.on .om-txt small { color: var(--mint); }
+.om-switch { flex: none; position: relative; width: 40px; height: 24px; border-radius: 12px; background: var(--line); transition: background .2s; }
+.om-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+.orcamode.on .om-switch { background: var(--mint); }
+.orcamode.on .om-switch::after { transform: translateX(16px); }
+.help { position: relative; display: inline-flex; vertical-align: middle; margin-left: 6px; }
+.help-q { width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--surface); color: var(--muted); font: inherit; font-size: 13px; font-weight: 900; line-height: 1; cursor: pointer; text-transform: none; }
+.help-q[aria-expanded="true"] { background: var(--mint); color: #fff; }
+.help-tip { position: absolute; z-index: 20; top: calc(100% + 8px); right: -8px; width: min(260px, 80vw); padding: 10px 12px; border-radius: 14px; background: var(--card); color: var(--ink);
+  box-shadow: var(--shadow), 0 0 0 1px var(--line); font-size: 13px; font-weight: 700; line-height: 1.4; letter-spacing: 0; text-transform: none; text-align: left; animation: fade .15s; }
+.db-head { display: flex; align-items: center; justify-content: space-between; }
 .routines { display: grid; gap: 8px; margin: 8px 0 12px; width: 100%; }
 .rt-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .rt-new { grid-column: 1 / -1; }

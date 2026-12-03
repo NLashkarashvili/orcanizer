@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Orca } from '../components/Orca';
 import { copy } from '../copy/en';
 import { DayBar, RoutineSetup, WeekdaySetup } from '../components/LifePicker';
@@ -18,31 +18,41 @@ export function Onboarding({ onFinish }: { onFinish: (name: string, day: DayShap
   const [day, setDay] = useState<DayShape>({ routines: [] });
   const o = copy.onboarding;
 
+  // Each step is a page in the browser's history, so Back (the button, the browser's, or a swipe) returns to the last step.
+  const go = (n: number) => { history.pushState({ ob: n }, ''); setStep(n); };
+  useEffect(() => {
+    const pop = (e: PopStateEvent) => setStep(typeof e.state?.ob === 'number' ? e.state.ob : 0);
+    addEventListener('popstate', pop);
+    return () => removeEventListener('popstate', pop);
+  }, []);
+
   return (
-    <div className="ob">
-      <div className="stepdots">{[0, 1, 2, 3, 4].map(i => <i key={i} className={i === step ? 'on' : ''} />)}</div>
+    <div className="ob" key={step}>
+      <div className="ob-top">
+        {step > 0 && <button className="ob-back" onClick={() => history.back()}>‹ {o.back}</button>}
+        <div className="stepdots">{[0, 1, 2, 3, 4].map(i => <i key={i} className={i === step ? 'on' : ''} />)}</div>
+      </div>
 
       {step === 0 && <>
         <div className="big"><Orca size={170} pose="rest" /></div>
         <h1>{o.hiTitle}</h1>
         <p>{o.hiBody}</p>
-        <button className="cta" onClick={() => setStep(1)}>{o.begin}</button>
+        <button className="cta" onClick={() => go(1)}>{o.begin}</button>
       </>}
 
       {step === 1 && <>
         <h1>{o.nameTitle}</h1>
         <input autoFocus value={name} placeholder={o.namePlaceholder} autoComplete="given-name"
           onChange={e => setName(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter' && name.trim()) setStep(2); }} />
-        <button className="cta" disabled={!name.trim()} onClick={() => setStep(2)}>{o.next}</button>
+          onKeyDown={e => { if (e.key === 'Enter' && name.trim()) go(2); }} />
+        <button className="cta" disabled={!name.trim()} onClick={() => go(2)}>{o.next}</button>
       </>}
 
       {step === 2 && <>
         <h1>{copy.life.title}</h1>
         <p>{copy.life.body}</p>
         <WeekdaySetup value={day} onChange={setDay} />
-        <DayBar shape={day} onChange={setDay} />
-        <button className="cta" onClick={() => setStep(3)}>{day.work || day.study ? o.next : copy.life.none}</button>
+        <button className="cta" onClick={() => go(3)}>{day.work || day.study ? o.next : copy.life.none}</button>
       </>}
 
       {step === 3 && <>
@@ -50,7 +60,7 @@ export function Onboarding({ onFinish }: { onFinish: (name: string, day: DayShap
         <p>{copy.life.routinesBody}</p>
         <RoutineSetup value={day} onChange={setDay} />
         <DayBar shape={day} onChange={setDay} />
-        <button className="cta" onClick={() => setStep(4)}>{day.routines.length ? o.next : copy.life.none}</button>
+        <button className="cta" onClick={() => go(4)}>{day.routines.length ? o.next : copy.life.none}</button>
       </>}
 
       {step === 4 && <>

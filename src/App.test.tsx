@@ -15,15 +15,15 @@ afterEach(cleanup);
 describe('App', () => {
   it('walks through onboarding to Today', async () => {
     await renderApp();
-    fireEvent.click(screen.getByText("Let's get you orcanized"));
+    fireEvent.click(screen.getByText("Dive In 🌊"));
     fireEvent.change(screen.getByPlaceholderText('Your name'), { target: { value: 'Nila' } });
     fireEvent.click(screen.getByText('Continue'));
     expect(screen.getByText('What fills your weekdays?')).toBeTruthy();
     fireEvent.click(screen.getByText('Uni or college'));
     fireEvent.click(screen.getByText('Part-time job'));
-    expect(document.querySelector('.db-guess b')?.textContent).toBe('1h 30m');   // Orca's guess for a weekday
     fireEvent.click(screen.getByText('Continue'));
     expect(screen.getByText('Anything you do regularly?')).toBeTruthy();
+    expect(document.querySelector('.db-guess b')?.textContent).toBe('1h 30m');   // Orca's guess for a weekday, shown once the picture is complete
     fireEvent.click(screen.getByText('Gym'));
     fireEvent.click(screen.getByText('Continue'));
     fireEvent.click(screen.getByText('Start my week'));
