@@ -64,12 +64,11 @@ export const isStar = (t: Task) => t.starDate === today();
 /** Tasks scheduled for a later day (the next occurrence of a repeat) stay hidden until then. */
 export const isVisible = (t: Task, key = today()) => !t.showFrom || t.showFrom <= key;
 export const running = (s: AppState) => s.tasks.find(t => t.startedAt);
-/** Sessions longer than this are treated as a forgotten timer and don't count as work. */
-export const MAX_SESSION_MIN = 240;
-/** Minutes in the running timer session (0 if none, or if it looks forgotten). */
+/** A session longer than this might be a forgotten timer, so Orca asks before counting it (it never drops it). */
+export const LONG_SESSION_MIN = 240;
+/** Minutes in the running timer session (0 if none). Always the real time. */
 export function sessionMinutes(t: Task, now = Date.now()) {
-  if (!t.startedAt) return 0;
-  const m = Math.max(0, now - t.startedAt) / 60000;
-  return m > MAX_SESSION_MIN ? 0 : m;
+  return t.startedAt ? Math.max(0, now - t.startedAt) / 60000 : 0;
 }
+export const isLongSession = (t: Task, now = Date.now()) => sessionMinutes(t, now) > LONG_SESSION_MIN;
 export const elapsed = (t: Task, now = Date.now()) => t.actual + sessionMinutes(t, now);

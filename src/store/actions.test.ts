@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { today } from '../lib/dates';
 import { monthBudget } from '../insights/month';
 import { makeActions } from './actions';
-import { emptyState, fromBackup, MAX_SESSION_MIN } from './state';
+import { emptyState, fromBackup, LONG_SESSION_MIN } from './state';
 import type { AppState } from './types';
 
 function setup(extra: Partial<AppState> = {}) {
@@ -61,17 +61,43 @@ describe('finish and undo', () => {
   });
 });
 
-describe('forgotten timer', () => {
-  it('adds nothing for a session longer than the limit', () => {
+describe('long timer', () => {
+  it('counts every minute of a long session', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 3, 8, 0));   // a working day that doesn't cross midnight
+    const { s, actions } = setup();
+    actions.addTask('Work', 10);
+    const id = s.tasks[0].id;
+    actions.play(id);
+    vi.advanceTimersByTime(177 * 60000);
+    actions.pause(id);
+    actions.play(id);
+    vi.advanceTimersByTime((LONG_SESSION_MIN + 130) * 60000);   // 6h 10m in one go
+    actions.pause(id);
+    expect(Math.round(s.tasks[0].actual)).toBe(177 + 370);
+    expect(Math.round(s.days[today()].worked)).toBe(547);
+  });
+
+  it('counts the corrected time when the timer was left running', () => {
     vi.useFakeTimers();
     const { s, actions } = setup();
     actions.addTask('Read paper', null);
     const id = s.tasks[0].id;
     actions.play(id);
-    vi.advanceTimersByTime((MAX_SESSION_MIN + 60) * 60000);
-    actions.pause(id);
-    expect(s.tasks[0].actual).toBe(0);
-    expect(s.days[today()].worked ?? 0).toBe(0);
+    vi.advanceTimersByTime(14 * 60 * 60000);   // forgotten overnight
+    actions.pause(id, 90);
+    expect(s.tasks[0].actual).toBe(90);
+    expect(s.days[today()].worked).toBe(90);
+  });
+
+  it('lets you fix the total time on a paused task', () => {
+    const { s, actions } = setup();
+    actions.addTask('Work', 10);
+    const id = s.tasks[0].id;
+    actions.setTime(id, 177);
+    actions.setTime(id, 547);
+    expect(s.tasks[0].actual).toBe(547);
+    expect(s.days[today()].worked).toBe(547);
   });
 });
 

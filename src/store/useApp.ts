@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { makeActions } from './actions';
-import { load, MAX_SESSION_MIN, running, save } from './state';
+import { load, save } from './state';
 import type { AppState } from './types';
 
 export function useApp() {
@@ -19,14 +19,8 @@ export function useApp() {
 
   useEffect(() => { save(state); }, [state]);
 
-  // On open: drop a timer that was forgotten for hours, and keep the time zone current.
-  useEffect(() => {
-    update(s => {
-      const r = running(s);
-      if (r?.startedAt && Date.now() - r.startedAt > MAX_SESSION_MIN * 60000) { r.startedAt = null; s.focusOpen = false; }
-    });
-    actions.syncTimeZone();
-  }, [update, actions]);
+  // On open: keep the time zone current. A timer left running keeps running; Orca asks about long ones when they stop.
+  useEffect(() => { actions.syncTimeZone(); }, [actions]);
 
   return { state, actions };
 }

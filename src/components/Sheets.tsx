@@ -4,8 +4,33 @@ import { Orca3D } from './orca3d/Orca3D';
 import { REVEAL_CANVAS, revealScript } from './orca3d/reveal';
 import { copy } from '../copy/en';
 import { engine } from '../insights/engine';
-import { fmt } from '../lib/format';
+import { fmt, parseTime } from '../lib/format';
 import type { Sample, Task } from '../store/types';
+
+/** Asked when a timer has run a long time in one go: count all of it, or say how long it really was. Never drops time silently. */
+export function LongRun({ task, minutes, onAnswer, onCancel }: {
+  task: Task; minutes: number; onAnswer: (minutes?: number) => void; onCancel: () => void;
+}) {
+  const [draft, setDraft] = useState('');
+  const raw = parseTime(draft, true);
+  const typed = raw == null ? null : Math.min(raw, Math.round(minutes));
+  const c = copy.longRun;
+  return (
+    <div id="sheet" className="show">
+      <div className="scrim" onClick={onCancel} />
+      <div className="panel timecheck" role="dialog" aria-label={c.title(fmt(minutes))}>
+        <h3>{c.title(fmt(minutes))}</h3>
+        <p>{task.title}</p>
+        <button className="same" onClick={() => onAnswer()}>{c.all(fmt(minutes))}</button>
+        <div className="tc-or">{c.or}</div>
+        <input className="lr-in" value={draft} placeholder={c.placeholder} aria-label={c.or} inputMode="text"
+          onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && typed != null) onAnswer(typed); }} />
+        <button className="cta" disabled={typed == null} onClick={() => typed != null && onAnswer(typed)}>{typed != null ? c.save(fmt(typed)) : c.saveEmpty}</button>
+        <button className="skip" onClick={onCancel}>{c.cancel}</button>
+      </div>
+    </div>
+  );
+}
 
 /** Asked when a task is ticked off without the timer, so time estimates still improve. */
 /** Slider stops: 5-minute steps up to an hour, 15 minutes up to 3 hours, then half hours up to 8 hours. */

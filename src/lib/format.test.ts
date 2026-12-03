@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseTime } from './LifePicker';
+import { parseTime } from './format';
 
 describe('typing a time', () => {
   it('reads the usual ways people write a time', () => {

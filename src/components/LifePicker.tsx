@@ -4,7 +4,7 @@ import {
   lifeDay, REST_RANGE, REST_SHARE, ROUTINE_PRESETS, STUDY_DEFAULTS, WORK_DEFAULTS,
   type DayShape, type Routine, type StudyKind, type WorkKind,
 } from '../insights/life';
-import { fmt, uid } from '../lib/format';
+import { fmt, parseTime, uid } from '../lib/format';
 import { Help } from './Help';
 
 const c = copy.life;
@@ -21,19 +21,6 @@ function OrcaMode({ on, label, adds, onChange }: { on: boolean; label: string; a
       <Help text={c.orcaModeHelp} label={c.orcaModeTitle} />
     </div>
   );
-}
-
-/**
- * Read a typed time: "1h 30m", "1:30", "1.5h", "45m". A plain number means hours when the
- * stepper moves in half hours or more, and minutes otherwise. Null if it isn't a time.
- */
-export function parseTime(text: string, hoursFirst: boolean): number | null {
-  const t = text.trim().toLowerCase().replace(',', '.');
-  let m: RegExpMatchArray | null;
-  if ((m = t.match(/^(\d+):(\d{1,2})$/))) return +m[1] * 60 + +m[2];
-  if ((m = t.match(/^(?:(\d+(?:\.\d+)?)\s*h\w*)?\s*(?:(\d+)\s*m\w*)?$/)) && (m[1] || m[2])) return Math.round((+(m[1] ?? 0)) * 60 + +(m[2] ?? 0));
-  if ((m = t.match(/^\d+(?:\.\d+)?$/))) return Math.round(+t * (hoursFirst ? 60 : 1));
-  return null;
 }
 
 /** − value + : small, friendly, no dropdowns. Tap the value to type an exact time. */

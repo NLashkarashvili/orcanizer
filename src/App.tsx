@@ -3,7 +3,7 @@ import { FocusOverlay } from './components/FocusOverlay';
 import { OrcaSheet } from './components/OrcaSheet';
 import { DaySheet } from './components/DaySheet';
 import { shapeOf } from './insights/life';
-import { TimeCheck, WeekPopup } from './components/Sheets';
+import { LongRun, TimeCheck, WeekPopup } from './components/Sheets';
 import { TabBar, type View } from './components/TabBar';
 import { confetti } from './lib/confetti';
 import { Goals } from './screens/Goals';
@@ -12,7 +12,7 @@ import { Today } from './screens/Today';
 import { You } from './screens/You';
 import { weekTiles, YourWeek } from './screens/YourWeek';
 import { engine } from './insights/engine';
-import { elapsed, goalsOpen, isStar, running, weekToCelebrate } from './store/state';
+import { elapsed, goalsOpen, isLongSession, isStar, running, sessionMinutes, weekToCelebrate } from './store/state';
 import type { Task } from './store/types';
 import { useApp, useTick } from './store/useApp';
 
@@ -21,6 +21,7 @@ export default function App() {
   const [view, setView] = useState<View>('today');
   const [asking, setAsking] = useState<string | null>(null);
   const [orcaOpen, setOrcaOpen] = useState(false);
+  const [longAsk, setLongAsk] = useState<{ then: (minutes?: number) => void } | null>(null);   // a long timer: count all of it?
   const [dayOpen, setDayOpen] = useState(false);   // the 'your days' sheet   // task waiting for "how long did it take?"
   const active = running(state);
   const now = useTick(active ? 1000 : null);
@@ -35,8 +36,23 @@ export default function App() {
     scrollTo(0, 0);
   };
 
+  /** Before stopping a timer that ran for hours in one go, ask whether to count all of it. */
+  const stopping = (then: (minutes?: number) => void) => {
+    const r = running(state);
+    if (r && isLongSession(r)) setLongAsk({ then }); else then();
+  };
+  const pause = (id: string) => stopping(m => actions.pause(id, m));
+  const play = (id: string) => stopping(m => { const r = running(state); if (r && m != null) actions.pause(r.id, m); actions.play(id); });
+
   // Timed tasks finish right away; untimed ones ask how long they took first.
   const done = (t: Task, rect?: DOMRect) => {
+    if (t.startedAt && isLongSession(t)) {
+      setLongAsk({ then: m => { actions.pause(t.id, m); finishNow(t, rect); } });
+      return;
+    }
+    finishNow(t, rect);
+  };
+  const finishNow = (t: Task, rect?: DOMRect) => {
     if (elapsed(t, Date.now()) >= 2) {
       actions.finish(t.id);
       confetti(rect ? rect.left + 28 : innerWidth / 2, rect ? rect.top + rect.height / 2 : innerHeight / 2, isStar(t) ? 36 : 16);
@@ -52,7 +68,7 @@ export default function App() {
   return (
     <>
       <div className="app">
-        {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onOrca={() => setOrcaOpen(true)} onSetupDay={() => setDayOpen(true)} />}
+        {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onPlay={play} onPause={pause} onOrca={() => setOrcaOpen(true)} onSetupDay={() => setDayOpen(true)} />}
         {view === 'week' && <YourWeek state={state} actions={actions} onOpenGoals={() => go('goals')} onSetupDay={() => setDayOpen(true)} />}
         {view === 'goals' && <Goals state={state} actions={actions} />}
         {view === 'you' && <You state={state} actions={actions} onSetupDay={() => setDayOpen(true)} />}
@@ -61,7 +77,12 @@ export default function App() {
 
       {active && state.focusOpen && (
         <FocusOverlay task={active} samples={state.samples} now={now}
-          onPause={() => actions.pause(active.id)} onDone={() => done(active)} onHide={() => actions.setFocusOpen(false)} />
+          onPause={() => pause(active.id)} onDone={() => done(active)} onHide={() => actions.setFocusOpen(false)} />
+      )}
+
+      {longAsk && active && (
+        <LongRun task={active} minutes={sessionMinutes(active, now)}
+          onAnswer={m => { const go = longAsk.then; setLongAsk(null); go(m); }} onCancel={() => setLongAsk(null)} />
       )}
 
       {askingTask && (

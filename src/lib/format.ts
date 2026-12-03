@@ -24,3 +24,16 @@ export function clock(seconds: number) {
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
   return (h ? `${h}:${String(m).padStart(2, '0')}` : `${m}`) + ':' + String(s).padStart(2, '0');
 }
+
+/**
+ * Read a typed time: "1h 30m", "1:30", "1.5h", "45m". A plain number means hours when the
+ * stepper moves in half hours or more, and minutes otherwise. Null if it isn't a time.
+ */
+export function parseTime(text: string, hoursFirst: boolean): number | null {
+  const t = text.trim().toLowerCase().replace(',', '.');
+  let m: RegExpMatchArray | null;
+  if ((m = t.match(/^(\d+):(\d{1,2})$/))) return +m[1] * 60 + +m[2];
+  if ((m = t.match(/^(?:(\d+(?:\.\d+)?)\s*h\w*)?\s*(?:(\d+)\s*m\w*)?$/)) && (m[1] || m[2])) return Math.round((+(m[1] ?? 0)) * 60 + +(m[2] ?? 0));
+  if ((m = t.match(/^\d+(?:\.\d+)?$/))) return Math.round(+t * (hoursFirst ? 60 : 1));
+  return null;
+}

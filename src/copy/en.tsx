@@ -136,6 +136,8 @@ export const copy = {
     undoTitle: 'Tap to undo',
     paused: 'Paused',
     resume: 'Carry on',
+    fixTime: 'Tap to change the time',
+    timeSpent: 'Time spent',
     addPlaceholder: "What's on your mind?",
     guessPlaceholder: 'min?',
     guessTitle: 'Your guess in minutes (optional)',
@@ -162,6 +164,16 @@ export const copy = {
     pause: 'Pause',
     done: 'Done ✓',
     hide: 'Hide timer, keep it running',
+  },
+
+  longRun: {
+    title: (t: string) => `The timer ran ${t}`,
+    all: (t: string) => `Yes, count all ${t}`,
+    or: 'or, if you stopped earlier, type how long you worked',
+    placeholder: 'e.g. 5h 30m',
+    save: (t: string) => `Count ${t}`,
+    saveEmpty: 'Count this',
+    cancel: 'Keep the timer running',
   },
 
   timeCheck: {

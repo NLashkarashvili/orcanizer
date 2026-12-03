@@ -12,8 +12,9 @@ import type { AppState, Task } from '../store/types';
 
 const RING = 2 * Math.PI * 24;
 
-export function Today({ state, actions, now, onDone, onOrca, onSetupDay }: {
-  state: AppState; actions: Actions; now: number; onDone: (task: Task, rect?: DOMRect) => void; onOrca: () => void; onSetupDay?: () => void;
+export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, onSetupDay }: {
+  state: AppState; actions: Actions; now: number; onDone: (task: Task, rect?: DOMRect) => void;
+  onPlay: (id: string) => void; onPause: (id: string) => void; onOrca: () => void; onSetupDay?: () => void;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const d = peekDay(state), B = budget(state), L = layout(state, now);
@@ -32,7 +33,7 @@ export function Today({ state, actions, now, onDone, onOrca, onSetupDay }: {
       goal={t.goalId ? state.goals.find(g => g.id === t.goalId) : undefined}
       expanded={expanded === t.id} onToggleExpanded={() => setExpanded(expanded === t.id ? null : t.id)}
       onDone={rect => onDone(t, rect)} onStar={() => actions.toggleStar(t.id)}
-      onPlay={() => actions.play(t.id)} onPause={() => actions.pause(t.id)}
+      onPlay={() => onPlay(t.id)} onPause={() => onPause(t.id)} onSetTime={m => actions.setTime(t.id, m)}
       onOpenFocus={() => actions.setFocusOpen(true)} onRemove={() => { actions.removeTask(t.id); setExpanded(null); }}
       onCycleRepeat={() => actions.cycleRepeat(t.id)} />
   );

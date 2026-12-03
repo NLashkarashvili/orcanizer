@@ -19,9 +19,9 @@ function addWork(s: AppState, t: Task, minutes: number, key?: string) {
   if (isChore(t.title)) d.chores = Math.max(0, (d.chores ?? 0) + minutes);
 }
 
-function stopTimer(s: AppState, t: Task) {
+/** Stop the timer and count the session: its real length, or `minutes` when the person corrected it. */
+function stopTimer(s: AppState, t: Task, minutes = sessionMinutes(t)) {
   if (!t.startedAt) return;
-  const minutes = sessionMinutes(t);   // a forgotten timer adds nothing; finishing will ask instead
   t.actual += minutes;
   addWork(s, t, minutes);
   t.startedAt = null;
@@ -80,10 +80,20 @@ export function makeActions(update: Update) {
       if (t) { t.startedAt = Date.now(); s.focusOpen = true; }
     }),
 
-    pause: (id: string) => update(s => {
+    /** `minutes` replaces the session's length when the person said how long they really worked. */
+    pause: (id: string, minutes?: number) => update(s => {
       const t = task(s, id);
-      if (t) stopTimer(s, t);
+      if (t) stopTimer(s, t, minutes);
       s.focusOpen = false;
+    }),
+
+    /** Correct the total time on a task that isn't finished yet; the day's work follows. */
+    setTime: (id: string, total: number) => update(s => {
+      const t = task(s, id);
+      if (!t || t.done || t.startedAt || total < 0) return;
+      const add = total - t.actual;
+      t.actual = total;
+      addWork(s, t, add);
     }),
 
     setFocusOpen: (open: boolean) => update(s => { s.focusOpen = open; }),
