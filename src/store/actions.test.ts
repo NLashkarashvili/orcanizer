@@ -61,6 +61,18 @@ describe('finish and undo', () => {
   });
 });
 
+describe('goal steps', () => {
+  it('keeps the time you had in mind, and brings it to today as your guess', () => {
+    const { s, actions } = setup();
+    actions.addGoal('Finish script', '🎯');
+    const g = s.goals[0];
+    actions.addMilestone(g.id, 'Edit one scene', 45);
+    expect(s.goals[0].milestones[0].minutes).toBe(45);
+    actions.milestoneToToday(g.id, s.goals[0].milestones[0].id);
+    expect(s.tasks[0].guess).toBe(45);
+  });
+});
+
 describe('fixed parts of the day', () => {
   it('a work block keeps its own time and does not use the list\'s room', () => {
     vi.useFakeTimers();

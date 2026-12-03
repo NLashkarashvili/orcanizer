@@ -239,6 +239,7 @@ export const copy = {
     parts: {
       title: 'When things got done',
       names: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', night: 'Night' } as Record<PartOfDay, string>,
+      hours: { morning: '5am–noon', afternoon: 'noon–5pm', evening: '5–10pm', night: '10pm–5am' } as Record<PartOfDay, string>,
       peak: (p: PartOfDay) => `Your ${p}s shine ${({ morning: '🌅', afternoon: '☀️', evening: '🌇', night: '🌙' } as Record<PartOfDay, string>)[p]}`,
       empty: 'Fills in as you finish things',
     },
@@ -301,6 +302,9 @@ export const copy = {
     onToday: 'on Today ☀️',
     toToday: '+ Today',
     addStep: 'Add a step',
+    ideas: 'Ideas for a next step',
+    howLong: 'time?',
+    howLongTitle: 'How long you think this step takes, e.g. 30m or 1h',
     remove: 'Remove this goal',
     addFirst: 'A goal for this season…',
     addAnother: 'Another goal for this season…',

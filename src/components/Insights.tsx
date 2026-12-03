@@ -17,10 +17,11 @@ export function DayParts({ parts, peak }: { parts: Record<PartOfDay, number>; pe
       <div className="dp-title">{copy.week.parts.title}</div>
       <div className="dp-row">
         {PARTS.map(p => (
-          <div key={p} className={`dp ${p === peak ? 'peak' : ''}`}>
-            <span className="dp-e">{PEAK_EMOJI[p]}</span>
+          <div key={p} className={`dp ${p === peak ? 'peak' : ''}`} title={`${copy.week.parts.names[p]} · ${copy.week.parts.hours[p]}`}>
+            <span className="dp-e" aria-hidden="true">{PEAK_EMOJI[p]}</span>
             <div className="dp-track"><i style={{ width: `${(parts[p] / max) * 100}%` }} /></div>
             <span className="dp-n">{parts[p]}</span>
+            <span className="dp-l"><b>{copy.week.parts.names[p]}</b><small>{copy.week.parts.hours[p]}</small></span>
           </div>
         ))}
       </div>

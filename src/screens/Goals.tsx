@@ -4,6 +4,8 @@ import { Orca, Phial } from '../components/Orca';
 import { QuestDone } from '../components/Quest';
 import { copy } from '../copy/en';
 import { quarterLabel, quarterOf, weeksToGo } from '../lib/dates';
+import { fmt, parseTime } from '../lib/format';
+import { stepIdeas } from '../insights/steps';
 import { stars } from '../lib/stars';
 import type { Actions } from '../store/actions';
 import type { AppState, Goal } from '../store/types';
@@ -80,6 +82,8 @@ function GoalCard({ goal, state, actions, onComplete }: { goal: Goal; state: App
     if (o) stars(o.left + o.width / 2, o.top + o.height / 2, 8);
   }, 450);
   const [step, setStep] = useState('');
+  const [mins, setMins] = useState('');
+  const minsRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const done = goal.milestones.filter(m => m.done).length, total = goal.milestones.length;
   const complete = total > 0 && done === total;
@@ -106,19 +110,34 @@ function GoalCard({ goal, state, actions, onComplete }: { goal: Goal; state: App
             if (done + 1 === total) onComplete();   // the last step: the quest is over
             else stirStars();
           }}>{m.done ? '✓' : ''}</button>
-          <span className="st">{m.title}</span>
+          <span className="st">{m.title}{m.minutes ? <small className="st-min"> · {fmt(m.minutes)}</small> : null}</span>
           {!m.done && (onToday(m.id)
             ? <span className="ontoday">{copy.goals.onToday}</span>
             : <button className="totoday" onClick={() => actions.milestoneToToday(goal.id, m.id)}>{copy.goals.toToday}</button>)}
         </div>
       ))}
+      {!complete && (() => {
+        const ideas = stepIdeas(goal.title, goal.milestones.map(m => m.title));
+        return ideas.length > 0 && (
+          <div className="stepideas">
+            <span className="si-h">{copy.goals.ideas}</span>
+            {ideas.map(([t, m]) => (
+              <button key={t} type="button" className="si" onClick={() => { setStep(t); setMins(fmt(m)); minsRef.current?.focus(); minsRef.current?.select(); }}>
+                {t}
+              </button>
+            ))}
+          </div>
+        );
+      })()}
       <form className="addstep" onSubmit={e => {
         e.preventDefault();
         if (!step.trim()) return;
-        actions.addMilestone(goal.id, step.trim());
-        setStep('');
+        actions.addMilestone(goal.id, step.trim(), parseTime(mins, false));
+        setStep(''); setMins('');
       }}>
-        <input value={step} onChange={e => setStep(e.target.value)} placeholder={copy.goals.addStep} autoComplete="off" />
+        <input value={step} onChange={e => setStep(e.target.value)} placeholder={copy.goals.addStep} autoComplete="off" aria-label={copy.goals.addStep} />
+        <input ref={minsRef} className="as-min" value={mins} onChange={e => setMins(e.target.value)} placeholder={copy.goals.howLong} title={copy.goals.howLongTitle} aria-label={copy.goals.howLongTitle} autoComplete="off" />
+        <button className="as-plus" aria-label={copy.goals.addStep} disabled={!step.trim()}>+</button>
       </form>
       {open && <button className="gremove" onClick={() => actions.removeGoal(goal.id)}>{copy.goals.remove}</button>}
     </div>

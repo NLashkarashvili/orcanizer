@@ -199,8 +199,8 @@ export function makeActions(update: Update) {
       if (g) g.emoji = emoji;
     }),
 
-    addMilestone: (goalId: string, title: string) => update(s => {
-      goal(s, goalId)?.milestones.push({ id: uid(), title, done: false });
+    addMilestone: (goalId: string, title: string, minutes: number | null = null) => update(s => {
+      goal(s, goalId)?.milestones.push({ id: uid(), title, done: false, ...(minutes ? { minutes } : {}) });
     }),
 
     toggleMilestone: (goalId: string, msId: string) => update(s => {
@@ -211,7 +211,7 @@ export function makeActions(update: Update) {
     milestoneToToday: (goalId: string, msId: string) => update(s => {
       const m = goal(s, goalId)?.milestones.find(x => x.id === msId);
       if (!m) return;
-      s.tasks.push({ id: uid(), title: m.title, guess: null, ts: Date.now(), created: today(), done: false, actual: 0,
+      s.tasks.push({ id: uid(), title: m.title, guess: m.minutes ?? null, ts: Date.now(), created: today(), done: false, actual: 0,
         startedAt: null, starDate: null, goalId, msId });
       dayOf(s).added++;
     }),

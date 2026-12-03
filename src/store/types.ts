@@ -59,7 +59,7 @@ export interface Sample {
   hour?: number;
 }
 
-export interface Milestone { id: string; title: string; done: boolean }
+export interface Milestone { id: string; title: string; done: boolean; /** The time you had in mind for this step, in minutes. */ minutes?: number }
 
 export interface Goal {
   id: string;
