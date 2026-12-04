@@ -59,6 +59,17 @@ export function makeActions(update: Update) {
       dayOf(s).added++;
     }),
 
+    /** Something already done: record it as finished with the time it really took (no guess, nothing to plan). */
+    logDone: (title: string, minutes: number) => update(s => {
+      const t: Task = { id: uid(), title, guess: null, ts: Date.now(), created: today(), done: true, actual: minutes, answered: minutes,
+        startedAt: null, starDate: null, doneDate: today(), doneHour: new Date().getHours(), estimate: minutes };
+      s.tasks.push(t);
+      const d = dayOf(s);
+      d.added++; d.done++;
+      addWork(s, t, minutes);
+      if (minutes >= 2) s.samples.push({ id: t.id, title, guess: null, actual: Math.round(minutes), hour: t.doneHour });
+    }),
+
     removeTask: (id: string) => update(s => {
       const t = task(s, id);
       if (t) stopTimer(s, t);

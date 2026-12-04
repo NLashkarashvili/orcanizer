@@ -93,7 +93,7 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
         </>
       )}
 
-      <AddBar samples={state.samples} ideas={DEMO ? [] : ideasFor(state)} onAdd={actions.addTask} />
+      <AddBar samples={state.samples} ideas={DEMO ? [] : ideasFor(state)} onAdd={actions.addTask} onLog={actions.logDone} />
     </>
   );
 }

@@ -2,33 +2,45 @@ import { useRef, useState } from 'react';
 import { copy } from '../copy/en';
 import { OrcaThinking } from './OrcaThinking';
 import { engine } from '../insights/engine';
-import { fmt } from '../lib/format';
+import { fmt, parseTime } from '../lib/format';
 import type { Sample } from '../store/types';
 import { groupsOf, matchIdeas, PER_GROUP, type Group, type Idea } from './Suggestions';
 
 /** The input at the bottom of Today, with suggestions and a live time estimate while typing. */
-export function AddBar({ samples, ideas = [], onAdd }: {
+export function AddBar({ samples, ideas = [], onAdd, onLog }: {
   samples: Sample[]; ideas?: Idea[]; onAdd: (title: string, guess: number | null, fixed?: boolean) => void;
+  /** Something already done, with the time it took. */
+  onLog?: (title: string, minutes: number) => void;
 }) {
   const [focused, setFocused] = useState(false);
   const [group, setGroup] = useState<Group | null>(null);
   const [title, setTitle] = useState('');
   const [guess, setGuess] = useState('');
+  const [logging, setLogging] = useState(false);   // "already done": the second field asks how long it took
   const input = useRef<HTMLInputElement>(null);
+  const timeField = useRef<HTMLInputElement>(null);
   const t = title.trim(), g = parseInt(guess) || null;
-  const p = t ? engine.predict(samples, t, g) : null;
+  const took = logging ? parseTime(guess, false) : null;
+  const p = t && !logging ? engine.predict(samples, t, g) : null;
   // Empty: the categories. A category picked: its few ideas. Typing: the best matches from everything.
   const typing = title.trim().length > 0;
   const groups = focused && !typing && !group ? groupsOf(ideas) : [];
   const shown = !focused ? [] : typing ? matchIdeas(ideas, title) : group ? ideas.filter(i => i.group === group).slice(0, PER_GROUP) : [];
-  const pick = (i: Idea) => { onAdd(i.title, i.minutes, i.fixed); setTitle(''); setGuess(''); input.current?.focus(); };
+  const pick = (i: Idea) => {
+    // Logging: fill it in so the time can be changed to what it really took.
+    if (logging) { setTitle(i.title); setGuess(fmt(i.minutes)); timeField.current?.focus(); return; }
+    onAdd(i.title, i.minutes, i.fixed); setTitle(''); setGuess(''); input.current?.focus();
+  };
 
   return (
     <div className="add">
       <form onSubmit={e => {
         e.preventDefault();
         if (!t) return;
-        onAdd(t, g);
+        if (logging) {
+          if (!took) { timeField.current?.focus(); return; }
+          onLog?.(t, took); setLogging(false);
+        } else onAdd(t, g);
         setTitle(''); setGuess('');
         input.current?.focus();
       }}>
@@ -67,9 +79,16 @@ export function AddBar({ samples, ideas = [], onAdd }: {
         <div className="row">
           <input id="nt" ref={input} value={title} onChange={e => setTitle(e.target.value)}
             onFocus={() => setFocused(true)} onBlur={() => { setFocused(false); setGroup(null); }} placeholder={copy.today.addPlaceholder} autoComplete="off" />
-          <input id="ng" type="number" inputMode="numeric" min={1} value={guess} onChange={e => setGuess(e.target.value)}
-            placeholder={copy.today.guessPlaceholder} title={copy.today.guessTitle} />
-          <button className="plus" aria-label="Add">+</button>
+          {onLog && (
+            <button type="button" className={`logtog ${logging ? 'on' : ''}`} aria-pressed={logging} aria-label={copy.today.doneToggle}
+              data-tip={copy.today.doneToggle} onClick={() => { setLogging(!logging); setGuess(''); (t ? timeField : input).current?.focus(); }}>✓</button>
+          )}
+          {logging
+            ? <input id="ng" ref={timeField} key="took" inputMode="text" value={guess} onChange={e => setGuess(e.target.value)}
+                placeholder={copy.today.tookPlaceholder} title={copy.today.tookTitle} aria-label={copy.today.tookTitle} />
+            : <input id="ng" ref={timeField} key="guess" type="number" inputMode="numeric" min={1} value={guess} onChange={e => setGuess(e.target.value)}
+                placeholder={copy.today.guessPlaceholder} title={copy.today.guessTitle} />}
+          <button className={`plus ${logging ? 'log' : ''}`} aria-label={logging ? copy.today.logIt : 'Add'}>{logging ? '✓' : '+'}</button>
         </div>
       </form>
     </div>

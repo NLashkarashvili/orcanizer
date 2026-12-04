@@ -39,6 +39,17 @@ describe('App', () => {
     expect(screen.getByText('Laundry').closest('.task')).toBeTruthy();   // one tap brings it into today
   });
 
+  it('logs something already done in one go', async () => {
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
+    await renderApp();
+    fireEvent.change(screen.getByPlaceholderText("What's on your mind?"), { target: { value: 'Groceries' } });
+    fireEvent.click(screen.getByRole('button', { name: /Already done/ }));
+    fireEvent.change(screen.getByPlaceholderText('took?'), { target: { value: '1h 10m' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Log as done' }));
+    expect(document.querySelectorAll('.task').length).toBe(0);   // straight to done, not on the list
+    expect(screen.getByText('Groceries')).toBeTruthy();
+  });
+
   it('adds a task and asks how long it took when ticked off', async () => {
     localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
     await renderApp();

@@ -14,6 +14,19 @@ function setup(extra: Partial<AppState> = {}) {
 afterEach(() => vi.useRealTimers());
 
 describe('finish and undo', () => {
+  it('logs something already done with the time it took', () => {
+    const { s, actions } = setup();
+    actions.logDone('Cooking', 50);
+    const t = s.tasks[0];
+    expect(t.done).toBe(true);
+    expect(t.actual).toBe(50);
+    expect(s.days[today()].worked).toBe(50);
+    expect(s.days[today()].done).toBe(1);
+    expect(s.samples.map(x => x.actual)).toEqual([50]);   // real time, so Orca learns from it
+    actions.undo(t.id);
+    expect(s.days[today()].worked).toBe(0);
+  });
+
   it('never counts answered minutes twice', () => {
     const { s, actions } = setup();
     actions.addTask('Write report', 40);
