@@ -15,6 +15,7 @@ export function DayParts({ parts, peak }: { parts: Record<PartOfDay, number>; pe
   return (
     <div className="dayparts">
       <div className="dp-title">{copy.week.parts.title}</div>
+      <div className="dp-sub">{copy.week.parts.sub}</div>
       <div className="dp-row">
         {PARTS.map(p => (
           <div key={p} className={`dp ${p === peak ? 'peak' : ''}`} tabIndex={0} aria-label={`${copy.week.parts.names[p]}, ${copy.week.parts.hours[p]}: ${parts[p]}`}

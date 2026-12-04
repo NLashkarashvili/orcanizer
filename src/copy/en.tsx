@@ -245,7 +245,6 @@ export const copy = {
       title: 'Your day',
       lead: 'What you did today, as it happens.',
       spent: 'time spent',
-      logTitle: 'How your day went',
       empty: 'Nothing finished yet today. It fills in as you tick things off or log them.',
     },
     year: {
@@ -264,6 +263,7 @@ export const copy = {
     },
     parts: {
       title: 'When things got done',
+      sub: 'How many things you finished in each part of the day',
       names: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', night: 'Night' } as Record<PartOfDay, string>,
       hours: { morning: '5am–noon', afternoon: 'noon–5pm', evening: '5–10pm', night: '10pm–5am' } as Record<PartOfDay, string>,
       peak: (p: PartOfDay) => `Your ${p}s shine ${({ morning: '🌅', afternoon: '☀️', evening: '🌇', night: '🌙' } as Record<PartOfDay, string>)[p]}`,

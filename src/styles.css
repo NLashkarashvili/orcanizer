@@ -343,13 +343,8 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 /* when things got done */
 .dayparts { background: var(--card); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); margin-bottom: 12px; }
 /* card titles: sentence case, like the rest of the app's headings */
-.daylog { background: var(--card); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); margin-bottom: 12px; }
-.dl-part + .dl-part { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-.dl-h { font-size: 13px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
-.dl-h small { font-weight: 600; margin-left: 4px; opacity: .8; }
-.dl-i { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0 4px 26px; font-weight: 700; }
-.dl-i small { color: var(--muted); font-weight: 700; flex: none; }
 .dp-title, .bc-title { font-size: 16px; font-weight: 900; color: var(--ink); margin-bottom: 10px; }
+.dp-sub { font-size: 12px; font-weight: 600; color: var(--muted); margin: -6px 0 10px; }
 .dp-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .dp { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 5px; padding: 6px 7px; border-radius: 12px; background: var(--bg); }
 .dp.peak { box-shadow: inset 0 0 0 2px var(--gold); }

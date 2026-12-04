@@ -139,7 +139,6 @@ describe('App', () => {
     fireEvent.click(screen.getByText('Your Week'));
     expect(screen.getByText('Your day')).toBeTruthy();
     expect(screen.getByText('time spent')).toBeTruthy();
-    expect(screen.getByText('How your day went')).toBeTruthy();   // a list of what got done, not bars of zeros
     fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
     expect(screen.queryByText('Your day')).toBeNull();
   });
