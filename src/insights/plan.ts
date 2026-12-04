@@ -53,5 +53,7 @@ export function layout(s: AppState, now = Date.now()) {
   }
   /** Planned for the list today: done so far plus what's still open (chores within their allowance left out). */
   const planned = listWorked(day) + used + sum(below, t => remaining(t, s.samples, now));
-  return { open, above, below, planned, room: budget(s).b };
+  /** The plain picture for people: everything still open, whatever kind it is. */
+  const toGo = sum(open, t => remaining(t, s.samples, now));
+  return { open, above, below, planned, toGo, room: budget(s).b };
 }

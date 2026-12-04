@@ -3,6 +3,7 @@ import { daysAgo, today } from '../lib/dates';
 import { emptyState } from '../store/state';
 import type { AppState, Sample, Task } from '../store/types';
 import { budget, DEFAULT_BUDGET, layout } from './plan';
+import { estimate } from './estimate';
 import { DEFAULT_MULT, DEFAULT_TASK, multiplier, predict, similarity, words } from './predict';
 import { weekReview } from './week';
 
@@ -46,6 +47,12 @@ describe('predict', () => {
 });
 
 describe('budget and layout', () => {
+  it('counts every open thing, chores too, in what is still to go', () => {
+    const t = (title: string, guess: number): Task => ({ id: title, title, guess, ts: 1, created: today(), done: false, actual: 0, startedAt: null, starDate: null });
+    const s: AppState = { ...emptyState(), profile: { name: 'N' }, startDate: today(), tasks: [t('Cleaning', 45), t('Cooking', 70)] };
+    expect(layout(s).toGo).toBe(s.tasks.reduce((a, x) => a + estimate([], x).min, 0));   // the same ~times the cards show
+  });
+
   it('uses a default day until three past days are tracked', () => {
     expect(budget({ days: {} })).toEqual({ b: DEFAULT_BUDGET, learned: false });
   });

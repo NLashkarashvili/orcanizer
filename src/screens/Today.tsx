@@ -4,7 +4,7 @@ import { Logo } from '../components/Logo';
 import { ideasFor } from '../components/Suggestions';
 import { TaskCard } from '../components/TaskCard';
 import { copy } from '../copy/en';
-import { budget, layout, listWorked } from '../insights/plan';
+import { budget, layout } from '../insights/plan';
 import { shapeOf } from '../insights/life';
 import { today } from '../lib/dates';
 import type { Actions } from '../store/actions';
@@ -19,16 +19,16 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const d = peekDay(state), B = budget(state), L = layout(state, now);
-  const planned = L.planned;
-  const over = planned > B.b;
-  const doneMin = listWorked(d), toGo = Math.max(0, planned - doneMin);
+  const over = L.below.length > 0;
+  // Everything counts here, work and self-care too: what people see should add up.
+  const doneMin = d.worked, toGo = L.toGo;
   const doneToday = state.tasks.filter(t => t.done && t.doneDate === today());
   const n = dayNum(state);
 
   let status;
   if (!L.open.length && !d.worked) status = <><div className="t1">{copy.today.freshTitle}</div><div className="t2">{copy.today.fresh(B.b, B.learned)}</div></>;
   else status = <><div className="t1">{copy.today.progress(doneMin, toGo)}</div>
-    <div className="t2">{!over ? copy.today.fits(B.b) : inDiscovery(state) ? copy.today.overDiscovery(B.b) : copy.today.over(B.b)}</div></>;
+    <div className="t2">{!over ? copy.today.fits : inDiscovery(state) ? copy.today.overDiscovery(L.below.length) : copy.today.over(L.below.length)}</div></>;
 
   const card = (t: Task, later: boolean) => (
     <TaskCard key={t.id} task={t} later={later} samples={state.samples} now={now}
@@ -65,7 +65,7 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
         <svg className={`ring ${over ? 'over' : ''}`} width="56" height="56" viewBox="0 0 56 56" style={{ transform: 'rotate(-90deg)' }}>
           <circle className="track" cx="28" cy="28" r="24" fill="none" strokeWidth="7" />
           <circle className="prog" cx="28" cy="28" r="24" fill="none" strokeWidth="7" strokeLinecap="round"
-            strokeDasharray={RING} strokeDashoffset={RING * (1 - (planned ? Math.min(1, doneMin / planned) : 0))} />
+            strokeDasharray={RING} strokeDashoffset={RING * (1 - (doneMin + toGo ? doneMin / (doneMin + toGo) : 0))} />
         </svg>
         <div>{status}</div>
       </div>
