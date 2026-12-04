@@ -245,6 +245,7 @@ export const copy = {
       title: 'Your day',
       lead: 'What you did today, as it happens.',
       spent: 'time spent',
+      logTitle: 'How your day went',
       empty: 'Nothing finished yet today. It fills in as you tick things off or log them.',
     },
     year: {

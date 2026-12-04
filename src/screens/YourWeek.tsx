@@ -4,18 +4,18 @@ import { Star } from '../components/Orca';
 import { Orcanizing } from '../components/Orcanizing';
 import { YourYear } from './YourYear';
 import { Faces, WeekStrip } from '../components/WeekBits';
-import { copy } from '../copy/en';
+import { copy, PEAK_EMOJI } from '../copy/en';
 import { engine } from '../insights/engine';
 import { timeBreakdown } from '../insights/breakdown';
 import { monthBudget } from '../insights/month';
 import { shapeOf } from '../insights/life';
-import { partsOfDay } from '../insights/week';
+import { PARTS, partOfDay, partsOfDay } from '../insights/week';
 import type { WeekReview } from '../insights/week';
 import type { Actions } from '../store/actions';
 import { daysAgo, today } from '../lib/dates';
 import { fmt } from '../lib/format';
 import { dayNum, goalsNudge, weekIdx } from '../store/state';
-import type { AppState } from '../store/types';
+import type { AppState, Task } from '../store/types';
 
 /** The week's three headline numbers, shared by the review and Orca's summary popup. */
 export function weekTiles(r: WeekReview): [ReactNode, string][] {
@@ -30,6 +30,29 @@ const Tiles = ({ tiles }: { tiles: [ReactNode, string][] }) => (
     ))}
   </div>
 );
+
+/** Today, in order: what got done in each part of the day (empty parts left out), with the time each took. */
+function DayLog({ tasks }: { tasks: Task[] }) {
+  const parts = copy.week.parts;
+  return (
+    <div className="daylog">
+      <div className="dp-title">{copy.week.day.logTitle}</div>
+      {PARTS.map(p => {
+        const here = tasks.filter(t => t.doneHour != null && partOfDay(t.doneHour) === p);
+        if (!here.length) return null;
+        return (
+          <div key={p} className="dl-part">
+            <div className="dl-h"><span aria-hidden="true">{PEAK_EMOJI[p]}</span> {parts.names[p]} <small>{parts.hours[p]}</small></div>
+            {here.map(t => {
+              const m = t.actual || t.assumed || 0;
+              return <div key={t.id} className="dl-i"><span>{t.title}</span>{m >= 1 && <small>{fmt(m)}</small>}</div>;
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 type View = 'day' | 'week' | 'month' | 'year';
 
@@ -89,7 +112,7 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day
           ? <p className="lead">{copy.week.day.empty}</p>
           : <>
               <TimeBreakdown b={timeBreakdown(state, key, key)} onGroup={actions.setGroup} />
-              <DayParts parts={partsOfDay(doneToday.filter(x => x.doneHour != null).map(x => x.doneHour as number))} peak={null} />
+              <DayLog tasks={doneToday} />
             </>}
         {lookBack}
       </>
