@@ -176,9 +176,10 @@ export const copy = {
     title: 'Suggested',
     workTitle: 'Work',
     choreIdeas: [['🧺', 'Laundry', 30], ['🛒', 'Groceries', 45], ['🧽', 'Cleaning', 30], ['🍳', 'Cooking', 45]] as [string, string, number][],
+    everydayIdeas: [['🚿', 'Shower', 20], ['🛁', 'Bath', 40], ['🪞', 'Getting ready', 30], ['🍽️', 'Lunch', 45]] as [string, string, number][],
     workIdeas: [['📧', 'Emails', 30], ['🧠', 'Deep work', 120], ['👥', 'Meeting', 60]] as [string, string, number][],
     hobbyIdeas: [['📖', 'Reading', 30], ['🚶', 'A walk', 30], ['🎨', 'Drawing', 45], ['🎸', 'Music practice', 30]] as [string, string, number][],
-    groups: { work: ['💼', 'Work'], regular: ['📌', 'Regular things'], chores: ['🧺', 'Chores'], hobbies: ['🎨', 'Hobbies'], again: ['🕘', 'Done before'] } as Record<string, [string, string]>,
+    groups: { work: ['💼', 'Work'], regular: ['📌', 'Regular things'], everyday: ['🧘', 'Self-care'], chores: ['🧺', 'Chores'], hobbies: ['🎨', 'Hobbies'], again: ['🕘', 'Done before'] } as Record<string, [string, string]>,
     back: 'All',
     bring: (t: string, m: string) => `Add ${t}, ${m}, to today`,
   },
@@ -239,7 +240,13 @@ export const copy = {
       return <>Felt best on <b>{list(keys.map(keys.length > 2 ? dayShort : dayName))}</b> {face}</>;
     },
     nextWeek: 'Try this next week',
-    views: { week: 'Week', month: 'Month' },
+    views: { day: 'Day', week: 'Week', month: 'Month' },
+    day: {
+      title: 'Your day',
+      lead: 'What you did today, as it happens.',
+      spent: 'time spent',
+      empty: 'Nothing finished yet today. It fills in as you tick things off or log them.',
+    },
     year: {
       title: 'Your logbook',
       link: 'Your logbook',

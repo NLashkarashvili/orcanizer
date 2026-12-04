@@ -14,6 +14,14 @@ function setup(extra: Partial<AppState> = {}) {
 afterEach(() => vi.useRealTimers());
 
 describe('finish and undo', () => {
+  it('keeps self-care like a shower out of the list room', () => {
+    const { s, actions } = setup();
+    actions.addTask('Shower', 20);
+    expect(s.tasks[0].fixed).toBe(true);
+    actions.logDone('Bath', 40);
+    expect(s.days[today()].fixed).toBe(40);
+  });
+
   it('logs something already done with the time it took', () => {
     const { s, actions } = setup();
     actions.logDone('Cooking', 50);

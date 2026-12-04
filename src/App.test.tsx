@@ -128,5 +128,19 @@ describe('App', () => {
     fireEvent.click(screen.getByText('Your Week'));
     expect(screen.queryByText('Orcanizing your week…')).toBeNull();
   });
+
+  it('opens the report on today, with the week a tap away', async () => {
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
+    await renderApp();
+    fireEvent.change(screen.getByPlaceholderText("What's on your mind?"), { target: { value: 'Shower' } });
+    fireEvent.click(screen.getByRole('button', { name: /Already done/ }));
+    fireEvent.change(screen.getByPlaceholderText('took?'), { target: { value: '20m' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Log as done' }));
+    fireEvent.click(screen.getByText('Your Week'));
+    expect(screen.getByText('Your day')).toBeTruthy();
+    expect(screen.getByText('time spent')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
+    expect(screen.queryByText('Your day')).toBeNull();
+  });
 });
 

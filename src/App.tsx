@@ -22,6 +22,7 @@ export default function App() {
   const [asking, setAsking] = useState<string | null>(null);
   const [orcaOpen, setOrcaOpen] = useState(false);
   const [longAsk, setLongAsk] = useState<{ then: (minutes?: number) => void } | null>(null);   // a long timer: count all of it?
+  const [weekFirst, setWeekFirst] = useState(false);   // Orca's week popup opens the report on the week, not the day
   const [dayOpen, setDayOpen] = useState(false);   // the 'your days' sheet   // task waiting for "how long did it take?"
   const active = running(state);
   const now = useTick(active ? 1000 : null);
@@ -30,8 +31,8 @@ export default function App() {
     return <div className="app"><Onboarding onFinish={(name, day) => { actions.finishOnboarding(name, day); confetti(innerWidth / 2, innerHeight / 3, 30); }} /></div>;
   }
 
-  const go = (v: View) => {
-    setView(v);
+  const go = (v: View, week = false) => {
+    setView(v); setWeekFirst(week);
     if (v === 'goals' && !state.goalsSeen) actions.markGoalsSeen();
     scrollTo(0, 0);
   };
@@ -69,7 +70,7 @@ export default function App() {
     <>
       <div className="app">
         {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onPlay={play} onPause={pause} onOrca={() => setOrcaOpen(true)} onSetupDay={() => setDayOpen(true)} />}
-        {view === 'week' && <YourWeek state={state} actions={actions} onOpenGoals={() => go('goals')} onSetupDay={() => setDayOpen(true)} />}
+        {view === 'week' && <YourWeek key={weekFirst ? 'w' : 'd'} start={weekFirst ? 'week' : 'day'} state={state} actions={actions} onOpenGoals={() => go('goals')} onSetupDay={() => setDayOpen(true)} />}
         {view === 'goals' && <Goals state={state} actions={actions} />}
         {view === 'you' && <You state={state} actions={actions} onSetupDay={() => setDayOpen(true)} />}
         <TabBar view={view} showGoals go={go} />
@@ -98,7 +99,7 @@ export default function App() {
 
       {celebrate != null && !askingTask && !orcaOpen && (
         <WeekPopup name={state.profile.name} first={celebrate === 0} stats={weekTiles(engine.weekReview(state))}
-          onShow={() => { actions.celebrateWeek(celebrate); go('week'); confetti(innerWidth / 2, 120, 30); }} />
+          onShow={() => { actions.celebrateWeek(celebrate); go('week', true); confetti(innerWidth / 2, 120, 30); }} />
       )}
     </>
   );

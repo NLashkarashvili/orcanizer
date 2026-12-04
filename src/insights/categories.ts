@@ -13,7 +13,7 @@ const BUILT_IN: (Category & { match?: RegExp })[] = [
   { id: 'study', name: 'Study', emoji: '📚',
     match: /\b(study|studying|homework|assignments?|essay|exams?|revise|revision|lectures?|thesis|coursework|class|module|quiz|seminar)\b/i },
   { id: 'selfcare', name: 'Self-care', emoji: '🧘',
-    match: /\b(rest|nap|meditat\w*|therapy|therapist|journal\w*|skincare|bath|spa|massage|nails|hair ?cut|haircut|self[- ]care|me time|relax\w*|sleep in)\b/i },
+    match: /\b(rest|nap|meditat\w*|therapy|therapist|journal\w*|skincare|bath|spa|shower|massage|nails|hair ?cut|haircut|self[- ]care|me time|relax\w*|sleep in)\b/i },
   { id: 'body', name: 'Body', emoji: '💪',
     match: /\b(gym|run|running|jog|yoga|swim|swimming|workout|walk|doctor|dentist|gp|stretch\w*|physio|pilates|cycle|cycling|bike|hike|hiking|steps)\b/i },
   { id: 'love', name: 'Love & people', emoji: '💞',

@@ -113,3 +113,7 @@ export function lifeRoom(shape: DayShape | undefined, dayKey: string): number {
 /** Tasks that look like chores or errands, so they can use the chores allowance first. */
 const CHORE = /\b(laundry|dishes|wash(ing)? up|clean(ing)?|tidy(ing)?|vacuum(ing)?|hoover(ing)?|mop(ping)?|dust(ing)?|groceries|grocery|food shop(ping)?|cook(ing)?|meal prep|iron(ing)?|bins?|trash|rubbish|recycling|chores?|errands?|water (the )?plants|change (the )?sheets)\b/i;
 export const isChore = (title: string) => CHORE.test(title);
+
+/** Looking after yourself day to day (a shower, a bath, getting ready, meals). Part of everyday life, not your list. */
+const EVERYDAY_LIFE = /\b(shower(ing)?|bath(ing)?|getting ready|get ready|breakfast|lunch|dinner|meals?|skincare|brush(ing)? teeth|dress(ing)?)\b/i;
+export const isEveryday = (title: string) => EVERYDAY_LIFE.test(title);

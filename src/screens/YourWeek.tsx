@@ -13,6 +13,7 @@ import { partsOfDay } from '../insights/week';
 import type { WeekReview } from '../insights/week';
 import type { Actions } from '../store/actions';
 import { daysAgo, today } from '../lib/dates';
+import { fmt } from '../lib/format';
 import { dayNum, goalsNudge, weekIdx } from '../store/state';
 import type { AppState } from '../store/types';
 
@@ -30,32 +31,34 @@ const Tiles = ({ tiles }: { tiles: [ReactNode, string][] }) => (
   </div>
 );
 
-type View = 'week' | 'month' | 'year';
+type View = 'day' | 'week' | 'month' | 'year';
 
-export function YourWeek({ state, actions, onOpenGoals, onSetupDay }: { state: AppState; actions: Actions; onOpenGoals: () => void; onSetupDay?: () => void }) {
+export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day' }: {
+  state: AppState; actions: Actions; onOpenGoals: () => void; onSetupDay?: () => void; start?: 'day' | 'week';
+}) {
   const [picked, setPicked] = useState<string | null>(null);
   const [moreIdeas, setMoreIdeas] = useState(false);
-  const [view, setView] = useState<View>('week');
+  const [view, setView] = useState<View>(start);   // today first, then the week
   const n = dayNum(state);
 
   const header = (title: string, lead: string) => (
     <>
       <div className="viewhead">
-        <h2>{view === 'month' ? copy.week.month.title(monthBudget(state).label) : view === 'year' ? copy.week.year.title : title}</h2>
+        <h2>{view === 'month' ? copy.week.month.title(monthBudget(state).label) : view === 'day' ? copy.week.day.title : title}</h2>
         <div className="seg" role="tablist">
-          {(['week', 'month'] as View[]).map(v => (
-            <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{copy.week.views[v as 'week' | 'month']}</button>
+          {(['day', 'week', 'month'] as const).map(v => (
+            <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{copy.week.views[v]}</button>
           ))}
         </div>
       </div>
-      <p className="lead">{view === 'month' ? copy.week.month.lead : view === 'year' ? copy.week.year.lead : lead}</p>
+      <p className="lead">{view === 'month' ? copy.week.month.lead : view === 'day' ? copy.week.day.lead : lead}</p>
     </>
   );
 
   // Looking back further: its own page, reached from the link under the week (and the month), with a way back.
   if (view === 'year') return (
     <>
-      <button className="lookback-back" onClick={() => { setView('week'); scrollTo(0, 0); }}>‹ {copy.week.title}</button>
+      <button className="lookback-back" onClick={() => { setView('day'); scrollTo(0, 0); }}>‹ {copy.week.title}</button>
       <h2 className="lookback-h">{copy.week.year.title}</h2>
       <p className="lead">{copy.week.year.lead}</p>
       <YourYear state={state} actions={actions} />
@@ -66,6 +69,32 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay }: { state: A
       <span aria-hidden="true">⏳</span><span>{copy.week.year.link}</span><i aria-hidden="true">›</i>
     </button>
   );
+
+  if (view === 'day') {
+    const key = today(), d = state.days[key];
+    const doneToday = state.tasks.filter(t => t.done && t.doneDate === key);
+    const t = copy.week.tiles;
+    const tiles: [ReactNode, string][] = [
+      [doneToday.length, t.finished],
+      [fmt(d?.worked ?? 0), copy.week.day.spent],
+      [<>{d?.star ? 1 : 0} <Star on size={18} /></>, t.stars],
+    ];
+    const reviewedWeek = weekIdx(n) - 1;
+    return (
+      <>
+        {n > 7 && state.orcanizedWeek !== reviewedWeek && <Orcanizing what="week" onDone={() => actions.markOrcanized(reviewedWeek)} />}
+        {header('', '')}
+        <Tiles tiles={tiles} />
+        {doneToday.length === 0
+          ? <p className="lead">{copy.week.day.empty}</p>
+          : <>
+              <TimeBreakdown b={timeBreakdown(state, key, key)} onGroup={actions.setGroup} />
+              <DayParts parts={partsOfDay(doneToday.filter(x => x.doneHour != null).map(x => x.doneHour as number))} peak={null} />
+            </>}
+        {lookBack}
+      </>
+    );
+  }
 
   if (view === 'month') {
     const b = monthBudget(state);

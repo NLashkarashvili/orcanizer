@@ -1,5 +1,5 @@
 import { groupKey } from '../insights/breakdown';
-import { isChore, type DayShape } from '../insights/life';
+import { isChore, isEveryday, type DayShape } from '../insights/life';
 import { nextOccurrence, quarterOf, timeZone, today } from '../lib/dates';
 import { uid } from '../lib/format';
 import { estimate } from '../insights/estimate';
@@ -54,7 +54,7 @@ export function makeActions(update: Update) {
     /** Keep the stored time zone current (e.g. after travelling). */
     syncTimeZone: () => update(s => { if (s.profile && s.profile.timeZone !== timeZone()) s.profile.timeZone = timeZone(); }),
 
-    addTask: (title: string, guess: number | null, fixed = false) => update(s => {
+    addTask: (title: string, guess: number | null, fixed = isEveryday(title)) => update(s => {
       s.tasks.push({ id: uid(), title, guess, ts: Date.now(), created: today(), done: false, actual: 0, startedAt: null, starDate: null, ...(fixed ? { fixed } : {}) });
       dayOf(s).added++;
     }),
@@ -62,7 +62,8 @@ export function makeActions(update: Update) {
     /** Something already done: record it as finished with the time it really took (no guess, nothing to plan). */
     logDone: (title: string, minutes: number) => update(s => {
       const t: Task = { id: uid(), title, guess: null, ts: Date.now(), created: today(), done: true, actual: minutes, answered: minutes,
-        startedAt: null, starDate: null, doneDate: today(), doneHour: new Date().getHours(), estimate: minutes };
+        startedAt: null, starDate: null, doneDate: today(), doneHour: new Date().getHours(), estimate: minutes,
+        ...(isEveryday(title) ? { fixed: true } : {}) };
       s.tasks.push(t);
       const d = dayOf(s);
       d.added++; d.done++;
