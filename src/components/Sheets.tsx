@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Orca, Sparkle } from './Orca';
 import { Orca3D } from './orca3d/Orca3D';
 import { REVEAL_CANVAS, revealScript } from './orca3d/reveal';
-import { copy } from '../copy/en';
+import { copy, PEAK_EMOJI } from '../copy/en';
+import { PARTS, type PartOfDay } from '../insights/week';
 import { estimate } from '../insights/estimate';
 import { fmt, parseTime } from '../lib/format';
 import type { Sample, Task } from '../store/types';
@@ -41,7 +42,12 @@ export const TIME_STOPS = [
 ];
 const nearestStop = (m: number) => TIME_STOPS.reduce((best, x, i) => (Math.abs(x - m) < Math.abs(TIME_STOPS[best] - m) ? i : best), 0);
 
-export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sample[]; onAnswer: (minutes: number | null) => void }) {
+/** A typical hour for each time block, used when someone says roughly when they did something. */
+const BLOCK_HOUR: Record<PartOfDay, number> = { morning: 9, afternoon: 14, evening: 19, night: 23 };
+
+export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sample[]; onAnswer: (minutes: number | null, hour?: number) => void }) {
+  const [block, setBlock] = useState<PartOfDay | null>(null);   // optional: when it was done, since ticking often happens later
+  const answer = (m: number | null) => onAnswer(m, block ? BLOCK_HOUR[block] : undefined);
   // The quick answer is what was planned for this task (Orca's estimate), so answering it leaves the plan in balance.
   const planned = estimate(samples, task).min;
   const [i, setI] = useState(() => nearestStop(planned));
@@ -56,7 +62,14 @@ export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sa
       <div className="panel timecheck">
         <h3>{c.title}</h3>
         <p>{task.title}</p>
-        <button className="same" onClick={() => onAnswer(planned)}>{c.asPlanned(planned)}</button>
+        <div className="tc-when" role="group" aria-label={c.when}>
+          <span>{c.when}</span>
+          {PARTS.map(p => (
+            <button key={p} type="button" aria-pressed={block === p} className={block === p ? 'on' : ''} data-tip={copy.week.parts.hours[p]}
+              onClick={() => setBlock(block === p ? null : p)}><i aria-hidden="true">{PEAK_EMOJI[p]}</i>{copy.week.parts.names[p]}</button>
+          ))}
+        </div>
+        <button className="same" onClick={() => answer(planned)}>{c.asPlanned(planned)}</button>
         <div className="tc-or">{c.orSlide}</div>
         <div className="tc-value" aria-live="polite">{fmt(value)}</div>
         <div className="tc-slider">
@@ -66,8 +79,8 @@ export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sa
           {task.guess && <span className="tc-mark" style={{ left: at(task.guess) }} title={c.yourGuess}>{c.yourGuess}</span>}
         </div>
         <div className="tc-scale" aria-hidden="true">{[5, 60, 180, 480].map(m => <span key={m} style={{ left: at(m) }}>{fmt(m)}</span>)}</div>
-        <button className="cta" onClick={() => onAnswer(value)}>{c.save(fmt(value))}</button>
-        <button className="skip" onClick={() => onAnswer(null)}>{c.skip}</button>
+        <button className="cta" onClick={() => answer(value)}>{c.save(fmt(value))}</button>
+        <button className="skip" onClick={() => answer(null)}>{c.skip}</button>
       </div>
     </div>
   );

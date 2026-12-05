@@ -87,8 +87,8 @@ export default function App() {
       )}
 
       {askingTask && (
-        <TimeCheck task={askingTask} samples={state.samples} onAnswer={minutes => {
-          actions.finish(askingTask.id, minutes);
+        <TimeCheck task={askingTask} samples={state.samples} onAnswer={(minutes, hour) => {
+          actions.finish(askingTask.id, minutes, hour);
           setAsking(null);
           confetti(innerWidth / 2, innerHeight / 2, isStar(askingTask) ? 36 : 16);
         }} />

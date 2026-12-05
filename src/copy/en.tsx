@@ -196,6 +196,7 @@ export const copy = {
 
   timeCheck: {
     title: 'Nice! How long did it take?',
+    when: 'When?',
     asPlanned: (m: number) => `About what we planned · ~${fmt(m)}`,
     yourGuess: 'your guess',
     orSlide: 'or slide to the real time',
@@ -242,7 +243,7 @@ export const copy = {
     nextWeek: 'Try this next week',
     views: { day: 'Day', week: 'Week', month: 'Month' },
     day: {
-      title: 'Your day',
+      title: 'Your Day',
       spent: 'time spent',
       empty: 'Nothing finished yet today. It fills in as you tick things off or log them.',
     },

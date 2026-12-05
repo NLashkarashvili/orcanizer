@@ -116,9 +116,10 @@ export function makeActions(update: Update) {
     setFocusOpen: (open: boolean) => update(s => { s.focusOpen = open; }),
 
     /** Mark done. `addMinutes` comes from the "how long did it take?" answer. */
-    finish: (id: string, addMinutes: number | null = null) => update(s => {
+    finish: (id: string, addMinutes: number | null = null, hour?: number) => update(s => {
       const t = task(s, id);
       if (!t) return;
+      if (hour != null && t.workedHour == null) t.workedHour = hour;   // the time block they said, if no timer knows better
       stopTimer(s, t);
       s.focusOpen = false;
       t.estimate = estimate(s.samples, t).min;

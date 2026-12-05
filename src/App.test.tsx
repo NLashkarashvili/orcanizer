@@ -58,8 +58,10 @@ describe('App', () => {
     fireEvent.submit(screen.getByPlaceholderText("What's on your mind?").closest('form')!);
     expect(screen.getByText('Write report')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Mark done'));
+    fireEvent.click(screen.getByRole('button', { name: /Morning/ }));   // optional: which time block it was done in
     act(() => { fireEvent.click(screen.getByText(/About what we planned/)); });
     expect(screen.getByText('✓ Done today · 1')).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem('orcanizer-v2')!).tasks[0].workedHour).toBe(9);
   });
 
   it('shows the demo week with Orca, the review, and goals', async () => {
@@ -137,10 +139,10 @@ describe('App', () => {
     fireEvent.change(screen.getByPlaceholderText('took?'), { target: { value: '20m' } });
     fireEvent.click(screen.getByRole('button', { name: 'Log as done' }));
     fireEvent.click(screen.getByText('Your Week'));
-    expect(screen.getByText('Your day')).toBeTruthy();
+    expect(screen.getByText('Your Day')).toBeTruthy();
     expect(screen.getByText('time spent')).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
-    expect(screen.queryByText('Your day')).toBeNull();
+    expect(screen.queryByText('Your Day')).toBeNull();
   });
 });
 

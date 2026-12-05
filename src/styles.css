@@ -339,6 +339,7 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .seg button { padding: 6px 12px; border-radius: 11px; font-size: 13px; font-weight: 800; color: var(--muted); }
 .seg button.on { background: var(--ink); color: var(--bg); }
 .viewhead + .lead { margin-top: 6px; }
+.viewhead + :not(.lead) { margin-top: 16px; }
 
 /* when things got done */
 .dayparts { background: var(--card); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); margin-bottom: 12px; }
@@ -762,6 +763,12 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 
 /* how long did it take: one big slider instead of boxes */
 .timecheck .same { border-radius: 18px; }
+.tc-when { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: -4px 0 14px; }
+.tc-when > span { font-size: 12px; font-weight: 800; color: var(--muted); margin-right: 2px; }
+.tc-when button { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 800; }
+.tc-when button i { font-style: normal; }
+.tc-when button.on { background: var(--ink); color: var(--bg); }
+.tc-when button[data-tip]:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 5px 8px; border-radius: 8px; background: var(--ink); color: var(--bg); font-size: 11px; white-space: nowrap; pointer-events: none; z-index: 10; }
 .tc-or { text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); margin: 12px 0 2px; }
 .tc-value { text-align: center; font-size: 34px; font-weight: 900; letter-spacing: -.02em; color: var(--ink); }
 .tc-slider { position: relative; padding: 10px 0 18px; }
