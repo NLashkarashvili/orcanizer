@@ -1,6 +1,6 @@
 import { sum } from '../lib/format';
 import type { AppState } from '../store/types';
-import { partsOfDay } from './week';
+import { partsOfDay, workedHours } from './week';
 
 /** A time frame to look back on, like a bank statement: from and to are day keys (YYYY-MM-DD), both included. */
 export interface Period { from: string; to: string }
@@ -28,7 +28,7 @@ export function periodStats(s: AppState, p: Period) {
     worked: sum(days, ([, v]) => v.worked),
     starred: days.filter(([, v]) => v.star).length,
     goalSteps: done.filter(t => t.goalId).length,
-    parts: partsOfDay(done.filter(t => t.doneHour != null).map(t => t.doneHour as number)),
+    parts: partsOfDay(workedHours(done)),
     months,
   };
 }

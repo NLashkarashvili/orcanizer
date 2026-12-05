@@ -1,6 +1,6 @@
 import { today } from '../lib/dates';
 import { sum } from '../lib/format';
-import type { AppState } from '../store/types';
+import type { AppState, Task } from '../store/types';
 import { multiplier } from './predict';
 
 export type PartOfDay = 'morning' | 'afternoon' | 'evening' | 'night';
@@ -20,6 +20,9 @@ export function peakOf(hours: number[]): PartOfDay | null {
   const parts = partsOfDay(hours);
   return PARTS.reduce((a, b) => (parts[b] > parts[a] ? b : a));
 }
+
+/** The hours things were really worked on (from timers); ticking something off late doesn't count as doing it then. */
+export const workedHours = (tasks: Task[]) => tasks.map(t => t.workedHour).filter((h): h is number => h != null);
 
 /** How many finished tasks fall in each part of the day. */
 export function partsOfDay(hours: number[]): Record<PartOfDay, number> {
@@ -73,7 +76,7 @@ export function weekReview(s: AppState, todayKey = today()): WeekReview {
   const happyDone = felt.length >= 3 && best.length ? Math.max(1, Math.round(sum(best, ([, v]) => v.done) / best.length)) : null;
 
   const inWeek = s.tasks.filter(t => t.done && t.doneDate && t.doneDate >= from && t.doneDate < todayKey);
-  const hours = inWeek.map(t => t.doneHour).filter((h): h is number => h != null);
+  const hours = workedHours(inWeek);
   const parts = partsOfDay(hours);
   const peak = peakOf(hours);
   const goalMoves = inWeek.filter(t => t.goalId).length;

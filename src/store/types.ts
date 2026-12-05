@@ -12,7 +12,12 @@ export interface Task {
   created: string;
   done: boolean;
   doneDate?: string;
+  /** When it was ticked off. Not when it was done: people often tick things off later. */
   doneHour?: number;
+  /** When the work really happened: the hour in the middle of the longest timer session. Unknown without a timer. */
+  workedHour?: number;
+  /** Length of that longest session, in minutes. */
+  longestRun?: number;
   /** Minutes actually worked (timer and/or the "how long did it take?" answer). */
   actual: number;
   /** The part of `actual` that came from the "how long did it take?" answer, so undo can remove it. */

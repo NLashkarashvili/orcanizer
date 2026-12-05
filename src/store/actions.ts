@@ -23,6 +23,10 @@ function addWork(s: AppState, t: Task, minutes: number, key?: string) {
 /** Stop the timer and count the session: its real length, or `minutes` when the person corrected it. */
 function stopTimer(s: AppState, t: Task, minutes = sessionMinutes(t)) {
   if (!t.startedAt) return;
+  if (minutes >= 1 && minutes > (t.longestRun ?? 0)) {
+    t.longestRun = minutes;
+    t.workedHour = new Date(t.startedAt + (minutes * 60_000) / 2).getHours();
+  }
   t.actual += minutes;
   addWork(s, t, minutes);
   t.startedAt = null;

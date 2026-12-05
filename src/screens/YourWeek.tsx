@@ -9,7 +9,7 @@ import { engine } from '../insights/engine';
 import { timeBreakdown } from '../insights/breakdown';
 import { monthBudget } from '../insights/month';
 import { shapeOf } from '../insights/life';
-import { partsOfDay } from '../insights/week';
+import { partsOfDay, workedHours } from '../insights/week';
 import type { WeekReview } from '../insights/week';
 import type { Actions } from '../store/actions';
 import { daysAgo, today } from '../lib/dates';
@@ -89,7 +89,7 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day
           ? <p className="lead">{copy.week.day.empty}</p>
           : <>
               <TimeBreakdown b={timeBreakdown(state, key, key)} onGroup={actions.setGroup} />
-              <DayParts parts={partsOfDay(doneToday.filter(x => x.doneHour != null).map(x => x.doneHour as number))} peak={null} />
+              <DayParts parts={partsOfDay(workedHours(doneToday))} peak={null} />
             </>}
         {lookBack}
       </>
@@ -140,7 +140,7 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day
   };
 
   const from = daysAgo(6);
-  const thisWeekHours = state.tasks.filter(t => t.done && t.doneDate && t.doneDate >= from && t.doneHour != null).map(t => t.doneHour as number);
+  const thisWeekHours = workedHours(state.tasks.filter(t => t.done && t.doneDate && t.doneDate >= from));
 
   if (n <= 7) {
     return (

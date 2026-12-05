@@ -14,6 +14,21 @@ function setup(extra: Partial<AppState> = {}) {
 afterEach(() => vi.useRealTimers());
 
 describe('finish and undo', () => {
+  it('remembers when the work happened, not when it was ticked off', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 3, 10, 0));
+    const { s, actions } = setup();
+    actions.addTask('Write report', 60);
+    const id = s.tasks[0].id;
+    actions.play(id);
+    vi.setSystemTime(new Date(2026, 11, 3, 11, 0));
+    actions.pause(id);
+    vi.setSystemTime(new Date(2026, 11, 3, 23, 30));   // ticked off late at night
+    actions.finish(id);
+    expect(s.tasks[0].doneHour).toBe(23);
+    expect(s.tasks[0].workedHour).toBe(10);   // the morning, when the timer ran
+  });
+
   it('keeps self-care like a shower out of the list room', () => {
     const { s, actions } = setup();
     actions.addTask('Shower', 20);

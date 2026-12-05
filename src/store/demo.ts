@@ -22,7 +22,7 @@ export function seedDemo(): AppState {
     for (let i = 0; i < done[j]; i++) {
       const title = pool[k++ % pool.length], guess = [20, 30, 45, 60][k % 4];
       const actual = Math.round(guess * (1.3 + (k % 5) / 10)), hour = [9, 10, 11, 14, 10, 19][k % 6];
-      s.tasks.push({ id: uid(), title, guess, ts: Date.now() - (7 - j) * 864e5, created: d, done: true, doneDate: d, doneHour: hour,
+      s.tasks.push({ id: uid(), title, guess, ts: Date.now() - (7 - j) * 864e5, created: d, done: true, doneDate: d, doneHour: hour, workedHour: hour,
         actual, startedAt: null, starDate: i === 0 && star[j] ? d : null });
       s.samples.push({ id: `d${k}`, title, guess, actual, hour });
       v.worked += actual;

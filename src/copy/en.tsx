@@ -262,11 +262,11 @@ export const copy = {
     },
     parts: {
       title: 'When things got done',
-      sub: 'How many things you finished in each part of the day',
+      sub: 'How many things you worked on in each part of the day, from your timers',
       names: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', night: 'Night' } as Record<PartOfDay, string>,
       hours: { morning: '5am–noon', afternoon: 'noon–5pm', evening: '5–10pm', night: '10pm–5am' } as Record<PartOfDay, string>,
       peak: (p: PartOfDay) => `Your ${p}s shine ${({ morning: '🌅', afternoon: '☀️', evening: '🌇', night: '🌙' } as Record<PartOfDay, string>)[p]}`,
-      empty: 'Fills in as you finish things',
+      empty: 'Fills in when you use the ▶ timer'
     },
     monthDots: { title: 'Your month at a glance' },
     breakdown: {
