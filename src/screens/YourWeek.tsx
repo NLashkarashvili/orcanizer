@@ -51,7 +51,7 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day
           ))}
         </div>
       </div>
-      <p className="lead">{view === 'month' ? copy.week.month.lead : view === 'day' ? copy.week.day.lead : lead}</p>
+      {view !== 'day' && <p className="lead">{view === 'month' ? copy.week.month.lead : lead}</p>}
     </>
   );
 

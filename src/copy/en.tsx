@@ -243,7 +243,6 @@ export const copy = {
     views: { day: 'Day', week: 'Week', month: 'Month' },
     day: {
       title: 'Your day',
-      lead: 'What you did today, as it happens.',
       spent: 'time spent',
       empty: 'Nothing finished yet today. It fills in as you tick things off or log them.',
     },
