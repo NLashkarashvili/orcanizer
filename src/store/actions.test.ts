@@ -378,7 +378,8 @@ describe('blocks', () => {
     const b = timeBreakdown(s, today(), today());
     expect(b.total).toBe(180);   // the breakdown counts it once too
     expect(b.items[0].name).toBe('Work');
-    expect(b.items[0].tasks.map(t => [t.label, t.minutes])).toEqual([['Work', 120], ['Meeting', 60]]);
+    expect(b.items[0].minutes).toBe(180);
+    expect(b.items[0].tasks.map(t => [t.label, t.minutes])).toEqual([['Meeting', 60]]);   // Work › Meeting, not Work › Work
   });
 
   it('stopping Work stops what runs inside it; starting something else stops both', () => {

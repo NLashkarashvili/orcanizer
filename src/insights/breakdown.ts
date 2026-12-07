@@ -62,11 +62,14 @@ export function timeBreakdown(s: AppState, from: string, to: string): Breakdown 
     const c = cats.get(cat.id) ?? { ...cat, custom: cat.id.startsWith('own:'), minutes: 0, count: 0, balance: null, tasks: [] };
     const estimate = t.guess ?? t.estimate;
     const diff = estimate && t.actual >= 1 ? t.actual - estimate : null;   // an assumed time has nothing real to compare
-    let line = c.tasks.find(x => groupKey(x.label) === groupKey(t.title));
-    if (!line) c.tasks.push(line = { label: t.title.trim(), minutes: 0, count: 0, balance: null });
-    line.minutes += minutes; line.count++; line.balance = addBalance(line.balance, diff);
-    const goal = t.goalId ? s.goals.find(x => x.id === t.goalId) : undefined;
-    if (goal) line.goalEmoji = goal.emoji;
+    // A block with tasks inside lists just those (Work › Meeting), not itself again (Work › Work).
+    if (!(t.block && inside.has(t.id))) {
+      let line = c.tasks.find(x => groupKey(x.label) === groupKey(t.title));
+      if (!line) c.tasks.push(line = { label: t.title.trim(), minutes: 0, count: 0, balance: null });
+      line.minutes += minutes; line.count++; line.balance = addBalance(line.balance, diff);
+      const goal = t.goalId ? s.goals.find(x => x.id === t.goalId) : undefined;
+      if (goal) line.goalEmoji = goal.emoji;
+    }
     c.minutes += minutes; c.count++; c.balance = addBalance(c.balance, diff);
     overall = addBalance(overall, diff);
     if (diff != null) estimated = (estimated ?? 0) + estimate!;

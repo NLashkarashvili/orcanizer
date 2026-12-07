@@ -167,6 +167,7 @@ describe('App', () => {
     fireEvent.click(screen.getByText('Your Week'));
     expect(screen.getByText('Your Day')).toBeTruthy();
     expect(screen.getByText('time spent')).toBeTruthy();
+    expect(screen.getByText('How does today feel?')).toBeTruthy();   // today's feeling can be set here
     fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
     expect(screen.queryByText('Your Day')).toBeNull();
   });

@@ -248,6 +248,7 @@ export const copy = {
     day: {
       title: 'Your Day',
       spent: 'time spent',
+      feel: 'How does today feel?',
       empty: 'Nothing finished yet today. It fills in as you tick things off or log them.',
     },
     year: {

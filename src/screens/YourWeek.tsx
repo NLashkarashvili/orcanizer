@@ -91,6 +91,11 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day
               <TimeBreakdown b={timeBreakdown(state, key, key)} onGroup={actions.setGroup} />
               <DayParts parts={partsOfDay(workedHours(doneToday))} peak={null} />
             </>}
+        {/* How the day felt, like the week's question: optional, and it can be changed */}
+        <div className="mood">
+          <span>{copy.week.day.feel}</span>
+          <Faces value={d?.mood} onPick={v => actions.setDayFeel(key, v)} />
+        </div>
         {lookBack}
       </>
     );
