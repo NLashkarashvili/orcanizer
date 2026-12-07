@@ -3,6 +3,7 @@ import type { AppState, DayStats, Task } from './types';
 import { seedDemo } from './demo';
 
 import { DEMO_KEY, REAL_KEY } from './keys';
+import { copy } from '../copy/en';
 
 /** index.html?demo shows a sample finished week in separate storage. */
 export const DEMO = typeof location !== 'undefined' && new URLSearchParams(location.search).has('demo');
@@ -16,7 +17,7 @@ export function load(): AppState {
   if (DEMO) return seedDemo();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    return { ...emptyState(), ...(saved ?? {}) };
+    return withBlocks({ ...emptyState(), ...(saved ?? {}) });
   } catch {
     return emptyState();
   }
@@ -34,6 +35,17 @@ export function fromBackup(text: string): AppState | null {
   if (s.goals != null && !Array.isArray(s.goals)) return null;
   if (s.samples != null && !Array.isArray(s.samples)) return null;
   return { ...emptyState(), ...(s as Partial<AppState>), focusOpen: false };
+}
+
+/** Saved before blocks existed: an open Work (or Study) from the suggestions becomes a block,
+ *  and open work tasks from the suggestions (a meeting, emails) move into it. */
+function withBlocks(s: AppState): AppState {
+  const block = s.tasks.find(t => !t.done && t.fixed && isBlockTitle(t.title));
+  if (!block || block.block) return s;
+  block.block = true;
+  const work = new Set(copy.suggest.workIdeas.map(([, title]) => title.toLowerCase()));
+  for (const t of s.tasks) if (!t.done && !t.parentId && t !== block && work.has(t.title.trim().toLowerCase())) t.parentId = block.id;
+  return s;
 }
 
 export function save(s: AppState) {
@@ -64,7 +76,19 @@ export const goalsNudge = (s: AppState) => DEMO || !inDiscovery(s);
 export const isStar = (t: Task) => t.starDate === today();
 /** Tasks scheduled for a later day (the next occurrence of a repeat) stay hidden until then. */
 export const isVisible = (t: Task, key = today()) => !t.showFrom || t.showFrom <= key;
-export const running = (s: AppState) => s.tasks.find(t => t.startedAt);
+/** The timer in front: a task inside a block if one runs, else whatever runs. */
+export const running = (s: AppState) => s.tasks.find(t => t.startedAt && t.parentId) ?? s.tasks.find(t => t.startedAt);
+/** Timers that starting `id` would stop: all but its own block (or, for a block, its own tasks). */
+export function stoppedBy(s: AppState, id: string): Task[] {
+  const t = s.tasks.find(x => x.id === id);
+  return s.tasks.filter(x => x.startedAt && x.id !== id && x.id !== t?.parentId && x.parentId !== id);
+}
+/** The open block a task sits in, if any. */
+export const blockOf = (s: AppState, t: Task) => (t.parentId ? s.tasks.find(x => x.id === t.parentId && x.block && !x.done) : undefined);
+/** Today's open block for work, where work tasks go. */
+export const workBlock = (s: AppState) => s.tasks.find(t => t.block && !t.done && isVisible(t));
+/** Titles that make a block on their own. */
+export const isBlockTitle = (title: string) => /^\s*(work|study|uni|school)\s*$/i.test(title);
 /** A session longer than this might be a forgotten timer, so Orca asks before counting it (it never drops it). */
 export const LONG_SESSION_MIN = 240;
 /** Minutes in the running timer session (0 if none). Always the real time. */

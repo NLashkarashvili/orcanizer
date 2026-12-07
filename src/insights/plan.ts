@@ -36,7 +36,13 @@ export const remaining = (t: Task, samples: Sample[], now = Date.now()) =>
  * The starred task always fits; after the first task that doesn't fit, the rest go below the line.
  */
 export function layout(s: AppState, now = Date.now()) {
-  const open = s.tasks.filter(t => !t.done && isVisible(t)).sort((a, b) => Number(isStar(b)) - Number(isStar(a)) || a.ts - b.ts);
+  const all = s.tasks.filter(t => !t.done && isVisible(t)).sort((a, b) => Number(isStar(b)) - Number(isStar(a)) || a.ts - b.ts);
+  // Tasks inside an open block are shown in it, and their time is part of the block's.
+  const blocks = new Set(all.filter(t => t.block).map(t => t.id));
+  const inside = (t: Task) => !!t.parentId && blocks.has(t.parentId);
+  const open = all.filter(t => !inside(t));
+  const kids: Record<string, Task[]> = {};
+  for (const t of all) if (inside(t)) (kids[t.parentId!] ??= []).push(t);
   const day = peekDay(s);
   const room = budget(s).b - listWorked(day);
   // Chores use their own allowance first, so a bit of laundry never pushes your list below the line.
@@ -55,5 +61,5 @@ export function layout(s: AppState, now = Date.now()) {
   const planned = listWorked(day) + used + sum(below, t => remaining(t, s.samples, now));
   /** The plain picture for people: everything still open, whatever kind it is. */
   const toGo = sum(open, t => remaining(t, s.samples, now));
-  return { open, above, below, planned, toGo, room: budget(s).b };
+  return { open, above, below, kids, planned, toGo, room: budget(s).b };
 }

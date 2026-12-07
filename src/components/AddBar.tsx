@@ -8,7 +8,7 @@ import { groupsOf, matchIdeas, PER_GROUP, type Group, type Idea } from './Sugges
 
 /** The input at the bottom of Today, with suggestions and a live time estimate while typing. */
 export function AddBar({ samples, ideas = [], onAdd, onLog }: {
-  samples: Sample[]; ideas?: Idea[]; onAdd: (title: string, guess: number | null, fixed?: boolean) => void;
+  samples: Sample[]; ideas?: Idea[]; onAdd: (title: string, guess: number | null, fixed?: boolean, o?: { block?: boolean; work?: boolean }) => void;
   /** Something already done, with the time it took. */
   onLog?: (title: string, minutes: number) => void;
 }) {
@@ -29,7 +29,7 @@ export function AddBar({ samples, ideas = [], onAdd, onLog }: {
   const pick = (i: Idea) => {
     // Logging: fill it in so the time can be changed to what it really took.
     if (logging) { setTitle(i.title); setGuess(fmt(i.minutes)); timeField.current?.focus(); return; }
-    onAdd(i.title, i.minutes, i.fixed); setTitle(''); setGuess(''); input.current?.focus();
+    onAdd(i.title, i.minutes, i.fixed, { block: i.block, work: i.group === 'work' && !i.block }); setTitle(''); setGuess(''); input.current?.focus();
   };
 
   return (

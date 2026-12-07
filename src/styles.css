@@ -104,6 +104,16 @@ h1 { font-size: 28px; font-weight: 900; margin: 2px 0 0; letter-spacing: -.02em;
 .doneitem { display: flex; gap: 10px; align-items: center; padding: 6px 4px; color: var(--muted); text-decoration: line-through; cursor: pointer; }
 .doneitem .tick { width: 22px; height: 22px; border-radius: 50%; background: var(--mint); color: #fff; display: grid; place-items: center; font-size: 12px; text-decoration: none; flex: none; }
 
+/* blocks: Work with its tasks inside */
+.blockwrap { background: var(--surface); border-radius: 22px; padding: 6px; margin-bottom: 12px; border: 2px solid transparent; transition: border-color .2s; }
+.blockwrap.on { border-color: var(--accent); }
+.blockwrap > .task { margin-bottom: 6px; }
+.task.isblock .name { font-size: 17px; }
+.kids { margin-left: 18px; padding-left: 10px; border-left: 2px dashed var(--line); }
+.kids .task { margin-bottom: 6px; padding-top: 8px; padding-bottom: 8px; }
+.kids .task:last-child { margin-bottom: 2px; }
+.kids-empty { font-size: 12px; font-weight: 700; color: var(--muted); padding: 6px 4px 8px; }
+
 /* add bar */
 .add { position: fixed; left: 0; right: 0; bottom: 74px; padding: 0 16px; }
 .add form { max-width: 448px; margin: 0 auto; background: var(--card); border-radius: 22px; box-shadow: 0 8px 30px rgba(31,29,43,.12); padding: 8px 8px 8px 16px; }

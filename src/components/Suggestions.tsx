@@ -4,7 +4,7 @@ import { today } from '../lib/dates';
 import type { AppState } from '../store/types';
 
 export type Group = 'work' | 'regular' | 'everyday' | 'chores' | 'hobbies' | 'again';
-export interface Idea { title: string; emoji?: string; minutes: number; fixed: boolean; group?: Group }
+export interface Idea { title: string; emoji?: string; minutes: number; fixed: boolean; group?: Group; block?: boolean }
 /** How many ideas a category ever shows, so the list stays short. */
 export const PER_GROUP = 4;
 
@@ -22,7 +22,7 @@ export function ideasFor(state: AppState): Idea[] {
     if (!past.has(k)) past.set(k, { title: s.title.trim(), minutes: Math.round(s.actual), fixed: false, group: 'again' });
   }
   const all: Idea[] = [
-    ...(shape?.work && !isWeekend(today()) ? [{ title: c.workTitle, emoji: '💼', minutes: Math.min(300, shape.work.hours), fixed: true, group: 'work' as const }] : []),
+    ...(shape?.work && !isWeekend(today()) ? [{ title: c.workTitle, emoji: '💼', minutes: Math.min(300, shape.work.hours), fixed: true, group: 'work' as const, block: true }] : []),
     ...c.workIdeas.map(([emoji, title, minutes]) => ({ title, emoji, minutes, fixed: false, group: 'work' as const })),
     ...(shape?.routines ?? []).map(r => ({ title: r.name, emoji: r.emoji === '⭐' ? undefined : r.emoji, minutes: r.minutes, fixed: true, group: 'regular' as const })),
     ...c.everydayIdeas.map(([emoji, title, minutes]) => ({ title, emoji, minutes, fixed: true, group: 'everyday' as const })),

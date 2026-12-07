@@ -39,6 +39,10 @@ export interface Task {
   spawnedId?: string;
   /** A fixed part of the day brought in from the suggestions (your job, the gym): Orca already set its time aside, so it doesn't use your list's room. */
   fixed?: boolean;
+  /** A block of the day (Work, Study) that holds smaller tasks, shown together and highlighted. */
+  block?: boolean;
+  /** The block this task sits in. Its time is part of the block's, so it never counts towards the day twice. */
+  parentId?: string;
 }
 
 export interface DayStats {

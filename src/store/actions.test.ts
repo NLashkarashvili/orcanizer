@@ -352,3 +352,52 @@ describe('You: name and data', () => {
     expect(s).toEqual(emptyState());
   });
 });
+
+describe('blocks', () => {
+  it('runs a meeting inside Work at the same time, and counts the time once', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 3, 9, 0));
+    const { s, actions } = setup();
+    actions.addTask('Work', 300, true, { block: true });
+    actions.addTask('Meeting', 60, false, { work: true });
+    const [work, meeting] = s.tasks;
+    expect(meeting.parentId).toBe(work.id);
+    actions.play(work.id);
+    vi.setSystemTime(new Date(2026, 11, 3, 10, 0));
+    actions.play(meeting.id);
+    expect(work.startedAt).not.toBeNull();   // Work keeps running
+    vi.setSystemTime(new Date(2026, 11, 3, 11, 0));
+    actions.pause(meeting.id);
+    expect(meeting.actual).toBe(60);
+    vi.setSystemTime(new Date(2026, 11, 3, 12, 0));
+    actions.pause(work.id);
+    expect(s.days[today()].worked).toBe(180);   // 3h of work, the meeting inside it not added again
+  });
+
+  it('stopping Work stops what runs inside it; starting something else stops both', () => {
+    const { s, actions } = setup();
+    actions.addTask('Work', 300, true);
+    actions.addTask('Emails', 30, false, { work: true });
+    actions.addTask('Groceries', 45);
+    const [work, emails, groceries] = s.tasks;
+    expect(work.block).toBe(true);
+    actions.play(work.id); actions.play(emails.id);
+    actions.play(groceries.id);
+    expect([work.startedAt, emails.startedAt]).toEqual([null, null]);
+    actions.play(work.id); actions.play(emails.id);
+    actions.pause(work.id);
+    expect(emails.startedAt).toBeNull();
+  });
+
+  it('moves tasks in and out, and lets what is left out when Work is done', () => {
+    const { s, actions } = setup();
+    actions.addTask('Work', 300, true);
+    actions.addTask('Write report', 60);
+    const [work, report] = s.tasks;
+    actions.setBlock(report.id, work.id);
+    expect(report.parentId).toBe(work.id);
+    actions.finish(work.id);
+    expect(report.parentId).toBeUndefined();
+  });
+});
+

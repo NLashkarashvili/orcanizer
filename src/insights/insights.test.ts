@@ -47,6 +47,16 @@ describe('predict', () => {
 });
 
 describe('budget and layout', () => {
+  it('keeps tasks inside a block out of the list and its time', () => {
+    const t = (id: string, extra: Partial<Task> = {}): Task => ({ id, title: id, guess: 60, ts: 1, created: today(), done: false, actual: 0, startedAt: null, starDate: null, ...extra });
+    const s: AppState = { ...emptyState(), profile: { name: 'N' }, startDate: today(),
+      tasks: [t('Work', { block: true, fixed: true, guess: 300 }), t('Meeting', { parentId: 'Work' })] };
+    const L = layout(s);
+    expect(L.open.map(x => x.id)).toEqual(['Work']);
+    expect(L.kids.Work.map(x => x.id)).toEqual(['Meeting']);
+    expect(L.toGo).toBe(300);   // the meeting is part of Work's 5h
+  });
+
   it('counts every open thing, chores too, in what is still to go', () => {
     const t = (title: string, guess: number): Task => ({ id: title, title, guess, ts: 1, created: today(), done: false, actual: 0, startedAt: null, starDate: null });
     const s: AppState = { ...emptyState(), profile: { name: 'N' }, startDate: today(), tasks: [t('Cleaning', 45), t('Cooking', 70)] };

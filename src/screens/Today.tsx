@@ -8,7 +8,7 @@ import { budget, layout } from '../insights/plan';
 import { shapeOf } from '../insights/life';
 import { today } from '../lib/dates';
 import type { Actions } from '../store/actions';
-import { DEMO, dayNum, inDiscovery, peekDay, running, sessionMinutes } from '../store/state';
+import { DEMO, dayNum, inDiscovery, peekDay, sessionMinutes, workBlock } from '../store/state';
 import type { AppState, Task } from '../store/types';
 
 const RING = 2 * Math.PI * 24;
@@ -21,8 +21,10 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
   const d = peekDay(state), B = budget(state), L = layout(state, now);
   const over = L.below.length > 0;
   // Everything counts here, work and self-care too: what people see should add up.
-  const r = running(state);
-  const doneMin = d.worked + (r ? sessionMinutes(r, now) : 0), toGo = L.toGo;   // a running timer counts as it goes
+  // A running timer counts as it goes; a task inside a running block is already part of the block's time.
+  const live = state.tasks.filter(t => t.startedAt && !t.parentId).reduce((a, t) => a + sessionMinutes(t, now), 0);
+  const doneMin = d.worked + live, toGo = L.toGo;
+  const block = workBlock(state);
   const doneToday = state.tasks.filter(t => t.done && t.doneDate === today());
   const n = dayNum(state);
 
@@ -31,14 +33,27 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
   else status = <><div className="t1">{copy.today.progress(doneMin, toGo)}</div>
     <div className="t2">{!over ? copy.today.fits : inDiscovery(state) ? copy.today.overDiscovery(L.below.length) : copy.today.over(L.below.length)}</div></>;
 
-  const card = (t: Task, later: boolean) => (
-    <TaskCard key={t.id} task={t} later={later} samples={state.samples} now={now}
+  const card = (t: Task, later: boolean, inBlock = false) => (
+    <TaskCard key={t.id} task={t} later={later} samples={state.samples} now={now} inBlock={inBlock}
+      move={inBlock ? { label: copy.today.outOfBlock(state.tasks.find(x => x.id === t.parentId)?.title ?? ''), onMove: () => actions.setBlock(t.id, null) }
+        : block && !t.block ? { label: copy.today.intoBlock(block.title), onMove: () => actions.setBlock(t.id, block.id) } : undefined}
       goal={t.goalId ? state.goals.find(g => g.id === t.goalId) : undefined}
       expanded={expanded === t.id} onToggleExpanded={() => setExpanded(expanded === t.id ? null : t.id)}
       onDone={rect => onDone(t, rect)} onStar={() => actions.toggleStar(t.id)}
       onPlay={() => onPlay(t.id)} onPause={() => onPause(t.id)} onSetTime={m => actions.setTime(t.id, m)}
       onOpenFocus={() => actions.setFocusOpen(true)} onRemove={() => { actions.removeTask(t.id); setExpanded(null); }}
       onCycleRepeat={() => actions.cycleRepeat(t.id)} />
+  );
+
+  // A block (Work) is highlighted, with the tasks that belong to it inside.
+  const item = (t: Task, later: boolean) => !t.block ? card(t, later) : (
+    <div key={t.id} className={`blockwrap ${t.startedAt ? 'on' : ''}`}>
+      {card(t, later)}
+      <div className="kids">
+        {(L.kids[t.id] ?? []).map(k => card(k, later, true))}
+        {!L.kids[t.id]?.length && <div className="kids-empty">{copy.today.blockEmpty}</div>}
+      </div>
+    </div>
   );
 
   return (
@@ -78,9 +93,9 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
         </div>
       ) : (
         <>
-          {L.above.map(t => card(t, false))}
+          {L.above.map(t => item(t, false))}
           {L.below.length > 0 && <div className="endline">{copy.today.endline}</div>}
-          {L.below.map(t => card(t, true))}
+          {L.below.map(t => item(t, true))}
         </>
       )}
 

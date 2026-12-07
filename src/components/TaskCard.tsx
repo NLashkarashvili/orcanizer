@@ -23,9 +23,13 @@ interface Props {
   onCycleRepeat: () => void;
   /** Correct the total time on a paused task. */
   onSetTime: (minutes: number) => void;
+  /** Sits inside a block (shown smaller, indented). */
+  inBlock?: boolean;
+  /** Move into a block or out of it, from the task's menu. */
+  move?: { label: string; onMove: () => void };
 }
 
-export function TaskCard({ task, later, samples, goal, now, expanded, onToggleExpanded, onDone, onStar, onPlay, onPause, onOpenFocus, onRemove, onCycleRepeat, onSetTime }: Props) {
+export function TaskCard({ task, later, samples, goal, now, expanded, onToggleExpanded, onDone, onStar, onPlay, onPause, onOpenFocus, onRemove, onCycleRepeat, onSetTime, inBlock, move }: Props) {
   const [fixing, setFixing] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const p = estimate(samples, task);
@@ -33,7 +37,7 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
   const paused = !run && task.actual >= 1;   // started earlier, carries on with ▶ until ticked off
 
   return (
-    <div ref={ref} className={`task ${later ? 'later' : ''} ${star ? 'starred' : ''}`}>
+    <div ref={ref} className={`task ${later ? 'later' : ''} ${star ? 'starred' : ''} ${inBlock ? 'inblock' : ''} ${task.block ? 'isblock' : ''}`}>
       <button className="check" aria-label="Mark done" onClick={() => onDone(ref.current?.getBoundingClientRect())} />
       <div className="body">
         <div className="name" onClick={onToggleExpanded}>{task.title}</div>
@@ -52,7 +56,7 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
           {task.repeat && <span className="chip">{copy.today.repeatChip(task.repeat)}</span>}
         </div>
         {expanded && (
-          <div className="more">~{fmt(p.min)}, {copy.why(p.why)}<button onClick={onCycleRepeat}>{copy.today.repeat(task.repeat)}</button><button onClick={onRemove}>{copy.today.remove}</button></div>
+          <div className="more">~{fmt(p.min)}, {copy.why(p.why)}<button onClick={onCycleRepeat}>{copy.today.repeat(task.repeat)}</button>{move && <button onClick={move.onMove}>{move.label}</button>}<button onClick={onRemove}>{copy.today.remove}</button></div>
         )}
       </div>
       <button className={`icon star ${star ? 'on' : ''}`} title={copy.today.starTitle} onClick={onStar}><Star on={star} /></button>

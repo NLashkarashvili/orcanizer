@@ -12,7 +12,7 @@ import { Today } from './screens/Today';
 import { You } from './screens/You';
 import { weekTiles, YourWeek } from './screens/YourWeek';
 import { engine } from './insights/engine';
-import { elapsed, isLongSession, isStar, running, sessionMinutes, weekToCelebrate } from './store/state';
+import { elapsed, isLongSession, isStar, running, sessionMinutes, stoppedBy, weekToCelebrate } from './store/state';
 import type { Task } from './store/types';
 import { useApp, useTick } from './store/useApp';
 
@@ -38,12 +38,12 @@ export default function App() {
   };
 
   /** Before stopping a timer that ran for hours in one go, ask whether to count all of it. */
-  const stopping = (then: (minutes?: number) => void) => {
-    const r = running(state);
+  const stopping = (r: Task | undefined, then: (minutes?: number) => void) => {
     if (r && isLongSession(r)) setLongAsk({ then }); else then();
   };
-  const pause = (id: string) => stopping(m => actions.pause(id, m));
-  const play = (id: string) => stopping(m => { const r = running(state); if (r && m != null) actions.pause(r.id, m); actions.play(id); });
+  const pause = (id: string) => stopping(state.tasks.find(t => t.id === id), m => actions.pause(id, m));
+  // Starting a task inside a block leaves the block running; anything else stops first.
+  const play = (id: string) => { const r = stoppedBy(state, id)[0]; stopping(r, m => { if (r && m != null) actions.pause(r.id, m); actions.play(id); }); };
 
   // Timed tasks finish right away; untimed ones ask how long they took first.
   const done = (t: Task, rect?: DOMRect) => {

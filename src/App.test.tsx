@@ -39,6 +39,17 @@ describe('App', () => {
     expect(screen.getByText('Laundry').closest('.task')).toBeTruthy();   // one tap brings it into today
   });
 
+  it('shows Work as a block with the meeting inside it', async () => {
+    const day = new Date().toLocaleDateString('en-CA');
+    const task = (id: string, title: string, guess: number, extra = {}) => ({ id, title, guess, ts: 1, created: day, done: false, actual: 0, startedAt: null, starDate: null, ...extra });
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: day,
+      tasks: [task('w', 'Work', 300, { fixed: true }), task('m', 'Meeting', 60)] }));   // saved before blocks existed
+    await renderApp();
+    const block = document.querySelector('.blockwrap')!;
+    expect(block.textContent).toContain('Work');
+    expect(block.querySelector('.kids')!.textContent).toContain('Meeting');
+  });
+
   it('logs something already done in one go', async () => {
     localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
     await renderApp();

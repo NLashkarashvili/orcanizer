@@ -3,7 +3,7 @@ import { isChore, isEveryday, type DayShape } from '../insights/life';
 import { nextOccurrence, quarterOf, timeZone, today } from '../lib/dates';
 import { uid } from '../lib/format';
 import { estimate } from '../insights/estimate';
-import { dayOf, emptyState, isLongSession, isStar, running, sessionMinutes } from './state';
+import { dayOf, emptyState, isBlockTitle, isLongSession, isStar, sessionMinutes, stoppedBy, workBlock } from './state';
 import type { AppState, FeedbackNote, Repeat, Task } from './types';
 
 /** Apply a change to a copy of the state. */
@@ -14,6 +14,7 @@ const goal = (s: AppState, id: string) => s.goals.find(g => g.id === id);
 
 /** Count minutes on a task towards a day (negative to take them back). Chores are noted separately. */
 function addWork(s: AppState, t: Task, minutes: number, key?: string) {
+  if (t.parentId) return;   // inside a block: the block's own time already covers it
   const d = dayOf(s, key);
   d.worked = Math.max(0, d.worked + minutes);
   if (t.fixed) d.fixed = Math.max(0, (d.fixed ?? 0) + minutes);
@@ -23,6 +24,8 @@ function addWork(s: AppState, t: Task, minutes: number, key?: string) {
 /** Stop the timer and count the session: its real length, or `minutes` when the person corrected it. */
 function stopTimer(s: AppState, t: Task, minutes = sessionMinutes(t)) {
   if (!t.startedAt) return;
+  // Stopping a block stops the tasks running inside it too.
+  if (t.block) s.tasks.forEach(c => { if (c.parentId === t.id && c.startedAt) stopTimer(s, c); });
   if (minutes >= 1 && minutes > (t.longestRun ?? 0)) {
     t.longestRun = minutes;
     t.workedHour = new Date(t.startedAt + (minutes * 60_000) / 2).getHours();
@@ -58,9 +61,20 @@ export function makeActions(update: Update) {
     /** Keep the stored time zone current (e.g. after travelling). */
     syncTimeZone: () => update(s => { if (s.profile && s.profile.timeZone !== timeZone()) s.profile.timeZone = timeZone(); }),
 
-    addTask: (title: string, guess: number | null, fixed = isEveryday(title)) => update(s => {
-      s.tasks.push({ id: uid(), title, guess, ts: Date.now(), created: today(), done: false, actual: 0, startedAt: null, starDate: null, ...(fixed ? { fixed } : {}) });
+    /** `work`: a work task (emails, a meeting), which goes inside today's Work block if there is one. */
+    addTask: (title: string, guess: number | null, fixed = isEveryday(title), o: { block?: boolean; work?: boolean } = {}) => update(s => {
+      const block = o.block || isBlockTitle(title);
+      const parent = o.work && !block ? workBlock(s) : undefined;
+      s.tasks.push({ id: uid(), title, guess, ts: Date.now(), created: today(), done: false, actual: 0, startedAt: null, starDate: null,
+        ...(fixed || block ? { fixed: true } : {}), ...(block ? { block: true } : {}), ...(parent ? { parentId: parent.id } : {}) });
       dayOf(s).added++;
+    }),
+
+    /** Put a task into a block, or take it out (null). Time already on it stays where it was counted. */
+    setBlock: (id: string, parentId: string | null) => update(s => {
+      const t = task(s, id), p = parentId ? task(s, parentId) : undefined;
+      if (!t || t.block || t.done || t.startedAt) return;
+      if (p?.block && !p.done) t.parentId = p.id; else delete t.parentId;
     }),
 
     /** Something already done: record it as finished with the time it really took (no guess, nothing to plan). */
@@ -79,6 +93,7 @@ export function makeActions(update: Update) {
       const t = task(s, id);
       // A timer forgotten for hours on a task being thrown away isn't real work: don't count it.
       if (t) stopTimer(s, t, isLongSession(t) ? 0 : undefined);
+      s.tasks.forEach(c => { if (c.parentId === id) delete c.parentId; });   // a removed block's tasks stay, on the list
       s.tasks = s.tasks.filter(x => x.id !== id);
     }),
 
@@ -91,9 +106,9 @@ export function makeActions(update: Update) {
       if (!was) t.starDate = today();
     }),
 
+    /** Start a timer. A task inside a block runs alongside its block (a meeting during work); anything else stops. */
     play: (id: string) => update(s => {
-      const r = running(s);
-      if (r) stopTimer(s, r);
+      for (const r of stoppedBy(s, id)) stopTimer(s, r);
       const t = task(s, id);
       if (t) { t.startedAt = Date.now(); s.focusOpen = true; }
     }),
@@ -131,6 +146,7 @@ export function makeActions(update: Update) {
         addWork(s, t, t.assumed);
       }
       t.done = true; t.doneDate = today(); t.doneHour = new Date().getHours();
+      if (t.block) s.tasks.forEach(c => { if (c.parentId === t.id && !c.done) { stopTimer(s, c); delete c.parentId; } });   // what's left joins the list
       const d = dayOf(s);
       d.done++;
       if (isStar(t)) d.star = true;
@@ -142,7 +158,7 @@ export function makeActions(update: Update) {
       if (t.actual >= 2 && !t.fixed) s.samples = [...s.samples, { id: t.id, title: t.title, guess: t.guess, actual: Math.round(t.actual), hour: t.doneHour }];
       if (t.repeat) {
         const next: Task = { id: uid(), title: t.title, guess: t.guess, ts: Date.now(), created: today(), done: false, actual: 0,
-          startedAt: null, starDate: null, repeat: t.repeat, showFrom: nextOccurrence(t.repeat, today()), ...(t.fixed ? { fixed: true } : {}) };
+          startedAt: null, starDate: null, repeat: t.repeat, showFrom: nextOccurrence(t.repeat, today()), ...(t.fixed ? { fixed: true } : {}), ...(t.block ? { block: true } : {}) };
         s.tasks.push(next);
         t.spawnedId = next.id;
       }
