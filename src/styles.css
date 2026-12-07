@@ -77,7 +77,7 @@ h1 { font-size: 28px; font-weight: 900; margin: 2px 0 0; letter-spacing: -.02em;
 .ring.over .prog { stroke: var(--sun); }
 
 /* tasks */
-.task { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 18px; padding: 12px 12px 12px 14px; margin-bottom: 10px; box-shadow: var(--shadow); animation: pop .25s ease; }
+.task { position: relative; display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 18px; padding: 12px 12px 12px 14px; margin-bottom: 10px; box-shadow: var(--shadow); animation: pop .25s ease; }
 .task.starred { box-shadow: inset 0 0 0 2px var(--sun), var(--shadow); }
 .task.later { opacity: .55; }
 @keyframes pop { from { transform: scale(.97); opacity: 0; } }
@@ -709,7 +709,6 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .db-list { background: var(--mint); }
 .db-worklist { background: color-mix(in srgb, var(--mint) 75%, var(--sky)); }
 .db-rest { background: color-mix(in srgb, var(--mint) 32%, var(--bg)); }
-.db-orca { grid-column: 1 / -1; font-weight: 800; color: var(--mint); }
 .db-share { display: grid; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .db-share-l { font-size: 13px; font-weight: 800; color: var(--ink); }
 .db-share input { -webkit-appearance: none; appearance: none; width: 100%; height: 12px; border-radius: 6px; margin: 4px 0; cursor: pointer; outline: none;
@@ -730,22 +729,10 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .stepper button:disabled { opacity: .35; }
 .lp-yesno { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .lp-yesno span { flex: 1; text-align: left; }
-.lp-yesno button, .orcamode, .rt-chips button { font: inherit; font-size: 13px; font-weight: 800; padding: 7px 12px; border-radius: 14px; border: 0;
+.lp-yesno button, .rt-chips button { font: inherit; font-size: 13px; font-weight: 800; padding: 7px 12px; border-radius: 14px; border: 0;
   background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; }
 .rt-chips button { display: flex; align-items: center; justify-content: center; gap: 5px; height: 40px; padding: 0 8px; white-space: nowrap; }
 .lp-yesno button.on, .rt-chips button.on { background: var(--mint); color: #fff; box-shadow: none; }
-/* Orca mode: a small card with a switch, and a "?" that explains it */
-.orcamode { display: flex; align-items: center; gap: 4px; padding: 4px 6px 4px 4px; cursor: default; }
-.orcamode > button { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 6px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.om-ic { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--surface); font-size: 18px; }
-.om-txt { flex: 1; display: grid; line-height: 1.25; }
-.om-txt b { font-size: 14px; font-weight: 800; }
-.om-txt small { font-size: 12px; font-weight: 700; color: var(--muted); }
-.orcamode.on .om-txt small { color: var(--mint); }
-.om-switch { flex: none; position: relative; width: 40px; height: 24px; border-radius: 12px; background: var(--line); transition: background .2s; }
-.om-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
-.orcamode.on .om-switch { background: var(--mint); }
-.orcamode.on .om-switch::after { transform: translateX(16px); }
 .help { position: relative; display: inline-flex; vertical-align: middle; margin-left: 6px; }
 .help-q { width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--surface); color: var(--muted); font: inherit; font-size: 13px; font-weight: 900; line-height: 1; cursor: pointer; text-transform: none; }
 .help-q[aria-expanded="true"] { background: var(--mint); color: #fff; }
@@ -1066,3 +1053,12 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .lookback i { font-style: normal; font-size: 20px; color: var(--muted); }
 .lookback-back { color: var(--accent); font-weight: 800; font-size: 15px; padding: 4px 0; margin-bottom: 4px; }
 .lookback-h { margin: 0 0 2px; }
+
+/* Orca mode on a task: a small 🐋 in the top-right corner; it explains itself on hover */
+.orcatog { position: absolute; top: -7px; right: 10px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--card); box-shadow: var(--shadow); font-size: 13px; line-height: 24px; cursor: pointer; opacity: .35; filter: grayscale(1); transition: opacity .15s; }
+.task:hover .orcatog, .orcatog:focus-visible { opacity: .8; }
+.orcatog.on { opacity: 1; filter: none; background: var(--mint-soft); }
+.orcatog[data-tip]:hover::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); right: 0; width: 220px; padding: 7px 9px; border-radius: 10px;
+  background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 700; line-height: 1.35; text-align: left; white-space: normal; pointer-events: none; z-index: 20; }
+.task.orca-on { box-shadow: var(--shadow), inset 0 0 0 2px var(--mint-soft); }

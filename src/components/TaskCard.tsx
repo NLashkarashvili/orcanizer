@@ -27,9 +27,11 @@ interface Props {
   inBlock?: boolean;
   /** Move into a block or out of it, from the task's menu. */
   move?: { label: string; onMove: () => void };
+  /** Orca mode on or off. */
+  onOrca?: () => void;
 }
 
-export function TaskCard({ task, later, samples, goal, now, expanded, onToggleExpanded, onDone, onStar, onPlay, onPause, onOpenFocus, onRemove, onCycleRepeat, onSetTime, inBlock, move }: Props) {
+export function TaskCard({ task, later, samples, goal, now, expanded, onToggleExpanded, onDone, onStar, onPlay, onPause, onOpenFocus, onRemove, onCycleRepeat, onSetTime, inBlock, move, onOrca }: Props) {
   const [fixing, setFixing] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const p = estimate(samples, task);
@@ -37,7 +39,11 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
   const paused = !run && task.actual >= 1;   // started earlier, carries on with ▶ until ticked off
 
   return (
-    <div ref={ref} className={`task ${later ? 'later' : ''} ${star ? 'starred' : ''} ${inBlock ? 'inblock' : ''} ${task.block ? 'isblock' : ''}`}>
+    <div ref={ref} className={`task ${later ? 'later' : ''} ${star ? 'starred' : ''} ${inBlock ? 'inblock' : ''} ${task.block ? 'isblock' : ''} ${task.orca ? 'orca-on' : ''}`}>
+      {onOrca && !task.block && (
+        <button type="button" className={`orcatog ${task.orca ? 'on' : ''}`} aria-pressed={!!task.orca} aria-label={copy.today.orcaMode}
+          data-tip={task.orca ? copy.today.orcaOn : copy.today.orcaTip} onClick={onOrca}>🐋</button>
+      )}
       <button className="check" aria-label="Mark done" onClick={() => onDone(ref.current?.getBoundingClientRect())} />
       <div className="body">
         <div className="name" onClick={onToggleExpanded}>{task.title}</div>

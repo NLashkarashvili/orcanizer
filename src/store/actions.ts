@@ -14,7 +14,7 @@ const goal = (s: AppState, id: string) => s.goals.find(g => g.id === id);
 
 /** Count minutes on a task towards a day (negative to take them back). Chores are noted separately. */
 function addWork(s: AppState, t: Task, minutes: number, key?: string) {
-  if (t.parentId) return;   // inside a block: the block's own time already covers it
+  if (t.parentId || t.orca) return;   // inside a block, or in Orca mode: that time is already covered by something else
   const d = dayOf(s, key);
   d.worked = Math.max(0, d.worked + minutes);
   if (t.fixed) d.fixed = Math.max(0, (d.fixed ?? 0) + minutes);
@@ -130,6 +130,13 @@ export function makeActions(update: Update) {
     }),
 
     setFocusOpen: (open: boolean) => update(s => { s.focusOpen = open; }),
+
+    /** Orca mode on or off: do this alongside something else. */
+    toggleOrca: (id: string) => update(s => {
+      const t = task(s, id);
+      if (!t || t.done) return;
+      if (t.orca) delete t.orca; else t.orca = true;
+    }),
 
     /** Mark done. `addMinutes` comes from the "how long did it take?" answer. */
     finish: (id: string, addMinutes: number | null = null, hour?: number) => update(s => {

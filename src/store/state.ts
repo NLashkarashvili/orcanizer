@@ -77,11 +77,12 @@ export const isStar = (t: Task) => t.starDate === today();
 /** Tasks scheduled for a later day (the next occurrence of a repeat) stay hidden until then. */
 export const isVisible = (t: Task, key = today()) => !t.showFrom || t.showFrom <= key;
 /** The timer in front: a task inside a block if one runs, else whatever runs. */
-export const running = (s: AppState) => s.tasks.find(t => t.startedAt && t.parentId) ?? s.tasks.find(t => t.startedAt);
+export const running = (s: AppState) => s.tasks.find(t => t.startedAt && t.parentId && !t.orca) ?? s.tasks.find(t => t.startedAt && !t.orca) ?? s.tasks.find(t => t.startedAt);
 /** Timers that starting `id` would stop: all but its own block (or, for a block, its own tasks). */
 export function stoppedBy(s: AppState, id: string): Task[] {
   const t = s.tasks.find(x => x.id === id);
-  return s.tasks.filter(x => x.startedAt && x.id !== id && x.id !== t?.parentId && x.parentId !== id);
+  if (t?.orca) return [];   // Orca mode runs alongside whatever is running, and nothing stops it
+  return s.tasks.filter(x => x.startedAt && !x.orca && x.id !== id && x.id !== t?.parentId && x.parentId !== id);
 }
 /** The open block a task sits in, if any. */
 export const blockOf = (s: AppState, t: Task) => (t.parentId ? s.tasks.find(x => x.id === t.parentId && x.block && !x.done) : undefined);

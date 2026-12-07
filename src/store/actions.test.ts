@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { timeBreakdown } from '../insights/breakdown';
+import { estimate } from '../insights/estimate';
+import { layout } from '../insights/plan';
 import { today } from '../lib/dates';
 import { monthBudget } from '../insights/month';
 import { makeActions } from './actions';
@@ -351,6 +353,30 @@ describe('You: name and data', () => {
     actions.addTask('Read', 30);
     actions.startFresh();
     expect(s).toEqual(emptyState());
+  });
+});
+
+describe('Orca mode', () => {
+  it('runs alongside another timer, and takes no time of its own from the day', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 3, 9, 0));
+    const { s, actions } = setup();
+    actions.addTask('Gym', 60);
+    actions.addTask('Podcast', 60);
+    const [gym, pod] = s.tasks;
+    actions.toggleOrca(pod.id);
+    expect(pod.orca).toBe(true);
+    expect(layout(s).toGo).toBe(estimate(s.samples, gym).min);   // the podcast rides along, nothing extra to go
+    actions.play(gym.id);
+    actions.play(pod.id);
+    expect(gym.startedAt).not.toBeNull();   // starting the podcast leaves the gym running
+    vi.setSystemTime(new Date(2026, 11, 3, 10, 0));
+    actions.pause(pod.id);
+    actions.pause(gym.id);
+    expect(pod.actual).toBe(60);                 // its own time is still known
+    expect(s.days[today()].worked).toBe(60);     // the hour counts once
+    actions.toggleOrca(pod.id);
+    expect(pod.orca).toBeUndefined();
   });
 });
 

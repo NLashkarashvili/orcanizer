@@ -43,6 +43,8 @@ export interface Task {
   block?: boolean;
   /** The block this task sits in. Its time is part of the block's, so it never counts towards the day twice. */
   parentId?: string;
+  /** Orca mode: done alongside something else (a podcast at the gym), so it takes no time of its own in the day. */
+  orca?: boolean;
 }
 
 export interface DayStats {

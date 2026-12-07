@@ -51,7 +51,7 @@ export function layout(s: AppState, now = Date.now()) {
   let used = 0, spilled = false;
   for (const t of open) {
     const r = remaining(t, s.samples, now);
-    if (t.fixed) { above.push(t); continue; }   // your job or a regular thing: its time is already set aside
+    if (t.fixed || t.orca) { above.push(t); continue; }   // your job or a regular thing: its time is already set aside; Orca mode rides along
     if (isChore(t.title) && r <= choreRoom) { above.push(t); choreRoom -= r; continue; }
     // A task you've started stays in play until you tick it off, however long it has taken.
     if (isStar(t) || started(t) || (!spilled && used + r <= room)) { above.push(t); used += r; }
@@ -60,6 +60,6 @@ export function layout(s: AppState, now = Date.now()) {
   /** Planned for the list today: done so far plus what's still open (chores within their allowance left out). */
   const planned = listWorked(day) + used + sum(below, t => remaining(t, s.samples, now));
   /** The plain picture for people: everything still open, whatever kind it is. */
-  const toGo = sum(open, t => remaining(t, s.samples, now));
+  const toGo = sum(open.filter(t => !t.orca), t => remaining(t, s.samples, now));
   return { open, above, below, kids, planned, toGo, room: budget(s).b };
 }

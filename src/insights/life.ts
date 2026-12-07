@@ -96,12 +96,11 @@ export function lifeDay(shape: DayShape | undefined, weekend: boolean) {
   // On very full days the minimum hour for your list comes out of everyday life.
   const everyday = Math.max(0, Math.min(EVERYDAY, AWAKE - workHours - studyHours - travel - routines - CHORES - list - rest));
   const workInList = !!work?.inList;
-  const doubled = (work?.double ? work.commute : 0) + (study?.double ? study.travel : 0)
-    + perDay((shape?.routines ?? []).filter(r => r.double));
   return {
-    work: workHours, study: studyHours, travel, routines, everyday, chores: CHORES, list, rest, workInList, doubled,
-    /** Room for the list: your own share, plus work hours when work tasks are planned here, plus Orca-mode time. */
-    room: list + (workInList ? workHours : 0) + doubled,
+    work: workHours, study: studyHours, travel, routines, everyday, chores: CHORES, list, rest, workInList,
+    /** Room for the list: your own share, plus work hours when work tasks are planned here.
+     *  (Orca mode is now set on a task, not here: old `double` switches no longer add time.) */
+    room: list + (workInList ? workHours : 0),
   };
 }
 

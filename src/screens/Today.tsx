@@ -22,7 +22,7 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
   const over = L.below.length > 0;
   // Everything counts here, work and self-care too: what people see should add up.
   // A running timer counts as it goes; a task inside a running block is already part of the block's time.
-  const live = state.tasks.filter(t => t.startedAt && !t.parentId).reduce((a, t) => a + sessionMinutes(t, now), 0);
+  const live = state.tasks.filter(t => t.startedAt && !t.parentId && !t.orca).reduce((a, t) => a + sessionMinutes(t, now), 0);
   const doneMin = d.worked + live, toGo = L.toGo;
   const block = workBlock(state);
   const doneToday = state.tasks.filter(t => t.done && t.doneDate === today());
@@ -42,7 +42,7 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
       onDone={rect => onDone(t, rect)} onStar={() => actions.toggleStar(t.id)}
       onPlay={() => onPlay(t.id)} onPause={() => onPause(t.id)} onSetTime={m => actions.setTime(t.id, m)}
       onOpenFocus={() => actions.setFocusOpen(true)} onRemove={() => { actions.removeTask(t.id); setExpanded(null); }}
-      onCycleRepeat={() => actions.cycleRepeat(t.id)} />
+      onCycleRepeat={() => actions.cycleRepeat(t.id)} onOrca={() => actions.toggleOrca(t.id)} />
   );
 
   // A block (Work) is highlighted, with the tasks that belong to it inside.
