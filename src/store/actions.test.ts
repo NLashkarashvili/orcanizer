@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { timeBreakdown } from '../insights/breakdown';
 import { today } from '../lib/dates';
 import { monthBudget } from '../insights/month';
 import { makeActions } from './actions';
@@ -372,6 +373,12 @@ describe('blocks', () => {
     vi.setSystemTime(new Date(2026, 11, 3, 12, 0));
     actions.pause(work.id);
     expect(s.days[today()].worked).toBe(180);   // 3h of work, the meeting inside it not added again
+    actions.finish(meeting.id);
+    actions.finish(work.id);
+    const b = timeBreakdown(s, today(), today());
+    expect(b.total).toBe(180);   // the breakdown counts it once too
+    expect(b.items[0].name).toBe('Work');
+    expect(b.items[0].tasks.map(t => [t.label, t.minutes])).toEqual([['Work', 120], ['Meeting', 60]]);
   });
 
   it('stopping Work stops what runs inside it; starting something else stops both', () => {

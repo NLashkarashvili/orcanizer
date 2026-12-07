@@ -1,5 +1,5 @@
 import { sum } from '../lib/format';
-import type { AppState } from '../store/types';
+import type { AppState, Task } from '../store/types';
 import { dateKey, today } from '../lib/dates';
 import { CHORES } from './life';
 import { budget } from './plan';
@@ -47,11 +47,18 @@ const addBalance = (a: number | null, diff: number | null) => (diff == null ? a 
 export function timeBreakdown(s: AppState, from: string, to: string): Breakdown {
   const cats = new Map<string, BreakdownItem>();
   let overall: number | null = null, estimated: number | null = null;
+  const inRange = (t: Task) => t.done && t.doneDate && t.doneDate >= from && t.doneDate <= to;
+  const spent = (t: Task) => (t.actual >= 1 ? t.actual : (t.assumed ?? 0));
+  // A task inside a block (a meeting inside Work) is part of the block's time, not extra:
+  // it goes in the block's category, and the block's own line shows only the rest, so it is counted once.
+  const inside = new Map<string, number>();
+  for (const t of s.tasks) if (t.parentId && inRange(t)) inside.set(t.parentId, (inside.get(t.parentId) ?? 0) + spent(t));
   for (const t of s.tasks) {
-    if (!t.done || !t.doneDate || t.doneDate < from || t.doneDate > to) continue;
-    const minutes = t.actual >= 1 ? t.actual : (t.assumed ?? 0);
+    if (!inRange(t)) continue;
+    const minutes = t.block ? Math.max(0, spent(t) - (inside.get(t.id) ?? 0)) : spent(t);
     if (minutes < 1) continue;
-    const cat = categorize(t.title, s.groups, !!t.goalId);
+    const block = t.parentId ? s.tasks.find(x => x.id === t.parentId) : undefined;
+    const cat = block ? categorize(block.title, s.groups, !!block.goalId) : categorize(t.title, s.groups, !!t.goalId);
     const c = cats.get(cat.id) ?? { ...cat, custom: cat.id.startsWith('own:'), minutes: 0, count: 0, balance: null, tasks: [] };
     const estimate = t.guess ?? t.estimate;
     const diff = estimate && t.actual >= 1 ? t.actual - estimate : null;   // an assumed time has nothing real to compare
