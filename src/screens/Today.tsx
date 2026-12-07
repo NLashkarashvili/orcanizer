@@ -8,7 +8,7 @@ import { budget, layout } from '../insights/plan';
 import { shapeOf } from '../insights/life';
 import { today } from '../lib/dates';
 import type { Actions } from '../store/actions';
-import { DEMO, dayNum, inDiscovery, peekDay } from '../store/state';
+import { DEMO, dayNum, inDiscovery, peekDay, running, sessionMinutes } from '../store/state';
 import type { AppState, Task } from '../store/types';
 
 const RING = 2 * Math.PI * 24;
@@ -21,7 +21,8 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
   const d = peekDay(state), B = budget(state), L = layout(state, now);
   const over = L.below.length > 0;
   // Everything counts here, work and self-care too: what people see should add up.
-  const doneMin = d.worked, toGo = L.toGo;
+  const r = running(state);
+  const doneMin = d.worked + (r ? sessionMinutes(r, now) : 0), toGo = L.toGo;   // a running timer counts as it goes
   const doneToday = state.tasks.filter(t => t.done && t.doneDate === today());
   const n = dayNum(state);
 

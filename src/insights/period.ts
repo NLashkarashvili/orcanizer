@@ -17,7 +17,7 @@ export function periodStats(s: AppState, p: Period) {
   const inRange = (k?: string) => !!k && k >= p.from && k <= p.to;
   const days = Object.entries(s.days).filter(([k]) => inRange(k));
   const done = s.tasks.filter(t => t.done && inRange(t.doneDate));
-  const year = +p.from.slice(0, 4);
+  const year = +p.to.slice(0, 4);   // the year the range ends in, matching the chart's title
   const months = Array.from({ length: 12 }, (_, m) => {
     const key = `${year}-${String(m + 1).padStart(2, '0')}`;
     const md = Object.entries(s.days).filter(([k]) => k.startsWith(key));

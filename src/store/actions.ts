@@ -3,7 +3,7 @@ import { isChore, isEveryday, type DayShape } from '../insights/life';
 import { nextOccurrence, quarterOf, timeZone, today } from '../lib/dates';
 import { uid } from '../lib/format';
 import { estimate } from '../insights/estimate';
-import { dayOf, emptyState, isStar, running, sessionMinutes } from './state';
+import { dayOf, emptyState, isLongSession, isStar, running, sessionMinutes } from './state';
 import type { AppState, FeedbackNote, Repeat, Task } from './types';
 
 /** Apply a change to a copy of the state. */
@@ -72,12 +72,13 @@ export function makeActions(update: Update) {
       const d = dayOf(s);
       d.added++; d.done++;
       addWork(s, t, minutes);
-      if (minutes >= 2) s.samples.push({ id: t.id, title, guess: null, actual: Math.round(minutes), hour: t.doneHour });
+      if (minutes >= 2 && !t.fixed) s.samples = [...s.samples, { id: t.id, title, guess: null, actual: Math.round(minutes), hour: t.doneHour }];
     }),
 
     removeTask: (id: string) => update(s => {
       const t = task(s, id);
-      if (t) stopTimer(s, t);
+      // A timer forgotten for hours on a task being thrown away isn't real work: don't count it.
+      if (t) stopTimer(s, t, isLongSession(t) ? 0 : undefined);
       s.tasks = s.tasks.filter(x => x.id !== id);
     }),
 
@@ -119,7 +120,7 @@ export function makeActions(update: Update) {
     finish: (id: string, addMinutes: number | null = null, hour?: number) => update(s => {
       const t = task(s, id);
       if (!t) return;
-      if (hour != null && t.workedHour == null) t.workedHour = hour;   // the time block they said, if no timer knows better
+      if (hour != null) t.workedHour = hour;   // what they said beats a guess from a short or stray timer session
       stopTimer(s, t);
       s.focusOpen = false;
       t.estimate = estimate(s.samples, t).min;
@@ -137,7 +138,8 @@ export function makeActions(update: Update) {
         const m = goal(s, t.goalId ?? '')?.milestones.find(x => x.id === t.msId);
         if (m) m.done = true;
       }
-      if (t.actual >= 2 && !t.fixed) s.samples.push({ id: t.id, title: t.title, guess: t.guess, actual: Math.round(t.actual), hour: t.doneHour });
+      // A new array, never push: predictions are cached per samples array.
+      if (t.actual >= 2 && !t.fixed) s.samples = [...s.samples, { id: t.id, title: t.title, guess: t.guess, actual: Math.round(t.actual), hour: t.doneHour }];
       if (t.repeat) {
         const next: Task = { id: uid(), title: t.title, guess: t.guess, ts: Date.now(), created: today(), done: false, actual: 0,
           startedAt: null, starDate: null, repeat: t.repeat, showFrom: nextOccurrence(t.repeat, today()), ...(t.fixed ? { fixed: true } : {}) };
@@ -177,6 +179,7 @@ export function makeActions(update: Update) {
         t.spawnedId = undefined;
       }
       t.done = false; t.doneDate = undefined; t.doneHour = undefined;
+      if (!t.longestRun) t.workedHour = undefined;   // it came from the 'When?' answer, which is asked again
       s.samples = s.samples.filter(x => x.id !== id);
     }),
 

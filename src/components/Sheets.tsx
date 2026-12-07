@@ -58,7 +58,7 @@ export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sa
   const c = copy.timeCheck;
   return (
     <div id="sheet" className="show">
-      <div className="scrim" onClick={() => onAnswer(null)} />
+      <div className="scrim" onClick={() => answer(null)} />
       <div className="panel timecheck">
         <h3>{c.title}</h3>
         <p>{task.title}</p>

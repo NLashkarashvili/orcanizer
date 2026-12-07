@@ -115,5 +115,5 @@ const CHORE = /\b(laundry|dishes|wash(ing)? up|clean(ing)?|tidy(ing)?|vacuum(ing
 export const isChore = (title: string) => CHORE.test(title);
 
 /** Looking after yourself day to day (a shower, a bath, getting ready, meals). Part of everyday life, not your list. */
-const EVERYDAY_LIFE = /\b(shower(ing)?|bath(ing)?|getting ready|get ready|breakfast|lunch|dinner|meals?|skincare|brush(ing)? teeth|dress(ing)?)\b/i;
+const EVERYDAY_LIFE = /^\s*(take an? |have an? )?(shower|bath|getting ready|get ready|skincare|brush(ing)? teeth)\s*$/i;   // the whole title, so 'Book dinner with a client' stays a normal task
 export const isEveryday = (title: string) => EVERYDAY_LIFE.test(title);

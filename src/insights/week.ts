@@ -1,4 +1,4 @@
-import { today } from '../lib/dates';
+import { daysAgo, today } from '../lib/dates';
 import { sum } from '../lib/format';
 import type { AppState, Task } from '../store/types';
 import { multiplier } from './predict';
@@ -60,7 +60,8 @@ export interface WeekReview {
 
 /** Summarise the last 7 completed days. */
 export function weekReview(s: AppState, todayKey = today()): WeekReview {
-  const week = Object.entries(s.days).filter(([d]) => d < todayKey).sort(([a], [b]) => (a < b ? -1 : 1)).slice(-7);
+  const weekStart = daysAgo(7, new Date(`${todayKey}T12:00`));
+  const week = Object.entries(s.days).filter(([d]) => d < todayKey && d >= weekStart).sort(([a], [b]) => (a < b ? -1 : 1));   // the last 7 calendar days, like the chart
   const from = week.length ? week[0][0] : todayKey;
   const done = sum(week, ([, v]) => v.done), added = sum(week, ([, v]) => v.added);
   const active = week.filter(([, v]) => v.done || v.added).length || 1;

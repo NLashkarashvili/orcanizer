@@ -1,6 +1,6 @@
 import { sum } from '../lib/format';
 import type { AppState } from '../store/types';
-import { dateKey } from '../lib/dates';
+import { dateKey, today } from '../lib/dates';
 import { CHORES } from './life';
 import { budget } from './plan';
 import { categorize, categoryByName, CATEGORIES, groupKey, type Category } from './categories';
@@ -75,6 +75,7 @@ export function timeBreakdown(s: AppState, from: string, to: string): Breakdown 
  *  Days before the person started using the app don't count. */
 export function freeTime(s: AppState, from: string, to: string): number {
   if (s.startDate && s.startDate > from) from = s.startDate;
+  if (to > today()) to = today();   // days that haven't happened yet have no free time to count
   let room = 0;
   for (let d = new Date(`${from}T12:00`), k = from; k <= to; d.setDate(d.getDate() + 1), k = dateKey(d)) {
     room += budget(s, k).b + CHORES;

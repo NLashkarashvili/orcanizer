@@ -48,7 +48,8 @@ export default function App() {
   // Timed tasks finish right away; untimed ones ask how long they took first.
   const done = (t: Task, rect?: DOMRect) => {
     if (t.startedAt && isLongSession(t)) {
-      setLongAsk({ then: m => { actions.pause(t.id, m); finishNow(t, rect); } });
+      // After the answer, decide from the corrected time, not the stale task (which still has the long timer on it).
+      setLongAsk({ then: m => { actions.pause(t.id, m); finishNow({ ...t, startedAt: null, actual: t.actual + (m ?? sessionMinutes(t)) }, rect); } });
       return;
     }
     finishNow(t, rect);

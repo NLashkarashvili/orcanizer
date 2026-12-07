@@ -29,6 +29,43 @@ describe('finish and undo', () => {
     expect(s.tasks[0].workedHour).toBe(10);   // the morning, when the timer ran
   });
 
+  it('lets a new time block replace the old one after undo', () => {
+    const { s, actions } = setup();
+    actions.addTask('Read paper', 30);
+    const id = s.tasks[0].id;
+    actions.finish(id, 30, 19);
+    actions.undo(id);
+    expect(s.tasks[0].workedHour).toBeUndefined();
+    actions.finish(id, 30, 9);
+    expect(s.tasks[0].workedHour).toBe(9);
+  });
+
+  it('does not count a forgotten timer on a task that gets deleted', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 3, 8, 0));
+    const { s, actions } = setup();
+    actions.addTask('Write report', 30);
+    actions.play(s.tasks[0].id);
+    vi.setSystemTime(new Date(2026, 11, 3, 20, 0));
+    actions.removeTask(s.tasks[0].id);
+    expect(s.days[today()]?.worked ?? 0).toBe(0);
+  });
+
+  it('only treats a plain shower or bath as self-care, not any title with a meal in it', () => {
+    const { s, actions } = setup();
+    actions.addTask('Book dinner with a client', 30);
+    actions.addTask('Take a shower', 20);
+    expect(s.tasks.map(t => !!t.fixed)).toEqual([false, true]);
+  });
+
+  it('learns from a finished task straight away (new samples array, fresh predictions)', () => {
+    const { s, actions } = setup();
+    actions.addTask('Write report', 30);
+    const before = s.samples;
+    actions.finish(s.tasks[0].id, 90);
+    expect(s.samples).not.toBe(before);
+  });
+
   it('keeps self-care like a shower out of the list room', () => {
     const { s, actions } = setup();
     actions.addTask('Shower', 20);
