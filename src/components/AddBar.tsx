@@ -19,7 +19,7 @@ export function AddBar({ samples, ideas = [], onAdd, onLog }: {
   const [logging, setLogging] = useState(false);   // "already done": the second field asks how long it took
   const input = useRef<HTMLInputElement>(null);
   const timeField = useRef<HTMLInputElement>(null);
-  const t = title.trim(), g = parseInt(guess) || null;
+  const t = title.trim(), g = parseTime(guess, false) || null;
   const took = logging ? parseTime(guess, false) : null;
   const p = t && !logging ? engine.predict(samples, t, g) : null;
   // Empty: the categories. A category picked: its few ideas. Typing: the best matches from everything.
@@ -86,7 +86,7 @@ export function AddBar({ samples, ideas = [], onAdd, onLog }: {
           {logging
             ? <input id="ng" ref={timeField} key="took" inputMode="text" value={guess} onChange={e => setGuess(e.target.value)}
                 placeholder={copy.today.tookPlaceholder} title={copy.today.tookTitle} aria-label={copy.today.tookTitle} />
-            : <input id="ng" ref={timeField} key="guess" type="number" inputMode="numeric" min={1} value={guess} onChange={e => setGuess(e.target.value)}
+            : <input id="ng" ref={timeField} key="guess" inputMode="text" value={guess} onChange={e => setGuess(e.target.value)}
                 placeholder={copy.today.guessPlaceholder} title={copy.today.guessTitle} />}
           <button className={`plus ${logging ? 'log' : ''}`} aria-label={logging ? copy.today.logIt : 'Add'}>{logging ? '✓' : '+'}</button>
         </div>

@@ -65,7 +65,7 @@ describe('App', () => {
     localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
     await renderApp();
     fireEvent.change(screen.getByPlaceholderText("What's on your mind?"), { target: { value: 'Write report' } });
-    fireEvent.change(screen.getByPlaceholderText('min?'), { target: { value: '40' } });
+    fireEvent.change(screen.getByPlaceholderText('time?'), { target: { value: '40' } });
     fireEvent.submit(screen.getByPlaceholderText("What's on your mind?").closest('form')!);
     expect(screen.getByText('Write report')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Mark done'));
@@ -73,6 +73,21 @@ describe('App', () => {
     act(() => { fireEvent.click(screen.getByText(/About what we planned/)); });
     expect(screen.getByText('✓ Done today · 1')).toBeTruthy();
     expect(JSON.parse(localStorage.getItem('orcanizer-v2')!).tasks[0].workedHour).toBe(9);
+  });
+
+  it('takes an exact typed time, like 1h 5m, for a planned task and when ticking off', async () => {
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
+    await renderApp();
+    fireEvent.change(screen.getByPlaceholderText("What's on your mind?"), { target: { value: 'Lunch' } });
+    fireEvent.change(screen.getByPlaceholderText('time?'), { target: { value: '1h 5m' } });
+    fireEvent.submit(screen.getByPlaceholderText("What's on your mind?").closest('form')!);
+    const saved = () => JSON.parse(localStorage.getItem('orcanizer-v2')!).tasks[0];
+    expect(saved().guess).toBe(65);
+    fireEvent.click(screen.getByLabelText('Mark done'));
+    fireEvent.change(screen.getByLabelText(/Type how long it took/), { target: { value: '1h 5m' } });
+    act(() => { fireEvent.click(screen.getByText('It took 1h 5m')); });
+    expect(saved().done).toBe(true);
+    expect(saved().actual).toBe(65);
   });
 
   it('shows the demo week with Orca, the review, and goals', async () => {

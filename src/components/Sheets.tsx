@@ -51,7 +51,10 @@ export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sa
   // The quick answer is what was planned for this task (Orca's estimate), so answering it leaves the plan in balance.
   const planned = estimate(samples, task).min;
   const [i, setI] = useState(() => nearestStop(planned));
-  const value = TIME_STOPS[i];
+  // The slider moves in steps; typing gives the exact time ("1h 5m", "1:05", "65").
+  const [typed, setTyped] = useState<string | null>(null);
+  const exact = typed == null ? null : parseTime(typed, false);
+  const value = exact && exact > 0 ? exact : TIME_STOPS[i];
   const frac = (m: number) => nearestStop(m) / (TIME_STOPS.length - 1);
   // The thumb's centre travels between 17px and (width − 17px), so marks follow the same path.
   const at = (m: number) => `calc(17px + ${frac(m)} * (100% - 34px))`;
@@ -71,11 +74,13 @@ export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sa
         </div>
         <button className="same" onClick={() => answer(planned)}>{c.asPlanned(planned)}</button>
         <div className="tc-or">{c.orSlide}</div>
-        <div className="tc-value" aria-live="polite">{fmt(value)}</div>
+        <input className="tc-value" value={typed ?? fmt(value)} aria-label={c.typeIt} title={c.typeIt} inputMode="text"
+          onFocus={e => e.target.select()} onChange={e => setTyped(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Enter' && exact) answer(exact); }} />
         <div className="tc-slider">
           <input type="range" min={0} max={TIME_STOPS.length - 1} step={1} value={i} aria-label={c.sliderLabel} aria-valuetext={fmt(value)}
             style={{ ['--p' as string]: `${(i / (TIME_STOPS.length - 1)) * 100}%` }}
-            onChange={e => setI(Number(e.target.value))} />
+            onChange={e => { setI(Number(e.target.value)); setTyped(null); }} />
           {task.guess && <span className="tc-mark" style={{ left: at(task.guess) }} title={c.yourGuess}>{c.yourGuess}</span>}
         </div>
         <div className="tc-scale" aria-hidden="true">{[5, 60, 180, 480].map(m => <span key={m} style={{ left: at(m) }}>{fmt(m)}</span>)}</div>
