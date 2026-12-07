@@ -772,17 +772,19 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .bd-tmin b.over { color: var(--accent); } .bd-tmin b.under { color: var(--mint); }
 
 /* how long did it take: one big slider instead of boxes */
-.timecheck .same { border-radius: 18px; }
-.tc-when { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: -4px 0 14px; }
+.tc-when { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 14px 0 0; }
 .tc-when > span { font-size: 12px; font-weight: 800; color: var(--muted); margin-right: 2px; }
 .tc-when button { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 800; }
 .tc-when button i { font-style: normal; }
 .tc-when button.on { background: var(--ink); color: var(--bg); }
 .tc-when button[data-tip]:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 5px 8px; border-radius: 8px; background: var(--ink); color: var(--bg); font-size: 11px; white-space: nowrap; pointer-events: none; z-index: 10; }
-.tc-or { text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); margin: 12px 0 2px; }
-.tc-value { display: block; width: 100%; box-sizing: border-box; text-align: center; font: inherit; font-size: 34px; font-weight: 900; letter-spacing: -.02em; color: var(--ink);
-  background: transparent; border: 0; border-bottom: 2px dashed var(--line); border-radius: 0; padding: 2px 0; outline: none; }
-.tc-value:focus { border-bottom-color: var(--mint); }
+.tc-or { text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); margin: 2px 0 2px; }
+.tc-box { display: flex; align-items: center; gap: 8px; margin: 4px auto 6px; max-width: 240px; padding: 6px 16px;
+  background: var(--bg); border: 2px solid var(--line); border-radius: 16px; cursor: text; }
+.tc-box:focus-within { border-color: var(--mint); }
+.tc-box span { color: var(--muted); font-size: 20px; }
+.tc-value { flex: 1; min-width: 0; text-align: center; font: inherit; font-size: 32px; font-weight: 900; letter-spacing: -.02em; color: var(--ink);
+  background: transparent; border: 0; padding: 2px 0; outline: none; }
 .tc-slider { position: relative; padding: 10px 0 18px; }
 .tc-slider input { -webkit-appearance: none; appearance: none; width: 100%; height: 14px; border-radius: 7px; margin: 0; cursor: pointer;
   background: linear-gradient(90deg, var(--mint) 0 var(--p), var(--line) var(--p) 100%); outline: none; }
@@ -790,8 +792,6 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
   border: 4px solid var(--mint); box-shadow: var(--shadow); }
 .tc-slider input::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--card); border: 4px solid var(--mint); box-shadow: var(--shadow); }
 .tc-slider input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--sky); outline-offset: 2px; }
-.tc-mark { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 10px; font-weight: 800; color: var(--muted); white-space: nowrap; pointer-events: none; }
-.tc-mark::before { content: ''; position: absolute; left: 50%; bottom: 14px; width: 2px; height: 8px; background: var(--muted); border-radius: 1px; }
 .tc-scale { position: relative; height: 14px; margin: 0 0 14px; font-size: 11px; font-weight: 800; color: var(--muted); }
 .tc-scale span { position: absolute; transform: translateX(-50%); }
 

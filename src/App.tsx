@@ -12,7 +12,7 @@ import { Today } from './screens/Today';
 import { You } from './screens/You';
 import { weekTiles, YourWeek } from './screens/YourWeek';
 import { engine } from './insights/engine';
-import { elapsed, isLongSession, isStar, running, sessionMinutes, stoppedBy, weekToCelebrate } from './store/state';
+import { isLongSession, isStar, running, sessionMinutes, stoppedBy, weekToCelebrate } from './store/state';
 import type { Task } from './store/types';
 import { useApp, useTick } from './store/useApp';
 
@@ -46,22 +46,19 @@ export default function App() {
   const play = (id: string) => { const r = stoppedBy(state, id)[0]; stopping(r, m => { if (r && m != null) actions.pause(r.id, m); actions.play(id); }); };
 
   // Timed tasks finish right away; untimed ones ask how long they took first.
-  const done = (t: Task, rect?: DOMRect) => {
+  const done = (t: Task) => {
     if (t.startedAt && isLongSession(t)) {
       // After the answer, decide from the corrected time, not the stale task (which still has the long timer on it).
-      setLongAsk({ then: m => { actions.pause(t.id, m); finishNow({ ...t, startedAt: null, actual: t.actual + (m ?? sessionMinutes(t)) }, rect); } });
+      // They just said how long it took, so don't ask again.
+      setLongAsk({ then: m => { actions.pause(t.id, m); actions.finish(t.id); confetti(innerWidth / 2, innerHeight / 2, isStar(t) ? 36 : 16); } });
       return;
     }
-    finishNow(t, rect);
+    finishNow(t);
   };
-  const finishNow = (t: Task, rect?: DOMRect) => {
-    if (elapsed(t, Date.now()) >= 2) {
-      actions.finish(t.id);
-      confetti(rect ? rect.left + 28 : innerWidth / 2, rect ? rect.top + rect.height / 2 : innerHeight / 2, isStar(t) ? 36 : 16);
-    } else {
-      if (t.startedAt) actions.pause(t.id);
-      setAsking(t.id);
-    }
+  // Finishing always asks how long it took; a timed task starts from the timer's time, so one tap keeps it.
+  const finishNow = (t: Task) => {
+    if (t.startedAt) actions.pause(t.id);
+    setAsking(t.id);
   };
 
   const askingTask = asking ? state.tasks.find(t => t.id === asking) : undefined;
@@ -89,7 +86,9 @@ export default function App() {
 
       {askingTask && (
         <TimeCheck task={askingTask} samples={state.samples} onAnswer={(minutes, hour) => {
-          actions.finish(askingTask.id, minutes, hour);
+          // A timed task: the answer is its whole time, replacing what the timer counted.
+          if (askingTask.actual >= 2 && minutes != null) { actions.setTime(askingTask.id, minutes); actions.finish(askingTask.id, null, hour); }
+          else actions.finish(askingTask.id, minutes, hour);
           setAsking(null);
           confetti(innerWidth / 2, innerHeight / 2, isStar(askingTask) ? 36 : 16);
         }} />

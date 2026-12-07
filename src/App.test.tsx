@@ -70,7 +70,7 @@ describe('App', () => {
     expect(screen.getByText('Write report')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Mark done'));
     fireEvent.click(screen.getByRole('button', { name: /Morning/ }));   // optional: which time block it was done in
-    act(() => { fireEvent.click(screen.getByText(/About what we planned/)); });
+    act(() => { fireEvent.click(screen.getByText(/^It took/)); });
     expect(screen.getByText('✓ Done today · 1')).toBeTruthy();
     expect(JSON.parse(localStorage.getItem('orcanizer-v2')!).tasks[0].workedHour).toBe(9);
   });
@@ -84,7 +84,7 @@ describe('App', () => {
     const saved = () => JSON.parse(localStorage.getItem('orcanizer-v2')!).tasks[0];
     expect(saved().guess).toBe(65);
     fireEvent.click(screen.getByLabelText('Mark done'));
-    fireEvent.change(screen.getByLabelText(/Type how long it took/), { target: { value: '1h 5m' } });
+    fireEvent.change(screen.getByLabelText(/How long it took, like/), { target: { value: '1h 5m' } });
     act(() => { fireEvent.click(screen.getByText('It took 1h 5m')); });
     expect(saved().done).toBe(true);
     expect(saved().actual).toBe(65);

@@ -199,11 +199,10 @@ export const copy = {
 
   timeCheck: {
     title: 'Nice! How long did it take?',
-    when: 'When?',
-    asPlanned: (m: number) => `About what we planned · ~${fmt(m)}`,
-    yourGuess: 'your guess',
-    orSlide: 'or slide, or tap the time to type it',
-    typeIt: 'Type how long it took, like 1h 5m',
+    when: 'When? (optional)',
+    hint: 'Filled in with what we planned. Tap to type, like 1h 5m, or slide',
+    hintTimed: 'Filled in from your timer. Tap to type, like 1h 5m, or slide',
+    typeIt: 'How long it took, like 1h 5m',
     sliderLabel: 'How long it took',
     save: (t: string) => `It took ${t}`,
     skip: 'Skip',

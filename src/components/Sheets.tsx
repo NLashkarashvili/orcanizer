@@ -48,11 +48,12 @@ const BLOCK_HOUR: Record<PartOfDay, number> = { morning: 9, afternoon: 14, eveni
 export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sample[]; onAnswer: (minutes: number | null, hour?: number) => void }) {
   const [block, setBlock] = useState<PartOfDay | null>(null);   // optional: when it was done, since ticking often happens later
   const answer = (m: number | null) => onAnswer(m, block ? BLOCK_HOUR[block] : undefined);
-  // The quick answer is what was planned for this task (Orca's estimate), so answering it leaves the plan in balance.
-  const planned = estimate(samples, task).min;
+  // It starts from what the timer counted, or else from the plan (Orca's estimate), so saving straight away keeps the plan in balance.
+  const timed = task.actual >= 2 ? Math.round(task.actual) : null;
+  const planned = timed ?? estimate(samples, task).min;
   const [i, setI] = useState(() => nearestStop(planned));
-  // The slider moves in steps; typing gives the exact time ("1h 5m", "1:05", "65").
-  const [typed, setTyped] = useState<string | null>(null);
+  // The slider moves in steps; typing gives the exact time ("1h 5m", "1:05", "65"). It starts exact, not rounded to a step.
+  const [typed, setTyped] = useState<string | null>(() => fmt(planned));
   const exact = typed == null ? null : parseTime(typed, false);
   const value = exact && exact > 0 ? exact : TIME_STOPS[i];
   const frac = (m: number) => nearestStop(m) / (TIME_STOPS.length - 1);
@@ -65,6 +66,21 @@ export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sa
       <div className="panel timecheck">
         <h3>{c.title}</h3>
         <p>{task.title}</p>
+        {/* One time, one button: type it in the box or slide, then save. */}
+        <label className="tc-box">
+          <input className="tc-value" value={typed ?? fmt(value)} aria-label={c.typeIt} inputMode="text"
+            onFocus={e => e.target.select()} onChange={e => setTyped(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter' && exact) answer(exact); }} />
+          <span aria-hidden="true">✎</span>
+        </label>
+        <div className="tc-or">{timed ? c.hintTimed : c.hint}</div>
+        <div className="tc-slider">
+          <input type="range" min={0} max={TIME_STOPS.length - 1} step={1} value={i} aria-label={c.sliderLabel} aria-valuetext={fmt(value)}
+            style={{ ['--p' as string]: `${(i / (TIME_STOPS.length - 1)) * 100}%` }}
+            onChange={e => { setI(Number(e.target.value)); setTyped(null); }} />
+        </div>
+        <div className="tc-scale" aria-hidden="true">{[5, 60, 180, 480].map(m => <span key={m} style={{ left: at(m) }}>{fmt(m)}</span>)}</div>
+        <button className="cta" onClick={() => answer(value)}>{c.save(fmt(value))}</button>
         <div className="tc-when" role="group" aria-label={c.when}>
           <span>{c.when}</span>
           {PARTS.map(p => (
@@ -72,19 +88,6 @@ export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sa
               onClick={() => setBlock(block === p ? null : p)}><i aria-hidden="true">{PEAK_EMOJI[p]}</i>{copy.week.parts.names[p]}</button>
           ))}
         </div>
-        <button className="same" onClick={() => answer(planned)}>{c.asPlanned(planned)}</button>
-        <div className="tc-or">{c.orSlide}</div>
-        <input className="tc-value" value={typed ?? fmt(value)} aria-label={c.typeIt} title={c.typeIt} inputMode="text"
-          onFocus={e => e.target.select()} onChange={e => setTyped(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter' && exact) answer(exact); }} />
-        <div className="tc-slider">
-          <input type="range" min={0} max={TIME_STOPS.length - 1} step={1} value={i} aria-label={c.sliderLabel} aria-valuetext={fmt(value)}
-            style={{ ['--p' as string]: `${(i / (TIME_STOPS.length - 1)) * 100}%` }}
-            onChange={e => { setI(Number(e.target.value)); setTyped(null); }} />
-          {task.guess && <span className="tc-mark" style={{ left: at(task.guess) }} title={c.yourGuess}>{c.yourGuess}</span>}
-        </div>
-        <div className="tc-scale" aria-hidden="true">{[5, 60, 180, 480].map(m => <span key={m} style={{ left: at(m) }}>{fmt(m)}</span>)}</div>
-        <button className="cta" onClick={() => answer(value)}>{c.save(fmt(value))}</button>
         <button className="skip" onClick={() => answer(null)}>{c.skip}</button>
       </div>
     </div>

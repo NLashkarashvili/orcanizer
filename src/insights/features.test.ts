@@ -77,6 +77,8 @@ describe('where your time went', () => {
   it('knows self-care and love, and treats goal tasks as side projects', async () => {
     const { categorize, categoryByName } = await import('./categories');
     expect(categorize('Evening bath').name).toBe('Self-care');
+    expect(categorize('Lunch').name).toBe('Self-care');   // meals are an everyday thing, not Other
+    expect(categorize('Book dinner with a client').name).toBe('Work');
     expect(categoryByName('Hobbies & side projects').id).toBe('hobbies');   // its old name still finds it
     expect(categorize('Call grandma').name).toBe('Love & people');
     expect(categorize('Storyboard scene 2', {}, true).name).toBe('Hobbies & making');
