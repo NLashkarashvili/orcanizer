@@ -40,15 +40,13 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
 
   return (
     <div ref={ref} className={`task ${later ? 'later' : ''} ${star ? 'starred' : ''} ${inBlock ? 'inblock' : ''} ${task.block ? 'isblock' : ''}`}>
+      {onOrca && !task.block && (
+        <button type="button" className={`orcatog ${task.orca ? 'on' : ''}`} aria-pressed={!!task.orca} aria-label={copy.today.orcaLabel}
+          data-tip={task.orca ? copy.today.orcaOn : copy.today.orcaTip} onClick={onOrca}>🐋</button>
+      )}
       <button className="check" aria-label="Mark done" onClick={() => onDone(ref.current?.getBoundingClientRect())} />
       <div className="body">
-        <div className="namerow">
-          <div className="name" onClick={onToggleExpanded}>{task.title}</div>
-          {onOrca && !task.block && (
-            <button type="button" className={`orcatog ${task.orca ? 'on' : ''}`} aria-pressed={!!task.orca} aria-label={copy.today.orcaLabel}
-              data-tip={task.orca ? copy.today.orcaOn : copy.today.orcaTip} onClick={onOrca}>🐋</button>
-          )}
-        </div>
+        <div className="name" onClick={onToggleExpanded}>{task.title}</div>
         <div className="chips">
           {run
             ? <span className="chip run" onClick={onOpenFocus}>● {fmt(e)} / ~{fmt(p.min)}</span>
