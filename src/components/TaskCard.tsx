@@ -42,7 +42,13 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
     <div ref={ref} className={`task ${later ? 'later' : ''} ${star ? 'starred' : ''} ${inBlock ? 'inblock' : ''} ${task.block ? 'isblock' : ''}`}>
       <button className="check" aria-label="Mark done" onClick={() => onDone(ref.current?.getBoundingClientRect())} />
       <div className="body">
-        <div className="name" onClick={onToggleExpanded}>{task.title}</div>
+        <div className="namerow">
+          <div className="name" onClick={onToggleExpanded}>{task.title}</div>
+          {onOrca && !task.block && (
+            <button type="button" className={`orcatog ${task.orca ? 'on' : ''}`} aria-pressed={!!task.orca} aria-label={copy.today.orcaLabel}
+              data-tip={task.orca ? copy.today.orcaOn : copy.today.orcaTip} onClick={onOrca}>🐋</button>
+          )}
+        </div>
         <div className="chips">
           {run
             ? <span className="chip run" onClick={onOpenFocus}>● {fmt(e)} / ~{fmt(p.min)}</span>
@@ -56,10 +62,9 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
               : <span className="chip">⏱ {e >= 1 ? `${fmt(e)} / ` : ''}~{fmt(p.min)}</span>}
           {goal && <span className="chip goalchip">{goal.emoji} {goal.title}</span>}
           {task.repeat && <span className="chip">{copy.today.repeatChip(task.repeat)}</span>}
-          {task.orca && <span className="chip" title={copy.today.orcaTip}>{copy.today.orcaChip}</span>}
         </div>
         {expanded && (
-          <div className="more">~{fmt(p.min)}, {copy.why(p.why)}<button onClick={onCycleRepeat}>{copy.today.repeat(task.repeat)}</button>{onOrca && !task.block && <button aria-pressed={!!task.orca} title={copy.today.orcaTip} onClick={onOrca}>{copy.today.orcaMenu(!!task.orca)}</button>}{move && <button onClick={move.onMove}>{move.label}</button>}<button onClick={onRemove}>{copy.today.remove}</button></div>
+          <div className="more">~{fmt(p.min)}, {copy.why(p.why)}<button onClick={onCycleRepeat}>{copy.today.repeat(task.repeat)}</button>{move && <button onClick={move.onMove}>{move.label}</button>}<button onClick={onRemove}>{copy.today.remove}</button></div>
         )}
       </div>
       <button className={`icon star ${star ? 'on' : ''}`} title={copy.today.starTitle} onClick={onStar}><Star on={star} /></button>

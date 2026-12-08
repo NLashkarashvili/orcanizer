@@ -1060,3 +1060,13 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .daynav button { width: 36px; height: 36px; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); color: var(--ink); font-size: 20px; font-weight: 900; line-height: 1; }
 .daynav button:disabled { opacity: .3; box-shadow: none; }
 .seeday { margin-left: auto; font-size: 13px; font-weight: 800; color: var(--accent); }
+
+/* Orca mode: a small 🐋 at the right end of a task's title line; faint until hovered, lit when on */
+.namerow { display: flex; align-items: flex-start; gap: 6px; }
+.namerow .name { flex: 1; min-width: 0; }
+.orcatog { position: relative; flex: none; width: 24px; height: 24px; margin: -2px 0 0; padding: 0; border: 0; border-radius: 50%; background: none;
+  font-size: 14px; line-height: 24px; cursor: pointer; opacity: .25; filter: grayscale(1); transition: opacity .15s; }
+.task:hover .orcatog, .orcatog:focus-visible { opacity: .7; }
+.orcatog.on { opacity: 1; filter: none; background: var(--mint-soft); }
+.orcatog[data-tip]:hover::after { content: attr(data-tip); position: absolute; top: calc(100% + 4px); right: 0; padding: 5px 8px; border-radius: 8px;
+  background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 700; white-space: nowrap; pointer-events: none; z-index: 20; }
