@@ -18,6 +18,7 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
   onPlay: (id: string) => void; onPause: (id: string) => void; onOrca: () => void; onSetupDay?: () => void;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [undoing, setUndoing] = useState<string | null>(null);   // undo takes two taps, so a stray tap never puts something back
   const d = peekDay(state), B = budget(state), L = layout(state, now);
   const over = L.below.length > 0;
   // Everything counts here, work and self-care too: what people see should add up.
@@ -103,8 +104,9 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
         <>
           <div className="donehead">{copy.today.doneHead(doneToday.length)}</div>
           {doneToday.map(t => (
-            <div key={t.id} className="doneitem" title={copy.today.undoTitle} onClick={() => actions.undo(t.id)}>
-              <span className="tick">✓</span>{t.title}
+            <div key={t.id} className={`doneitem ${undoing === t.id ? 'asking' : ''}`} title={copy.today.undoTitle} onClick={() => setUndoing(undoing === t.id ? null : t.id)}>
+              <span className="tick">✓</span><span className="dt">{t.title}</span>
+              {undoing === t.id && <button type="button" className="undo" onClick={e => { e.stopPropagation(); actions.undo(t.id); setUndoing(null); }}>{copy.today.undoBtn}</button>}
             </div>
           ))}
         </>

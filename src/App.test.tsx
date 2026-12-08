@@ -157,6 +157,19 @@ describe('App', () => {
     expect(screen.queryByText('Orcanizing your week…')).toBeNull();
   });
 
+  it('undoes a finished task only after tapping Undo, so a stray tap does nothing', async () => {
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
+    await renderApp();
+    fireEvent.change(screen.getByPlaceholderText("What's on your mind?"), { target: { value: 'Groceries' } });
+    fireEvent.click(screen.getByRole('button', { name: /Already done/ }));
+    fireEvent.change(screen.getByPlaceholderText('took?'), { target: { value: '30' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Log as done' }));
+    fireEvent.click(screen.getByText('Groceries'));   // a tap only offers Undo
+    expect(document.querySelectorAll('.task').length).toBe(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(document.querySelectorAll('.task').length).toBe(1);   // back on the list
+  });
+
   it('steps back to an earlier day in Your Day', async () => {
     const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
     const y = yesterday.toLocaleDateString('en-CA');
