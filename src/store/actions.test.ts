@@ -17,6 +17,26 @@ function setup(extra: Partial<AppState> = {}) {
 afterEach(() => vi.useRealTimers());
 
 describe('finish and undo', () => {
+  it('undo puts back exactly what the timer counted, not the time typed when ticking off', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 3, 12, 0));
+    const { s, actions } = setup();
+    actions.addTask('Lunch', 45);
+    const t = s.tasks[0];
+    actions.play(t.id);
+    vi.setSystemTime(new Date(2026, 11, 3, 12, 50));
+    actions.pause(t.id);
+    actions.finish(t.id, 65 - 50);   // "it took 1h 5m"
+    expect(t.actual).toBe(65);
+    expect(s.days[today()].worked).toBe(65);
+    actions.undo(t.id);
+    expect(t.actual).toBe(50);       // the timer's 50m, not the answer
+    expect(s.days[today()].worked).toBe(50);
+    actions.finish(t.id, 40 - 50);   // a shorter answer works too
+    expect(t.actual).toBe(40);
+    expect(s.days[today()].worked).toBe(40);
+  });
+
   it('remembers when the work happened, not when it was ticked off', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 11, 3, 10, 0));

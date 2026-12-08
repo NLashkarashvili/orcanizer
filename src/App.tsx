@@ -86,9 +86,10 @@ export default function App() {
 
       {askingTask && (
         <TimeCheck task={askingTask} samples={state.samples} onAnswer={(minutes, hour) => {
-          // A timed task: the answer is its whole time, replacing what the timer counted.
-          if (askingTask.actual >= 2 && minutes != null) { actions.setTime(askingTask.id, minutes); actions.finish(askingTask.id, null, hour); }
-          else actions.finish(askingTask.id, minutes, hour);
+          // The answer is the whole time. For a timed task it's kept as a correction to the timer's time,
+          // so undo puts back exactly what the timer counted and asks again from there.
+          const timed = askingTask.actual >= 2;
+          actions.finish(askingTask.id, minutes == null ? null : timed ? minutes - askingTask.actual : minutes, hour);
           setAsking(null);
           confetti(innerWidth / 2, innerHeight / 2, isStar(askingTask) ? 36 : 16);
         }} />
