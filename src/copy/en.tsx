@@ -246,6 +246,11 @@ export const copy = {
       title: 'Your Day',
       spent: 'time spent',
       feel: 'How does today feel?',
+      label: (key: string, isToday: boolean) => (isToday ? 'Today' : new Date(`${key}T12:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })),
+      prev: 'Day before',
+      next: 'Day after',
+      see: 'See this day ›',
+      emptyPast: 'Nothing was ticked off on this day.',
       empty: 'Nothing finished yet today. It fills in as you tick things off or log them.',
     },
     year: {

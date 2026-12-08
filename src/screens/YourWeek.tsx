@@ -12,7 +12,7 @@ import { shapeOf } from '../insights/life';
 import { partsOfDay, workedHours } from '../insights/week';
 import type { WeekReview } from '../insights/week';
 import type { Actions } from '../store/actions';
-import { daysAgo, today } from '../lib/dates';
+import { dateKey, daysAgo, today } from '../lib/dates';
 import { fmt } from '../lib/format';
 import { dayNum, goalsNudge, weekIdx } from '../store/state';
 import type { AppState } from '../store/types';
@@ -39,6 +39,7 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day
   const [picked, setPicked] = useState<string | null>(null);
   const [moreIdeas, setMoreIdeas] = useState(false);
   const [view, setView] = useState<View>(start);   // today first, then the week
+  const [dayKey, setDayKey] = useState(today);     // the day the Day view shows: today, or an earlier one
   const n = dayNum(state);
 
   const header = (title: string, lead: string) => (
@@ -47,7 +48,7 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day
         <h2>{view === 'month' ? copy.week.month.title(monthBudget(state).label) : view === 'day' ? copy.week.day.title : title}</h2>
         <div className="seg" role="tablist">
           {(['day', 'week', 'month'] as const).map(v => (
-            <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{copy.week.views[v]}</button>
+            <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => { setView(v); if (v === 'day') setDayKey(today()); }}>{copy.week.views[v]}</button>
           ))}
         </div>
       </div>
@@ -71,7 +72,9 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day
   );
 
   if (view === 'day') {
-    const key = today(), d = state.days[key];
+    const key = dayKey > today() ? today() : dayKey, d = state.days[key], isToday = key === today();
+    const shift = (n: number) => { const x = new Date(`${key}T12:00`); x.setDate(x.getDate() + n); setDayKey(dateKey(x)); };
+    const first = state.startDate && state.startDate < key ? state.startDate : key;
     const doneToday = state.tasks.filter(t => t.done && t.doneDate === key);
     const t = copy.week.tiles;
     const tiles: [ReactNode, string][] = [
@@ -84,16 +87,22 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day
       <>
         {n > 7 && state.orcanizedWeek !== reviewedWeek && <Orcanizing what="week" onDone={() => actions.markOrcanized(reviewedWeek)} />}
         {header('', '')}
+        {/* Step back through earlier days, and forward again up to today */}
+        <div className="daynav">
+          <button type="button" aria-label={copy.week.day.prev} title={copy.week.day.prev} disabled={key <= first} onClick={() => shift(-1)}>‹</button>
+          <span>{copy.week.day.label(key, isToday)}</span>
+          <button type="button" aria-label={copy.week.day.next} title={copy.week.day.next} disabled={isToday} onClick={() => shift(1)}>›</button>
+        </div>
         <Tiles tiles={tiles} />
         {doneToday.length === 0
-          ? <p className="lead">{copy.week.day.empty}</p>
+          ? <p className="lead">{isToday ? copy.week.day.empty : copy.week.day.emptyPast}</p>
           : <>
               <TimeBreakdown b={timeBreakdown(state, key, key)} onGroup={actions.setGroup} />
               <DayParts parts={partsOfDay(workedHours(doneToday))} peak={null} />
             </>}
         {/* How the day felt, like the week's question: optional, and it can be changed */}
         <div className="mood">
-          <span>{copy.week.day.feel}</span>
+          <span>{isToday ? copy.week.day.feel : copy.week.dayFeel(key)}</span>
           <Faces value={d?.mood} onPick={v => actions.setDayFeel(key, v)} />
         </div>
         {lookBack}
@@ -128,6 +137,7 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day
         <div className="mood inset">
           <span>{copy.week.dayFeel(picked)}</span>
           <Faces value={state.days[picked]?.mood} onPick={v => { actions.setDayFeel(picked, v); setPicked(null); }} />
+          <button type="button" className="seeday" onClick={() => { setDayKey(picked); setView('day'); setPicked(null); scrollTo(0, 0); }}>{copy.week.day.see}</button>
         </div>
       )}
       <div className="cap">{caption}</div>

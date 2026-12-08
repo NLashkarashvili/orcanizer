@@ -1053,3 +1053,10 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .lookback i { font-style: normal; font-size: 20px; color: var(--muted); }
 .lookback-back { color: var(--accent); font-weight: 800; font-size: 15px; padding: 4px 0; margin-bottom: 4px; }
 .lookback-h { margin: 0 0 2px; }
+
+/* Your Day: step through days */
+.daynav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 4px; }
+.daynav span { font-weight: 800; font-size: 15px; }
+.daynav button { width: 36px; height: 36px; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); color: var(--ink); font-size: 20px; font-weight: 900; line-height: 1; }
+.daynav button:disabled { opacity: .3; box-shadow: none; }
+.seeday { margin-left: auto; font-size: 13px; font-weight: 800; color: var(--accent); }

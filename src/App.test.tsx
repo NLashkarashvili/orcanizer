@@ -157,6 +157,23 @@ describe('App', () => {
     expect(screen.queryByText('Orcanizing your week…')).toBeNull();
   });
 
+  it('steps back to an earlier day in Your Day', async () => {
+    const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+    const y = yesterday.toLocaleDateString('en-CA');
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: y,
+      tasks: [{ id: 'a', title: 'Groceries', guess: 30, ts: 1, created: y, done: true, doneDate: y, actual: 40, startedAt: null, starDate: null }],
+      days: { [y]: { worked: 40, done: 1 } } }));
+    await renderApp();
+    fireEvent.click(screen.getByText('Your Week'));
+    const shown = () => document.querySelector('.daynav span')!.textContent;
+    expect(shown()).toBe('Today');
+    expect(screen.getByText(/Nothing finished yet today/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Day before' }));
+    expect(shown()).not.toBe('Today');
+    expect(screen.getAllByText('40m').length).toBeGreaterThan(0);   // yesterday's time spent
+    expect((screen.getByRole('button', { name: 'Day before' }) as HTMLButtonElement).disabled).toBe(true);   // nothing before the first day
+  });
+
   it('opens the report on today, with the week a tap away', async () => {
     localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
     await renderApp();
