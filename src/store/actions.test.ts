@@ -378,6 +378,18 @@ describe('Orca mode', () => {
     actions.toggleOrca(pod.id);
     expect(pod.orca).toBeUndefined();
   });
+
+  it('learns: a task done in Orca mode last time starts in Orca mode again', () => {
+    const { s, actions } = setup();
+    actions.addTask('Podcast', 30);
+    actions.toggleOrca(s.tasks[0].id);
+    actions.finish(s.tasks[0].id, 30);
+    actions.addTask('podcast ', 30);
+    expect(s.tasks[1].orca).toBe(true);
+    actions.toggleOrca(s.tasks[1].id);   // turned off this time
+    actions.addTask('Podcast', 30);
+    expect(s.tasks[2].orca).toBeUndefined();   // follows the latest choice
+  });
 });
 
 describe('blocks', () => {

@@ -65,8 +65,11 @@ export function makeActions(update: Update) {
     addTask: (title: string, guess: number | null, fixed = isEveryday(title), o: { block?: boolean; work?: boolean } = {}) => update(s => {
       const block = o.block || isBlockTitle(title);
       const parent = o.work && !block ? workBlock(s) : undefined;
+      // Orca learns: a task you did in Orca mode last time (a podcast) starts in Orca mode again.
+      const last = [...s.tasks].reverse().find(x => x.title.trim().toLowerCase() === title.trim().toLowerCase());   // tasks are kept in the order they were added
+      const orca = !block && !!last?.orca;
       s.tasks.push({ id: uid(), title, guess, ts: Date.now(), created: today(), done: false, actual: 0, startedAt: null, starDate: null,
-        ...(fixed || block ? { fixed: true } : {}), ...(block ? { block: true } : {}), ...(parent ? { parentId: parent.id } : {}) });
+        ...(fixed || block ? { fixed: true } : {}), ...(block ? { block: true } : {}), ...(parent ? { parentId: parent.id } : {}), ...(orca ? { orca: true } : {}) });
       dayOf(s).added++;
     }),
 
@@ -165,7 +168,7 @@ export function makeActions(update: Update) {
       if (t.actual >= 2 && !t.fixed) s.samples = [...s.samples, { id: t.id, title: t.title, guess: t.guess, actual: Math.round(t.actual), hour: t.doneHour }];
       if (t.repeat) {
         const next: Task = { id: uid(), title: t.title, guess: t.guess, ts: Date.now(), created: today(), done: false, actual: 0,
-          startedAt: null, starDate: null, repeat: t.repeat, showFrom: nextOccurrence(t.repeat, today()), ...(t.fixed ? { fixed: true } : {}), ...(t.block ? { block: true } : {}) };
+          startedAt: null, starDate: null, repeat: t.repeat, showFrom: nextOccurrence(t.repeat, today()), ...(t.fixed ? { fixed: true } : {}), ...(t.block ? { block: true } : {}), ...(t.orca ? { orca: true } : {}) };
         s.tasks.push(next);
         t.spawnedId = next.id;
       }
@@ -208,6 +211,7 @@ export function makeActions(update: Update) {
 
     celebrateWeek: (week: number) => update(s => { s.revealSeen = true; s.celebratedWeek = week; }),
     markGoalsSeen: () => update(s => { s.goalsSeen = true; }),
+    seeOrcaTip: () => update(s => { s.orcaTipSeen = true; }),
     markOrcanized: (week: number) => update(s => { s.orcanizedWeek = week; }),
     markMonthOrcanized: (month: string) => update(s => { s.orcanizedMonth = month; }),
 

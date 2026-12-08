@@ -104,6 +104,8 @@ export interface AppState {
   /** Last month ("2026-11") whose report Orca has orcanized. */
   orcanizedMonth?: string;
   goalsSeen?: boolean;
+  /** The one-time tip about Orca mode was seen. */
+  orcaTipSeen?: boolean;
   /** The user's own groups (projects, areas of life), keyed by task title (lower-case), so repeats join too. */
   groups?: Record<string, string>;
   /** Optional notes the user leaves via Orca. Never leaves the device. */

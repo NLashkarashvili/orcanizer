@@ -68,6 +68,12 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
       </header>
 
       {!DEMO && onSetupDay && !shapeOf(state.profile) && <button className="banner sky" onClick={onSetupDay}>{copy.life.setupBanner}</button>}
+      {!DEMO && !state.orcaTipSeen && L.open.length > 0 && (
+        <div className="banner sky orcaintro">
+          <span>{copy.today.orcaIntro}</span>
+          <button type="button" onClick={actions.seeOrcaTip}>{copy.today.orcaIntroOk}</button>
+        </div>
+      )}
       {DEMO && <a className="banner sun" href="./" style={{ textDecoration: 'none', color: 'inherit' }}>{copy.today.demo}</a>}
       {inDiscovery(state) && (
         <div className="disc" role="status" aria-label={copy.today.discoveryLabel(n)}>
