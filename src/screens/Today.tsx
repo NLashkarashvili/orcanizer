@@ -7,8 +7,9 @@ import { copy } from '../copy/en';
 import { budget, layout } from '../insights/plan';
 import { shapeOf } from '../insights/life';
 import { today } from '../lib/dates';
+import { fmt } from '../lib/format';
 import type { Actions } from '../store/actions';
-import { DEMO, dayNum, inDiscovery, peekDay, sessionMinutes, workBlock } from '../store/state';
+import { DEMO, dayNum, inDiscovery, isLongSession, LONG_SESSION_MIN, peekDay, sessionMinutes, workBlock } from '../store/state';
 import type { AppState, Task } from '../store/types';
 
 const RING = 2 * Math.PI * 24;
@@ -23,7 +24,9 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
   const over = L.below.length > 0;
   // Everything counts here, work and self-care too: what people see should add up.
   // A running timer counts as it goes; a task inside a running block is already part of the block's time.
-  const live = state.tasks.filter(t => t.startedAt && !t.parentId && !t.orca).reduce((a, t) => a + sessionMinutes(t, now), 0);
+  const live = state.tasks.filter(t => t.startedAt && !t.parentId && !t.orca).reduce((a, t) => a + Math.min(LONG_SESSION_MIN, sessionMinutes(t, now)), 0);
+  // A timer left running for hours (probably forgotten) doesn't keep adding up: Today points it out instead.
+  const forgotten = state.tasks.find(t => t.startedAt && isLongSession(t, now));
   const doneMin = d.worked + live, toGo = L.toGo;
   const block = workBlock(state);
   const doneToday = state.tasks.filter(t => t.done && t.doneDate === today());
@@ -72,6 +75,12 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
         <div className="banner sky orcaintro">
           <span>{copy.today.orcaIntro}</span>
           <button type="button" onClick={actions.seeOrcaTip}>{copy.today.orcaIntroOk}</button>
+        </div>
+      )}
+      {forgotten && (
+        <div className="banner sun orcaintro" role="status">
+          <span>{copy.today.stillRunning(forgotten.title, fmt(sessionMinutes(forgotten, now)))}</span>
+          <button type="button" onClick={() => onPause(forgotten.id)}>{copy.today.stopIt}</button>
         </div>
       )}
       {DEMO && <a className="banner sun" href="./" style={{ textDecoration: 'none', color: 'inherit' }}>{copy.today.demo}</a>}

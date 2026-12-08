@@ -21,10 +21,11 @@ export default function App() {
   const [view, setView] = useState<View>('today');
   const [asking, setAsking] = useState<string | null>(null);
   const [orcaOpen, setOrcaOpen] = useState(false);
-  const [longAsk, setLongAsk] = useState<{ then: (minutes?: number) => void } | null>(null);   // a long timer: count all of it?
+  const [longAsk, setLongAsk] = useState<{ id: string; then: (minutes?: number) => void } | null>(null);   // a long timer: count all of it? (for that task, not whichever is running)
   const [weekFirst, setWeekFirst] = useState(false);   // Orca's week popup opens the report on the week, not the day
   const [dayOpen, setDayOpen] = useState(false);   // the 'your days' sheet   // task waiting for "how long did it take?"
   const active = running(state);
+  const longTask = longAsk ? state.tasks.find(t => t.id === longAsk.id) : undefined;
   const now = useTick(active ? 1000 : null);
 
   if (!state.profile) {
@@ -39,7 +40,7 @@ export default function App() {
 
   /** Before stopping a timer that ran for hours in one go, ask whether to count all of it. */
   const stopping = (r: Task | undefined, then: (minutes?: number) => void) => {
-    if (r && isLongSession(r)) setLongAsk({ then }); else then();
+    if (r && isLongSession(r)) setLongAsk({ id: r.id, then }); else then();
   };
   const pause = (id: string) => stopping(state.tasks.find(t => t.id === id), m => actions.pause(id, m));
   // Starting a task inside a block leaves the block running; anything else stops first.
@@ -50,7 +51,7 @@ export default function App() {
     if (t.startedAt && isLongSession(t)) {
       // After the answer, decide from the corrected time, not the stale task (which still has the long timer on it).
       // They just said how long it took, so don't ask again.
-      setLongAsk({ then: m => { actions.pause(t.id, m); actions.finish(t.id); confetti(innerWidth / 2, innerHeight / 2, isStar(t) ? 36 : 16); } });
+      setLongAsk({ id: t.id, then: m => { actions.pause(t.id, m); actions.finish(t.id); confetti(innerWidth / 2, innerHeight / 2, isStar(t) ? 36 : 16); } });
       return;
     }
     finishNow(t);
@@ -79,8 +80,8 @@ export default function App() {
           onPause={() => pause(active.id)} onDone={() => done(active)} onHide={() => actions.setFocusOpen(false)} />
       )}
 
-      {longAsk && active && (
-        <LongRun task={active} minutes={sessionMinutes(active, now)}
+      {longAsk && longTask?.startedAt && (
+        <LongRun task={longTask} minutes={sessionMinutes(longTask, now)}
           onAnswer={m => { const go = longAsk.then; setLongAsk(null); go(m); }} onCancel={() => setLongAsk(null)} />
       )}
 

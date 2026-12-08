@@ -170,6 +170,17 @@ describe('App', () => {
     expect(document.querySelectorAll('.task').length).toBe(1);   // back on the list
   });
 
+  it('points out a timer left running for hours, and asks about that task when stopping it', async () => {
+    const day = new Date().toLocaleDateString('en-CA');
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: day,
+      tasks: [{ id: 'a', title: 'Work', guess: 300, ts: 1, created: day, done: false, actual: 0, startedAt: Date.now() - 10 * 3600e3, starDate: null }] }));
+    await renderApp();
+    expect(screen.getByText(/timer is still running/)).toBeTruthy();
+    expect(screen.getByText(/^4h done/)).toBeTruthy();   // a forgotten timer stops adding up
+    fireEvent.click(screen.getByRole('button', { name: 'Stop it' }));
+    expect(screen.getByText(/The timer ran 10h/)).toBeTruthy();
+  });
+
   it('steps back to an earlier day in Your Day', async () => {
     const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
     const y = yesterday.toLocaleDateString('en-CA');
