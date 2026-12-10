@@ -25,14 +25,6 @@ export function weekTiles(r: WeekReview): [ReactNode, string][] {
   return tiles;
 }
 
-const Tiles = ({ tiles }: { tiles: [ReactNode, string][] }) => (
-  <div className="tiles">
-    {tiles.map(([value, label], i) => (
-      <div key={label} className="tile" style={{ animationDelay: `${i * 0.05}s` }}><b>{value}</b><span>{label}</span></div>
-    ))}
-  </div>
-);
-
 type View = 'day' | 'week' | 'year';
 
 export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
@@ -84,12 +76,6 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
     const first = state.startDate && state.startDate < daysAgo(BACKFILL_DAYS) ? state.startDate : daysAgo(BACKFILL_DAYS);
     const dayLabel = isToday ? copy.week.day.today : copy.week.day.on(key);
     const doneToday = state.tasks.filter(t => t.done && t.doneDate === key);
-    const t = copy.week.tiles;
-    const tiles: [ReactNode, string][] = [
-      [doneToday.length, t.finished],
-      [fmt(d?.worked ?? 0), copy.week.day.spent],
-      ...(GOALS_ON ? [[<>{doneToday.filter(x => x.goalId).length} <Star on size={18} /></>, t.goalSteps] as [ReactNode, string]] : []),
-    ];
     const reviewedWeek = weekIdx(n) - 1;
     return (
       <>
@@ -101,7 +87,6 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
           <span>{copy.week.day.label(key, isToday)}</span>
           <button type="button" aria-label={copy.week.day.next} title={copy.week.day.next} disabled={isToday} onClick={() => shift(1)}>›</button>
         </div>
-        <Tiles tiles={tiles} />
         {doneToday.length === 0 && canAdd && !isToday && <Backfill key={key} dayLabel={dayLabel} compact={false} onLog={(title, m, hour) => actions.logDone(title, m, key, hour)} />}
         {doneToday.length === 0
           ? (isToday || !canAdd) && <p className="lead">{isToday ? copy.week.day.empty : copy.week.day.emptyPast}</p>

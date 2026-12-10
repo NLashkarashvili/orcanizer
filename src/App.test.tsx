@@ -258,7 +258,7 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Log as done' }));
     fireEvent.click(screen.getByText('Your Week'));
     expect(screen.getByText('Your Day')).toBeTruthy();
-    expect(screen.getByText('time spent')).toBeTruthy();
+    expect(screen.queryByText('time spent')).toBeNull();   // no tiles on Your Day: where the time went already says it
     expect(screen.getByText('How does today feel?')).toBeTruthy();   // today's feeling can be set here
     fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
     expect(screen.queryByText('Your Day')).toBeNull();
