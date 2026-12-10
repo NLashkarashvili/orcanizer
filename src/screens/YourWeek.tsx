@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { DayParts, TimeBreakdown } from '../components/Insights';
 import { Star } from '../components/Orca';
 import { Orcanizing } from '../components/Orcanizing';
+import { Logo } from '../components/Logo';
 import { Backfill, BACKFILL_DAYS } from '../components/Backfill';
 import { YourYear } from './YourYear';
 import { Faces, WeekStrip } from '../components/WeekBits';
@@ -42,6 +43,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
   const [dayKey, setDayKey] = useState(today);     // the day the Day view shows: today, or an earlier one
   const [removing, setRemoving] = useState<string | null>(null);
   const [activity, setActivity] = useState('all');
+  const [thinks, setThinks] = useState(false);   // 'Orca thinks': closed until tapped
   const cardRef = useRef<HTMLDivElement>(null);   // the week chart: everything, or one activity   // removing a logged item takes two taps
   const n = dayNum(state);
 
@@ -186,7 +188,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
   }
 
   const r = engine.weekReview(state);
-  const [tip] = r.tips;
+  const tips = r.tips;
   const reviewed = weekIdx(n) - 1;
 
   return (
@@ -194,7 +196,13 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
       {state.orcanizedWeek !== reviewed && <Orcanizing what="week" onDone={() => actions.markOrcanized(reviewed)} />}
       {header(copy.week.title, copy.week.reviewLead)}
       {GOALS_ON && goalsNudge(state) && !state.goalsSeen && <button className="banner sun" onClick={onOpenGoals}>{copy.week.goalsOpen}</button>}
-      {tip && <p className="tipline"><span aria-hidden="true">💡</span> {copy.week.tip(tip)}</p>}
+      {/* Orca's suggestions wait behind a small button; open them when you want them */}
+      {tips.length > 0 && (thinks
+        ? <div className="orcathinks">
+            <div className="ot-head"><b><Logo size={22} /> {copy.week.thinks.title}</b><button type="button" onClick={() => setThinks(false)}>{copy.week.thinks.hide}</button></div>
+            {tips.map((t, i) => <p key={i}>{copy.week.tip(t)}</p>)}
+          </div>
+        : <button type="button" className="ot-open" onClick={() => setThinks(true)}><Logo size={22} /> {copy.week.thinks.open(tips.length)}<i aria-hidden="true">›</i></button>)}
 
       {weekCard(daysAgo(7), daysAgo(1), 1, r.bestMood ? copy.week.feltBest(r.bestDays, r.bestMood) : copy.week.chartCaption)}
       {/* The week in short, at the end: its numbers on one line, its best time, and how it felt */}

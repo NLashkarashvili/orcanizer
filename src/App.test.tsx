@@ -158,6 +158,17 @@ describe('App', () => {
     expect(card.querySelectorAll('.bar .bover').length).toBeGreaterThan(0);   // overtime in coral on the bars
   });
 
+  it("keeps Orca's suggestions behind 'Orca thinks' until tapped, and hides them again", async () => {
+    await renderApp('?demo');
+    fireEvent.click(screen.getByText('See your full week'));
+    fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
+    expect(document.querySelector('.orcathinks')).toBeNull();
+    fireEvent.click(screen.getByText(/Orca thinks…/));
+    expect(document.querySelectorAll('.orcathinks p').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
+    expect(document.querySelector('.orcathinks')).toBeNull();
+  });
+
   it('looks back at this month in the logbook (no separate Month tab)', async () => {
     await renderApp('?demo');
     fireEvent.click(screen.getByText('See your full week'));

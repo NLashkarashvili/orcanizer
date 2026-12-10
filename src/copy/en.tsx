@@ -228,6 +228,11 @@ export const copy = {
     dayFeel: (key: string) => `How did ${dayName(key)} feel?`,
     weekFeelAsk: 'How did your week feel?',
     inShort: 'Your week in short',
+    thinks: {
+      title: 'Orca thinks',
+      open: (n: number) => `Orca thinks… (${n})`,
+      hide: 'Hide',
+    },
     weekFelt: (mood: number) => <>Your week felt {MOODS[mood - 1][1]} <OrcaFace mood={mood} size={28} /></>,
     /** Small number tiles: [value, label]. */
     tiles: {
