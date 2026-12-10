@@ -72,11 +72,11 @@ export default function App() {
   return (
     <>
       <div className="app">
-        {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onPlay={play} onPause={pause} onOrca={() => go('you')} onSetupDay={() => setDayOpen(true)} />}
+        {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onPlay={play} onPause={pause} onOrca={() => setOrcaOpen(true)} onSetupDay={() => setDayOpen(true)} />}
         {view === 'week' && <YourWeek key={weekFirst ? 'w' : 'd'} start={weekFirst ? 'week' : 'day'} state={state} actions={actions} onOpenGoals={() => go('goals')} />}
         {view === 'goals' && GOALS_ON && <Goals state={state} actions={actions} />}
         {view === 'logbook' && <YourYear state={state} actions={actions} />}
-        {view === 'you' && <You state={state} actions={actions} onSetupDay={() => setDayOpen(true)} onTalk={() => setOrcaOpen(true)} onBack={() => go('today')} />}
+        {view === 'you' && <You state={state} actions={actions} onSetupDay={() => setDayOpen(true)} onBack={() => go('today')} />}
         <TabBar view={view} showGoals={GOALS_ON} go={go} />
       </div>
 
@@ -102,7 +102,7 @@ export default function App() {
       )}
 
       {dayOpen && <DaySheet value={shapeOf(state.profile) ?? { routines: [] }} onSave={actions.setDay} onClose={() => setDayOpen(false)} />}
-      {orcaOpen && <OrcaSheet notes={state.feedback ?? []} actions={actions} onClose={() => setOrcaOpen(false)} />}
+      {orcaOpen && <OrcaSheet notes={state.feedback ?? []} actions={actions} onClose={() => setOrcaOpen(false)} onYou={() => { setOrcaOpen(false); go('you'); }} />}
 
       {celebrate != null && !askingTask && !orcaOpen && (
         <WeekPopup name={state.profile.name} first={celebrate === 0} stats={weekTiles(engine.weekReview(state))}

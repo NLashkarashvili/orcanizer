@@ -1172,4 +1172,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .lb-item .tick { width: 20px; height: 20px; border-radius: 50%; background: var(--mint); color: #fff; display: grid; place-items: center; font-size: 11px; flex: none; }
 .lb-t { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-item small { color: var(--muted); font-weight: 700; white-space: nowrap; }
-.yo-talk { display: block; width: 100%; margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); color: var(--ink); font-weight: 800; text-align: left; }
+.os-you { display: flex; align-items: center; gap: 10px; width: 100%; margin: 12px 0 4px; padding: 10px 12px; border-radius: 14px; background: var(--bg); color: var(--ink); text-align: left; }
+.os-you span { font-weight: 800; }
+.os-you small { color: var(--muted); font-weight: 700; font-size: 12px; }
+.os-you i { margin-left: auto; font-style: normal; color: var(--muted); font-weight: 900; }

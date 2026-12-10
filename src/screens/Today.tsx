@@ -69,7 +69,7 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
           <div className="date">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
           <h1>{copy.greet(new Date().getHours())}, {state.profile?.name}</h1>
         </div>
-        <button className="orca" onClick={onOrca} aria-label={copy.tabs.you} title={copy.tabs.you}><Logo size={54} /><span className="logo-bubbles" aria-hidden="true"><i /><i /><i /></span></button>
+        <button className="orca" onClick={onOrca} aria-label={copy.orcaSheet.open} title={copy.orcaSheet.open}><Logo size={54} /><span className="logo-bubbles" aria-hidden="true"><i /><i /><i /></span></button>
       </header>
 
       {!DEMO && onSetupDay && !shapeOf(state.profile) && <button className="banner sky" onClick={onSetupDay}>{copy.life.setupBanner}</button>}

@@ -131,12 +131,15 @@ describe('App', () => {
   it('opens Orca for a quick, optional note', async () => {
     localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
     await renderApp();
-    fireEvent.click(screen.getByLabelText('Your Orca'));     // the Orca at the top opens Your Orca
-    fireEvent.click(screen.getByText(/Talk to Orca/));
+    fireEvent.click(screen.getByLabelText('Talk to Orca'));
     fireEvent.click(screen.getByText('Loving it'));
     fireEvent.click(screen.getByText('Save'));
     expect(screen.getByText(/saved on this device/i)).toBeTruthy();
     expect(JSON.parse(localStorage.getItem('orcanizer-v2')!).feedback[0].reaction).toBe('love');
+    // Your Orca (name, day, data) is one tap from the same sheet
+    fireEvent.click(screen.getByLabelText('Talk to Orca'));
+    fireEvent.click(screen.getByText('Your Orca'));
+    expect(document.querySelector('.yo')).toBeTruthy();
   });
 
   it('shows the week in one card: tapping an activity shows its days in the chart', async () => {
