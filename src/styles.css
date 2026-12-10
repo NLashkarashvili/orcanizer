@@ -1076,19 +1076,24 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .orcaintro span { flex: 1; }
 .orcaintro button { flex: none; padding: 6px 12px; border-radius: 12px; background: var(--ink); color: var(--bg); font-weight: 800; font-size: 13px; }
 
-/* Your Day: fill in something done (also on earlier days) */
-.bf-open { display: block; width: 100%; margin: 14px 0; padding: 12px; border-radius: 16px; border: 2px dashed var(--line); color: var(--muted); font-weight: 800; font-size: 14px; }
+/* Your Day: fill in something done (the last week) — a full card on an empty day, one slim row otherwise */
 .backfill { margin: 14px 0; padding: 14px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+.backfill.slim { padding: 8px; border-radius: 16px; }
 .bf-h { font-weight: 800; margin-bottom: 10px; }
-.bf-row { display: flex; gap: 8px; margin-bottom: 10px; }
-.bf-row input { flex: 1; min-width: 0; font: inherit; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); outline: 0; }
+.bf-row { display: flex; gap: 8px; align-items: center; }
+.bf-row input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); outline: 0; }
+.backfill.slim .bf-row input { padding: 7px 10px; border-color: transparent; }
 .bf-row input:focus { border-color: var(--mint); }
-.bf-row .bf-took { flex: none; width: 90px; }
-.backfill .tc-when { justify-content: flex-start; margin: 0 0 12px; }
-.bf-actions { display: flex; justify-content: flex-end; gap: 8px; }
-.bf-close { padding: 8px 14px; border-radius: 12px; color: var(--muted); font-weight: 800; }
-.bf-add { padding: 8px 18px; border-radius: 12px; background: var(--mint); color: #fff; font-weight: 800; }
-.bf-add:disabled { opacity: .4; }
+.bf-row .bf-took { flex: none; width: 80px; }
+.bf-add { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--mint); color: #fff; font-size: 20px; font-weight: 900; }
+.backfill.slim .bf-add { width: 34px; height: 34px; }
+.bf-add:disabled { opacity: .35; }
+.bf-when { display: flex; align-items: center; gap: 4px; margin-top: 10px; }
+.backfill.slim .bf-when { margin: 6px 4px 0; }
+.bf-when span { font-size: 12px; font-weight: 800; color: var(--muted); margin-right: 4px; }
+.bf-when button { width: 34px; height: 30px; border-radius: 10px; background: var(--surface); font-size: 15px; }
+.bf-when button.on { background: var(--ink); }
+.bf-note { font-size: 13px; color: var(--muted); margin: 12px 0; }
 .dayfinished { margin-top: 14px; }
 .dayfinished .doneitem small { color: var(--muted); font-weight: 700; }
 .orcaintro button.ghost { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }

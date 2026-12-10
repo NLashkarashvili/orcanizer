@@ -122,6 +122,7 @@ describe('finish and undo', () => {
     expect(s.days[today()].worked).toBe(50);
     expect(s.days[today()].done).toBe(1);
     expect(s.samples.map(x => x.actual)).toEqual([50]);   // real time, so Orca learns from it
+    expect(timeBreakdown(s, today(), today()).balance).toBeNull();   // no plan to compare with: not 'on time'
     actions.undo(t.id);
     expect(s.days[today()].worked).toBe(0);
   });

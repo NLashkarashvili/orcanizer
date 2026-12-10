@@ -264,13 +264,14 @@ export const copy = {
       empty: 'Nothing finished yet today. It fills in as you tick things off or log them.',
     },
     backfill: {
-      open: (day: string) => `＋ Add something you did ${day}`,
-      title: (day: string) => `Something you did ${day}`,
+      title: (day: string) => `Nothing here yet. What did you do ${day}?`,
       what: 'What did you do?',
+      more: 'Add something else you did…',
+      when: 'When?',
+      tooLong: 'This was over two weeks ago, so it stays as it was.',
       took: 'took?',
       tookLabel: 'How long it took, like 45 or 1h 5m',
       add: 'Add',
-      done: 'Close',
     },
     year: {
       title: 'Your logbook',

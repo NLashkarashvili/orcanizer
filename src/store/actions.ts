@@ -110,7 +110,7 @@ export function makeActions(update: Update) {
       // `key` can be an earlier day: filling in what was done before (backfilling).
       const now = key === today();
       const t: Task = { id: uid(), title, guess: null, ts: now ? Date.now() : new Date(`${key}T12:00`).getTime(), created: key, done: true, actual: minutes, answered: minutes,
-        startedAt: null, starDate: null, doneDate: key, doneHour: now ? new Date().getHours() : hour, estimate: minutes,
+        startedAt: null, starDate: null, doneDate: key, doneHour: now ? new Date().getHours() : hour,   // no plan to compare with: never counted as on time or over
         ...(hour != null ? { workedHour: hour } : {}), ...(isEveryday(title) ? { fixed: true } : {}) };
       s.tasks.push(t);
       const d = dayOf(s, key);

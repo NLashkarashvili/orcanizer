@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { DayParts, MonthDots, TimeBreakdown, TimeBudget } from '../components/Insights';
 import { Star } from '../components/Orca';
 import { Orcanizing } from '../components/Orcanizing';
-import { Backfill } from '../components/Backfill';
+import { Backfill, BACKFILL_DAYS } from '../components/Backfill';
 import { YourYear } from './YourYear';
 import { Faces, WeekStrip } from '../components/WeekBits';
 import { copy } from '../copy/en';
@@ -76,7 +76,9 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day
   if (view === 'day') {
     const key = dayKey > today() ? today() : dayKey, d = state.days[key], isToday = key === today();
     const shift = (n: number) => { const x = new Date(`${key}T12:00`); x.setDate(x.getDate() + n); setDayKey(dateKey(x)); };
-    const first = daysAgo(365);   // a year back, so days before you started using Orcanizer can be filled in too
+    // Back to the first day, or a week for filling in (also before you started using Orcanizer), whichever is earlier.
+    const canAdd = key >= daysAgo(BACKFILL_DAYS);
+    const first = state.startDate && state.startDate < daysAgo(BACKFILL_DAYS) ? state.startDate : daysAgo(BACKFILL_DAYS);
     const dayLabel = isToday ? copy.week.day.today : copy.week.day.on(key);
     const doneToday = state.tasks.filter(t => t.done && t.doneDate === key);
     const t = copy.week.tiles;
@@ -97,8 +99,9 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day
           <button type="button" aria-label={copy.week.day.next} title={copy.week.day.next} disabled={isToday} onClick={() => shift(1)}>›</button>
         </div>
         <Tiles tiles={tiles} />
+        {doneToday.length === 0 && canAdd && !isToday && <Backfill key={key} dayLabel={dayLabel} compact={false} onLog={(title, m, hour) => actions.logDone(title, m, key, hour)} />}
         {doneToday.length === 0
-          ? <p className="lead">{isToday ? copy.week.day.empty : copy.week.day.emptyPast}</p>
+          ? (isToday || !canAdd) && <p className="lead">{isToday ? copy.week.day.empty : copy.week.day.emptyPast}</p>
           : <>
               <TimeBreakdown b={timeBreakdown(state, key, key)} onGroup={actions.setGroup} />
               <DayParts parts={partsOfDay(workedHours(doneToday))} peak={null} />
@@ -115,7 +118,8 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day
             ))}
           </div>
         )}
-        <Backfill key={key} dayLabel={dayLabel} onLog={(title, m, hour) => actions.logDone(title, m, key, hour)} />
+        {doneToday.length > 0 && canAdd && <Backfill key={key} dayLabel={dayLabel} compact onLog={(title, m, hour) => actions.logDone(title, m, key, hour)} />}
+        {!canAdd && <p className="bf-note">{copy.week.backfill.tooLong}</p>}
         {/* How the day felt, like the week's question: optional, and it can be changed */}
         <div className="mood">
           <span>{isToday ? copy.week.day.feel : copy.week.dayFeel(key)}</span>
