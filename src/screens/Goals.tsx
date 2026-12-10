@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Journey } from '../components/Journey';
-import { Orca, Phial } from '../components/Orca';
+import { Orca } from '../components/Orca';
 import { QuestDone } from '../components/Quest';
 import { copy } from '../copy/en';
 import { quarterLabel, quarterOf, weeksToGo } from '../lib/dates';
@@ -34,12 +34,14 @@ export function Goals({ state, actions }: { state: AppState; actions: Actions })
   return (
     <>
       <h2 className="sr-only">{copy.goals.title}</h2>
+      {/* The season at a glance: when, and the steps taken toward your stars; the quote stays small */}
       <div className="goal-lead">
+        <div className="gl-season"><b>{quarterLabel(q)}</b><span>{copy.goals.weeksToGo(weeksToGo())}</span></div>
         <div className="gl-top">
-          <span className="gl-art"><Orca size={58} pose="rest" /><Phial size={18} className="gl-phial" /></span>
-          <p className="gl-text">{copy.goals.lead}</p>
+          <span className="gl-art"><Orca size={52} pose="rest" /></span>
+          <p className="gl-text">{copy.goals.stepsTaken(goals.reduce((a, g) => a + g.milestones.filter(m => m.done).length, 0))}</p>
         </div>
-        <div className="gl-season"><b>{copy.goals.season(quarterLabel(q))}</b><span>{copy.goals.weeksToGo(weeksToGo())}</span></div>
+        <p className="gl-quote">{copy.goals.lead}</p>
       </div>
 
       {goals.map(g => <GoalCard key={g.id} goal={g} state={state} actions={actions} onComplete={() => setQuest(g)} />)}

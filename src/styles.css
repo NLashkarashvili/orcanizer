@@ -929,7 +929,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .gl-text em { font-style: normal; color: var(--sky); }
 .gl-top { display: flex; align-items: center; gap: 12px; }
 .gl-text { margin: 0; }
-.gl-season { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; padding: 10px 0 0 4px; border-top: 1px solid color-mix(in srgb, var(--sky) 22%, transparent); font-size: 14px; }
+.gl-season { display: flex; justify-content: space-between; gap: 10px; padding: 0 0 6px 4px; font-size: 13px; }
 .gl-season b { font-weight: 900; } .gl-season span { color: var(--sky); font-weight: 800; }
 .gl-art { position: relative; flex: none; line-height: 0; padding: 8px 18px 0 0; }
 .gl-phial { position: absolute; right: 0; top: -4px; }
@@ -1117,3 +1117,8 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .bf-plus { display: flex; justify-content: center; margin: -4px 0 10px; }
 .bf-plus button { width: 36px; height: 36px; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); color: var(--mint); font-size: 20px; font-weight: 900; line-height: 1; }
 .bf-plus button:hover { background: var(--mint-soft); }
+
+/* Goals header: steps toward your stars first, the quote small and quiet */
+.goal-lead .gl-text { font-size: 18px; }
+.gl-quote { margin: 10px 0 0 4px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--sky) 22%, transparent); font-size: 13px; font-weight: 700; color: var(--muted); }
+.gl-quote em { font-style: normal; color: var(--sky); }

@@ -351,6 +351,7 @@ export const copy = {
     title: 'Goals',
     lead: <>Even the <em>smallest step</em> can change the course of the future.</>,
     season: (label: string) => `This season · ${label}`,
+    stepsTaken: (n: number) => (n ? <>{plural(n, 'small step')} toward your stars <span aria-hidden="true">✧</span></> : <>Your first step toward a star starts here <span aria-hidden="true">✧</span></>),
     weeksToGo: (n: number) => `${plural(n, 'week')} to go`,
     complete: 'Done ✨',
     steps: (done: number, total: number) => `${done} of ${total} steps`,
