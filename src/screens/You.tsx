@@ -19,7 +19,7 @@ function Row({ icon, title, sub, right, onClick, href }: {
 }
 
 /** Your Orca: your name, the shape of your days, and your data, which lives only on this device. */
-export function You({ state, actions, onSetupDay }: { state: AppState; actions: Actions; onSetupDay: () => void }) {
+export function You({ state, actions, onSetupDay, onTalk, onBack }: { state: AppState; actions: Actions; onSetupDay: () => void; onTalk?: () => void; onBack?: () => void }) {
   const c = copy.you;
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(state.profile?.name ?? '');
@@ -55,10 +55,12 @@ export function You({ state, actions, onSetupDay }: { state: AppState; actions: 
 
   return (
     <div className="yo">
+      {onBack && <button className="lookback-back" onClick={onBack}>‹ {copy.tabs.today}</button>}
       <div className="yo-hero">
         <Logo size={64} />
         <div><h2>{c.title}</h2><p>{c.lead(state.profile?.name ?? '')}</p></div>
       </div>
+      {onTalk && <button type="button" className="yo-talk" onClick={onTalk}>💬 {copy.orcaSheet.open}</button>}
 
       <div className="yo-group">
         {editing ? (

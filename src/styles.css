@@ -1159,3 +1159,17 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .task:hover .deltog, .deltog:focus-visible, .deltog.ask { opacity: 1; }
 .deltog.ask { background: var(--accent); color: #fff; font-size: 11px; padding: 0 9px; }
 @media (hover: none) { .deltog { opacity: .45; } }
+
+/* Logbook: filters on one line, then the list of what was finished */
+.lb-filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.lb-filters .frames { margin: 0; }
+.lb-act { font: inherit; font-size: 13px; font-weight: 800; color: var(--ink); background: var(--card); border: 0; border-radius: 12px; padding: 8px 30px 8px 12px; box-shadow: var(--shadow);
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: right 14px center, right 9px center; background-size: 5px 5px; background-repeat: no-repeat; }
+.lb-list { margin: 14px 0; padding: 14px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+.lb-item { display: flex; align-items: center; gap: 10px; padding: 6px 2px; }
+.lb-item .tick { width: 20px; height: 20px; border-radius: 50%; background: var(--mint); color: #fff; display: grid; place-items: center; font-size: 11px; flex: none; }
+.lb-t { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-item small { color: var(--muted); font-weight: 700; white-space: nowrap; }
+.yo-talk { display: block; width: 100%; margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); color: var(--ink); font-weight: 800; text-align: left; }

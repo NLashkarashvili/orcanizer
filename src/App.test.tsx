@@ -131,7 +131,8 @@ describe('App', () => {
   it('opens Orca for a quick, optional note', async () => {
     localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
     await renderApp();
-    fireEvent.click(screen.getByLabelText('Talk to Orca'));
+    fireEvent.click(screen.getByLabelText('Your Orca'));     // the Orca at the top opens Your Orca
+    fireEvent.click(screen.getByText(/Talk to Orca/));
     fireEvent.click(screen.getByText('Loving it'));
     fireEvent.click(screen.getByText('Save'));
     expect(screen.getByText(/saved on this device/i)).toBeTruthy();
@@ -170,12 +171,19 @@ describe('App', () => {
     expect(document.querySelector('.orcathinks')).toBeNull();
   });
 
-  it('looks back at this month in the logbook (no separate Month tab)', async () => {
+  it('has a Logbook tab: this month first, one activity if you like, Orca the analyst, and what was finished', async () => {
     await renderApp('?demo');
     fireEvent.click(screen.getByText('See your full week'));
     expect(screen.queryByRole('tab', { name: 'Month' })).toBeNull();
-    fireEvent.click(screen.getByText('Your logbook'));
+    fireEvent.click(screen.getByText('Logbook'));
     expect(screen.getByRole('radio', { name: 'This month' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByText('focused')).toBeNull();                       // no 'things finished / focused' numbers
+    expect(screen.getByText('Finished')).toBeTruthy();
+    const pick = screen.getByLabelText('Which activity') as HTMLSelectElement;
+    const other = [...pick.options].find(o => o.value !== 'all')!;
+    fireEvent.change(pick, { target: { value: other.value } });
+    expect(pick.value).toBe(other.value);
+    expect(screen.queryByText('Your Orca')).toBeNull();                     // no Your Orca tab any more
   });
 
   it('orcanizes the week once, then shows the report straight away', async () => {

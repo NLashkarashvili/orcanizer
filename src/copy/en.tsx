@@ -1,3 +1,4 @@
+import type { Finding } from '../insights/analyst';
 import type { Life } from '../insights/life';
 /**
  * Every sentence the user reads, in one place.
@@ -41,7 +42,7 @@ export const copy = {
   },
 
   greet: (hour: number) => (hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'),
-  tabs: { today: 'Today', week: 'Your Week', goals: 'Goals', you: 'Your Orca' },
+  tabs: { today: 'Today', week: 'Your Week', logbook: 'Logbook', goals: 'Goals', you: 'Your Orca' },
 
   you: {
     title: 'Your Orca',
@@ -287,15 +288,24 @@ export const copy = {
       close: 'Close',
     },
     year: {
-      title: 'Your logbook',
-      link: 'Your logbook',
-      lead: 'Pick a time frame, like on a bank statement.',
+      title: 'Logbook',
       frame: 'Time frame',
       thisMonth: 'This month',
       lastMonth: 'Last month',
       custom: 'Pick dates',
       from: 'From', to: 'To',
-      finished: 'things finished', worked: 'focused', starred: 'starred days', goalSteps: 'goal steps',
+      activity: 'Which activity',
+      finishedList: 'Finished',
+      find: (f: Finding): ReactNode => {
+        switch (f.kind) {
+          case 'top': return <>Most of your time went to {f.emoji} <b>{f.name}</b> ({fmt(f.minutes)}).</>;
+          case 'over': return <>{f.emoji} <b>{f.name}</b> ran {fmt(f.minutes)} over plan. Orca will adjust its times.</>;
+          case 'mult': return <>Tasks took about <b>{f.mult.toFixed(1)}×</b> your first guess.</>;
+          case 'avg': return <>One usually takes about <b>{fmt(f.minutes)}</b>.</>;
+          case 'peak': return <><b>{f.peak[0].toUpperCase() + f.peak.slice(1)}s</b> are when you get the most done {PEAK_EMOJI[f.peak]}</>;
+          case 'weekday': return <><b>{f.day}s</b> get the most time.</>;
+        }
+      },
       empty: 'Nothing finished in this time frame yet.',
     },
     parts: {

@@ -142,10 +142,12 @@ export function MonthDots({ days, now = new Date() }: { days: Record<string, Day
  * the estimate in teal plus extra time as a coral "+51m" or time saved as a dotted "−10m".
  * Tap a category to see its tasks; tap a task to move it to another category or one of your own.
  */
-export function TimeBreakdown({ b, onGroup, selected, onSelect }: {
+export function TimeBreakdown({ b, onGroup, selected, onSelect, bare }: {
   b: Breakdown; onGroup?: (title: string, name: string | null) => void;
   /** Inside the week card: the rows pick which activity the chart above shows (no title or summary of its own). */
   selected?: string | null; onSelect?: (id: string | null) => void;
+  /** Just the activity rows: no title or summary blocks. */
+  bare?: boolean;
 }) {
   const t = copy.week.breakdown;
   const [open, setOpen] = useState<string | null>(null);
@@ -186,7 +188,7 @@ export function TimeBreakdown({ b, onGroup, selected, onSelect }: {
         </button>
       )}
       {/* the summary as two soft blocks, like the parts of the day: free time used, and the estimate */}
-      {!onSelect && <div className="bd-sum">
+      {!onSelect && !bare && <div className="bd-sum">
         {b.room > 0 && <div className="bd-block">
           <span className="bd-k">{t.usedLabel}</span>
           <b>{fmt(b.total)}</b>

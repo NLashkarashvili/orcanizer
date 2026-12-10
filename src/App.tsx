@@ -9,6 +9,7 @@ import { TabBar, type View } from './components/TabBar';
 import { confetti } from './lib/confetti';
 import { Goals } from './screens/Goals';
 import { Onboarding } from './screens/Onboarding';
+import { YourYear } from './screens/YourYear';
 import { Today } from './screens/Today';
 import { You } from './screens/You';
 import { weekTiles, YourWeek } from './screens/YourWeek';
@@ -71,10 +72,11 @@ export default function App() {
   return (
     <>
       <div className="app">
-        {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onPlay={play} onPause={pause} onOrca={() => setOrcaOpen(true)} onSetupDay={() => setDayOpen(true)} />}
+        {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onPlay={play} onPause={pause} onOrca={() => go('you')} onSetupDay={() => setDayOpen(true)} />}
         {view === 'week' && <YourWeek key={weekFirst ? 'w' : 'd'} start={weekFirst ? 'week' : 'day'} state={state} actions={actions} onOpenGoals={() => go('goals')} />}
         {view === 'goals' && GOALS_ON && <Goals state={state} actions={actions} />}
-        {view === 'you' && <You state={state} actions={actions} onSetupDay={() => setDayOpen(true)} />}
+        {view === 'logbook' && <YourYear state={state} actions={actions} />}
+        {view === 'you' && <You state={state} actions={actions} onSetupDay={() => setDayOpen(true)} onTalk={() => setOrcaOpen(true)} onBack={() => go('today')} />}
         <TabBar view={view} showGoals={GOALS_ON} go={go} />
       </div>
 

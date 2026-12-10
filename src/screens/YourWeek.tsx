@@ -2,10 +2,8 @@ import { useRef, useState, type ReactNode } from 'react';
 import { DayParts, TimeBreakdown } from '../components/Insights';
 import { Star } from '../components/Orca';
 import { Orcanizing } from '../components/Orcanizing';
-import { OrcaSleuth } from '../components/OrcaSleuth';
-import { OrcaThinking } from '../components/OrcaThinking';
+import { OrcaThinks } from '../components/OrcaThinks';
 import { Backfill, BACKFILL_DAYS } from '../components/Backfill';
-import { YourYear } from './YourYear';
 import { Faces, WeekStrip } from '../components/WeekBits';
 import { copy } from '../copy/en';
 import { engine } from '../insights/engine';
@@ -26,7 +24,7 @@ export function weekTiles(r: WeekReview): [ReactNode, string][] {
   return tiles;
 }
 
-type View = 'day' | 'week' | 'year';
+type View = 'day' | 'week';
 
 export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
   state: AppState; actions: Actions; onOpenGoals: () => void; start?: 'day' | 'week';
@@ -36,7 +34,6 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
   const [dayKey, setDayKey] = useState(today);     // the day the Day view shows: today, or an earlier one
   const [removing, setRemoving] = useState<string | null>(null);
   const [activity, setActivity] = useState('all');
-  const [thinks, setThinks] = useState(false);   // 'Orca thinks': closed until tapped
   const cardRef = useRef<HTMLDivElement>(null);   // the week chart: everything, or one activity   // removing a logged item takes two taps
   const n = dayNum(state);
 
@@ -52,21 +49,6 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
       </div>
       {view !== 'day' && <p className="lead">{lead}</p>}
     </>
-  );
-
-  // Looking back further (a month, a year, any dates): its own page, reached from the link at the bottom, with a way back.
-  if (view === 'year') return (
-    <>
-      <button className="lookback-back" onClick={() => { setView('day'); scrollTo(0, 0); }}>‹ {copy.week.title}</button>
-      <h2 className="lookback-h">{copy.week.year.title}</h2>
-      <p className="lead">{copy.week.year.lead}</p>
-      <YourYear state={state} actions={actions} />
-    </>
-  );
-  const lookBack = (
-    <button className="lookback" onClick={() => { setView('year'); scrollTo(0, 0); }}>
-      <span aria-hidden="true">⏳</span><span>{copy.week.year.link}</span><i aria-hidden="true">›</i>
-    </button>
   );
 
   if (view === 'day') {
@@ -114,7 +96,6 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
           <span>{isToday ? copy.week.day.feel : copy.week.dayFeel(key)}</span>
           <Faces value={d?.mood} onPick={v => actions.setDayFeel(key, v)} />
         </div>
-        {lookBack}
       </>
     );
   }
@@ -168,7 +149,6 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
         <DayParts parts={partsOfDay(thisWeekHours)} peak={null} />
         {n >= 6 && feel(weekIdx(n))}
         <p className="lead" style={{ marginTop: 16 }}>{copy.week.timerTip}</p>
-        {lookBack}
       </>
     );
   }
@@ -183,14 +163,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
       {header(copy.week.title, copy.week.reviewLead)}
       {GOALS_ON && goalsNudge(state) && !state.goalsSeen && <button className="banner sun" onClick={onOpenGoals}>{copy.week.goalsOpen}</button>}
       {/* Orca's suggestions wait behind a small button; open them when you want them */}
-      {tips.length > 0 && (thinks
-        ? <div className="orcathinks">
-            <button type="button" className="ot-head" aria-expanded="true" onClick={() => setThinks(false)}><b><OrcaSleuth /> {copy.week.thinks.found}</b><i aria-hidden="true">⌃</i></button>
-            {tips.map((t, i) => <p key={i}>{copy.week.tip(t)}</p>)}
-            {/* deeper, per-activity insights come later: Orca the philosopher is on it */}
-            <div className="ot-soon"><OrcaThinking size={30}><span className="ot-q">?</span></OrcaThinking><span>{copy.week.thinks.soon}</span></div>
-          </div>
-        : <button type="button" className="ot-open" onClick={() => setThinks(true)}><OrcaSleuth /> {copy.week.thinks.open(tips.length)}<i aria-hidden="true">›</i></button>)}
+      <OrcaThinks lines={tips.map(t => copy.week.tip(t))} />
 
       {weekCard(daysAgo(7), daysAgo(1), 1, r.bestMood ? copy.week.feltBest(r.bestDays, r.bestMood) : copy.week.chartCaption)}
       {/* The week in short, at the end: its numbers on one line, its best time, and how it felt */}
@@ -203,7 +176,6 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
         {feel(weekIdx(n) - 1)}
       </div>
 
-      {lookBack}
     </>
   );
 }
