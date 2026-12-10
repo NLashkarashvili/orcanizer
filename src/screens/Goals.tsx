@@ -87,6 +87,7 @@ function GoalCard({ goal, state, actions, onComplete }: { goal: Goal; state: App
   const [mins, setMins] = useState('');
   const minsRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
+  const [showIdeas, setShowIdeas] = useState(false);   // ideas wait behind a small button, so the card stays calm
   const done = goal.milestones.filter(m => m.done).length, total = goal.milestones.length;
   const complete = total > 0 && done === total;
   const onToday = (msId: string) => state.tasks.some(t => t.msId === msId && !t.done);
@@ -120,7 +121,9 @@ function GoalCard({ goal, state, actions, onComplete }: { goal: Goal; state: App
       ))}
       {!complete && (() => {
         const ideas = stepIdeas(goal.title, goal.milestones.map(m => m.title));
-        return ideas.length > 0 && (
+        if (!ideas.length) return null;
+        if (!showIdeas) return <button type="button" className="si-open" onClick={() => setShowIdeas(true)}>{copy.goals.ideasOpen}</button>;
+        return (
           <div className="stepideas">
             <span className="si-h">{copy.goals.ideas}</span>
             {ideas.map(([t, m]) => (
