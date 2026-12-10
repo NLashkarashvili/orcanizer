@@ -96,8 +96,8 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
               {canAdd && <Backfill key={key} dayLabel={dayLabel} compact onLog={(title, m, hour) => actions.logDone(title, m, key, hour)} />}
               <DayParts parts={partsOfDay(workedHours(doneToday))} peak={null} />
             </>}
-        {/* What was finished that day, so a mistake can be taken back */}
-        {doneToday.length > 0 && (
+        {/* An earlier day's finished things, so something filled in by mistake can be taken back (today has Undo on Today) */}
+        {!isToday && doneToday.length > 0 && (
           <div className="dayfinished">
             <div className="donehead">{copy.week.day.list}</div>
             {doneToday.map(x => (

@@ -200,15 +200,12 @@ describe('App', () => {
     expect(document.querySelectorAll('.task').length).toBe(0);
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(document.querySelectorAll('.task').length).toBe(1);   // back on the list
-    // something logged by mistake can be removed altogether
-    fireEvent.change(screen.getByPlaceholderText("What's on your mind?"), { target: { value: 'Oops' } });
-    fireEvent.click(screen.getByRole('button', { name: /Already done/ }));
-    fireEvent.change(screen.getByPlaceholderText('took?'), { target: { value: '10' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Log as done' }));
-    fireEvent.click(screen.getByText('Oops'));
-    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
-    expect(screen.queryByText('Oops')).toBeNull();
-    expect(JSON.parse(localStorage.getItem('orcanizer-v2')!).tasks.some((t: { title: string }) => t.title === 'Oops')).toBe(false);
+    expect(document.querySelector('.doneitem')?.textContent ?? '').not.toContain('Remove');   // a done task only offers Undo
+    // a task still on the list: × asks once, then removes it
+    fireEvent.click(document.querySelector('.deltog')!);
+    expect(screen.getByRole('button', { name: 'Remove?' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove?' }));
+    expect(document.querySelectorAll('.task').length).toBe(0);
   });
 
   it('points out a timer left running for hours, and asks about that task when stopping it', async () => {
