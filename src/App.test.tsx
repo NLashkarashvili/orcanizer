@@ -158,15 +158,15 @@ describe('App', () => {
     expect(card.querySelectorAll('.bar .bover').length).toBeGreaterThan(0);   // overtime in coral on the bars
   });
 
-  it("keeps Orca's suggestions behind 'Orca thinks' until tapped, and hides them again", async () => {
+  it("keeps Orca's suggestions behind 'Orca Thinks' until tapped, and closes them from the heading", async () => {
     await renderApp('?demo');
     fireEvent.click(screen.getByText('See your full week'));
     fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
     expect(document.querySelector('.orcathinks')).toBeNull();
     fireEvent.click(screen.getByText(/Orca Thinks…/));
-    expect(screen.getByText('Orca found…')).toBeTruthy();
+    expect(screen.getByText('Orca Found…')).toBeTruthy();
     expect(document.querySelectorAll('.orcathinks p').length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
+    fireEvent.click(screen.getByText('Orca Found…'));   // tapping the heading closes it
     expect(document.querySelector('.orcathinks')).toBeNull();
   });
 

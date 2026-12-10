@@ -184,7 +184,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
       {/* Orca's suggestions wait behind a small button; open them when you want them */}
       {tips.length > 0 && (thinks
         ? <div className="orcathinks">
-            <div className="ot-head"><b><OrcaSleuth /> {copy.week.thinks.found}</b><button type="button" onClick={() => setThinks(false)}>{copy.week.thinks.hide}</button></div>
+            <button type="button" className="ot-head" aria-expanded="true" onClick={() => setThinks(false)}><b><OrcaSleuth /> {copy.week.thinks.found}</b><i aria-hidden="true">⌃</i></button>
             {tips.map((t, i) => <p key={i}>{copy.week.tip(t)}</p>)}
           </div>
         : <button type="button" className="ot-open" onClick={() => setThinks(true)}><OrcaSleuth /> {copy.week.thinks.open(tips.length)}<i aria-hidden="true">›</i></button>)}
