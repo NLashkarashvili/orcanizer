@@ -16,20 +16,24 @@ export function Faces({ value, onPick }: { value?: number | null; onPick: (mood:
 }
 
 /** Seven soft bars: things finished per day, a star on days the starred task got done, the day's feeling underneath. */
-export function WeekStrip({ days, end, picked, onPick }: {
+export function WeekStrip({ days, end, picked, onPick, values, show }: {
   days: Record<string, DayStats>; end: number; picked: string | null; onPick: (key: string) => void;
+  /** Bar heights per day (e.g. minutes on one activity) instead of things finished, with `show` for the label above each bar. */
+  values?: Record<string, number>; show?: (v: number) => string;
 }) {
   const list = weekDays(end);
-  const max = Math.max(3, ...list.map(d => days[d.key]?.done ?? 0));
-  const empty = list.every(d => !days[d.key]?.done);
+  const val = (k: string) => (values ? values[k] ?? 0 : days[k]?.done ?? 0);
+  const max = Math.max(values ? 1 : 3, ...list.map(d => val(d.key)));
+  const empty = list.every(d => !val(d.key));
   return (
     <div className={`strip ${empty ? 'blank' : ''}`}>
       {empty && <div className="fill">{copy.week.chartEmpty}</div>}
       {list.map((d, i) => {
-        const v = days[d.key], n = v?.done ?? 0;
+        const v = days[d.key], n = val(d.key);
         return (
           <div key={d.key} className={`col ${d.key === today() ? 'now' : ''} ${d.key === picked ? 'picked' : ''}`}
-            title={`${n} finished`} onClick={() => onPick(d.key)}>
+            title={show ? show(n) : `${n} finished`} onClick={() => onPick(d.key)}>
+            {show && <div className="bv">{n ? show(n) : ''}</div>}
             <div className="barwrap">
               <div className={`bar ${n ? '' : 'zero'}`} style={{ height: `${n ? Math.max(14, (n / max) * 100) : 4}%`, animationDelay: `${i * 0.05}s` }}>
                 {v?.star && <span className="bstar"><Star on size={16} /></span>}

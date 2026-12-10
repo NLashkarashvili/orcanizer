@@ -249,6 +249,8 @@ export const copy = {
     },
     activity: {
       title: 'Your week by activity',
+      pick: 'Show everything or one activity',
+      all: 'Everything',
       dayTip: (day: string, t: string) => `${day} · ${t}`,
     },
     views: { day: 'Day', week: 'Week' },

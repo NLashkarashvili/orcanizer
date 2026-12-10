@@ -3,7 +3,6 @@ import { DayParts, TimeBreakdown } from '../components/Insights';
 import { Star } from '../components/Orca';
 import { Orcanizing } from '../components/Orcanizing';
 import { Backfill, BACKFILL_DAYS } from '../components/Backfill';
-import { ActivityWeek } from '../components/ActivityWeek';
 import { YourYear } from './YourYear';
 import { Faces, WeekStrip } from '../components/WeekBits';
 import { copy } from '../copy/en';
@@ -12,7 +11,7 @@ import { timeBreakdown } from '../insights/breakdown';
 import { partsOfDay, workedHours } from '../insights/week';
 import type { WeekReview } from '../insights/week';
 import type { Actions } from '../store/actions';
-import { dateKey, daysAgo, today } from '../lib/dates';
+import { dateKey, daysAgo, today, weekDays } from '../lib/dates';
 import { fmt } from '../lib/format';
 import { dayNum, goalsNudge, weekIdx } from '../store/state';
 import type { AppState } from '../store/types';
@@ -39,7 +38,8 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
   const [picked, setPicked] = useState<string | null>(null);
   const [view, setView] = useState<View>(start);   // today first, then the week
   const [dayKey, setDayKey] = useState(today);     // the day the Day view shows: today, or an earlier one
-  const [removing, setRemoving] = useState<string | null>(null);   // removing a logged item takes two taps
+  const [removing, setRemoving] = useState<string | null>(null);
+  const [activity, setActivity] = useState('all');   // the week chart: everything, or one activity   // removing a logged item takes two taps
   const n = dayNum(state);
 
   const header = (title: string, lead: string) => (
@@ -128,9 +128,26 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
     );
   }
 
-  const chart = (end: number, caption: ReactNode = copy.week.chartCaption) => (
+  // The week's chart: time each day, for everything or one activity picked from the list.
+  const chart = (end: number, caption: ReactNode = copy.week.chartCaption) => {
+    const keys = weekDays(end).map(d => d.key);
+    const all = timeBreakdown(state, keys[0], keys[6]).items;
+    const pickedAct = all.find(a => a.id === activity);
+    const values = Object.fromEntries(keys.map(k => {
+      const b = timeBreakdown(state, k, k);
+      return [k, pickedAct ? b.items.find(i => i.id === pickedAct.id)?.minutes ?? 0 : b.total];
+    }));
+    const total = pickedAct ? pickedAct.minutes : all.reduce((a, c) => a + c.minutes, 0);
+    return (
     <div className="stripcard">
-      <WeekStrip days={state.days} end={end} picked={picked} onPick={k => setPicked(picked === k ? null : k)} />
+      <div className="sc-head">
+        <select value={pickedAct?.id ?? 'all'} aria-label={copy.week.activity.pick} onChange={e => setActivity(e.target.value)}>
+          <option value="all">{copy.week.activity.all}</option>
+          {all.map(a => <option key={a.id} value={a.id}>{a.emoji} {a.name}</option>)}
+        </select>
+        <span>{fmt(total)}</span>
+      </div>
+      <WeekStrip days={state.days} end={end} picked={picked} onPick={k => setPicked(picked === k ? null : k)} values={values} show={fmt} />
       {picked && (
         <div className="mood inset">
           <span>{copy.week.dayFeel(picked)}</span>
@@ -140,7 +157,8 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
       )}
       <div className="cap">{caption}</div>
     </div>
-  );
+    );
+  };
 
   const feel = (week: number) => {
     const mood = state.weeks[week]?.mood;
@@ -153,7 +171,6 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
   };
 
   const from = daysAgo(6);
-  const openDay = (k: string) => { setDayKey(k); setView('day'); scrollTo(0, 0); };
   const thisWeekHours = workedHours(state.tasks.filter(t => t.done && t.doneDate && t.doneDate >= from));
 
   if (n <= 7) {
@@ -161,7 +178,6 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
       <>
         {header(copy.week.title, copy.week.discoveryLead)}
         {chart(0)}
-        <ActivityWeek state={state} from={from} onPickDay={openDay} />
         <DayParts parts={partsOfDay(thisWeekHours)} peak={null} />
         <TimeBreakdown b={timeBreakdown(state, from, today())} onGroup={actions.setGroup} />
         {n >= 6 && feel(weekIdx(n))}
@@ -182,10 +198,8 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
       {goalsNudge(state) && !state.goalsSeen && <button className="banner sun" onClick={onOpenGoals}>{copy.week.goalsOpen}</button>}
       {tip && <p className="tipline"><span aria-hidden="true">💡</span> {copy.week.tip(tip)}</p>}
 
-      {chart(1, r.bestMood ? copy.week.feltBest(r.bestDays, r.bestMood) : copy.week.chartCaption)}
-
       <Tiles tiles={weekTiles(r)} />
-      <ActivityWeek state={state} from={daysAgo(7)} onPickDay={openDay} />
+      {chart(1, r.bestMood ? copy.week.feltBest(r.bestDays, r.bestMood) : copy.week.chartCaption)}
       <TimeBreakdown b={timeBreakdown(state, daysAgo(7), daysAgo(1))} onGroup={actions.setGroup} />
       <DayParts parts={r.parts} peak={r.peak} />
 

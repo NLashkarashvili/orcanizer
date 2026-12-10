@@ -1084,17 +1084,12 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .dayfinished .doneitem small { color: var(--muted); font-weight: 700; }
 .orcaintro button.ghost { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
 
-/* Week: one activity across the week */
-.actweek { margin: 14px 0; padding: 14px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
-.aw-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
-.aw-h span { font-weight: 800; color: var(--muted); font-size: 14px; }
-.aw-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
-.aw-chips button { flex: none; padding: 6px 10px; border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 800; white-space: nowrap; }
-.aw-chips button.on { background: var(--ink); color: var(--bg); }
-.aw-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.aw-day { display: grid; grid-template-rows: 16px 90px 16px; gap: 4px; justify-items: center; padding: 0; background: none; cursor: pointer; }
-.aw-val { font-size: 10px; font-weight: 800; color: var(--muted); white-space: nowrap; }
-.aw-bar { position: relative; width: 100%; max-width: 28px; height: 100%; border-radius: 8px; background: var(--surface); overflow: hidden; }
-.aw-bar i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 8px; background: var(--mint); }
-.aw-l { font-size: 11px; font-weight: 800; color: var(--muted); }
+/* Week chart: everything or one activity, picked from a list */
+.sc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.sc-head select { font: inherit; font-size: 14px; font-weight: 800; color: var(--ink); background: var(--surface); border: 0; border-radius: 12px; padding: 7px 30px 7px 12px;
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: right 14px center, right 9px center; background-size: 5px 5px; background-repeat: no-repeat; }
+.sc-head span { font-weight: 800; color: var(--muted); font-size: 14px; }
+.strip .bv { font-size: 10px; font-weight: 800; color: var(--muted); text-align: center; white-space: nowrap; min-height: 14px; }
 .tipline { margin: 4px 0 12px; padding: 10px 14px; border-radius: 14px; background: var(--mint-soft); font-size: 14px; }

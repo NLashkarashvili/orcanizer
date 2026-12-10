@@ -138,17 +138,16 @@ describe('App', () => {
     expect(JSON.parse(localStorage.getItem('orcanizer-v2')!).feedback[0].reaction).toBe('love');
   });
 
-  it('shows the week by activity, one activity at a time, and opens a day from it', async () => {
+  it('shows the week chart for everything, or one activity picked from the list', async () => {
     await renderApp('?demo');
     fireEvent.click(screen.getByText('See your full week'));
     fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
-    expect(screen.getByText('Your week by activity')).toBeTruthy();
-    const chips = screen.getAllByRole('tab').filter(b => b.closest('.aw-chips'));
-    expect(chips.length).toBeGreaterThan(1);
-    fireEvent.click(chips[1]);
-    expect(chips[1].getAttribute('aria-selected')).toBe('true');
-    fireEvent.click(document.querySelector('.aw-day')!);
-    expect(document.querySelector('.daynav')).toBeTruthy();   // that day, in Your Day
+    const pick = screen.getByLabelText('Show everything or one activity') as HTMLSelectElement;
+    expect(pick.value).toBe('all');
+    expect(document.querySelectorAll('.aw-chips').length).toBe(0);   // one chart, no duplicate
+    const other = [...pick.options].find(o => o.value !== 'all')!;
+    fireEvent.change(pick, { target: { value: other.value } });
+    expect(pick.value).toBe(other.value);
   });
 
   it('looks back at this month in the logbook (no separate Month tab)', async () => {
