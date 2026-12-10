@@ -145,6 +145,7 @@ describe('finish and undo', () => {
 
   it('keeps real timer minutes on undo', () => {
     vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 3, 10, 0));   // a fixed time, so the run never crosses midnight
     const { s, actions } = setup();
     actions.addTask('Deep work', null);
     const id = s.tasks[0].id;

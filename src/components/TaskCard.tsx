@@ -32,8 +32,16 @@ interface Props {
 export function TaskCard({ task, later, samples, goal, now, expanded, onToggleExpanded, onDone, onPlay, onPause, onOpenFocus, onRemove, onCycleRepeat, onSetTime, inBlock, move, onOrca }: Props) {
   const [fixing, setFixing] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
-  // The question goes away by itself if nothing is chosen.
-  useEffect(() => { if (!confirmDel) return; const id = setTimeout(() => setConfirmDel(false), 4000); return () => clearTimeout(id); }, [confirmDel]);
+  const delRef = useRef<HTMLButtonElement>(null);
+  // "Remove?" goes away with a click anywhere else, Esc, or after a few seconds.
+  useEffect(() => {
+    if (!confirmDel) return;
+    const away = (e: Event) => { if (!delRef.current?.contains(e.target as Node)) setConfirmDel(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setConfirmDel(false); };
+    const id = setTimeout(() => setConfirmDel(false), 5000);
+    document.addEventListener('pointerdown', away); document.addEventListener('keydown', esc);
+    return () => { clearTimeout(id); document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
+  }, [confirmDel]);
   const ref = useRef<HTMLDivElement>(null);
   const p = estimate(samples, task);
   const run = !!task.startedAt, e = elapsed(task, now);
@@ -41,19 +49,13 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
 
   return (
     <div ref={ref} className={`task ${later ? 'later' : ''} ${inBlock ? 'inblock' : ''} ${task.block ? 'isblock' : ''} ${task.orca ? 'orca-on' : ''}`}>
-      {confirmDel && (
-        <div className="delask" role="alertdialog" aria-label={copy.today.removeAsk(task.title)} onKeyDown={e => { if (e.key === 'Escape') setConfirmDel(false); }}>
-          <span>{copy.today.removeAsk(task.title)}</span>
-          <button type="button" className="keep" autoFocus onClick={() => setConfirmDel(false)}>{copy.today.keep}</button>
-          <button type="button" className="del" onClick={onRemove}>{copy.today.remove}</button>
-        </div>
-      )}
       {onOrca && !task.block && (
         <button type="button" className={`orcatog ${task.orca ? 'on' : ''}`} aria-pressed={!!task.orca} aria-label={copy.today.orcaLabel}
           data-tip={task.orca ? copy.today.orcaOn : copy.today.orcaTip} onClick={onOrca}>🐋</button>
       )}
       {/* Delete: a small × in the top-left corner opens a clear question on the card */}
-      {!confirmDel && <button type="button" className="deltog" aria-label={copy.today.remove} title={copy.today.remove} onClick={() => setConfirmDel(true)}>×</button>}
+      <button ref={delRef} type="button" className={`deltog ${confirmDel ? 'ask' : ''}`} aria-label={confirmDel ? copy.today.removeSure : copy.today.remove}
+        title={confirmDel ? copy.today.removeSure : copy.today.remove} onClick={() => (confirmDel ? onRemove() : setConfirmDel(true))}>{confirmDel ? copy.today.removeSure : '×'}</button>
       <button className="check" aria-label="Mark done" onClick={() => onDone(ref.current?.getBoundingClientRect())} />
       <div className="body">
         <div className="name" onClick={onToggleExpanded}>{task.title}</div>

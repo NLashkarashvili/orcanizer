@@ -201,12 +201,13 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(document.querySelectorAll('.task').length).toBe(1);   // back on the list
     expect(document.querySelector('.doneitem')?.textContent ?? '').not.toContain('Remove');   // a done task only offers Undo
-    // a task still on the list: × asks on the card; Keep cancels, Remove removes
+    // a task still on the list: × asks 'Remove?'; a click elsewhere cancels, a second tap removes
     fireEvent.click(document.querySelector('.deltog')!);
-    fireEvent.click(screen.getByRole('button', { name: 'Keep' }));          // changed my mind
-    expect(document.querySelector('.delask')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Remove?' })).toBeTruthy();
+    fireEvent.pointerDown(document.body);                                   // a click anywhere else: never mind
+    expect(screen.queryByRole('button', { name: 'Remove?' })).toBeNull();
     fireEvent.click(document.querySelector('.deltog')!);
-    fireEvent.click(document.querySelector('.delask .del')!);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove?' }));
     expect(document.querySelectorAll('.task').length).toBe(0);
   });
 
