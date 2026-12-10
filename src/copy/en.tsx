@@ -302,6 +302,7 @@ export const copy = {
     monthDots: { title: 'Your month at a glance' },
     breakdown: {
       everything: 'Everything',
+      more: (n: number) => `＋${n} more`,
       title: 'Where your time went',
       onTime: 'on time',
       hint: 'Tap a task to move it to another category',

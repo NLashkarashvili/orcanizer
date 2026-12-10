@@ -151,7 +151,11 @@ export function TimeBreakdown({ b, onGroup, selected, onSelect }: {
   const t = copy.week.breakdown;
   const [open, setOpen] = useState<string | null>(null);
   const [moving, setMoving] = useState<string | null>(null);
+  const [all, setAll] = useState(false);
   if (!b.items.length) return null;
+  // In the week card, the biggest few first; the small ones wait behind "more" so nothing needs long scrolling.
+  const TOP = 4;
+  const rows = onSelect && !all ? b.items.filter((c, i) => i < TOP || c.id === selected) : b.items;
   const span = Math.max(...b.items.map(i => i.minutes + Math.max(0, -(i.balance ?? 0))));
   // Scaling: a bar's length grows with the square root of its time, so short categories still have room
   // (and longer ones are still longer). Inside a bar, the split is exact: the coral (or striped) part is its
@@ -199,7 +203,7 @@ export function TimeBreakdown({ b, onGroup, selected, onSelect }: {
           <span className={`bd-s bd-bal ${b.balance > 5 ? 'over' : b.balance < -5 ? 'under' : ''}`}>{t.vsEstimate(b.balance)}</span>
         </div>}
       </div>}
-      {b.items.map(cat => {
+      {rows.map(cat => {
         const isOpen = open === cat.id, main = bar(cat.minutes, cat.balance);
         return (
           <div key={cat.id} className={`bd-item ${isOpen ? 'open' : ''} ${onSelect && selected === cat.id ? 'sel' : ''}`}>
@@ -230,6 +234,9 @@ export function TimeBreakdown({ b, onGroup, selected, onSelect }: {
           </div>
         );
       })}
+      {onSelect && b.items.length > rows.length && (
+        <button type="button" className="bd-more" onClick={() => setAll(true)}>{t.more(b.items.length - rows.length)}</button>
+      )}
     </div>
   );
 }

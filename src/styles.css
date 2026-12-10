@@ -1092,6 +1092,10 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .weekcard .barwrap { padding-top: 6px; }
 .strip .bv { font-size: 10px; font-weight: 800; color: var(--muted); text-align: center; white-space: nowrap; min-height: 14px; }
 .wc-daytime { color: var(--muted); font-weight: 800; margin-left: 4px; }
+.wc-daytime .over { color: var(--accent); }
+.bar .bover { position: absolute; left: 0; right: 0; top: 0; background: var(--accent); border-radius: 9px 9px 0 0; }
+.bar { overflow: visible; }
+.bd-more { display: block; width: 100%; padding: 8px; margin-top: 4px; border-radius: 12px; color: var(--muted); font-weight: 800; font-size: 13px; }
 .breakdown.inweek { background: none; box-shadow: none; padding: 0; margin: 12px 0 0; border-top: 1px solid var(--line); padding-top: 10px; border-radius: 0; }
 .bd-all { display: flex; justify-content: space-between; width: 100%; padding: 8px 6px; border-radius: 12px; font-weight: 800; font-size: 14px; color: var(--muted); }
 .bd-all i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--muted); margin-right: 8px; vertical-align: 1px; }

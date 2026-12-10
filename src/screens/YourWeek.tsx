@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { DayParts, TimeBreakdown } from '../components/Insights';
 import { Star } from '../components/Orca';
 import { Orcanizing } from '../components/Orcanizing';
@@ -39,7 +39,8 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
   const [view, setView] = useState<View>(start);   // today first, then the week
   const [dayKey, setDayKey] = useState(today);     // the day the Day view shows: today, or an earlier one
   const [removing, setRemoving] = useState<string | null>(null);
-  const [activity, setActivity] = useState('all');   // the week chart: everything, or one activity   // removing a logged item takes two taps
+  const [activity, setActivity] = useState('all');
+  const cardRef = useRef<HTMLDivElement>(null);   // the week chart: everything, or one activity   // removing a logged item takes two taps
   const n = dayNum(state);
 
   const header = (title: string, lead: string) => (
@@ -133,23 +134,25 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
     const keys = weekDays(end).map(d => d.key);
     const b = timeBreakdown(state, from, to);
     const act = b.items.find(a => a.id === activity);
-    const values = Object.fromEntries(keys.map(k => {
-      const day = timeBreakdown(state, k, k);
-      return [k, act ? day.items.find(i => i.id === act.id)?.minutes ?? 0 : day.total];
-    }));
+    const perDay = keys.map(k => {
+      const day = timeBreakdown(state, k, k), it = act ? day.items.find(i => i.id === act.id) : undefined;
+      return act ? { m: it?.minutes ?? 0, over: Math.max(0, it?.balance ?? 0) } : { m: day.total, over: Math.max(0, day.balance ?? 0) };
+    });
+    const values = Object.fromEntries(keys.map((k, i) => [k, perDay[i].m]));
+    const overs = Object.fromEntries(keys.map((k, i) => [k, perDay[i].over]));
     return (
-      <div className="stripcard weekcard">
+      <div className="stripcard weekcard" ref={cardRef}>
         <div className="sc-head"><b>{act ? `${act.emoji} ${act.name}` : copy.week.activity.title}</b><span>{fmt(act ? act.minutes : b.total)}</span></div>
-        <WeekStrip days={state.days} end={end} picked={picked} onPick={k => setPicked(picked === k ? null : k)} values={values} show={fmt} quiet />
+        <WeekStrip days={state.days} end={end} picked={picked} onPick={k => setPicked(picked === k ? null : k)} values={values} show={fmt} quiet overs={overs} />
         {picked && (
           <div className="mood inset">
-            <span>{copy.week.dayFeel(picked)} <small className="wc-daytime">{fmt(values[picked] ?? 0)}</small></span>
+            <span>{copy.week.dayFeel(picked)} <small className="wc-daytime">{fmt(values[picked] ?? 0)}{(overs[picked] ?? 0) > 5 && <b className="over"> +{fmt(overs[picked])}</b>}</small></span>
             <Faces value={state.days[picked]?.mood} onPick={v => { actions.setDayFeel(picked, v); setPicked(null); }} />
             <button type="button" className="seeday" onClick={() => { setDayKey(picked); setView('day'); setPicked(null); scrollTo(0, 0); }}>{copy.week.day.see}</button>
           </div>
         )}
         <div className="cap">{caption}</div>
-        <TimeBreakdown b={b} onGroup={actions.setGroup} selected={act?.id ?? null} onSelect={id => setActivity(id ?? 'all')} />
+        <TimeBreakdown b={b} onGroup={actions.setGroup} selected={act?.id ?? null} onSelect={id => { setActivity(id ?? 'all'); cardRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }); }} />
       </div>
     );
   };
@@ -191,11 +194,12 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
       {goalsNudge(state) && !state.goalsSeen && <button className="banner sun" onClick={onOpenGoals}>{copy.week.goalsOpen}</button>}
       {tip && <p className="tipline"><span aria-hidden="true">💡</span> {copy.week.tip(tip)}</p>}
 
-      <Tiles tiles={weekTiles(r)} />
       {weekCard(daysAgo(7), daysAgo(1), 1, r.bestMood ? copy.week.feltBest(r.bestDays, r.bestMood) : copy.week.chartCaption)}
       <DayParts parts={r.parts} peak={r.peak} />
 
       {feel(weekIdx(n) - 1)}
+      {/* the week's numbers, at the end: the chart and where the time went come first */}
+      <Tiles tiles={weekTiles(r)} />
 
       {lookBack}
     </>

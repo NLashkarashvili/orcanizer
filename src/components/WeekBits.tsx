@@ -16,12 +16,14 @@ export function Faces({ value, onPick }: { value?: number | null; onPick: (mood:
 }
 
 /** Seven soft bars: things finished per day, a star on days the starred task got done, the day's feeling underneath. */
-export function WeekStrip({ days, end, picked, onPick, values, show, quiet }: {
+export function WeekStrip({ days, end, picked, onPick, values, show, quiet, overs }: {
   days: Record<string, DayStats>; end: number; picked: string | null; onPick: (key: string) => void;
   /** Bar heights per day (e.g. minutes on one activity) instead of things finished, with `show` for the label above each bar. */
   values?: Record<string, number>; show?: (v: number) => string;
   /** No value above each bar (it shows on tap instead). */
   quiet?: boolean;
+  /** Minutes over the estimate each day, drawn in coral on top of the bar (like the +time on activity rows). */
+  overs?: Record<string, number>;
 }) {
   const list = weekDays(end);
   const val = (k: string) => (values ? values[k] ?? 0 : days[k]?.done ?? 0);
@@ -38,6 +40,7 @@ export function WeekStrip({ days, end, picked, onPick, values, show, quiet }: {
             {show && !quiet && <div className="bv">{n ? show(n) : ''}</div>}
             <div className="barwrap">
               <div className={`bar ${n ? '' : 'zero'}`} style={{ height: `${n ? Math.max(14, (n / max) * 100) : 4}%`, animationDelay: `${i * 0.05}s` }}>
+                {!!n && (overs?.[d.key] ?? 0) > 5 && <i className="bover" style={{ height: `${Math.min(100, (overs![d.key] / n) * 100)}%` }} />}
                 {v?.star && <span className="bstar"><Star on size={16} /></span>}
               </div>
             </div>
