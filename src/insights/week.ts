@@ -37,7 +37,6 @@ export type Tip =
   | { kind: 'longList'; added: number; done: number; sweet: number }
   | { kind: 'multiplier'; mult: number }
   | { kind: 'peak'; peak: PartOfDay }
-  | { kind: 'star' }
   | { kind: 'balanced' };
 
 export interface WeekReview {
@@ -87,7 +86,6 @@ export function weekReview(s: AppState, todayKey = today()): WeekReview {
   if (added > done * 1.4) tips.push({ kind: 'longList', added, done, sweet });
   if (guessN >= 3 && mult >= 1.3) tips.push({ kind: 'multiplier', mult });
   if (peak) tips.push({ kind: 'peak', peak });
-  if (stars < 3) tips.push({ kind: 'star' });
   if (!tips.length) tips.push({ kind: 'balanced' });
 
   return { done, added, sweet, stars, mult, guessN, peak, parts, bestDays, bestMood: bestDays.length ? topMood : null, goalMoves, tips: tips.slice(0, 3) };

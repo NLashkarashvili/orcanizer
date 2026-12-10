@@ -19,7 +19,7 @@ import type { AppState } from '../store/types';
 /** The week's three headline numbers, shared by the review and Orca's summary popup. */
 export function weekTiles(r: WeekReview): [ReactNode, string][] {
   const t = copy.week.tiles;
-  return [[r.done, t.finished], [<>{r.stars} <Star on size={18} /></>, t.stars], [r.done ? t.pace(r.sweet) : t.paceSoon, t.paceLabel]];
+  return [[r.done, t.finished], [<>{r.goalMoves} <Star on size={18} /></>, t.goalSteps], [r.done ? t.pace(r.sweet) : t.paceSoon, t.paceLabel]];
 }
 
 const Tiles = ({ tiles }: { tiles: [ReactNode, string][] }) => (
@@ -84,7 +84,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
     const tiles: [ReactNode, string][] = [
       [doneToday.length, t.finished],
       [fmt(d?.worked ?? 0), copy.week.day.spent],
-      [<>{d?.star ? 1 : 0} <Star on size={18} /></>, t.stars],
+      [<>{doneToday.filter(x => x.goalId).length} <Star on size={18} /></>, t.goalSteps],
     ];
     const reviewedWeek = weekIdx(n) - 1;
     return (

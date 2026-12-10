@@ -156,19 +156,16 @@ describe('finish and undo', () => {
     expect(Math.round(s.days[today()].worked)).toBe(25);
   });
 
-  it('removes the star from the day and reopens the goal step', () => {
+  it('undo reopens the goal step', () => {
     const { s, actions } = setup();
     actions.addGoal('Make a short film', '🎬');
     const g = s.goals[0];
     actions.addMilestone(g.id, 'Shoot first scene');
     actions.milestoneToToday(g.id, g.milestones[0].id);
     const id = s.tasks[0].id;
-    actions.toggleStar(id);
     actions.finish(id, 45);
-    expect(s.days[today()].star).toBe(true);
     expect(g.milestones[0].done).toBe(true);
     actions.undo(id);
-    expect(s.days[today()].star).toBe(false);
     expect(g.milestones[0].done).toBe(false);
     expect(s.days[today()].done).toBe(0);
   });

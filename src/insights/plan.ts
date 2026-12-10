@@ -1,6 +1,6 @@
 import { today } from '../lib/dates';
 import { clamp, sum } from '../lib/format';
-import { elapsed, isStar, isVisible, peekDay } from '../store/state';
+import { elapsed, isVisible, peekDay } from '../store/state';
 import type { AppState, DayStats, Sample, Task } from '../store/types';
 import { estimate } from './estimate';
 import { CHORES, isChore, isWeekend, lifeRoom, shapeOf, UNKNOWN_ROOM } from './life';
@@ -36,7 +36,7 @@ export const remaining = (t: Task, samples: Sample[], now = Date.now()) =>
  * The starred task always fits; after the first task that doesn't fit, the rest go below the line.
  */
 export function layout(s: AppState, now = Date.now()) {
-  const all = s.tasks.filter(t => !t.done && isVisible(t)).sort((a, b) => Number(isStar(b)) - Number(isStar(a)) || a.ts - b.ts);
+  const all = s.tasks.filter(t => !t.done && isVisible(t)).sort((a, b) => a.ts - b.ts);
   // Tasks inside an open block are shown in it, and their time is part of the block's.
   const blocks = new Set(all.filter(t => t.block).map(t => t.id));
   const inside = (t: Task) => !!t.parentId && blocks.has(t.parentId);
@@ -54,7 +54,7 @@ export function layout(s: AppState, now = Date.now()) {
     if (t.fixed || t.orca) { above.push(t); continue; }   // your job or a regular thing: its time is already set aside; Orca mode rides along
     if (isChore(t.title) && r <= choreRoom) { above.push(t); choreRoom -= r; continue; }
     // A task you've started stays in play until you tick it off, however long it has taken.
-    if (isStar(t) || started(t) || (!spilled && used + r <= room)) { above.push(t); used += r; }
+    if (started(t) || (!spilled && used + r <= room)) { above.push(t); used += r; }
     else { spilled = true; below.push(t); }
   }
   /** Planned for the list today: done so far plus what's still open (chores within their allowance left out). */

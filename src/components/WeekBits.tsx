@@ -1,4 +1,3 @@
-import { Star } from './Orca';
 import { OrcaFace } from './OrcaFace';
 import { copy, MOODS } from '../copy/en';
 import { today, weekDays } from '../lib/dates';
@@ -41,7 +40,6 @@ export function WeekStrip({ days, end, picked, onPick, values, show, quiet, over
             <div className="barwrap">
               <div className={`bar ${n ? '' : 'zero'}`} style={{ height: `${n ? Math.max(14, (n / max) * 100) : 4}%`, animationDelay: `${i * 0.05}s` }}>
                 {!!n && (overs?.[d.key] ?? 0) > 5 && <i className="bover" style={{ height: `${Math.min(100, (overs![d.key] / n) * 100)}%` }} />}
-                {v?.star && <span className="bstar"><Star on size={16} /></span>}
               </div>
             </div>
             <div className="dl">{d.letter}</div>

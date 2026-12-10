@@ -3,7 +3,7 @@ import { isChore, isEveryday, type DayShape } from '../insights/life';
 import { nextOccurrence, quarterOf, timeZone, today, dateKey } from '../lib/dates';
 import { uid } from '../lib/format';
 import { estimate } from '../insights/estimate';
-import { dayOf, emptyState, isBlockTitle, isLongSession, isStar, sessionMinutes, stoppedBy, workBlock } from './state';
+import { dayOf, emptyState, isBlockTitle, isLongSession, sessionMinutes, stoppedBy, workBlock } from './state';
 import type { AppState, FeedbackNote, Repeat, Task } from './types';
 
 /** Apply a change to a copy of the state. */
@@ -58,7 +58,6 @@ function reverse(s: AppState, t: Task) {
     t.answered = 0;
   }
   if (t.assumed) { addWork(s, t, -t.assumed, t.doneDate); t.assumed = 0; }
-  if (t.starDate && t.starDate === t.doneDate) d.star = false;
   if (t.msId) {
     const m = goal(s, t.goalId ?? '')?.milestones.find(x => x.id === t.msId);
     if (m) m.done = false;
@@ -141,14 +140,6 @@ export function makeActions(update: Update) {
     }),
 
     /** One star per day: starring a task un-stars the others. */
-    toggleStar: (id: string) => update(s => {
-      const t = task(s, id);
-      if (!t) return;
-      const was = isStar(t);
-      s.tasks.forEach(x => { if (isStar(x)) x.starDate = null; });
-      if (!was) t.starDate = today();
-    }),
-
     /** Start a timer. A task inside a block runs alongside its block (a meeting during work); anything else stops. */
     play: (id: string) => update(s => {
       for (const r of stoppedBy(s, id)) stopTimer(s, r);
@@ -200,7 +191,6 @@ export function makeActions(update: Update) {
       if (t.block) s.tasks.forEach(c => { if (c.parentId === t.id && !c.done) { stopTimer(s, c); delete c.parentId; } });   // what's left joins the list
       const d = dayOf(s, day);
       d.done++;
-      if (isStar(t)) d.star = true;
       if (t.msId) {
         const m = goal(s, t.goalId ?? '')?.milestones.find(x => x.id === t.msId);
         if (m) m.done = true;

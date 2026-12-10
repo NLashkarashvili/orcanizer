@@ -45,7 +45,7 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
         : block && !t.block ? { label: copy.today.intoBlock(block.title), onMove: () => actions.setBlock(t.id, block.id) } : undefined}
       goal={t.goalId ? state.goals.find(g => g.id === t.goalId) : undefined}
       expanded={expanded === t.id} onToggleExpanded={() => setExpanded(expanded === t.id ? null : t.id)}
-      onDone={rect => onDone(t, rect)} onStar={() => actions.toggleStar(t.id)}
+      onDone={rect => onDone(t, rect)}
       onPlay={() => onPlay(t.id)} onPause={() => onPause(t.id)} onSetTime={m => actions.setTime(t.id, m)}
       onOpenFocus={() => actions.setFocusOpen(true)} onRemove={() => { actions.removeTask(t.id); setExpanded(null); }}
       onCycleRepeat={() => actions.cycleRepeat(t.id)} onOrca={() => actions.toggleOrca(t.id)} />

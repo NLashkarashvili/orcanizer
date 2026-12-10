@@ -13,7 +13,7 @@ import { Today } from './screens/Today';
 import { You } from './screens/You';
 import { weekTiles, YourWeek } from './screens/YourWeek';
 import { engine } from './insights/engine';
-import { isLongSession, isStar, running, sessionMinutes, stoppedBy, weekToCelebrate } from './store/state';
+import { isLongSession, running, sessionMinutes, stoppedBy, weekToCelebrate } from './store/state';
 import type { Task } from './store/types';
 import { useApp, useTick } from './store/useApp';
 
@@ -54,7 +54,7 @@ export default function App() {
       // They just said how long it took, so don't ask again.
       // Left on since an earlier day: it was done on the day the timer started.
       const ran = dateKey(new Date(t.startedAt)), day = ran < today() ? ran : today();
-      setLongAsk({ id: t.id, then: m => { actions.pause(t.id, m); actions.finish(t.id, null, undefined, day); confetti(innerWidth / 2, innerHeight / 2, isStar(t) ? 36 : 16); } });
+      setLongAsk({ id: t.id, then: m => { actions.pause(t.id, m); actions.finish(t.id, null, undefined, day); confetti(innerWidth / 2, innerHeight / 2, t.msId ? 36 : 16); } });
       return;
     }
     finishNow(t);
@@ -95,7 +95,7 @@ export default function App() {
           const timed = askingTask.actual >= 2;
           actions.finish(askingTask.id, minutes == null ? null : timed ? minutes - askingTask.actual : minutes, hour);
           setAsking(null);
-          confetti(innerWidth / 2, innerHeight / 2, isStar(askingTask) ? 36 : 16);
+          confetti(innerWidth / 2, innerHeight / 2, askingTask.msId ? 36 : 16);
         }} />
       )}
 

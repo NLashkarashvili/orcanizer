@@ -106,14 +106,14 @@ describe('budget and layout', () => {
     expect(planned).toBe(90);
   });
 
-  it('puts what does not fit below the line, keeping the ★ above', () => {
+  it('puts what does not fit below the line, in the order things were added (no starring any more)', () => {
     const s: AppState = { ...emptyState(), tasks: [
-      task('a', 60, { ts: 1 }), task('b', 60, { ts: 2 }), task('c', 60, { ts: 3 }), task('star', 60, { ts: 4, starDate: today() }),
+      task('a', 60, { ts: 1 }), task('b', 60, { ts: 2 }), task('c', 60, { ts: 3 }), task('old star', 60, { ts: 4, starDate: today() }),
     ] };
     // default budget 240m, each task predicted at 60 × 1.5 = 90m
     const { above, below } = layout(s);
-    expect(above.map(t => t.id)).toEqual(['star', 'a']);
-    expect(below.map(t => t.id)).toEqual(['b', 'c']);
+    expect(above.map(t => t.id)).toEqual(['a', 'b']);
+    expect(below.map(t => t.id)).toEqual(['c', 'old star']);   // an old star is just a task now
   });
 
   it('shows a work block at its own time, above the line, without filling the list', () => {

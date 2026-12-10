@@ -20,7 +20,7 @@ export function YourYear({ state, actions }: { state: AppState; actions: Actions
   const p: Period = preset === 'month' ? monthPeriod(thisYear, now.getMonth()) : preset === 'last' ? monthPeriod(prev.getFullYear(), prev.getMonth()) : custom;
   const st = periodStats(state, p);
 
-  const tiles: [string | number, string][] = [[st.finished, c.finished], [fmtHours(st.worked), c.worked], [st.starred, c.starred]];
+  const tiles: [string | number, string][] = [[st.finished, c.finished], [fmtHours(st.worked), c.worked]];
   if (st.goalSteps) tiles.push([st.goalSteps, c.goalSteps]);
 
   return (
