@@ -230,6 +230,7 @@ export const copy = {
     inShort: 'Your week in short',
     thinks: {
       found: 'Orca Found…',
+      soon: 'More insights coming soon. Orca is pondering…',
       open: (n: number) => `Orca Thinks… (${n})`,
     },
     weekFelt: (mood: number) => <>Your week felt {MOODS[mood - 1][1]} <OrcaFace mood={mood} size={28} /></>,
@@ -344,7 +345,7 @@ export const copy = {
       switch (t.kind) {
         case 'happyAmount': return <>Your happiest days had about <b>{plural(t.n, 'thing')}</b> ✨</>;
         case 'longList': return <><b>{t.done}</b> of <b>{t.added}</b> done. About <b>{t.sweet}</b> a day suits you 🌊</>;
-        case 'multiplier': return <>Tasks take about <b>{t.mult.toFixed(1)}×</b> your first guess. The ~ times on Today already include this.</>;
+        case 'multiplier': return <>Tasks take about <b>{t.mult.toFixed(1)}×</b> your first guess. Orca will adjust suggested task times.</>;
         case 'peak': return <><b>{t.peak[0].toUpperCase() + t.peak.slice(1)}s</b> are when you get the most done {PEAK_EMOJI[t.peak]}</>;
         case 'balanced': return <>A balanced week. Nice rhythm 💙</>;
       }

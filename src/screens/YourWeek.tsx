@@ -3,6 +3,7 @@ import { DayParts, TimeBreakdown } from '../components/Insights';
 import { Star } from '../components/Orca';
 import { Orcanizing } from '../components/Orcanizing';
 import { OrcaSleuth } from '../components/OrcaSleuth';
+import { OrcaThinking } from '../components/OrcaThinking';
 import { Backfill, BACKFILL_DAYS } from '../components/Backfill';
 import { YourYear } from './YourYear';
 import { Faces, WeekStrip } from '../components/WeekBits';
@@ -186,6 +187,8 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
         ? <div className="orcathinks">
             <button type="button" className="ot-head" aria-expanded="true" onClick={() => setThinks(false)}><b><OrcaSleuth /> {copy.week.thinks.found}</b><i aria-hidden="true">⌃</i></button>
             {tips.map((t, i) => <p key={i}>{copy.week.tip(t)}</p>)}
+            {/* deeper, per-activity insights come later: Orca the philosopher is on it */}
+            <div className="ot-soon"><OrcaThinking size={30}><span className="ot-q">?</span></OrcaThinking><span>{copy.week.thinks.soon}</span></div>
           </div>
         : <button type="button" className="ot-open" onClick={() => setThinks(true)}><OrcaSleuth /> {copy.week.thinks.open(tips.length)}<i aria-hidden="true">›</i></button>)}
 
