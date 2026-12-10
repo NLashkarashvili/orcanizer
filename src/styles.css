@@ -1156,6 +1156,12 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 /* Delete a task: a small × tucked into the card's top-left corner; it asks once before removing */
 .deltog { position: absolute; top: -8px; left: -6px; min-width: 22px; height: 22px; padding: 0 6px; border: 0; border-radius: 11px; background: var(--card); box-shadow: var(--shadow);
   color: var(--muted); font-size: 14px; font-weight: 900; line-height: 22px; cursor: pointer; opacity: 0; transition: opacity .15s; z-index: 2; }
-.task:hover .deltog, .deltog:focus-visible, .deltog.ask { opacity: 1; }
-.deltog.ask { background: var(--accent); color: #fff; font-size: 11px; }
+.task:hover .deltog, .deltog:focus-visible { opacity: 1; }
 @media (hover: none) { .deltog { opacity: .45; } }
+/* The question that replaces a card while it asks to remove */
+.delask { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; border-radius: 18px; background: var(--card);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); animation: pop .15s ease; }
+.delask span { flex: 1; min-width: 0; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.delask button { flex: none; padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 14px; }
+.delask .keep { color: var(--ink); background: var(--surface); }
+.delask .del { color: #fff; background: var(--accent); }

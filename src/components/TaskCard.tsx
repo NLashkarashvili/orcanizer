@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { copy } from '../copy/en';
 import { estimate } from '../insights/estimate';
 import { fmt, parseTime } from '../lib/format';
@@ -32,6 +32,8 @@ interface Props {
 export function TaskCard({ task, later, samples, goal, now, expanded, onToggleExpanded, onDone, onPlay, onPause, onOpenFocus, onRemove, onCycleRepeat, onSetTime, inBlock, move, onOrca }: Props) {
   const [fixing, setFixing] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
+  // The question goes away by itself if nothing is chosen.
+  useEffect(() => { if (!confirmDel) return; const id = setTimeout(() => setConfirmDel(false), 4000); return () => clearTimeout(id); }, [confirmDel]);
   const ref = useRef<HTMLDivElement>(null);
   const p = estimate(samples, task);
   const run = !!task.startedAt, e = elapsed(task, now);
@@ -39,14 +41,19 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
 
   return (
     <div ref={ref} className={`task ${later ? 'later' : ''} ${inBlock ? 'inblock' : ''} ${task.block ? 'isblock' : ''} ${task.orca ? 'orca-on' : ''}`}>
+      {confirmDel && (
+        <div className="delask" role="alertdialog" aria-label={copy.today.removeAsk(task.title)} onKeyDown={e => { if (e.key === 'Escape') setConfirmDel(false); }}>
+          <span>{copy.today.removeAsk(task.title)}</span>
+          <button type="button" className="keep" autoFocus onClick={() => setConfirmDel(false)}>{copy.today.keep}</button>
+          <button type="button" className="del" onClick={onRemove}>{copy.today.remove}</button>
+        </div>
+      )}
       {onOrca && !task.block && (
         <button type="button" className={`orcatog ${task.orca ? 'on' : ''}`} aria-pressed={!!task.orca} aria-label={copy.today.orcaLabel}
           data-tip={task.orca ? copy.today.orcaOn : copy.today.orcaTip} onClick={onOrca}>🐋</button>
       )}
-      {/* Delete: a small × in the top-left corner; the first tap asks, the second removes */}
-      <button type="button" className={`deltog ${confirmDel ? 'ask' : ''}`} aria-label={confirmDel ? copy.today.removeSure : copy.today.remove}
-        title={confirmDel ? copy.today.removeSure : copy.today.remove} onBlur={() => setConfirmDel(false)}
-        onClick={() => (confirmDel ? onRemove() : setConfirmDel(true))}>{confirmDel ? copy.today.removeSure : '×'}</button>
+      {/* Delete: a small × in the top-left corner opens a clear question on the card */}
+      {!confirmDel && <button type="button" className="deltog" aria-label={copy.today.remove} title={copy.today.remove} onClick={() => setConfirmDel(true)}>×</button>}
       <button className="check" aria-label="Mark done" onClick={() => onDone(ref.current?.getBoundingClientRect())} />
       <div className="body">
         <div className="name" onClick={onToggleExpanded}>{task.title}</div>
