@@ -3,6 +3,7 @@ import { DayParts, TimeBreakdown } from '../components/Insights';
 import { Star } from '../components/Orca';
 import { Orcanizing } from '../components/Orcanizing';
 import { Backfill, BACKFILL_DAYS } from '../components/Backfill';
+import { ActivityWeek } from '../components/ActivityWeek';
 import { YourYear } from './YourYear';
 import { Faces, WeekStrip } from '../components/WeekBits';
 import { copy } from '../copy/en';
@@ -36,7 +37,6 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
   state: AppState; actions: Actions; onOpenGoals: () => void; start?: 'day' | 'week';
 }) {
   const [picked, setPicked] = useState<string | null>(null);
-  const [moreIdeas, setMoreIdeas] = useState(false);
   const [view, setView] = useState<View>(start);   // today first, then the week
   const [dayKey, setDayKey] = useState(today);     // the day the Day view shows: today, or an earlier one
   const [removing, setRemoving] = useState<string | null>(null);   // removing a logged item takes two taps
@@ -153,6 +153,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
   };
 
   const from = daysAgo(6);
+  const openDay = (k: string) => { setDayKey(k); setView('day'); scrollTo(0, 0); };
   const thisWeekHours = workedHours(state.tasks.filter(t => t.done && t.doneDate && t.doneDate >= from));
 
   if (n <= 7) {
@@ -160,6 +161,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
       <>
         {header(copy.week.title, copy.week.discoveryLead)}
         {chart(0)}
+        <ActivityWeek state={state} from={from} onPickDay={openDay} />
         <DayParts parts={partsOfDay(thisWeekHours)} peak={null} />
         <TimeBreakdown b={timeBreakdown(state, from, today())} onGroup={actions.setGroup} />
         {n >= 6 && feel(weekIdx(n))}
@@ -170,7 +172,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
   }
 
   const r = engine.weekReview(state);
-  const [tip, ...otherTips] = r.tips;
+  const [tip] = r.tips;
   const reviewed = weekIdx(n) - 1;
 
   return (
@@ -178,22 +180,17 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
       {state.orcanizedWeek !== reviewed && <Orcanizing what="week" onDone={() => actions.markOrcanized(reviewed)} />}
       {header(copy.week.title, copy.week.reviewLead)}
       {goalsNudge(state) && !state.goalsSeen && <button className="banner sun" onClick={onOpenGoals}>{copy.week.goalsOpen}</button>}
+      {tip && <p className="tipline"><span aria-hidden="true">💡</span> {copy.week.tip(tip)}</p>}
 
       {chart(1, r.bestMood ? copy.week.feltBest(r.bestDays, r.bestMood) : copy.week.chartCaption)}
 
       <Tiles tiles={weekTiles(r)} />
-      <DayParts parts={r.parts} peak={r.peak} />
+      <ActivityWeek state={state} from={daysAgo(7)} onPickDay={openDay} />
       <TimeBreakdown b={timeBreakdown(state, daysAgo(7), daysAgo(1))} onGroup={actions.setGroup} />
+      <DayParts parts={r.parts} peak={r.peak} />
 
       {feel(weekIdx(n) - 1)}
 
-      <div className="tip">
-        <div className="tiplabel">{copy.week.nextWeek}</div>
-        {copy.week.tip(tip)}
-      </div>
-      {otherTips.length > 0 && (moreIdeas
-        ? otherTips.map((t, i) => <div key={i} className="tip">{copy.week.tip(t)}</div>)
-        : <button className="moreideas" onClick={() => setMoreIdeas(true)}>{copy.week.moreIdeas(otherTips.length)}</button>)}
       {lookBack}
     </>
   );

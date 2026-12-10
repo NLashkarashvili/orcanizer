@@ -153,7 +153,7 @@ export const copy = {
     orcaLabel: 'Orca mode',
     orcaTip: 'Orca mode: two things at once 🐋',
     orcaOn: 'Orca mode on · tap to turn off',
-    orcaIntro: <><b>🐋 Orca mode: two things at once.</b> Tap the little orca on a task to pair it with something else, like a podcast at the gym. It won't take extra time from your day, and Orca remembers what you pair.</>,
+    orcaIntro: <><b>🐋 Orca mode:</b> two things at once. Tap the little orca on a task.</>,
     orcaIntroOk: 'Got it',
     preview: (min: number, why: string) => <>I think <b>~{fmt(min)}</b> · {why}</>,
     remove: 'Remove',
@@ -247,7 +247,10 @@ export const copy = {
       if (keys.length > 3) return <>{plural(keys.length, 'day')} felt {label} {face}</>;
       return <>Felt best on <b>{list(keys.map(keys.length > 2 ? dayShort : dayName))}</b> {face}</>;
     },
-    nextWeek: 'Try this next week',
+    activity: {
+      title: 'Your week by activity',
+      dayTip: (day: string, t: string) => `${day} · ${t}`,
+    },
     views: { day: 'Day', week: 'Week' },
     day: {
       title: 'Your Day',
@@ -329,7 +332,6 @@ export const copy = {
       daysLeft: (n: number, label: string) => `${plural(n, 'day')} left in ${label}`,
       hours: (m: number) => fmtHours(m),
     },
-    moreIdeas: (n: number) => `${plural(n, 'more idea')}`,
     tip(t: Tip): ReactNode {
       switch (t.kind) {
         case 'happyAmount': return <>On the days that felt best, you finished about <b>{plural(t.n, 'thing')}</b>. That might be your happy amount.</>;
