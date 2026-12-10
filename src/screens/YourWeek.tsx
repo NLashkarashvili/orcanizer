@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { DayParts, MonthDots, TimeBreakdown, TimeBudget } from '../components/Insights';
+import { DayParts, TimeBreakdown } from '../components/Insights';
 import { Star } from '../components/Orca';
 import { Orcanizing } from '../components/Orcanizing';
 import { Backfill, BACKFILL_DAYS } from '../components/Backfill';
@@ -8,8 +8,6 @@ import { Faces, WeekStrip } from '../components/WeekBits';
 import { copy } from '../copy/en';
 import { engine } from '../insights/engine';
 import { timeBreakdown } from '../insights/breakdown';
-import { monthBudget } from '../insights/month';
-import { shapeOf } from '../insights/life';
 import { partsOfDay, workedHours } from '../insights/week';
 import type { WeekReview } from '../insights/week';
 import type { Actions } from '../store/actions';
@@ -32,10 +30,10 @@ const Tiles = ({ tiles }: { tiles: [ReactNode, string][] }) => (
   </div>
 );
 
-type View = 'day' | 'week' | 'month' | 'year';
+type View = 'day' | 'week' | 'year';
 
-export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day' }: {
-  state: AppState; actions: Actions; onOpenGoals: () => void; onSetupDay?: () => void; start?: 'day' | 'week';
+export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
+  state: AppState; actions: Actions; onOpenGoals: () => void; start?: 'day' | 'week';
 }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [moreIdeas, setMoreIdeas] = useState(false);
@@ -47,18 +45,18 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day
   const header = (title: string, lead: string) => (
     <>
       <div className="viewhead">
-        <h2>{view === 'month' ? copy.week.month.title(monthBudget(state).label) : view === 'day' ? copy.week.day.title : title}</h2>
+        <h2>{view === 'day' ? copy.week.day.title : title}</h2>
         <div className="seg" role="tablist">
-          {(['day', 'week', 'month'] as const).map(v => (
+          {(['day', 'week'] as const).map(v => (
             <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => { setView(v); if (v === 'day') setDayKey(today()); }}>{copy.week.views[v]}</button>
           ))}
         </div>
       </div>
-      {view !== 'day' && <p className="lead">{view === 'month' ? copy.week.month.lead : lead}</p>}
+      {view !== 'day' && <p className="lead">{lead}</p>}
     </>
   );
 
-  // Looking back further: its own page, reached from the link under the week (and the month), with a way back.
+  // Looking back further (a month, a year, any dates): its own page, reached from the link at the bottom, with a way back.
   if (view === 'year') return (
     <>
       <button className="lookback-back" onClick={() => { setView('day'); scrollTo(0, 0); }}>‹ {copy.week.title}</button>
@@ -125,26 +123,6 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day
           <span>{isToday ? copy.week.day.feel : copy.week.dayFeel(key)}</span>
           <Faces value={d?.mood} onPick={v => actions.setDayFeel(key, v)} />
         </div>
-        {lookBack}
-      </>
-    );
-  }
-
-  if (view === 'month') {
-    const b = monthBudget(state);
-    const thisMonth = today().slice(0, 7);
-    const t = copy.week.tiles;
-    const tiles: [ReactNode, string][] = [[b.finished, t.finished], [<>{b.starred} <Star on size={18} /></>, t.stars]];
-    if (b.guessN >= 3) tiles.push([t.mult(b.mult), t.multLabel]);
-    if (b.goalSteps) tiles.push([b.goalSteps, t.goalsLabel]);
-    return (
-      <>
-        {state.orcanizedMonth !== thisMonth && <Orcanizing what="month" onDone={() => actions.markMonthOrcanized(thisMonth)} />}
-        {header('', '')}
-        <TimeBudget b={b} hasFixed={!!(shapeOf(state.profile)?.work || shapeOf(state.profile)?.study)} onEdit={onSetupDay} />
-        <Tiles tiles={tiles.slice(0, 3)} />
-        <TimeBreakdown b={timeBreakdown(state, `${today().slice(0, 7)}-01`, today())} onGroup={actions.setGroup} />
-        <MonthDots days={state.days} />
         {lookBack}
       </>
     );

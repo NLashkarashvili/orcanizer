@@ -8,15 +8,15 @@ import { fmtHours } from '../lib/format';
 import type { Actions } from '../store/actions';
 import type { AppState } from '../store/types';
 
-type Preset = 'this' | 'last' | 'custom';
+type Preset = 'month' | 'this' | 'last' | 'custom';
 
 /** Look back over any time frame, like a bank statement: this year, last year, a month, or dates you pick. */
 export function YourYear({ state, actions }: { state: AppState; actions: Actions }) {
   const c = copy.week.year;
   const thisYear = +today().slice(0, 4);
-  const [preset, setPreset] = useState<Preset>('this');
+  const [preset, setPreset] = useState<Preset>('month');   // this month first: what the old Month tab showed
   const [custom, setCustom] = useState<Period>(() => monthPeriod(thisYear, new Date().getMonth()));
-  const p: Period = preset === 'this' ? yearPeriod(thisYear) : preset === 'last' ? yearPeriod(thisYear - 1) : custom;
+  const p: Period = preset === 'month' ? monthPeriod(thisYear, new Date().getMonth()) : preset === 'this' ? yearPeriod(thisYear) : preset === 'last' ? yearPeriod(thisYear - 1) : custom;
   const st = periodStats(state, p);
   const max = Math.max(1, ...st.months.map(m => m.worked));
   const shownYear = +p.to.slice(0, 4);
@@ -27,9 +27,9 @@ export function YourYear({ state, actions }: { state: AppState; actions: Actions
   return (
     <>
       <div className="frames" role="radiogroup" aria-label={c.frame}>
-        {(['this', 'last', 'custom'] as Preset[]).map(k => (
+        {(['month', 'this', 'last', 'custom'] as Preset[]).map(k => (
           <button key={k} role="radio" aria-checked={preset === k} className={preset === k ? 'on' : ''} onClick={() => setPreset(k)}>
-            {k === 'this' ? c.thisYear(thisYear) : k === 'last' ? c.lastYear(thisYear - 1) : c.custom}
+            {k === 'month' ? c.thisMonth : k === 'this' ? c.thisYear(thisYear) : k === 'last' ? c.lastYear(thisYear - 1) : c.custom}
           </button>
         ))}
       </div>

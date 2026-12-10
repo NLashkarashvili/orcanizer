@@ -248,7 +248,7 @@ export const copy = {
       return <>Felt best on <b>{list(keys.map(keys.length > 2 ? dayShort : dayName))}</b> {face}</>;
     },
     nextWeek: 'Try this next week',
-    views: { day: 'Day', week: 'Week', month: 'Month' },
+    views: { day: 'Day', week: 'Week' },
     day: {
       title: 'Your Day',
       spent: 'time spent',
@@ -279,6 +279,7 @@ export const copy = {
       link: 'Your logbook',
       lead: 'Pick a time frame, like on a bank statement.',
       frame: 'Time frame',
+      thisMonth: 'This month',
       thisYear: (y: number) => `${y}`,
       lastYear: (y: number) => `${y}`,
       custom: 'Pick dates',

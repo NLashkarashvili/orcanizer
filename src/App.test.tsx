@@ -138,12 +138,12 @@ describe('App', () => {
     expect(JSON.parse(localStorage.getItem('orcanizer-v2')!).feedback[0].reaction).toBe('love');
   });
 
-  it('shows the month time budget', async () => {
+  it('looks back at this month in the logbook (no separate Month tab)', async () => {
     await renderApp('?demo');
     fireEvent.click(screen.getByText('See your full week'));
-    fireEvent.click(screen.getByText('Month'));
-    expect(screen.getByText('Time for your list')).toBeTruthy();
-    expect(screen.getByText(/^~\d+h left$/)).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: 'Month' })).toBeNull();
+    fireEvent.click(screen.getByText('Your logbook'));
+    expect(screen.getByRole('radio', { name: 'This month' }).getAttribute('aria-checked')).toBe('true');
   });
 
   it('orcanizes the week once, then shows the report straight away', async () => {
