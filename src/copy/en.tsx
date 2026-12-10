@@ -228,6 +228,7 @@ export const copy = {
     chartEmpty: 'Your days will fill in here',
     dayFeel: (key: string) => `How did ${dayName(key)} feel?`,
     weekFeelAsk: 'How did your week feel?',
+    inShort: 'Your week in short',
     weekFelt: (mood: number) => <>Your week felt {MOODS[mood - 1][1]} <OrcaFace mood={mood} size={28} /></>,
     /** Small number tiles: [value, label]. */
     tiles: {
@@ -248,7 +249,7 @@ export const copy = {
       return <>Felt best on <b>{list(keys.map(keys.length > 2 ? dayShort : dayName))}</b> {face}</>;
     },
     activity: {
-      title: 'Time each day',
+      title: 'Where your week went',
       pick: 'Show everything or one activity',
       all: 'Everything',
       dayTip: (day: string, t: string) => `${day} · ${t}`,

@@ -151,7 +151,7 @@ describe('App', () => {
     fireEvent.click(row);
     expect(card.querySelector('.sc-head b')!.textContent).toContain(name.replace(/^\S+\s/, ''));
     fireEvent.click(screen.getByRole('button', { name: /Everything/ }));
-    expect(card.querySelector('.sc-head b')!.textContent).toBe('Time each day');
+    expect(card.querySelector('.sc-head b')!.textContent).toBe('Where your week went');
     // the biggest four first, the small ones behind 'more'
     const more = card.querySelector('.bd-more') as HTMLButtonElement | null;
     if (more) { const before = card.querySelectorAll('.bd-item').length; fireEvent.click(more); expect(card.querySelectorAll('.bd-item').length).toBeGreaterThan(before); }

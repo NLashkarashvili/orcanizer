@@ -142,7 +142,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
     const overs = Object.fromEntries(keys.map((k, i) => [k, perDay[i].over]));
     return (
       <div className="stripcard weekcard" ref={cardRef}>
-        <div className="sc-head"><b>{act ? `${act.emoji} ${act.name}` : copy.week.activity.title}</b><span>{fmt(act ? act.minutes : b.total)}</span></div>
+        <div className="sc-head"><b>{act ? `${act.emoji} ${act.name}` : copy.week.activity.title}</b></div>
         <WeekStrip days={state.days} end={end} picked={picked} onPick={k => setPicked(picked === k ? null : k)} values={values} show={fmt} quiet overs={overs} />
         {picked && (
           <div className="mood inset">
@@ -195,11 +195,15 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
       {tip && <p className="tipline"><span aria-hidden="true">💡</span> {copy.week.tip(tip)}</p>}
 
       {weekCard(daysAgo(7), daysAgo(1), 1, r.bestMood ? copy.week.feltBest(r.bestDays, r.bestMood) : copy.week.chartCaption)}
-      <DayParts parts={r.parts} peak={r.peak} />
-
-      {feel(weekIdx(n) - 1)}
-      {/* the week's numbers, at the end: the chart and where the time went come first */}
-      <Tiles tiles={weekTiles(r)} />
+      {/* The week in short, at the end: its numbers on one line, its best time, and how it felt */}
+      <div className="weeksum">
+        <div className="dp-title">{copy.week.inShort}</div>
+        <div className="ws-stats">
+          {weekTiles(r).map(([v, l]) => <span key={l}><b>{v}</b> {l}</span>)}
+          {r.peak && <span>{copy.week.parts.peak(r.peak)}</span>}
+        </div>
+        {feel(weekIdx(n) - 1)}
+      </div>
 
       {lookBack}
     </>
