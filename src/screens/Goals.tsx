@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Journey } from '../components/Journey';
-import { Orca } from '../components/Orca';
+import { Orca, Star } from '../components/Orca';
 import { QuestDone } from '../components/Quest';
 import { copy } from '../copy/en';
 import { quarterLabel, quarterOf, weeksToGo } from '../lib/dates';
@@ -24,7 +24,6 @@ const preload3D = () => {
 /** One season (quarter) at a time, at most three goals, each broken into small steps. */
 export function Goals({ state, actions }: { state: AppState; actions: Actions }) {
   const [title, setTitle] = useState('');
-  const [emoji, setEmoji] = useState(0);
   const q = quarterOf(), year = new Date().getFullYear();
   const goals = state.goals.filter(g => g.quarter === q);
   const [quest, setQuest] = useState<Goal | null>(null);
@@ -51,10 +50,10 @@ export function Goals({ state, actions }: { state: AppState; actions: Actions })
         <form className="addgoal" onSubmit={e => {
           e.preventDefault();
           if (!title.trim()) return;
-          actions.addGoal(title.trim(), GOAL_EMOJI[emoji]);
-          setTitle(''); setEmoji(0);
+          actions.addGoal(title.trim(), GOAL_EMOJI[0]);
+          setTitle('');
         }}>
-          <button type="button" className="emo" title={copy.goals.changeIcon} onClick={() => setEmoji((emoji + 1) % GOAL_EMOJI.length)}>{GOAL_EMOJI[emoji]}</button>
+          <span className="ag-star" aria-hidden="true"><Star on={false} size={18} /></span>
           <input value={title} onChange={e => setTitle(e.target.value)} placeholder={goals.length ? copy.goals.addAnother : copy.goals.addFirst} autoComplete="off" />
           <button className="plus" aria-label="Add goal">+</button>
         </form>
@@ -67,7 +66,7 @@ export function Goals({ state, actions }: { state: AppState; actions: Actions })
           return (
             <div key={key} className={`q ${key === q ? 'now' : ''}`}>
               <div className="ql">{quarterLabel(key)}</div>
-              <div className="qe">{state.goals.filter(g => g.quarter === key).map(g => g.emoji).join(' ') || '·'}</div>
+              <div className="qe">{state.goals.filter(g => g.quarter === key).map(g => <Star key={g.id} on={g.milestones.length > 0 && g.milestones.every(m => m.done)} size={14} />)}{!state.goals.some(g => g.quarter === key) && '·'}</div>
             </div>
           );
         })}
@@ -95,12 +94,8 @@ function GoalCard({ goal, state, actions, onComplete }: { goal: Goal; state: App
   return (
     <div ref={card} className={`goal ${complete ? 'complete' : ''}`}>
       <div className="ghead" onClick={() => setOpen(!open)}>
-        <button className="gemoji" title={copy.goals.changeIcon} aria-label={copy.goals.changeIcon} onClick={e => {
-          e.stopPropagation();   // tapping the icon changes it; it doesn't open the card
-          actions.setGoalEmoji(goal.id, GOAL_EMOJI[(GOAL_EMOJI.indexOf(goal.emoji) + 1) % GOAL_EMOJI.length]);
-        }}>{goal.emoji}</button>
         <div>
-          <div className="gt">{goal.title}</div>
+          <div className="gt"><Star on size={16} /> {goal.title}</div>
           <div className="gsub">{complete ? copy.goals.complete : total ? copy.goals.steps(done, total) : copy.goals.firstStep}</div>
         </div>
       </div>

@@ -206,9 +206,10 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .seasonbar b { font-weight: 900; }
 .goal { background: var(--card); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px; animation: pop .25s ease; }
 .goal.complete { box-shadow: inset 0 0 0 2px var(--mint), var(--shadow); }
-.ghead { display: flex; gap: 12px; align-items: center; cursor: pointer; }
+.ghead { display: flex; gap: 8px; align-items: center; cursor: pointer; padding: 2px 2px 6px; }
 .gemoji { cursor: pointer; transition: transform .15s; font-size: 28px; width: 50px; height: 50px; border-radius: 16px; background: var(--bg); display: grid; place-items: center; flex: none; }
-.gt { font-weight: 900; font-size: 17px; }
+.gt { font-weight: 900; font-size: 17px; display: flex; align-items: center; gap: 6px; }
+.gt svg { flex: none; }
 .gsub { font-weight: 700; font-size: 13px; color: var(--muted); }
 .gbar { height: 6px; background: var(--line); border-radius: 3px; margin: 14px 0 6px; overflow: hidden; }
 .gbar i { display: block; height: 100%; background: var(--mint); border-radius: 3px; transition: width .5s ease; }
@@ -1124,3 +1125,5 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .gl-quote em { font-style: normal; color: var(--sky); }
 .si-open { display: inline-block; margin: 8px 0 0 32px; padding: 5px 10px; border-radius: 12px; background: none; color: var(--muted); font-size: 13px; font-weight: 800; }
 .si-open:hover { background: var(--surface); color: var(--ink); }
+.ag-star { flex: none; width: 36px; display: grid; place-items: center; opacity: .6; }
+.qe { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; }
