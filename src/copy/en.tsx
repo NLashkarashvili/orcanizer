@@ -248,7 +248,7 @@ export const copy = {
       return <>Felt best on <b>{list(keys.map(keys.length > 2 ? dayShort : dayName))}</b> {face}</>;
     },
     activity: {
-      title: 'Your week by activity',
+      title: 'Time each day',
       pick: 'Show everything or one activity',
       all: 'Everything',
       dayTip: (day: string, t: string) => `${day} · ${t}`,
@@ -301,6 +301,7 @@ export const copy = {
     },
     monthDots: { title: 'Your month at a glance' },
     breakdown: {
+      everything: 'Everything',
       title: 'Where your time went',
       onTime: 'on time',
       hint: 'Tap a task to move it to another category',

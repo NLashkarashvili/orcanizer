@@ -138,16 +138,20 @@ describe('App', () => {
     expect(JSON.parse(localStorage.getItem('orcanizer-v2')!).feedback[0].reaction).toBe('love');
   });
 
-  it('shows the week chart for everything, or one activity picked from the list', async () => {
+  it('shows the week in one card: tapping an activity shows its days in the chart', async () => {
     await renderApp('?demo');
     fireEvent.click(screen.getByText('See your full week'));
     fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
-    const pick = screen.getByLabelText('Show everything or one activity') as HTMLSelectElement;
-    expect(pick.value).toBe('all');
-    expect(document.querySelectorAll('.aw-chips').length).toBe(0);   // one chart, no duplicate
-    const other = [...pick.options].find(o => o.value !== 'all')!;
-    fireEvent.change(pick, { target: { value: other.value } });
-    expect(pick.value).toBe(other.value);
+    const card = document.querySelector('.weekcard')!;
+    expect(card.querySelector('.breakdown.inweek')).toBeTruthy();          // where the time went, inside the same card
+    expect(screen.queryByText('Time spent')).toBeNull();                    // no repeated total
+    expect(screen.getByRole('button', { name: /Everything/ }).getAttribute('aria-pressed')).toBe('true');
+    const row = card.querySelector('.bd-row') as HTMLButtonElement;
+    const name = row.querySelector('.bd-label')!.textContent!.split('·')[0].trim();
+    fireEvent.click(row);
+    expect(card.querySelector('.sc-head b')!.textContent).toContain(name.replace(/^\S+\s/, ''));
+    fireEvent.click(screen.getByRole('button', { name: /Everything/ }));
+    expect(card.querySelector('.sc-head b')!.textContent).toBe('Time each day');
   });
 
   it('looks back at this month in the logbook (no separate Month tab)', async () => {

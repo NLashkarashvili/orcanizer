@@ -143,7 +143,11 @@ export function MonthDots({ days, now = new Date() }: { days: Record<string, Day
  * the estimate in teal plus extra time as a coral "+51m" or time saved as a dotted "−10m".
  * Tap a category to see its tasks; tap a task to move it to another category or one of your own.
  */
-export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: string, name: string | null) => void }) {
+export function TimeBreakdown({ b, onGroup, selected, onSelect }: {
+  b: Breakdown; onGroup?: (title: string, name: string | null) => void;
+  /** Inside the week card: the rows pick which activity the chart above shows (no title or summary of its own). */
+  selected?: string | null; onSelect?: (id: string | null) => void;
+}) {
   const t = copy.week.breakdown;
   const [open, setOpen] = useState<string | null>(null);
   const [moving, setMoving] = useState<string | null>(null);
@@ -171,10 +175,15 @@ export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: 
     };
   };
   return (
-    <div className="breakdown">
-      <div className="dp-title">{t.title}</div>
+    <div className={`breakdown ${onSelect ? 'inweek' : ''}`}>
+      {!onSelect && <div className="dp-title">{t.title}</div>}
+      {onSelect && (
+        <button type="button" className={`bd-all ${!selected ? 'sel' : ''}`} aria-pressed={!selected} onClick={() => { onSelect(null); setOpen(null); }}>
+          <span><i aria-hidden="true" />{t.everything}</span><span>{fmt(b.total)}</span>
+        </button>
+      )}
       {/* the summary as two soft blocks, like the parts of the day: free time used, and the estimate */}
-      <div className="bd-sum">
+      {!onSelect && <div className="bd-sum">
         {b.room > 0 && <div className="bd-block">
           <span className="bd-k">{t.usedLabel}</span>
           <b>{fmt(b.total)}</b>
@@ -189,12 +198,12 @@ export function TimeBreakdown({ b, onGroup }: { b: Breakdown; onGroup?: (title: 
           <b>{fmt(b.estimated)}</b>
           <span className={`bd-s bd-bal ${b.balance > 5 ? 'over' : b.balance < -5 ? 'under' : ''}`}>{t.vsEstimate(b.balance)}</span>
         </div>}
-      </div>
+      </div>}
       {b.items.map(cat => {
         const isOpen = open === cat.id, main = bar(cat.minutes, cat.balance);
         return (
-          <div key={cat.id} className={`bd-item ${isOpen ? 'open' : ''}`}>
-            <button className="bd-row" aria-expanded={isOpen} onClick={() => { setOpen(isOpen ? null : cat.id); setMoving(null); }}>
+          <div key={cat.id} className={`bd-item ${isOpen ? 'open' : ''} ${onSelect && selected === cat.id ? 'sel' : ''}`}>
+            <button className="bd-row" aria-expanded={isOpen} onClick={() => { setOpen(isOpen ? null : cat.id); setMoving(null); onSelect?.(isOpen ? null : cat.id); }}>
               <span className="bd-label"><span className="bd-emoji" aria-hidden="true">{cat.emoji}</span> {cat.name}<em> · {cat.tasks.length}</em></span>
               <span className="bd-time">{fmt(cat.minutes)}{main.ok && <span className="bal ok">{t.onTime}</span>}<span className="bd-chev" aria-hidden="true">›</span></span>
               {main.track}
