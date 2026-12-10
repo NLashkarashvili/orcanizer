@@ -343,11 +343,11 @@ export const copy = {
     },
     tip(t: Tip): ReactNode {
       switch (t.kind) {
-        case 'happyAmount': return <>On the days that felt best, you finished about <b>{plural(t.n, 'thing')}</b>. That might be your happy amount.</>;
-        case 'longList': return <>You added <b>{t.added}</b> {t.added === 1 ? 'thing' : 'things'} and finished <b>{t.done}</b>. That gap isn't you being slow, the list is just long. Try keeping about <b>{t.sweet}</b> {t.sweet === 1 ? 'thing' : 'things'} above the line each day.</>;
-        case 'multiplier': return <>Things take you about {t.mult.toFixed(1)}× your first guess. That's very human. I already add it for you, so trust the 🔮 times.</>;
-        case 'peak': return <>You finish the most in the <b>{t.peak}</b>. That's a lovely time for what matters most to you.</>;
-        case 'balanced': return <>Honestly? This was a balanced week. Keep the same rhythm.</>;
+        case 'happyAmount': return <>Your best days had about <b>{plural(t.n, 'thing')}</b>. That's your happy amount ✨</>;
+        case 'longList': return <>You finished <b>{t.done}</b> of <b>{t.added}</b>. Aim for about <b>{t.sweet}</b> a day 🌊</>;
+        case 'multiplier': return <>Things usually take about <b>{t.mult.toFixed(1)}×</b> your first guess. Orca adds that for you 🐋</>;
+        case 'peak': return <>Your <b>{t.peak}s</b> get the most done. Save something good for them {PEAK_EMOJI[t.peak]}</>;
+        case 'balanced': return <>A balanced week. Keep this rhythm 💙</>;
       }
     },
   },

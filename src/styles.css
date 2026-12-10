@@ -1128,7 +1128,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .qe { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; }
 
 /* Orca thinks: suggestions behind a small button */
-.ot-open { display: flex; align-items: center; gap: 8px; width: 100%; margin: 4px 0 12px; padding: 10px 14px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); color: var(--ink); font-weight: 800; font-size: 14px; text-align: left; }
+.ot-open { display: flex; align-items: center; gap: 10px; width: 100%; margin: 4px 0 12px; padding: 10px 14px; border-radius: 16px; background: var(--mint-soft); color: var(--ink); font-weight: 800; font-size: 14px; text-align: left; }
 .ot-open i { margin-left: auto; font-style: normal; color: var(--muted); }
 .orcathinks { margin: 4px 0 12px; padding: 12px 14px; border-radius: 16px; background: var(--mint-soft); }
 .ot-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
