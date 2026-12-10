@@ -1037,17 +1037,6 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .frame-dates { display: flex; gap: 8px; margin-bottom: 12px; }
 .frame-dates label { flex: 1; display: grid; gap: 4px; font-size: 12px; font-weight: 800; color: var(--muted); }
 .frame-dates input { height: 40px; padding: 0 10px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; color-scheme: light dark; }
-.months { margin: 14px 0; padding: 14px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
-.months-row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
-.mo { position: relative; display: grid; gap: 4px; justify-items: center; padding: 4px 0; border-radius: 8px; background: none; cursor: pointer; }
-.mo.on { background: var(--accent-soft); }
-.mo-bar { display: flex; align-items: flex-end; width: 100%; max-width: 18px; height: 64px; border-radius: 6px; background: var(--bg); overflow: hidden; }
-.mo-bar i { display: block; width: 100%; border-radius: 6px; background: var(--mint); animation: grow .6s ease backwards; }
-.mo-l { font-size: 11px; font-weight: 800; color: var(--muted); }
-.mo[data-tip]:hover::after, .mo[data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; z-index: 10; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
-  padding: 6px 10px; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 800; white-space: nowrap; pointer-events: none; }
-.mo:first-child[data-tip]:hover::after { left: 0; transform: none; }
-.mo:last-child[data-tip]:hover::after { left: auto; right: 0; transform: none; }
 
 /* the quiet way into looking back, under the week and the month */
 .lookback { display: flex; align-items: center; gap: 12px; width: 100%; margin: 22px 0 8px; padding: 14px 16px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); text-align: left; font-size: 15px; font-weight: 800; color: var(--ink); }
