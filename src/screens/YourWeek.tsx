@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { DayParts, TimeBreakdown } from '../components/Insights';
 import { Star } from '../components/Orca';
 import { Orcanizing } from '../components/Orcanizing';
-import { OrcaThinking } from '../components/OrcaThinking';
+import { OrcaSleuth } from '../components/OrcaSleuth';
 import { Backfill, BACKFILL_DAYS } from '../components/Backfill';
 import { YourYear } from './YourYear';
 import { Faces, WeekStrip } from '../components/WeekBits';
@@ -184,10 +184,10 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
       {/* Orca's suggestions wait behind a small button; open them when you want them */}
       {tips.length > 0 && (thinks
         ? <div className="orcathinks">
-            <div className="ot-head"><b><OrcaThinking size={34} className="mini" /> {copy.week.thinks.title}</b><button type="button" onClick={() => setThinks(false)}>{copy.week.thinks.hide}</button></div>
+            <div className="ot-head"><b><OrcaSleuth /> {copy.week.thinks.found}</b><button type="button" onClick={() => setThinks(false)}>{copy.week.thinks.hide}</button></div>
             {tips.map((t, i) => <p key={i}>{copy.week.tip(t)}</p>)}
           </div>
-        : <button type="button" className="ot-open" onClick={() => setThinks(true)}><OrcaThinking size={34} className="mini" /> {copy.week.thinks.open(tips.length)}<i aria-hidden="true">›</i></button>)}
+        : <button type="button" className="ot-open" onClick={() => setThinks(true)}><OrcaSleuth /> {copy.week.thinks.open(tips.length)}<i aria-hidden="true">›</i></button>)}
 
       {weekCard(daysAgo(7), daysAgo(1), 1, r.bestMood ? copy.week.feltBest(r.bestDays, r.bestMood) : copy.week.chartCaption)}
       {/* The week in short, at the end: its numbers on one line, its best time, and how it felt */}

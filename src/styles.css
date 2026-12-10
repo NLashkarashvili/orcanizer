@@ -1128,11 +1128,18 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .qe { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; }
 
 /* Orca thinks: suggestions behind a small button */
-.ot-open { display: flex; align-items: center; gap: 10px; width: 100%; margin: 4px 0 12px; padding: 10px 14px; border-radius: 16px; background: var(--mint-soft); color: var(--ink); font-weight: 800; font-size: 14px; text-align: left; }
+.ot-open { display: flex; align-items: center; gap: 10px; width: 100%; margin: 4px 0 12px; padding: 10px 14px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); color: var(--ink); font-weight: 800; font-size: 14px; text-align: left; }
 .ot-open i { margin-left: auto; font-style: normal; color: var(--muted); }
-.orcathinks { margin: 4px 0 12px; padding: 12px 14px; border-radius: 16px; background: var(--mint-soft); }
+.orcathinks { margin: 4px 0 12px; padding: 12px 14px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
 .ot-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
 .ot-head b { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .ot-head button { font-size: 13px; font-weight: 800; color: var(--muted); }
 .orcathinks p { margin: 8px 0 0; font-size: 14px; line-height: 1.45; }
 .orcathinks p + p { padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+
+/* Sherlock Orca: the loupe sweeps over the week, looking for patterns */
+.sleuth { position: relative; display: inline-block; width: calc(var(--s) * 1.15); height: calc(var(--s) * .7); line-height: 0; flex: none; }
+.sleuth > svg:first-child { position: absolute; left: 0; bottom: 0; }
+.sleuth .loupe { position: absolute; right: -2px; top: -4px; transform-origin: 30% 30%; animation: sleuth 2.6s ease-in-out infinite; }
+@keyframes sleuth { 0%, 100% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-6px, 2px) rotate(-8deg); } 50% { transform: translate(-2px, 4px) rotate(4deg); } 75% { transform: translate(2px, 1px) rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .sleuth .loupe { animation: none; } }

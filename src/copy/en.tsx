@@ -229,8 +229,8 @@ export const copy = {
     weekFeelAsk: 'How did your week feel?',
     inShort: 'Your week in short',
     thinks: {
-      title: 'Orca thinks',
-      open: (n: number) => `Orca thinks… (${n})`,
+      found: 'Orca found…',
+      open: (n: number) => `Orca Thinks… (${n})`,
       hide: 'Hide',
     },
     weekFelt: (mood: number) => <>Your week felt {MOODS[mood - 1][1]} <OrcaFace mood={mood} size={28} /></>,
@@ -343,11 +343,11 @@ export const copy = {
     },
     tip(t: Tip): ReactNode {
       switch (t.kind) {
-        case 'happyAmount': return <>Your best days had about <b>{plural(t.n, 'thing')}</b>. That's your happy amount ✨</>;
-        case 'longList': return <>You finished <b>{t.done}</b> of <b>{t.added}</b>. Aim for about <b>{t.sweet}</b> a day 🌊</>;
-        case 'multiplier': return <>Things usually take about <b>{t.mult.toFixed(1)}×</b> your first guess. Orca adds that for you 🐋</>;
-        case 'peak': return <>Your <b>{t.peak}s</b> get the most done. Save something good for them {PEAK_EMOJI[t.peak]}</>;
-        case 'balanced': return <>A balanced week. Keep this rhythm 💙</>;
+        case 'happyAmount': return <>Your happiest days had about <b>{plural(t.n, 'thing')}</b> ✨</>;
+        case 'longList': return <><b>{t.done}</b> of <b>{t.added}</b> done. About <b>{t.sweet}</b> a day suits you 🌊</>;
+        case 'multiplier': return <>Tasks take about <b>{t.mult.toFixed(1)}×</b> your first guess. Orca already plans for it.</>;
+        case 'peak': return <><b>{t.peak[0].toUpperCase() + t.peak.slice(1)}s</b> are when you get the most done {PEAK_EMOJI[t.peak]}</>;
+        case 'balanced': return <>A balanced week. Nice rhythm 💙</>;
       }
     },
   },

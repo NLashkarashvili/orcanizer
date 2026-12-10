@@ -163,7 +163,8 @@ describe('App', () => {
     fireEvent.click(screen.getByText('See your full week'));
     fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
     expect(document.querySelector('.orcathinks')).toBeNull();
-    fireEvent.click(screen.getByText(/Orca thinks…/));
+    fireEvent.click(screen.getByText(/Orca Thinks…/));
+    expect(screen.getByText('Orca found…')).toBeTruthy();
     expect(document.querySelectorAll('.orcathinks p').length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
     expect(document.querySelector('.orcathinks')).toBeNull();
