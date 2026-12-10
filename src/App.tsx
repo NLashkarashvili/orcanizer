@@ -13,7 +13,7 @@ import { Today } from './screens/Today';
 import { You } from './screens/You';
 import { weekTiles, YourWeek } from './screens/YourWeek';
 import { engine } from './insights/engine';
-import { isLongSession, running, sessionMinutes, stoppedBy, weekToCelebrate } from './store/state';
+import { isLongSession, running, sessionMinutes, stoppedBy, weekToCelebrate, GOALS_ON } from './store/state';
 import type { Task } from './store/types';
 import { useApp, useTick } from './store/useApp';
 
@@ -73,9 +73,9 @@ export default function App() {
       <div className="app">
         {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onPlay={play} onPause={pause} onOrca={() => setOrcaOpen(true)} onSetupDay={() => setDayOpen(true)} />}
         {view === 'week' && <YourWeek key={weekFirst ? 'w' : 'd'} start={weekFirst ? 'week' : 'day'} state={state} actions={actions} onOpenGoals={() => go('goals')} />}
-        {view === 'goals' && <Goals state={state} actions={actions} />}
+        {view === 'goals' && GOALS_ON && <Goals state={state} actions={actions} />}
         {view === 'you' && <You state={state} actions={actions} onSetupDay={() => setDayOpen(true)} />}
-        <TabBar view={view} showGoals go={go} />
+        <TabBar view={view} showGoals={GOALS_ON} go={go} />
       </div>
 
       {active && state.focusOpen && (

@@ -6,6 +6,7 @@ import { monthPeriod, periodStats, type Period } from '../insights/period';
 import { today } from '../lib/dates';
 import { fmtHours } from '../lib/format';
 import type { Actions } from '../store/actions';
+import { GOALS_ON } from '../store/state';
 import type { AppState } from '../store/types';
 
 type Preset = 'month' | 'last' | 'custom';
@@ -21,7 +22,7 @@ export function YourYear({ state, actions }: { state: AppState; actions: Actions
   const st = periodStats(state, p);
 
   const tiles: [string | number, string][] = [[st.finished, c.finished], [fmtHours(st.worked), c.worked]];
-  if (st.goalSteps) tiles.push([st.goalSteps, c.goalSteps]);
+  if (GOALS_ON && st.goalSteps) tiles.push([st.goalSteps, c.goalSteps]);
 
   return (
     <>

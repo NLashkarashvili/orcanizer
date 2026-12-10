@@ -29,7 +29,7 @@ describe('App', () => {
     fireEvent.click(screen.getByText('Start my week'));
     expect(screen.getByText(/Nila/)).toBeTruthy();
     expect(screen.getByText(/Discovery Week/)).toBeTruthy();
-    expect(screen.getByText('Goals')).toBeTruthy();   // goals are there from day one
+    expect(screen.queryByText('Goals')).toBeNull();   // Goals is resting for now (?goals shows it)
     expect(document.querySelectorAll('.task').length).toBe(0);
     fireEvent.focus(screen.getByPlaceholderText("What's on your mind?"));
     expect(screen.getByText('Suggested')).toBeTruthy();   // suggestions come up in the add bar; nothing is added for you
@@ -91,7 +91,7 @@ describe('App', () => {
   });
 
   it('shows the demo week with Orca, the review, and goals', async () => {
-    await renderApp('?demo');
+    await renderApp('?demo&goals');
     expect(screen.getByText(/You finished your discovery week/)).toBeTruthy();
     expect(screen.getByText('things finished')).toBeTruthy();   // quick summary in the popup
     fireEvent.click(screen.getByText('See your full week'));
@@ -105,7 +105,7 @@ describe('App', () => {
   });
 
   it('ends a goal with a quest-complete scene after its last step', async () => {
-    await renderApp('?demo');
+    await renderApp('?demo&goals');
     fireEvent.click(screen.getByText('See your full week'));
     fireEvent.click(screen.getByText('Goals'));
     const card = screen.getByText('Make a short film').closest('.goal')!;

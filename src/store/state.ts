@@ -7,6 +7,8 @@ import { copy } from '../copy/en';
 
 /** index.html?demo shows a sample finished week in separate storage. */
 export const DEMO = typeof location !== 'undefined' && new URLSearchParams(location.search).has('demo');
+/** Goals is resting while we rethink it: hidden everywhere, data kept. `?goals` shows it while working on it. */
+export const GOALS_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).has('goals');
 const KEY = DEMO ? DEMO_KEY : REAL_KEY;
 
 export function emptyState(): AppState {

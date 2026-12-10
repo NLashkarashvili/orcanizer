@@ -9,7 +9,7 @@ import { shapeOf } from '../insights/life';
 import { dateKey, today } from '../lib/dates';
 import { fmt } from '../lib/format';
 import type { Actions } from '../store/actions';
-import { DEMO, dayNum, inDiscovery, isLongSession, LONG_SESSION_MIN, peekDay, sessionMinutes, workBlock } from '../store/state';
+import { DEMO, GOALS_ON, dayNum, inDiscovery, isLongSession, LONG_SESSION_MIN, peekDay, sessionMinutes, workBlock } from '../store/state';
 import type { AppState, Task } from '../store/types';
 
 const RING = 2 * Math.PI * 24;
@@ -43,7 +43,7 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
     <TaskCard key={t.id} task={t} later={later} samples={state.samples} now={now} inBlock={inBlock}
       move={inBlock ? { label: copy.today.outOfBlock(state.tasks.find(x => x.id === t.parentId)?.title ?? ''), onMove: () => actions.setBlock(t.id, null) }
         : block && !t.block ? { label: copy.today.intoBlock(block.title), onMove: () => actions.setBlock(t.id, block.id) } : undefined}
-      goal={t.goalId ? state.goals.find(g => g.id === t.goalId) : undefined}
+      goal={GOALS_ON && t.goalId ? state.goals.find(g => g.id === t.goalId) : undefined}
       expanded={expanded === t.id} onToggleExpanded={() => setExpanded(expanded === t.id ? null : t.id)}
       onDone={rect => onDone(t, rect)}
       onPlay={() => onPlay(t.id)} onPause={() => onPause(t.id)} onSetTime={m => actions.setTime(t.id, m)}

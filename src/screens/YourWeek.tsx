@@ -13,13 +13,15 @@ import type { WeekReview } from '../insights/week';
 import type { Actions } from '../store/actions';
 import { dateKey, daysAgo, today, weekDays } from '../lib/dates';
 import { fmt } from '../lib/format';
-import { dayNum, goalsNudge, weekIdx } from '../store/state';
+import { dayNum, goalsNudge, GOALS_ON, weekIdx } from '../store/state';
 import type { AppState } from '../store/types';
 
 /** The week's three headline numbers, shared by the review and Orca's summary popup. */
 export function weekTiles(r: WeekReview): [ReactNode, string][] {
   const t = copy.week.tiles;
-  return [[r.done, t.finished], [<>{r.goalMoves} <Star on size={18} /></>, t.goalSteps], [r.done ? t.pace(r.sweet) : t.paceSoon, t.paceLabel]];
+  const tiles: [ReactNode, string][] = [[r.done, t.finished], [r.done ? t.pace(r.sweet) : t.paceSoon, t.paceLabel]];
+  if (GOALS_ON) tiles.splice(1, 0, [<>{r.goalMoves} <Star on size={18} /></>, t.goalSteps]);
+  return tiles;
 }
 
 const Tiles = ({ tiles }: { tiles: [ReactNode, string][] }) => (
@@ -84,7 +86,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
     const tiles: [ReactNode, string][] = [
       [doneToday.length, t.finished],
       [fmt(d?.worked ?? 0), copy.week.day.spent],
-      [<>{doneToday.filter(x => x.goalId).length} <Star on size={18} /></>, t.goalSteps],
+      ...(GOALS_ON ? [[<>{doneToday.filter(x => x.goalId).length} <Star on size={18} /></>, t.goalSteps] as [ReactNode, string]] : []),
     ];
     const reviewedWeek = weekIdx(n) - 1;
     return (
@@ -191,7 +193,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
     <>
       {state.orcanizedWeek !== reviewed && <Orcanizing what="week" onDone={() => actions.markOrcanized(reviewed)} />}
       {header(copy.week.title, copy.week.reviewLead)}
-      {goalsNudge(state) && !state.goalsSeen && <button className="banner sun" onClick={onOpenGoals}>{copy.week.goalsOpen}</button>}
+      {GOALS_ON && goalsNudge(state) && !state.goalsSeen && <button className="banner sun" onClick={onOpenGoals}>{copy.week.goalsOpen}</button>}
       {tip && <p className="tipline"><span aria-hidden="true">💡</span> {copy.week.tip(tip)}</p>}
 
       {weekCard(daysAgo(7), daysAgo(1), 1, r.bestMood ? copy.week.feltBest(r.bestDays, r.bestMood) : copy.week.chartCaption)}
