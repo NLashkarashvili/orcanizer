@@ -417,6 +417,30 @@ describe('Orca mode', () => {
     expect(pod.orca).toBeUndefined();
   });
 
+  it('counts Orca-mode time when nothing else was running, and once when something was', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 3, 9, 0));
+    const { s, actions } = setup();
+    actions.addTask('Shower', 20);
+    actions.addTask('Gym', 60);
+    actions.addTask('Podcast', 60);
+    const [shower, gym, pod] = s.tasks;
+    actions.toggleOrca(shower.id);
+    actions.toggleOrca(pod.id);
+    actions.play(shower.id);                         // on its own
+    vi.setSystemTime(new Date(2026, 11, 3, 10, 5));
+    actions.pause(shower.id);
+    expect(s.days[today()].worked).toBe(65);         // counts: nothing else covered that hour
+    actions.play(gym.id);
+    actions.play(pod.id);
+    vi.setSystemTime(new Date(2026, 11, 3, 11, 5));
+    actions.pause(gym.id);                           // the gym stops first this time
+    vi.setSystemTime(new Date(2026, 11, 3, 11, 20));
+    actions.pause(pod.id);                           // 15 more minutes of podcast on its own
+    expect(pod.actual).toBe(75);
+    expect(s.days[today()].worked).toBe(65 + 60 + 15);
+  });
+
   it('learns: a task done in Orca mode last time starts in Orca mode again', () => {
     const { s, actions } = setup();
     actions.addTask('Podcast', 30);

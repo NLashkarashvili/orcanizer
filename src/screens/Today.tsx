@@ -24,7 +24,9 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
   const over = L.below.length > 0;
   // Everything counts here, work and self-care too: what people see should add up.
   // A running timer counts as it goes; a task inside a running block is already part of the block's time.
-  const live = state.tasks.filter(t => t.startedAt && !t.parentId && !t.orca).reduce((a, t) => a + Math.min(LONG_SESSION_MIN, sessionMinutes(t, now)), 0);
+  // Orca mode counts only while nothing else is running (otherwise that time is already counted).
+  const alone = !state.tasks.some(t => t.startedAt && !t.orca && !t.parentId);
+  const live = state.tasks.filter(t => t.startedAt && !t.parentId && (!t.orca || alone)).reduce((a, t) => a + Math.min(LONG_SESSION_MIN, sessionMinutes(t, now)), 0);
   // A timer left running for hours (probably forgotten) doesn't keep adding up: Today points it out instead.
   const forgotten = state.tasks.find(t => t.startedAt && isLongSession(t, now));
   const doneMin = d.worked + live, toGo = L.toGo;

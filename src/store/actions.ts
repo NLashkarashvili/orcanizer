@@ -14,7 +14,7 @@ const goal = (s: AppState, id: string) => s.goals.find(g => g.id === id);
 
 /** Count minutes on a task towards a day (negative to take them back). Chores are noted separately. */
 function addWork(s: AppState, t: Task, minutes: number, key?: string) {
-  if (t.parentId || t.orca) return;   // inside a block, or in Orca mode: that time is already covered by something else
+  if (t.parentId) return;   // inside a block: the block's own time already covers it
   const d = dayOf(s, key);
   d.worked = Math.max(0, d.worked + minutes);
   if (t.fixed) d.fixed = Math.max(0, (d.fixed ?? 0) + minutes);
@@ -30,8 +30,21 @@ function stopTimer(s: AppState, t: Task, minutes = sessionMinutes(t)) {
     t.longestRun = minutes;
     t.workedHour = new Date(t.startedAt + (minutes * 60_000) / 2).getHours();
   }
+  // Orca mode: only the time that ran alongside another timer is left out (that one counts it). On its own, it counts.
+  const now = Date.now(), together = (a: number, b: number) => Math.max(0, now - Math.max(a, b)) / 60000;
+  let counted = minutes;
+  if (t.orca) {
+    const others = s.tasks.filter(x => x.startedAt && x.id !== t.id && !x.orca).map(x => together(x.startedAt!, t.startedAt!));
+    const overlap = Math.min(minutes, (t.overlap ?? 0) + Math.max(0, ...others));
+    counted = minutes - overlap;
+    if (overlap > 0) t.uncounted = (t.uncounted ?? 0) + overlap;
+    delete t.overlap;
+  } else {
+    // Stopping this while an Orca-mode task runs: the time they ran together belongs to this one.
+    s.tasks.forEach(o => { if (o.orca && o.startedAt && o.id !== t.id) o.overlap = (o.overlap ?? 0) + together(o.startedAt, t.startedAt!); });
+  }
   t.actual += minutes;
-  addWork(s, t, minutes, dateKey(new Date(t.startedAt)));   // on the day it ran: a timer left on overnight is yesterday's time
+  addWork(s, t, counted, dateKey(new Date(t.startedAt)));   // on the day it ran: a timer left on overnight is yesterday's time
   t.startedAt = null;
 }
 
@@ -222,7 +235,7 @@ export function makeActions(update: Update) {
       if (!t?.done) return;
       const key = t.doneDate;
       reverse(s, t);
-      addWork(s, t, -t.actual, key);   // timer time it had, too
+      addWork(s, t, -(t.actual - (t.uncounted ?? 0)), key);   // timer time it had, too
       s.tasks = s.tasks.filter(x => x.id !== id);
     }),
 

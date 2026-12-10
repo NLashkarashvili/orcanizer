@@ -181,6 +181,15 @@ describe('App', () => {
     expect(screen.getByText(/The timer ran 10h/)).toBeTruthy();
   });
 
+  it('puts back time from an Orca-mode task that used to go missing from the day', async () => {
+    const day = new Date().toLocaleDateString('en-CA');
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: day,
+      tasks: [{ id: 'a', title: 'Shower', guess: 20, ts: 1, created: day, done: true, doneDate: day, actual: 65, answered: 65, orca: true, fixed: true, startedAt: null, starDate: null }],
+      days: { [day]: { worked: 0, done: 1, fixed: 0 } } }));
+    await renderApp();
+    expect(screen.getByText(/^1h 5m done/)).toBeTruthy();
+  });
+
   it('steps back to an earlier day in Your Day', async () => {
     const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
     const y = yesterday.toLocaleDateString('en-CA');

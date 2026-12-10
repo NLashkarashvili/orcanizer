@@ -17,7 +17,7 @@ export function load(): AppState {
   if (DEMO) return seedDemo();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    return withBlocks({ ...emptyState(), ...(saved ?? {}) });
+    return orcaBack(withBlocks({ ...emptyState(), ...(saved ?? {}) }));
   } catch {
     return emptyState();
   }
@@ -35,6 +35,21 @@ export function fromBackup(text: string): AppState | null {
   if (s.goals != null && !Array.isArray(s.goals)) return null;
   if (s.samples != null && !Array.isArray(s.samples)) return null;
   return { ...emptyState(), ...(s as Partial<AppState>), focusOpen: false };
+}
+
+/** Orca-mode time used to be left out of the day entirely (a shower in Orca mode went missing).
+ *  Put finished Orca-mode tasks' time back on their day, once. */
+function orcaBack(s: AppState): AppState {
+  if (s.orcaCounted) return s;
+  for (const t of s.tasks) {
+    if (!t.orca || !t.done || !t.doneDate || t.parentId) continue;
+    const m = t.actual >= 1 ? t.actual : (t.assumed ?? 0);
+    const d = (s.days[t.doneDate] ??= { ...EMPTY_DAY });
+    d.worked += m;
+    if (t.fixed) d.fixed = (d.fixed ?? 0) + m;
+  }
+  s.orcaCounted = true;
+  return s;
 }
 
 /** Saved before blocks existed: an open Work (or Study) from the suggestions becomes a block,

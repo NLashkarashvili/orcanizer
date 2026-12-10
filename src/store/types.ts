@@ -45,6 +45,10 @@ export interface Task {
   parentId?: string;
   /** Orca mode: done alongside something else (a podcast at the gym), so it takes no time of its own in the day. */
   orca?: boolean;
+  /** Orca mode: minutes of the current timer session that ran alongside another timer (counted there, not twice). */
+  overlap?: number;
+  /** Orca mode: minutes on this task that weren't added to the day because something else already covered them. */
+  uncounted?: number;
 }
 
 export interface DayStats {
@@ -106,6 +110,8 @@ export interface AppState {
   goalsSeen?: boolean;
   /** The one-time tip about Orca mode was seen. */
   orcaTipSeen?: boolean;
+  /** Orca-mode time used to be left out of the day entirely; this marks that it has been put back. */
+  orcaCounted?: boolean;
   /** The user's own groups (projects, areas of life), keyed by task title (lower-case), so repeats join too. */
   groups?: Record<string, string>;
   /** Optional notes the user leaves via Orca. Never leaves the device. */
