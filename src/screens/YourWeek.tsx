@@ -103,6 +103,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
           ? (isToday || !canAdd) && <p className="lead">{isToday ? copy.week.day.empty : copy.week.day.emptyPast}</p>
           : <>
               <TimeBreakdown b={timeBreakdown(state, key, key)} onGroup={actions.setGroup} />
+              {canAdd && <Backfill key={key} dayLabel={dayLabel} compact onLog={(title, m, hour) => actions.logDone(title, m, key, hour)} />}
               <DayParts parts={partsOfDay(workedHours(doneToday))} peak={null} />
             </>}
         {/* An earlier day's finished things, so a mistake can be taken back (today's are on Today) */}
@@ -117,7 +118,6 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
             ))}
           </div>
         )}
-        {doneToday.length > 0 && canAdd && <Backfill key={key} dayLabel={dayLabel} compact onLog={(title, m, hour) => actions.logDone(title, m, key, hour)} />}
         {!canAdd && <p className="bf-note">{copy.week.backfill.tooLong}</p>}
         {/* How the day felt, like the week's question: optional, and it can be changed */}
         <div className="mood">

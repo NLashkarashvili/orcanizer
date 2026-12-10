@@ -15,9 +15,13 @@ export function Backfill({ dayLabel, compact, onLog }: { dayLabel: string; compa
   const [title, setTitle] = useState('');
   const [took, setTook] = useState('');
   const [part, setPart] = useState<PartOfDay | null>(null);
+  const [open, setOpen] = useState(!compact);   // a day with things on it: just a small ＋ until it's wanted
   const minutes = parseTime(took, false);
   const ok = !!title.trim() && !!minutes;
   const c = copy.week.backfill;
+  if (!open) return (
+    <div className="bf-plus"><button type="button" aria-label={c.add} title={c.add} onClick={() => setOpen(true)}>＋</button></div>
+  );
   return (
     <form className={`backfill ${compact ? 'slim' : ''}`} onSubmit={e => {
       e.preventDefault();
@@ -27,7 +31,7 @@ export function Backfill({ dayLabel, compact, onLog }: { dayLabel: string; compa
     }}>
       {!compact && <div className="bf-h">{c.title(dayLabel)}</div>}
       <div className="bf-row">
-        <input value={title} onChange={e => setTitle(e.target.value)} placeholder={compact ? c.more : c.what} aria-label={c.what} />
+        <input value={title} autoFocus={compact} onChange={e => setTitle(e.target.value)} placeholder={compact ? c.more : c.what} aria-label={c.what} />
         <input className="bf-took" value={took} onChange={e => setTook(e.target.value)} placeholder={c.took} aria-label={c.tookLabel} inputMode="text" />
         <button className="bf-add" disabled={!ok} aria-label={c.add}>＋</button>
       </div>

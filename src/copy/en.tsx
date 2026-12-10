@@ -278,7 +278,7 @@ export const copy = {
       tooLong: 'This was over two weeks ago, so it stays as it was.',
       took: 'took?',
       tookLabel: 'How long it took, like 45 or 1h 5m',
-      add: 'Add',
+      add: 'Add something you did',
     },
     year: {
       title: 'Your logbook',

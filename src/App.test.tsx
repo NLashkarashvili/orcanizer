@@ -225,9 +225,10 @@ describe('App', () => {
     expect(shown()).not.toBe('Today');
     expect(screen.getAllByText('40m').length).toBeGreaterThan(0);   // yesterday's time spent
     // fill in something else done yesterday
+    fireEvent.click(screen.getByRole('button', { name: 'Add something you did' }));   // a small ＋ first
     fireEvent.change(screen.getByPlaceholderText('Add something else you did…'), { target: { value: 'Laundry' } });
     fireEvent.change(screen.getByLabelText(/How long it took, like 45/), { target: { value: '1h 5m' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add something you did' }));
     const saved = JSON.parse(localStorage.getItem('orcanizer-v2')!);
     expect(saved.days[y].worked).toBe(105);
     expect(saved.tasks.find((t: { title: string }) => t.title === 'Laundry').doneDate).toBe(y);
