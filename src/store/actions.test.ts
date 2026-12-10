@@ -227,11 +227,12 @@ describe('long timer', () => {
     const { s, actions } = setup();
     actions.addTask('Read paper', null);
     const id = s.tasks[0].id;
+    const started = today();
     actions.play(id);
     vi.advanceTimersByTime(14 * 60 * 60000);   // forgotten overnight
     actions.pause(id, 90);
     expect(s.tasks[0].actual).toBe(90);
-    expect(s.days[today()].worked).toBe(90);
+    expect(s.days[started].worked).toBe(90);   // on the day the timer started, whatever the clock says now
   });
 
   it('lets you fix the total time on a paused task', () => {
