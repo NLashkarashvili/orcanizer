@@ -17,6 +17,22 @@ function setup(extra: Partial<AppState> = {}) {
 afterEach(() => vi.useRealTimers());
 
 describe('finish and undo', () => {
+  it('a timer left on overnight counts, and finishes, on the day it ran', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 8, 21, 0));
+    const { s, actions } = setup();
+    actions.addTask('Shower', 20);
+    const t = s.tasks[0];
+    actions.play(t.id);
+    vi.setSystemTime(new Date(2026, 11, 9, 9, 0));   // the next morning
+    actions.pause(t.id, 25);                          // "it really took 25m"
+    actions.finish(t.id, null, undefined, '2026-12-08');
+    expect(s.days['2026-12-08'].worked).toBe(25);
+    expect(s.days['2026-12-09']?.worked ?? 0).toBe(0);
+    expect(t.doneDate).toBe('2026-12-08');
+    expect(s.days['2026-12-08'].done).toBe(1);
+  });
+
   it('undo puts back exactly what the timer counted, not the time typed when ticking off', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 11, 3, 12, 0));

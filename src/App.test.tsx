@@ -175,7 +175,7 @@ describe('App', () => {
     localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: day,
       tasks: [{ id: 'a', title: 'Work', guess: 300, ts: 1, created: day, done: false, actual: 0, startedAt: Date.now() - 10 * 3600e3, starDate: null }] }));
     await renderApp();
-    expect(screen.getByText(/timer is still running/)).toBeTruthy();
+    expect(screen.getByText(/timer is still on/)).toBeTruthy();
     expect(screen.getByText(/^4h done/)).toBeTruthy();   // a forgotten timer stops adding up
     fireEvent.click(screen.getByRole('button', { name: 'Stop it' }));
     expect(screen.getByText(/The timer ran 10h/)).toBeTruthy();

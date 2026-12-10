@@ -3,6 +3,7 @@ import { FocusOverlay } from './components/FocusOverlay';
 import { OrcaSheet } from './components/OrcaSheet';
 import { DaySheet } from './components/DaySheet';
 import { shapeOf } from './insights/life';
+import { dateKey, today } from './lib/dates';
 import { LongRun, TimeCheck, WeekPopup } from './components/Sheets';
 import { TabBar, type View } from './components/TabBar';
 import { confetti } from './lib/confetti';
@@ -51,7 +52,9 @@ export default function App() {
     if (t.startedAt && isLongSession(t)) {
       // After the answer, decide from the corrected time, not the stale task (which still has the long timer on it).
       // They just said how long it took, so don't ask again.
-      setLongAsk({ id: t.id, then: m => { actions.pause(t.id, m); actions.finish(t.id); confetti(innerWidth / 2, innerHeight / 2, isStar(t) ? 36 : 16); } });
+      // Left on since an earlier day: it was done on the day the timer started.
+      const ran = dateKey(new Date(t.startedAt)), day = ran < today() ? ran : today();
+      setLongAsk({ id: t.id, then: m => { actions.pause(t.id, m); actions.finish(t.id, null, undefined, day); confetti(innerWidth / 2, innerHeight / 2, isStar(t) ? 36 : 16); } });
       return;
     }
     finishNow(t);

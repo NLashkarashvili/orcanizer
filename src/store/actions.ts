@@ -1,6 +1,6 @@
 import { groupKey } from '../insights/breakdown';
 import { isChore, isEveryday, type DayShape } from '../insights/life';
-import { nextOccurrence, quarterOf, timeZone, today } from '../lib/dates';
+import { nextOccurrence, quarterOf, timeZone, today, dateKey } from '../lib/dates';
 import { uid } from '../lib/format';
 import { estimate } from '../insights/estimate';
 import { dayOf, emptyState, isBlockTitle, isLongSession, isStar, sessionMinutes, stoppedBy, workBlock } from './state';
@@ -31,7 +31,7 @@ function stopTimer(s: AppState, t: Task, minutes = sessionMinutes(t)) {
     t.workedHour = new Date(t.startedAt + (minutes * 60_000) / 2).getHours();
   }
   t.actual += minutes;
-  addWork(s, t, minutes);
+  addWork(s, t, minutes, dateKey(new Date(t.startedAt)));   // on the day it ran: a timer left on overnight is yesterday's time
   t.startedAt = null;
 }
 
@@ -169,22 +169,23 @@ export function makeActions(update: Update) {
     }),
 
     /** Mark done. `addMinutes` comes from the "how long did it take?" answer. */
-    finish: (id: string, addMinutes: number | null = null, hour?: number) => update(s => {
+    /** `day`: the day it was really done, when that was earlier (a timer left on since yesterday). */
+    finish: (id: string, addMinutes: number | null = null, hour?: number, day = today()) => update(s => {
       const t = task(s, id);
       if (!t) return;
       if (hour != null) t.workedHour = hour;   // what they said beats a guess from a short or stray timer session
       stopTimer(s, t);
       s.focusOpen = false;
       t.estimate = estimate(s.samples, t).min;
-      if (addMinutes) { t.actual += addMinutes; t.answered = addMinutes; addWork(s, t, addMinutes); }
+      if (addMinutes) { t.actual += addMinutes; t.answered = addMinutes; addWork(s, t, addMinutes, day); }
       else if (t.actual < 2) {
         // Skipped "how long did it take?": assume Orca's estimate was spent, so the time budget stays honest.
         t.assumed = estimate(s.samples, t).min;
-        addWork(s, t, t.assumed);
+        addWork(s, t, t.assumed, day);
       }
-      t.done = true; t.doneDate = today(); t.doneHour = new Date().getHours();
+      t.done = true; t.doneDate = day; t.doneHour = day === today() ? new Date().getHours() : t.workedHour;
       if (t.block) s.tasks.forEach(c => { if (c.parentId === t.id && !c.done) { stopTimer(s, c); delete c.parentId; } });   // what's left joins the list
-      const d = dayOf(s);
+      const d = dayOf(s, day);
       d.done++;
       if (isStar(t)) d.star = true;
       if (t.msId) {

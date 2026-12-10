@@ -6,7 +6,7 @@ import { TaskCard } from '../components/TaskCard';
 import { copy } from '../copy/en';
 import { budget, layout } from '../insights/plan';
 import { shapeOf } from '../insights/life';
-import { today } from '../lib/dates';
+import { dateKey, today } from '../lib/dates';
 import { fmt } from '../lib/format';
 import type { Actions } from '../store/actions';
 import { DEMO, dayNum, inDiscovery, isLongSession, LONG_SESSION_MIN, peekDay, sessionMinutes, workBlock } from '../store/state';
@@ -79,8 +79,9 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
       )}
       {forgotten && (
         <div className="banner sun orcaintro" role="status">
-          <span>{copy.today.stillRunning(forgotten.title, fmt(sessionMinutes(forgotten, now)))}</span>
-          <button type="button" onClick={() => onPause(forgotten.id)}>{copy.today.stopIt}</button>
+          <span>{copy.today.stillRunning(forgotten.title, fmt(sessionMinutes(forgotten, now)), dateKey(new Date(forgotten.startedAt!)) < today())}</span>
+          <button type="button" onClick={() => onDone(forgotten)}>{copy.today.itsDone}</button>
+          <button type="button" className="ghost" onClick={() => onPause(forgotten.id)}>{copy.today.stopIt}</button>
         </div>
       )}
       {DEMO && <a className="banner sun" href="./" style={{ textDecoration: 'none', color: 'inherit' }}>{copy.today.demo}</a>}
