@@ -131,6 +131,7 @@ export const copy = {
     doneHead: (n: number) => `✓ Done today · ${n}`,
     undoTitle: 'Tap, then Undo, to put it back on your list',
     undoBtn: 'Undo',
+    allDone: 'Your list is done 🎉',
     stillRunning: (title: string, t: string, sinceBefore: boolean) => <>⏱ <b>{title}</b>'s timer is still on{sinceBefore ? ' from yesterday' : ''} ({t}).</>,
     stopIt: 'Stop it',
     itsDone: "It's done",

@@ -35,7 +35,7 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
   let status;
   if (!L.open.length && !d.worked) status = <><div className="t1">{copy.today.freshTitle}</div><div className="t2">{copy.today.fresh(B.b, B.learned)}</div></>;
   else status = <><div className="t1">{copy.today.progress(doneMin, toGo)}</div>
-    <div className="t2">{!over ? copy.today.fits : inDiscovery(state) ? copy.today.overDiscovery(L.below.length) : copy.today.over(L.below.length)}</div></>;
+    <div className="t2">{!L.open.length ? copy.today.allDone : !over ? copy.today.fits : inDiscovery(state) ? copy.today.overDiscovery(L.below.length) : copy.today.over(L.below.length)}</div></>;
 
   const card = (t: Task, later: boolean, inBlock = false) => (
     <TaskCard key={t.id} task={t} later={later} samples={state.samples} now={now} inBlock={inBlock}
