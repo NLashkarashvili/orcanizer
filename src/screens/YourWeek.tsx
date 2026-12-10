@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { DayParts, MonthDots, TimeBreakdown, TimeBudget } from '../components/Insights';
 import { Star } from '../components/Orca';
 import { Orcanizing } from '../components/Orcanizing';
+import { Backfill } from '../components/Backfill';
 import { YourYear } from './YourYear';
 import { Faces, WeekStrip } from '../components/WeekBits';
 import { copy } from '../copy/en';
@@ -40,6 +41,7 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day
   const [moreIdeas, setMoreIdeas] = useState(false);
   const [view, setView] = useState<View>(start);   // today first, then the week
   const [dayKey, setDayKey] = useState(today);     // the day the Day view shows: today, or an earlier one
+  const [removing, setRemoving] = useState<string | null>(null);   // removing a logged item takes two taps
   const n = dayNum(state);
 
   const header = (title: string, lead: string) => (
@@ -74,7 +76,8 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day
   if (view === 'day') {
     const key = dayKey > today() ? today() : dayKey, d = state.days[key], isToday = key === today();
     const shift = (n: number) => { const x = new Date(`${key}T12:00`); x.setDate(x.getDate() + n); setDayKey(dateKey(x)); };
-    const first = state.startDate && state.startDate < key ? state.startDate : key;
+    const first = daysAgo(365);   // a year back, so days before you started using Orcanizer can be filled in too
+    const dayLabel = isToday ? copy.week.day.today : copy.week.day.on(key);
     const doneToday = state.tasks.filter(t => t.done && t.doneDate === key);
     const t = copy.week.tiles;
     const tiles: [ReactNode, string][] = [
@@ -100,6 +103,19 @@ export function YourWeek({ state, actions, onOpenGoals, onSetupDay, start = 'day
               <TimeBreakdown b={timeBreakdown(state, key, key)} onGroup={actions.setGroup} />
               <DayParts parts={partsOfDay(workedHours(doneToday))} peak={null} />
             </>}
+        {/* An earlier day's finished things, so a mistake can be taken back (today's are on Today) */}
+        {!isToday && doneToday.length > 0 && (
+          <div className="dayfinished">
+            <div className="donehead">{copy.week.day.list}</div>
+            {doneToday.map(x => (
+              <div key={x.id} className="doneitem" onClick={() => setRemoving(removing === x.id ? null : x.id)}>
+                <span className="tick">✓</span><span>{x.title}</span><small>{fmt(x.actual)}</small>
+                {removing === x.id && <button type="button" className="undo" onClick={e => { e.stopPropagation(); actions.removeLogged(x.id); setRemoving(null); }}>{copy.week.day.remove}</button>}
+              </div>
+            ))}
+          </div>
+        )}
+        <Backfill key={key} dayLabel={dayLabel} onLog={(title, m, hour) => actions.logDone(title, m, key, hour)} />
         {/* How the day felt, like the week's question: optional, and it can be changed */}
         <div className="mood">
           <span>{isToday ? copy.week.day.feel : copy.week.dayFeel(key)}</span>

@@ -43,7 +43,7 @@ export const TIME_STOPS = [
 const nearestStop = (m: number) => TIME_STOPS.reduce((best, x, i) => (Math.abs(x - m) < Math.abs(TIME_STOPS[best] - m) ? i : best), 0);
 
 /** A typical hour for each time block, used when someone says roughly when they did something. */
-const BLOCK_HOUR: Record<PartOfDay, number> = { morning: 9, afternoon: 14, evening: 19, night: 23 };
+export const BLOCK_HOUR: Record<PartOfDay, number> = { morning: 9, afternoon: 14, evening: 19, night: 23 };
 
 export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sample[]; onAnswer: (minutes: number | null, hour?: number) => void }) {
   const [block, setBlock] = useState<PartOfDay | null>(null);   // optional: when it was done, since ticking often happens later

@@ -35,6 +35,31 @@ function stopTimer(s: AppState, t: Task, minutes = sessionMinutes(t)) {
   t.startedAt = null;
 }
 
+/** Reverse everything `finish` (or logging) did, so finishing again never counts anything twice. */
+function reverse(s: AppState, t: Task) {
+  const d = dayOf(s, t.doneDate);
+  d.done = Math.max(0, d.done - 1);
+  if (t.answered) {
+    t.actual = Math.max(0, t.actual - t.answered);
+    addWork(s, t, -t.answered, t.doneDate);
+    t.answered = 0;
+  }
+  if (t.assumed) { addWork(s, t, -t.assumed, t.doneDate); t.assumed = 0; }
+  if (t.starDate && t.starDate === t.doneDate) d.star = false;
+  if (t.msId) {
+    const m = goal(s, t.goalId ?? '')?.milestones.find(x => x.id === t.msId);
+    if (m) m.done = false;
+  }
+  if (t.spawnedId) {
+    const spawned = task(s, t.spawnedId);
+    if (spawned && !spawned.done) s.tasks = s.tasks.filter(x => x.id !== spawned.id);
+    t.spawnedId = undefined;
+  }
+  t.done = false; t.doneDate = undefined; t.doneHour = undefined;
+  if (!t.longestRun) t.workedHour = undefined;   // it came from the 'When?' answer, which is asked again
+  s.samples = s.samples.filter(x => x.id !== t.id);
+}
+
 export function makeActions(update: Update) {
   return {
     finishOnboarding: (name: string, day?: DayShape) => update(s => {
@@ -81,14 +106,16 @@ export function makeActions(update: Update) {
     }),
 
     /** Something already done: record it as finished with the time it really took (no guess, nothing to plan). */
-    logDone: (title: string, minutes: number) => update(s => {
-      const t: Task = { id: uid(), title, guess: null, ts: Date.now(), created: today(), done: true, actual: minutes, answered: minutes,
-        startedAt: null, starDate: null, doneDate: today(), doneHour: new Date().getHours(), estimate: minutes,
-        ...(isEveryday(title) ? { fixed: true } : {}) };
+    logDone: (title: string, minutes: number, key = today(), hour?: number) => update(s => {
+      // `key` can be an earlier day: filling in what was done before (backfilling).
+      const now = key === today();
+      const t: Task = { id: uid(), title, guess: null, ts: now ? Date.now() : new Date(`${key}T12:00`).getTime(), created: key, done: true, actual: minutes, answered: minutes,
+        startedAt: null, starDate: null, doneDate: key, doneHour: now ? new Date().getHours() : hour, estimate: minutes,
+        ...(hour != null ? { workedHour: hour } : {}), ...(isEveryday(title) ? { fixed: true } : {}) };
       s.tasks.push(t);
-      const d = dayOf(s);
+      const d = dayOf(s, key);
       d.added++; d.done++;
-      addWork(s, t, minutes);
+      addWork(s, t, minutes, key);
       if (minutes >= 2 && !t.fixed) s.samples = [...s.samples, { id: t.id, title, guess: null, actual: Math.round(minutes), hour: t.doneHour }];
     }),
 
@@ -185,28 +212,17 @@ export function makeActions(update: Update) {
     /** Reverse everything `finish` did, so finishing again never counts anything twice. */
     undo: (id: string) => update(s => {
       const t = task(s, id);
+      if (t?.done) reverse(s, t);
+    }),
+
+    /** Take back something logged by mistake: its time and count leave the day too. */
+    removeLogged: (id: string) => update(s => {
+      const t = task(s, id);
       if (!t?.done) return;
-      const d = dayOf(s, t.doneDate);
-      d.done = Math.max(0, d.done - 1);
-      if (t.answered) {
-        t.actual = Math.max(0, t.actual - t.answered);
-        addWork(s, t, -t.answered, t.doneDate);
-        t.answered = 0;
-      }
-      if (t.assumed) { addWork(s, t, -t.assumed, t.doneDate); t.assumed = 0; }
-      if (t.starDate && t.starDate === t.doneDate) d.star = false;
-      if (t.msId) {
-        const m = goal(s, t.goalId ?? '')?.milestones.find(x => x.id === t.msId);
-        if (m) m.done = false;
-      }
-      if (t.spawnedId) {
-        const spawned = task(s, t.spawnedId);
-        if (spawned && !spawned.done) s.tasks = s.tasks.filter(x => x.id !== spawned.id);
-        t.spawnedId = undefined;
-      }
-      t.done = false; t.doneDate = undefined; t.doneHour = undefined;
-      if (!t.longestRun) t.workedHour = undefined;   // it came from the 'When?' answer, which is asked again
-      s.samples = s.samples.filter(x => x.id !== id);
+      const key = t.doneDate;
+      reverse(s, t);
+      addWork(s, t, -t.actual, key);   // timer time it had, too
+      s.tasks = s.tasks.filter(x => x.id !== id);
     }),
 
     celebrateWeek: (week: number) => update(s => { s.revealSeen = true; s.celebratedWeek = week; }),

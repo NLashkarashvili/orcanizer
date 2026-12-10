@@ -195,7 +195,18 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Day before' }));
     expect(shown()).not.toBe('Today');
     expect(screen.getAllByText('40m').length).toBeGreaterThan(0);   // yesterday's time spent
-    expect((screen.getByRole('button', { name: 'Day before' }) as HTMLButtonElement).disabled).toBe(true);   // nothing before the first day
+    // fill in something else done yesterday
+    fireEvent.click(screen.getByText(/Add something you did on/));
+    fireEvent.change(screen.getByPlaceholderText('What did you do?'), { target: { value: 'Laundry' } });
+    fireEvent.change(screen.getByLabelText(/How long it took, like 45/), { target: { value: '1h 5m' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    const saved = JSON.parse(localStorage.getItem('orcanizer-v2')!);
+    expect(saved.days[y].worked).toBe(105);
+    expect(saved.tasks.find((t: { title: string }) => t.title === 'Laundry').doneDate).toBe(y);
+    // and take it back
+    fireEvent.click(screen.getByText('Laundry'));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(JSON.parse(localStorage.getItem('orcanizer-v2')!).days[y].worked).toBe(40);
   });
 
   it('opens the report on today, with the week a tap away', async () => {
