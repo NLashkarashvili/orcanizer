@@ -125,6 +125,7 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
             <div key={t.id} className={`doneitem ${undoing === t.id ? 'asking' : ''}`} title={copy.today.undoTitle} onClick={() => setUndoing(undoing === t.id ? null : t.id)}>
               <span className="tick">✓</span><span className="dt">{t.title}</span>
               {undoing === t.id && <button type="button" className="undo" onClick={e => { e.stopPropagation(); actions.undo(t.id); setUndoing(null); }}>{copy.today.undoBtn}</button>}
+              {undoing === t.id && <button type="button" className="undo ghost" onClick={e => { e.stopPropagation(); actions.removeLogged(t.id); setUndoing(null); }}>{copy.today.remove}</button>}
             </div>
           ))}
         </>

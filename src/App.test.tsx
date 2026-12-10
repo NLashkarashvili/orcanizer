@@ -200,6 +200,15 @@ describe('App', () => {
     expect(document.querySelectorAll('.task').length).toBe(0);
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(document.querySelectorAll('.task').length).toBe(1);   // back on the list
+    // something logged by mistake can be removed altogether
+    fireEvent.change(screen.getByPlaceholderText("What's on your mind?"), { target: { value: 'Oops' } });
+    fireEvent.click(screen.getByRole('button', { name: /Already done/ }));
+    fireEvent.change(screen.getByPlaceholderText('took?'), { target: { value: '10' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Log as done' }));
+    fireEvent.click(screen.getByText('Oops'));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(screen.queryByText('Oops')).toBeNull();
+    expect(JSON.parse(localStorage.getItem('orcanizer-v2')!).tasks.some((t: { title: string }) => t.title === 'Oops')).toBe(false);
   });
 
   it('points out a timer left running for hours, and asks about that task when stopping it', async () => {
@@ -238,6 +247,9 @@ describe('App', () => {
     expect(screen.getAllByText('40m').length).toBeGreaterThan(0);   // yesterday's time spent
     // fill in something else done yesterday
     fireEvent.click(screen.getByRole('button', { name: 'Add something you did' }));   // a small ＋ first
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));                  // × folds it away again
+    expect(screen.queryByPlaceholderText('Add something else you did…')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Add something you did' }));
     fireEvent.change(screen.getByPlaceholderText('Add something else you did…'), { target: { value: 'Laundry' } });
     fireEvent.change(screen.getByLabelText(/How long it took, like 45/), { target: { value: '1h 5m' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add something you did' }));

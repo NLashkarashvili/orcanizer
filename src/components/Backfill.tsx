@@ -28,12 +28,14 @@ export function Backfill({ dayLabel, compact, onLog }: { dayLabel: string; compa
       if (!ok) return;
       onLog(title.trim(), minutes!, part ? BLOCK_HOUR[part] : undefined);
       setTitle(''); setTook(''); setPart(null);
-    }}>
+      if (compact) setOpen(false);   // added: fold back to the small ＋
+    }} onKeyDown={e => { if (e.key === 'Escape' && compact) setOpen(false); }}>
       {!compact && <div className="bf-h">{c.title(dayLabel)}</div>}
       <div className="bf-row">
         <input value={title} autoFocus={compact} onChange={e => setTitle(e.target.value)} placeholder={compact ? c.more : c.what} aria-label={c.what} />
         <input className="bf-took" value={took} onChange={e => setTook(e.target.value)} placeholder={c.took} aria-label={c.tookLabel} inputMode="text" />
         <button className="bf-add" disabled={!ok} aria-label={c.add}>＋</button>
+        {compact && <button type="button" className="bf-x" aria-label={c.close} title={c.close} onClick={() => setOpen(false)}>×</button>}
       </div>
       {(!compact || title.trim()) && (
         <div className="bf-when" role="group" aria-label={copy.timeCheck.when}>

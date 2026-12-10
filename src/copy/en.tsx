@@ -283,6 +283,7 @@ export const copy = {
       took: 'took?',
       tookLabel: 'How long it took, like 45 or 1h 5m',
       add: 'Add something you did',
+      close: 'Close',
     },
     year: {
       title: 'Your logbook',
