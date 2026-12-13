@@ -114,13 +114,15 @@ export function DayBar({ shape, onChange, compact }: { shape: DayShape; onChange
     ['everyday', d.everyday], ['chores', d.chores], ['list', d.list], ['rest', d.rest],
   ] as const;
   const share = shape.restShare ?? REST_SHARE;
-  if (compact) return (
+  const [open, setOpen] = useState(false);   // sign-up: tap the tiles to see the bars and adjust
+  if (compact && !open) return (
     <div className="daybar compact">
       <p className="db-line">{c.guessIntro}</p>
-      <div className="db-tiles" aria-live="polite">
+      <button type="button" className="db-tiles" aria-live="polite" onClick={() => setOpen(true)}>
         <div><b>{fmt(d.room)}</b><span>{c.aWeekday}</span></div>
         <div><b>{fmt(weekend)}</b><span>{c.aWeekend}</span></div>
-      </div>
+      </button>
+      {onChange && <button type="button" className="db-adjust" onClick={() => setOpen(true)}>{c.adjust} ›</button>}
     </div>
   );
   return (

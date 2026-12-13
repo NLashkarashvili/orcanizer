@@ -1,17 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { Orca } from '../components/Orca';
 import { copy } from '../copy/en';
 import { DayBar, RoutineSetup, WeekdaySetup } from '../components/LifePicker';
 import type { DayShape } from '../insights/life';
 
-/** Simple one-colour icons, drawn in the app's own style instead of mixed emojis. */
-const ICONS: Record<string, ReactNode> = {
-  add: <svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" /></svg>,
-  play: <svg viewBox="0 0 24 24"><path d="M9 7l8 5-8 5z" className="fill" /></svg>,
-  chart: <svg viewBox="0 0 24 24"><path d="M7 17v-4M12 17V8M17 17v-7" /></svg>,
-};
-
-/** Five short steps: hello, a name, what fills the weekdays, regular things, and what discovery week means. */
+/** Four short steps: hello, a name, what fills the weekdays, and regular things. */
 export function Onboarding({ onFinish }: { onFinish: (name: string, day: DayShape) => void }) {
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
@@ -30,7 +23,7 @@ export function Onboarding({ onFinish }: { onFinish: (name: string, day: DayShap
     <div className="ob" key={step}>
       <div className="ob-top">
         {step > 0 && <button className="ob-back" onClick={() => history.back()}>‹ {o.back}</button>}
-        <div className="stepdots">{[0, 1, 2, 3, 4].map(i => <i key={i} className={i === step ? 'on' : ''} />)}</div>
+        <div className="stepdots">{[0, 1, 2, 3].map(i => <i key={i} className={i === step ? 'on' : ''} />)}</div>
       </div>
 
       {step === 0 && <>
@@ -59,20 +52,10 @@ export function Onboarding({ onFinish }: { onFinish: (name: string, day: DayShap
         <h1>{copy.life.routinesTitle}</h1>
         <p>{copy.life.routinesBody}</p>
         <RoutineSetup value={day} onChange={setDay} />
-        <DayBar shape={day} compact />
-        <button className="cta" onClick={() => go(4)}>{o.next}</button>
-      </>}
-
-      {step === 4 && <>
-        <div className="big"><Orca size={130} pose="swim" /></div>
-        <h1>{o.discoveryTitle}</h1>
-        <div className="ob-points">
-          {o.discoveryPoints.map(([icon, text]) => (
-            <div key={icon} className="ob-point"><span className="ob-icon" aria-hidden="true">{ICONS[icon]}</span><span>{text}</span></div>
-          ))}
-        </div>
+        <DayBar shape={day} onChange={setDay} compact />
         <button className="cta" onClick={() => onFinish(name.trim(), day)}>{o.start}</button>
       </>}
+
     </div>
   );
 }

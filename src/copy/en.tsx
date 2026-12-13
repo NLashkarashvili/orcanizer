@@ -89,6 +89,7 @@ export const copy = {
     routinesBody: "Tap any you do. I'll keep time for them.",
     guessIntro: 'Free time Orca sees for your list:',
     aWeekday: 'on a weekday', aWeekend: 'on a weekend day',
+    adjust: 'Adjust',
     somethingElse: '+ Something else',
     howLong: 'How long', howOften: 'How often', perWeek: (n: number) => `${n}× a week`,
     guessTitle: "Orca's guess: time for your list",
@@ -119,7 +120,7 @@ export const copy = {
       ['play', "Press play when you start, or tell me the time when you're done."],
       ['chart', 'Watch your week fill in day by day. On day 8, I show you what I learned.'],
     ] as const,
-    start: 'Start my week',
+    start: 'Start Orcanizing',
   },
 
   today: {
