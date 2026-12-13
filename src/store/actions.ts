@@ -105,8 +105,9 @@ export function makeActions(update: Update) {
       // Orca learns: a task you did in Orca mode last time (a podcast) starts in Orca mode again.
       const last = [...s.tasks].reverse().find(x => x.title.trim().toLowerCase() === title.trim().toLowerCase());   // tasks are kept in the order they were added
       const orca = !block && !!last?.orca;
+      const also = orca ? last?.alsoCat : undefined;   // and what the other thing was
       s.tasks.push({ id: uid(), title, guess, ts: Date.now(), created: today(), done: false, actual: 0, startedAt: null, starDate: null,
-        ...(fixed || block ? { fixed: true } : {}), ...(block ? { block: true } : {}), ...(parent ? { parentId: parent.id } : {}), ...(orca ? { orca: true } : {}) });
+        ...(fixed || block ? { fixed: true } : {}), ...(block ? { block: true } : {}), ...(parent ? { parentId: parent.id } : {}), ...(orca ? { orca: true } : {}), ...(also ? { alsoCat: also } : {}) });
       dayOf(s).added++;
     }),
 
@@ -169,7 +170,14 @@ export function makeActions(update: Update) {
     toggleOrca: (id: string) => update(s => {
       const t = task(s, id);
       if (!t || t.done) return;
-      if (t.orca) delete t.orca; else t.orca = true;
+      if (t.orca) { delete t.orca; delete t.alsoCat; } else t.orca = true;
+    }),
+
+    /** Orca mode: what the other thing is (an activity), or nothing to log. */
+    setAlso: (id: string, cat: string | null) => update(s => {
+      const t = task(s, id);
+      if (!t) return;
+      if (cat) t.alsoCat = cat; else delete t.alsoCat;
     }),
 
     /** Mark done. `addMinutes` comes from the "how long did it take?" answer. */
@@ -199,7 +207,7 @@ export function makeActions(update: Update) {
       if (t.actual >= 2 && !t.fixed) s.samples = [...s.samples, { id: t.id, title: t.title, guess: t.guess, actual: Math.round(t.actual), hour: t.doneHour }];
       if (t.repeat) {
         const next: Task = { id: uid(), title: t.title, guess: t.guess, ts: Date.now(), created: today(), done: false, actual: 0,
-          startedAt: null, starDate: null, repeat: t.repeat, showFrom: nextOccurrence(t.repeat, today()), ...(t.fixed ? { fixed: true } : {}), ...(t.block ? { block: true } : {}), ...(t.orca ? { orca: true } : {}) };
+          startedAt: null, starDate: null, repeat: t.repeat, showFrom: nextOccurrence(t.repeat, today()), ...(t.fixed ? { fixed: true } : {}), ...(t.block ? { block: true } : {}), ...(t.orca ? { orca: true } : {}), ...(t.alsoCat ? { alsoCat: t.alsoCat } : {}) };
         s.tasks.push(next);
         t.spawnedId = next.id;
       }

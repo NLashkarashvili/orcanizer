@@ -221,7 +221,7 @@ export function TimeBreakdown({ b, onGroup, selected, onSelect, bare, slim }: {
                 const bal = Math.round(line.balance ?? 0);
                 return (
                   <div key={line.label} className="bd-task">
-                    <button className="bd-tline" disabled={!onGroup} aria-expanded={moving === line.label}
+                    <button className="bd-tline" disabled={!onGroup || line.alongside} aria-expanded={moving === line.label}
                       onClick={() => setMoving(moving === line.label ? null : line.label)}>
                       <span>{line.goalEmoji ? `${line.goalEmoji} ` : ''}{line.label}{line.count > 1 ? <em> ×{line.count}</em> : null}</span>
                       <span className="bd-tmin">{fmt(line.minutes)}{bal > 5 ? <b className="over"> +{fmt(bal)}</b> : bal < -5 ? <b className="under"> −{fmt(-bal)}</b> : null}</span>

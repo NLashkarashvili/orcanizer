@@ -45,6 +45,8 @@ export interface Task {
   parentId?: string;
   /** Orca mode: done alongside something else (a podcast at the gym), so it takes no time of its own in the day. */
   orca?: boolean;
+  /** Orca mode: the activity of the other thing (Growing for a podcast). Its time is logged there too, but the day counts it once. */
+  alsoCat?: string;
   /** Orca mode: minutes of the current timer session that ran alongside another timer (counted there, not twice). */
   overlap?: number;
   /** Orca mode: minutes on this task that weren't added to the day because something else already covered them. */

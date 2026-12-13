@@ -160,3 +160,15 @@ describe('weekReview', () => {
     expect(weekReview(s).bestDays).toEqual([]);
   });
 });
+
+describe('Orca mode: the other thing', () => {
+  it('shows a podcast-while-showering under Growing too, but counts the time once', async () => {
+    const { timeBreakdown } = await import('./breakdown');
+    const s = emptyState();
+    s.tasks = [task('Shower', 20, { done: true, doneDate: today(), actual: 30, orca: true, alsoCat: 'growing' })];
+    const b = timeBreakdown(s, today(), today());
+    expect(b.items.find(i => i.id === 'growing')?.minutes).toBe(30);
+    expect(b.items.find(i => i.id === 'selfcare')?.minutes).toBe(30);
+    expect(b.total).toBe(30);
+  });
+});

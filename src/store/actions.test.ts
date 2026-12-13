@@ -450,6 +450,18 @@ describe('Orca mode', () => {
     actions.addTask('Podcast', 30);
     expect(s.tasks[2].orca).toBeUndefined();   // follows the latest choice
   });
+
+  it('remembers the other thing (picked once), and forgets it when Orca mode goes off', () => {
+    const { s, actions } = setup();
+    actions.addTask('Shower', 20);
+    actions.toggleOrca(s.tasks[0].id);
+    actions.setAlso(s.tasks[0].id, 'growing');
+    actions.finish(s.tasks[0].id, 20);
+    actions.addTask('Shower', 20);
+    expect(s.tasks[1].alsoCat).toBe('growing');   // asked once, then Orca knows
+    actions.toggleOrca(s.tasks[1].id);
+    expect(s.tasks[1].alsoCat).toBeUndefined();
+  });
 });
 
 describe('blocks', () => {

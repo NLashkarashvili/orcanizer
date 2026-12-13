@@ -48,7 +48,7 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
       onDone={rect => onDone(t, rect)}
       onPlay={() => onPlay(t.id)} onPause={() => onPause(t.id)} onSetTime={m => actions.setTime(t.id, m)}
       onOpenFocus={() => actions.setFocusOpen(true)} onRemove={() => { actions.removeTask(t.id); setExpanded(null); }}
-      onCycleRepeat={() => actions.cycleRepeat(t.id)} onOrca={() => actions.toggleOrca(t.id)} />
+      onCycleRepeat={() => actions.cycleRepeat(t.id)} onOrca={() => actions.toggleOrca(t.id)} onAlso={cat => actions.setAlso(t.id, cat)} />
   );
 
   // A block (Work) is highlighted, with the tasks that belong to it inside.

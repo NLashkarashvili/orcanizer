@@ -1,3 +1,5 @@
+import { CatIcon } from './CatIcon';
+import { categoryByName } from '../insights/categories';
 import { useEffect, useRef, useState } from 'react';
 import { copy } from '../copy/en';
 import { estimate } from '../insights/estimate';
@@ -27,9 +29,15 @@ interface Props {
   move?: { label: string; onMove: () => void };
   /** Orca mode on or off. */
   onOrca?: () => void;
+  /** Orca mode: pick the other thing's activity (null: nothing to log). */
+  onAlso?: (cat: string | null) => void;
 }
 
-export function TaskCard({ task, later, samples, goal, now, expanded, onToggleExpanded, onDone, onPlay, onPause, onOpenFocus, onRemove, onCycleRepeat, onSetTime, inBlock, move, onOrca }: Props) {
+/** The other things people tend to do in Orca mode: a podcast (Growing), a call (Love & people)… */
+const ALSO = ['growing', 'love', 'hobbies', 'selfcare', 'body', 'admin', 'work', 'other'];
+
+export function TaskCard({ task, later, samples, goal, now, expanded, onToggleExpanded, onDone, onPlay, onPause, onOpenFocus, onRemove, onCycleRepeat, onSetTime, inBlock, move, onOrca, onAlso }: Props) {
+  const [askAlso, setAskAlso] = useState(false);   // just turned Orca mode on: what's the other thing?
   const [fixing, setFixing] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const delRef = useRef<HTMLButtonElement>(null);
@@ -51,7 +59,7 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
     <div ref={ref} className={`task ${later ? 'later' : ''} ${inBlock ? 'inblock' : ''} ${task.block ? 'isblock' : ''} ${task.orca ? 'orca-on' : ''}`}>
       {onOrca && !task.block && (
         <button type="button" className={`orcatog ${task.orca ? 'on' : ''}`} aria-pressed={!!task.orca} aria-label={copy.today.orcaLabel}
-          data-tip={task.orca ? copy.today.orcaOn : copy.today.orcaTip} onClick={onOrca}>🐋</button>
+          data-tip={task.orca ? copy.today.orcaOn : copy.today.orcaTip} onClick={() => { setAskAlso(!task.orca && !!onAlso); onOrca(); }}>🐋</button>
       )}
       {/* Delete: a small × in the top-left corner opens a clear question on the card */}
       <button ref={delRef} type="button" className={`deltog ${confirmDel ? 'ask' : ''}`} aria-label={confirmDel ? copy.today.removeSure : copy.today.remove}
@@ -70,9 +78,22 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
                     onKeyDown={ev => { if (ev.key === 'Enter') ev.currentTarget.blur(); if (ev.key === 'Escape') setFixing(null); }} />
                 : <button type="button" className="chip paused" title={copy.today.fixTime} onClick={() => setFixing(fmt(e))}>⏱ <u>{fmt(e)}</u> / ~{fmt(p.min)}</button>
               : <span className="chip">⏱ {e >= 1 ? `${fmt(e)} / ` : ''}~{fmt(p.min)}</span>}
+          {task.orca && task.alsoCat && onAlso && (
+            <button type="button" className="chip alsochip" title={copy.today.alsoChange} onClick={() => setAskAlso(true)}>🐋 + <CatIcon id={categoryByName(task.alsoCat).id} size={13} /> {categoryByName(task.alsoCat).name}</button>
+          )}
           {goal && <span className="chip goalchip">✧ {goal.title}</span>}
           {task.repeat && <span className="chip">{copy.today.repeatChip(task.repeat)}</span>}
         </div>
+        {/* Asked once, when Orca mode goes on; Orca remembers it for this task next time */}
+        {askAlso && task.orca && onAlso && (
+          <div className="alsopick" role="group" aria-label={copy.today.alsoAsk}>
+            <span>{copy.today.alsoAsk}</span>
+            {ALSO.map(id => { const c = categoryByName(id); return (
+              <button key={id} type="button" className={`gchip ${task.alsoCat === id ? 'on' : ''}`} onClick={() => { onAlso(id); setAskAlso(false); }}><CatIcon id={id} size={14} /> {c.name}</button>
+            ); })}
+            <button type="button" className="gchip skip" onClick={() => { onAlso(null); setAskAlso(false); }}>{copy.today.alsoNone}</button>
+          </div>
+        )}
         {expanded && (
           <div className="more">~{fmt(p.min)}, {copy.why(p.why)}<button onClick={onCycleRepeat}>{copy.today.repeat(task.repeat)}</button>{move && <button onClick={move.onMove}>{move.label}</button>}<button onClick={onRemove}>{copy.today.remove}</button></div>
         )}

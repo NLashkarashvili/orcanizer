@@ -10,6 +10,8 @@ export { groupKey };
 /** One task (all its repeats added up) inside a category. */
 export interface TaskLine {
   label: string;
+  /** Done alongside something else in Orca mode: shown here too, but the total counts it once. */
+  alongside?: boolean;
   minutes: number;
   count: number;
   goalEmoji?: string;
@@ -75,10 +77,26 @@ export function timeBreakdown(s: AppState, from: string, to: string): Breakdown 
     if (diff != null) estimated = (estimated ?? 0) + estimate!;
     cats.set(cat.id, c);
   }
+  // Orca mode: the other thing (a podcast while showering) gets the same time in its own activity,
+  // so you see it there; the overall total leaves it out, since that time is already counted.
+  let alongside = 0;
+  for (const t of s.tasks) {
+    if (!inRange(t) || !t.orca || !t.alsoCat) continue;
+    const minutes = spent(t);
+    if (minutes < 1) continue;
+    const cat = categoryByName(t.alsoCat);
+    const c = cats.get(cat.id) ?? { ...cat, custom: cat.id.startsWith('own:'), minutes: 0, count: 0, balance: null, tasks: [] };
+    const label = `${t.title.trim()} 🐋`;
+    let line = c.tasks.find(x => x.alongside && x.label === label);
+    if (!line) c.tasks.push(line = { label, minutes: 0, count: 0, balance: null, alongside: true });
+    line.minutes += minutes; line.count++;
+    c.minutes += minutes; c.count++; alongside += minutes;
+    cats.set(cat.id, c);
+  }
   const items = [...cats.values()].sort((a, b) => b.minutes - a.minutes);
   items.forEach(c => c.tasks.sort((a, b) => b.minutes - a.minutes));
   const own = [...new Set(Object.values(s.groups ?? {}))].map(categoryByName).filter(c => c.id.startsWith('own:'));
-  return { items, total: sum(items, c => c.minutes), balance: overall, estimated, room: freeTime(s, from, to), choices: [...CATEGORIES, ...own] };
+  return { items, total: sum(items, c => c.minutes) - alongside, balance: overall, estimated, room: freeTime(s, from, to), choices: [...CATEGORIES, ...own] };
 }
 
 /** Free time from one day to another (inclusive): each day's room for the list, plus the chores allowance.
