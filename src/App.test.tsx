@@ -166,12 +166,13 @@ describe('App', () => {
     await renderApp('?demo');
     fireEvent.click(screen.getByText('See your full week'));
     fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
-    expect(document.querySelector('.orcathinks')).toBeNull();
-    fireEvent.click(screen.getByText(/Orca Thinks…/));
+    expect(document.querySelector('.ot-list')).toBeNull();
+    expect(document.querySelector('.ot-peek')).toBeTruthy();                 // closed: a peek at the first finding
+    fireEvent.click(screen.getByText('Orca Thinks…'));
     expect(screen.getByText('Orca Found…')).toBeTruthy();
-    expect(document.querySelectorAll('.orcathinks p').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('.ot-list li').length).toBeGreaterThan(0);
     fireEvent.click(screen.getByText('Orca Found…'));   // tapping the heading closes it
-    expect(document.querySelector('.orcathinks')).toBeNull();
+    expect(document.querySelector('.ot-list')).toBeNull();
   });
 
   it('has a Logbook tab: this month first, one activity if you like, Orca the analyst, and what was finished', async () => {
@@ -186,6 +187,14 @@ describe('App', () => {
     expect((screen.getByLabelText('Later month') as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(screen.getByLabelText('Later month'));
     expect(screen.queryByText('When things got done')).toBeNull();           // Orca Thinks already says when
+    fireEvent.click(screen.getByLabelText('Pick dates'));                   // a small calendar: first day, then last
+    const days = [...document.querySelectorAll('.rp-grid button:not(:disabled)')] as HTMLButtonElement[];
+    fireEvent.click(days[0]); expect(screen.getByText('Now the last day')).toBeTruthy();
+    fireEvent.click(days[1]);
+    expect(document.querySelector('.rp')).toBeNull();
+    expect(screen.getByLabelText('Back to months')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Back to months'));
+    expect(screen.getByText(month)).toBeTruthy();
     expect(screen.queryByText('focused')).toBeNull();                       // no 'things finished / focused' numbers
     expect(screen.queryByText('Finished')).toBeNull();                      // no finished list: the time is the story
     expect(screen.queryByLabelText('Which activity')).toBeNull();            // no dropdown: tap an activity instead
