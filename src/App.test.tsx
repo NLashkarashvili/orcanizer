@@ -97,7 +97,9 @@ describe('App', () => {
     fireEvent.click(screen.getByText('See your full week'));
     expect(screen.getByText("Here's your week, orcanized.")).toBeTruthy();
     expect(screen.getByText(/Felt best on/)).toBeTruthy();
-    expect(screen.getByText('natural pace')).toBeTruthy();
+    expect(screen.queryByText('Your week in short')).toBeNull();             // its patterns are in Orca Thinks now
+    fireEvent.click(screen.getByText('Orca Thinks…'));
+    expect(screen.getByText(/natural pace/)).toBeTruthy();
     expect(screen.getByText('How did your week feel?')).toBeTruthy();
     fireEvent.click(screen.getByText('Goals'));
     expect(screen.getByText('Make a short film')).toBeTruthy();

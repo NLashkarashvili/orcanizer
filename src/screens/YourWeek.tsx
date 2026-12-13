@@ -164,18 +164,15 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
       {header(copy.week.title, copy.week.reviewLead)}
       {GOALS_ON && goalsNudge(state) && !state.goalsSeen && <button className="banner sun" onClick={onOpenGoals}>{copy.week.goalsOpen}</button>}
       {/* Orca's suggestions wait behind a small button; open them when you want them */}
-      <OrcaThinks lines={tips.map(t => copy.week.tip(t))} />
+      <OrcaThinks lines={[
+        ...(r.peak ? [copy.week.thinksPeak(r.peak)] : []),
+        ...(r.done ? [copy.week.thinksPace(r.sweet)] : []),
+        ...tips.map(t => copy.week.tip(t)),
+      ]} />
 
       {weekCard(daysAgo(7), daysAgo(1), 1, r.bestMood ? copy.week.feltBest(r.bestDays, r.bestMood) : copy.week.chartCaption)}
-      {/* The week in short, at the end: its numbers on one line, its best time, and how it felt */}
-      <div className="weeksum">
-        <div className="dp-title">{copy.week.inShort}</div>
-        <div className="ws-stats">
-          {weekTiles(r).map(([v, l]) => <span key={l}><b>{v}</b> {l}</span>)}
-          {r.peak && <span>{copy.week.parts.peak(r.peak)}</span>}
-        </div>
-        {feel(weekIdx(n) - 1)}
-      </div>
+      {/* At the end, just how the week felt; its patterns live in Orca Thinks */}
+      {feel(weekIdx(n) - 1)}
 
     </>
   );

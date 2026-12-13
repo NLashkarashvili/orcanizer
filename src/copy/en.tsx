@@ -232,6 +232,8 @@ export const copy = {
     dayFeel: (key: string) => `How did ${dayName(key)} feel?`,
     weekFeelAsk: 'How did your week feel?',
     inShort: 'Your week in short',
+    thinksPeak: (p: PartOfDay) => <>Your <b>{p}s</b> are when you get the most done {PEAK_EMOJI[p]}</>,
+    thinksPace: (n: number) => <>About <b>{n} things a day</b> is your natural pace.</>,
     thinks: {
       found: 'Orca Found…',
       soon: 'More insights coming soon. Orca is pondering…',
