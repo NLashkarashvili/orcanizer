@@ -187,7 +187,7 @@ describe('App', () => {
     fireEvent.click(screen.getByLabelText('Later month'));
     expect(screen.queryByText('When things got done')).toBeNull();           // Orca Thinks already says when
     expect(screen.queryByText('focused')).toBeNull();                       // no 'things finished / focused' numbers
-    expect(screen.getByText('Finished')).toBeTruthy();
+    expect(screen.queryByText('Finished')).toBeNull();                      // no finished list: the time is the story
     const pick = screen.getByLabelText('Which activity') as HTMLSelectElement;
     const other = [...pick.options].find(o => o.value !== 'all')!;
     fireEvent.change(pick, { target: { value: other.value } });
