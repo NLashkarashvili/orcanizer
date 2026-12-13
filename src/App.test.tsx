@@ -24,9 +24,10 @@ describe('App', () => {
     fireEvent.click(screen.getByText('Continue'));
     expect(screen.getByText('Anything you do regularly?')).toBeTruthy();
     expect(document.querySelector('.db-tiles b')?.textContent).toBe('1h 30m');   // Orca's guess: a weekday, and a weekend day beside it
-    fireEvent.click(screen.getByText('Adjust ›'));                          // the free time can be adjusted: bars and a slider
+    fireEvent.click(document.querySelector('.db-tiles button')!);            // tap the weekday: how it splits up, and a slider
     expect(document.querySelector('.db-share input')).toBeTruthy();
-    fireEvent.click(screen.getByText('Done'));                              // and folds back to the two tiles
+    expect(document.querySelector('.db-tiles')).toBeNull();                   // one day at a time
+    fireEvent.click(screen.getByText(/‹ Orca's Estimate/));                  // and back to the two tiles
     expect(document.querySelector('.db-tiles')).toBeTruthy();
     fireEvent.click(screen.getByText('Gym'));
     fireEvent.click(screen.getByText('Start Orcanizing'));

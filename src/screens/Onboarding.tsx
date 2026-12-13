@@ -52,7 +52,7 @@ export function Onboarding({ onFinish }: { onFinish: (name: string, day: DayShap
         <h1>{copy.life.routinesTitle}</h1>
         <p>{copy.life.routinesBody}</p>
         <RoutineSetup value={day} onChange={setDay} />
-        <DayBar shape={day} onChange={setDay} compact />
+        <DayBar shape={day} onChange={setDay} />
         <button className="cta" onClick={() => onFinish(name.trim(), day)}>{o.start}</button>
       </>}
 

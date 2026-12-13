@@ -1296,3 +1296,11 @@ button.db-tiles { all: unset; display: grid; grid-template-columns: 1fr 1fr; gap
 .db-adjust { display: block; margin: 8px 0 0 auto; font-size: 13px; font-weight: 800; color: var(--sky); }
 .db-barl { margin: 2px 0 6px; font-size: 12px; font-weight: 800; color: var(--muted); }
 .db-fold { display: block; margin: 12px auto 0; padding: 6px 18px; border-radius: 999px; background: var(--bg); font-size: 13px; font-weight: 800; color: var(--ink); }
+.db-tiles { margin-top: 8px; }
+.db-tiles button { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--bg); text-align: left; }
+.db-tiles button b { font-size: 22px; font-weight: 900; color: var(--mint); }
+.db-tiles button span { font-size: 12px; font-weight: 700; color: var(--muted); }
+.db-back { font-size: 14px; font-weight: 800; color: var(--ink); padding: 0; margin-bottom: 8px; }
+.db-one { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+.db-one b { font-size: 24px; font-weight: 900; color: var(--mint); }
+.db-one span { font-size: 13px; font-weight: 700; color: var(--muted); }

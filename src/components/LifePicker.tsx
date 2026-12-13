@@ -105,39 +105,35 @@ export function RoutineSetup({ value, onChange }: { value: DayShape; onChange: (
  * Orca's guess: the room for your list on a weekday and at weekends, how a weekday splits up,
  * and a slider to choose more list time or more rest & fun.
  */
-export function DayBar({ shape, onChange, compact }: { shape: DayShape; onChange?: (d: DayShape) => void;
-  /** Just one line and the bar (sign-up): the details and the slider live in Your Days. */
-  compact?: boolean }) {
-  const d = lifeDay(shape, false), weekend = lifeDay(shape, true).room;
-  const parts = [
-    [d.workInList ? 'worklist' : 'work', d.work], ['study', d.study], ['travel', d.travel], ['routines', d.routines],
-    ['everyday', d.everyday], ['chores', d.chores], ['list', d.list], ['rest', d.rest],
-  ] as const;
+export function DayBar({ shape, onChange }: { shape: DayShape; onChange?: (d: DayShape) => void }) {
+  // Two tiles first: free time on a weekday and on a weekend day. Tap one to see how that day splits up and adjust it.
+  const [day, setDay] = useState<'weekday' | 'weekend' | null>(null);
   const share = shape.restShare ?? REST_SHARE;
-  const [open, setOpen] = useState(false);   // sign-up: tap the tiles to see the bars and adjust
-  if (compact && !open) return (
-    <div className="daybar compact">
-      <p className="db-line">{c.guessIntro}</p>
-      <button type="button" className="db-tiles" aria-live="polite" onClick={() => setOpen(true)}>
-        <div><b>{fmt(d.room)}</b><span>{c.aWeekday}</span></div>
-        <div><b>{fmt(weekend)}</b><span>{c.aWeekend}</span></div>
-      </button>
-      {onChange && <button type="button" className="db-adjust" onClick={() => setOpen(true)}>{c.adjust} ›</button>}
+  const wd = lifeDay(shape, false), we = lifeDay(shape, true);
+  const head = <div className="db-head">{c.guessTitle}<Help text={c.guessHelp} label={c.guessTitle} /></div>;
+  if (!day) return (
+    <div className="daybar">
+      {head}
+      <div className="db-tiles" aria-live="polite">
+        <button type="button" onClick={() => setDay('weekday')}><b>{fmt(wd.room)}</b><span>{c.aWeekday} ›</span></button>
+        <button type="button" onClick={() => setDay('weekend')}><b>{fmt(we.room)}</b><span>{c.aWeekend} ›</span></button>
+      </div>
     </div>
   );
+  const d = day === 'weekday' ? wd : we;
+  const parts = ([
+    ['work', d.work], ['study', d.study], ['travel', d.travel], ['routines', d.routines],
+    ['everyday', d.everyday], ['chores', d.chores], ['list', d.list], ['rest', d.rest],
+  ] as const).filter(([, m]) => m > 0);
   return (
     <div className="daybar">
-      <div className="db-head">{c.guessTitle}<Help text={c.guessHelp} label={c.guessTitle} /></div>
-      <div className="db-guess" aria-live="polite">
-        <div><b>{fmt(d.room)}</b><span>{c.guessWeekday(d.workInList)}</span></div>
-        <div><b>{fmt(weekend)}</b><span>{c.guessWeekend}</span></div>
-      </div>
-      <div className="db-barl">{c.barDay}</div>
+      <button type="button" className="db-back" onClick={() => setDay(null)}>‹ {c.guessTitle}</button>
+      <div className="db-one" aria-live="polite"><b>{fmt(d.room)}</b><span>{day === 'weekday' ? c.aWeekday : c.aWeekend}</span></div>
       <div className="db-track" aria-hidden="true">
-        {parts.map(([k, m]) => m > 0 && <i key={k} className={`db-${k}`} style={{ flexGrow: m }} />)}
+        {parts.map(([k, m]) => <i key={k} className={`db-${k}`} style={{ flexGrow: m }} />)}
       </div>
       <div className="db-legend">
-        {parts.map(([k, m]) => m > 0 && <span key={k}><i className={`db-${k}`} />{c.parts[k]}<b>{fmt(m)}</b></span>)}
+        {parts.map(([k, m]) => <span key={k}><i className={`db-${k}`} />{c.parts[k]}<b>{fmt(m)}</b></span>)}
       </div>
       {onChange && <label className="db-share">
         <span className="db-share-l">{c.shareTitle}</span>
@@ -147,7 +143,6 @@ export function DayBar({ shape, onChange, compact }: { shape: DayShape; onChange
           onChange={e => onChange({ ...shape, restShare: Number(e.target.value) / 100 })} />
         <span className="db-share-ends" aria-hidden="true"><span>{c.moreList}</span><span>{c.moreRest}</span></span>
       </label>}
-      {compact && <button type="button" className="db-fold" onClick={() => setOpen(false)}>{c.fold}</button>}
     </div>
   );
 }
