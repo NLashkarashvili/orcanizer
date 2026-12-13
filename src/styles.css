@@ -678,7 +678,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 /* what fills your weekdays: big friendly chips, any mix */
 .lifepick { display: grid; gap: 8px; margin: 10px 0 14px; width: 100%; }
 .lp-row { display: grid; grid-template-columns: 52px 1fr 1fr; gap: 8px; align-items: center; }
-.lp-kind { font-size: 12px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); text-align: left; }
+.lp-kind { font-size: 13px; font-weight: 800; color: var(--muted); text-align: left; }
 .lp-row button { display: grid; justify-items: center; gap: 4px; padding: 14px 6px; border-radius: 16px; border: 2px solid transparent;
   background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; box-shadow: var(--shadow); cursor: pointer; transition: .15s; }
 .lp-row button .e { display: grid; place-items: center; color: var(--mint); }
@@ -690,7 +690,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 
 /* Orca's guess of a weekday, as a 16-hour bar */
 .daybar { margin: 6px 0 22px; padding: 12px 14px 14px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); text-align: left; }
-.db-head { font-size: 12px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.db-head { font-size: 14px; font-weight: 800; color: var(--ink); }
 .db-guess { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 12px; }
 .db-guess div { display: grid; }
 .db-guess b { font-size: 24px; font-weight: 900; letter-spacing: -.01em; color: var(--mint); line-height: 1.15; }
@@ -702,13 +702,13 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .db-legend b { margin-left: auto; color: var(--ink); font-weight: 800; }
 .db-legend i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
 /* one family of sea blues for what's fixed, fading lighter; mint for your list, pale mint for rest & fun */
-.db-work, .db-study { background: color-mix(in srgb, var(--sky) 90%, var(--bg)); }
-.db-travel { background: color-mix(in srgb, var(--sky) 72%, var(--bg)); }
-.db-routines { background: color-mix(in srgb, var(--sky) 58%, var(--bg)); }
-.db-everyday { background: color-mix(in srgb, var(--sky) 44%, var(--bg)); }
-.db-chores { background: color-mix(in srgb, var(--sky) 30%, var(--bg)); }
+.db-work, .db-study { background: color-mix(in srgb, var(--muted) 85%, var(--bg)); }
+.db-travel { background: color-mix(in srgb, var(--muted) 68%, var(--bg)); }
+.db-routines { background: color-mix(in srgb, var(--muted) 54%, var(--bg)); }
+.db-everyday { background: color-mix(in srgb, var(--muted) 40%, var(--bg)); }
+.db-chores { background: color-mix(in srgb, var(--muted) 28%, var(--bg)); }
 .db-list { background: var(--mint); }
-.db-worklist { background: color-mix(in srgb, var(--mint) 75%, var(--sky)); }
+.db-worklist { background: color-mix(in srgb, var(--mint) 70%, var(--muted)); }
 .db-rest { background: color-mix(in srgb, var(--mint) 32%, var(--bg)); }
 .db-share { display: grid; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .db-share-l { font-size: 13px; font-weight: 800; color: var(--ink); }
@@ -733,7 +733,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .lp-yesno button, .rt-chips button { font: inherit; font-size: 13px; font-weight: 800; padding: 7px 12px; border-radius: 14px; border: 0;
   background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; }
 .rt-chips button { display: flex; align-items: center; justify-content: center; gap: 5px; height: 40px; padding: 0 8px; white-space: nowrap; }
-.lp-yesno button.on, .rt-chips button.on { background: var(--mint); color: #fff; box-shadow: none; }
+.lp-yesno button.on, .rt-chips button.on { background: var(--mint-soft); color: var(--ink); box-shadow: inset 0 0 0 2px var(--mint); }
 .help { position: relative; display: inline-flex; vertical-align: middle; margin-left: 6px; }
 .help-q { width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--surface); color: var(--muted); font: inherit; font-size: 13px; font-weight: 900; line-height: 1; cursor: pointer; text-transform: none; }
 .help-q[aria-expanded="true"] { background: var(--mint); color: #fff; }

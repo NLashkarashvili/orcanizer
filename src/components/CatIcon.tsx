@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { categorize } from '../insights/categories';
 
 /** Activity icons: simple lines in the app's colours, matching the tab icons. One icon, one meaning.
  * Ids are the built-in categories and the add bar's suggestion groups; anything else (your own) gets a folder. */
@@ -41,9 +42,9 @@ const P: Record<string, ReactNode> = {
 P.everyday = P.selfcare;
 P.fulltime = P.work; P.uni = P.study;
 
-/** An icon for a regular thing by its name (Gym, Music…); your own ones get the sparkle. */
+/** An icon for a regular thing by its name (Gym, Music…); your own ones get their activity's icon (Pilates → Body). */
 const ROUTINE: Record<string, string> = { gym: 'body', sport: 'sport', yoga: 'selfcare', music: 'music', language: 'language', volunteer: 'volunteer', clubs: 'clubs', 'school run': 'walk' };
-export const routineIcon = (name: string) => ROUTINE[name.trim().toLowerCase()] ?? 'other';   // the add bar's "Self-care" group is the same thing as the Self-care category
+export const routineIcon = (name: string) => ROUTINE[name.trim().toLowerCase()] ?? categorize(name).id;   // the add bar's "Self-care" group is the same thing as the Self-care category
 
 export function CatIcon({ id, size = 18 }: { id: string; size?: number }) {
   const path = P[id] ?? P.folder;

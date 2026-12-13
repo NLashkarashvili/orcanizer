@@ -90,7 +90,7 @@ export function RoutineSetup({ value, onChange }: { value: DayShape; onChange: (
             <CatIcon id={routineIcon(p.name)} size={16} /> {p.name}
           </button>
         ))}
-        <form className="rt-new" onSubmit={e => { e.preventDefault(); if (draft.trim() && !has(draft.trim())) { toggle({ name: draft.trim().slice(0, 30), emoji: '⭐', minutes: 60, perWeek: 1 }); setDraft(''); } }}>
+        <form className="rt-new" onSubmit={e => { e.preventDefault(); if (draft.trim() && !has(draft.trim())) { toggle({ name: (draft.trim()[0].toUpperCase() + draft.trim().slice(1)).slice(0, 30), emoji: '⭐', minutes: 60, perWeek: 1 }); setDraft(''); } }}>
           <input value={draft} onChange={e => setDraft(e.target.value)} placeholder={c.somethingElse} aria-label={c.somethingElse} maxLength={30} />
         </form>
       </div>
