@@ -73,14 +73,14 @@ export function You({ state, actions, onSetupDay, onBack }: { state: AppState; a
         ) : (
           <Row icon="pencil" title={c.nameLabel} right={<span className="yo-val">{state.profile?.name}</span>} onClick={() => setEditing(true)} />
         )}
-        <Row icon="calendar" title={c.daysTitle} sub={c.daysBody} onClick={onSetupDay} />
+        <Row icon="calendar" title={c.daysTitle} onClick={onSetupDay} />
       </div>
 
       {!DEMO && <>
         <h3 className="yo-head">{c.dataTitle}</h3>
         <div className="yo-group">
-          <Row icon="save" title={c.saveCopy} sub={c.saveCopySub} onClick={download} />
-          <Row icon="restore" title={c.bringBack} sub={c.bringBackSub} onClick={() => file.current?.click()} />
+          <Row icon="save" title={c.saveCopy} onClick={download} />
+          <Row icon="restore" title={c.bringBack} onClick={() => file.current?.click()} />
           <input ref={file} type="file" accept="application/json,.json" hidden onChange={e => restore(e.target.files?.[0])} />
         </div>
         {msg && <p className="yo-foot" role="status">{msg}</p>}

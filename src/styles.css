@@ -681,7 +681,8 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .lp-kind { font-size: 12px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); text-align: left; }
 .lp-row button { display: grid; justify-items: center; gap: 4px; padding: 14px 6px; border-radius: 16px; border: 2px solid transparent;
   background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; box-shadow: var(--shadow); cursor: pointer; transition: .15s; }
-.lp-row button .e { font-size: 26px; }
+.lp-row button .e { display: grid; place-items: center; color: var(--mint); }
+.rt-chips button .cat-i, .rt-name .cat-i { vertical-align: -3px; }
 .lp-row button.on { border-color: var(--mint); background: var(--mint-soft, var(--surface)); transform: scale(1.03); }
 .budgetcard .lp-row button { background: var(--bg); box-shadow: none; padding: 10px 6px; }
 .bc-room { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }

@@ -1,3 +1,4 @@
+import { CatIcon, routineIcon } from './CatIcon';
 import { useState } from 'react';
 import { copy } from '../copy/en';
 import {
@@ -42,8 +43,8 @@ export function WeekdaySetup({ value, onChange }: { value: DayShape; onChange: (
   const setStudy = (kind: StudyKind) => onChange({ ...value, study: value.study?.kind === kind ? undefined : { kind, ...STUDY_DEFAULTS[kind] } });
   const w = value.work, s = value.study;
   const chip = (on: boolean, key: WorkKind | StudyKind, onClick: () => void) => {
-    const [emoji, label] = c.options[key];
-    return <button key={key} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={onClick}><span className="e" aria-hidden="true">{emoji}</span>{label}</button>;
+    const [, label] = c.options[key];
+    return <button key={key} type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={onClick}><span className="e"><CatIcon id={key} size={24} /></span>{label}</button>;
   };
   return (
     <div className="lifepick" role="group" aria-label={c.title}>
@@ -86,7 +87,7 @@ export function RoutineSetup({ value, onChange }: { value: DayShape; onChange: (
       <div className="rt-chips">
         {[...ROUTINE_PRESETS, ...custom].map(p => (
           <button key={p.name} type="button" className={has(p.name) ? 'on' : ''} aria-pressed={!!has(p.name)} onClick={() => toggle(p)}>
-            <span aria-hidden="true">{p.emoji}</span> {p.name}
+            <CatIcon id={routineIcon(p.name)} size={16} /> {p.name}
           </button>
         ))}
         <form className="rt-new" onSubmit={e => { e.preventDefault(); if (draft.trim() && !has(draft.trim())) { toggle({ name: draft.trim().slice(0, 30), emoji: '⭐', minutes: 60, perWeek: 1 }); setDraft(''); } }}>
@@ -95,7 +96,7 @@ export function RoutineSetup({ value, onChange }: { value: DayShape; onChange: (
       </div>
       {value.routines.map(r => (
         <div key={r.id} className="rt-row">
-          <span className="rt-name"><span aria-hidden="true">{r.emoji}</span> {r.name}</span>
+          <span className="rt-name"><CatIcon id={routineIcon(r.name)} size={16} /> {r.name}</span>
           <Stepper label={c.howLong} value={r.minutes} step={15} min={15} max={4 * 60} onChange={minutes => edit(r, { minutes })} />
           <Stepper label={c.howOften} value={r.perWeek} step={1} min={1} max={7} show={n => c.perWeek(n)} typed={false} onChange={perWeek => edit(r, { perWeek })} />
         </div>
