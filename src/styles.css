@@ -1233,6 +1233,3 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .tabs button > span { display: grid; place-items: center; height: 30px; width: 52px; margin: 0 auto; border-radius: 999px; filter: none; opacity: 1; color: var(--muted); transition: background .2s, color .2s; }
 .tabs button.on > span { background: var(--mint-soft); color: var(--mint); }
 .tabs button.on { color: var(--ink); }
-.ti-orca { position: relative; display: inline-block; line-height: 0; opacity: .55; filter: grayscale(1); }
-.tabs button.on .ti-orca { opacity: 1; filter: none; }
-.ti-badge { position: absolute; right: -6px; top: -5px; }
