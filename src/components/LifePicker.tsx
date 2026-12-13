@@ -132,6 +132,7 @@ export function DayBar({ shape, onChange, compact }: { shape: DayShape; onChange
         <div><b>{fmt(d.room)}</b><span>{c.guessWeekday(d.workInList)}</span></div>
         <div><b>{fmt(weekend)}</b><span>{c.guessWeekend}</span></div>
       </div>
+      <div className="db-barl">{c.barDay}</div>
       <div className="db-track" aria-hidden="true">
         {parts.map(([k, m]) => m > 0 && <i key={k} className={`db-${k}`} style={{ flexGrow: m }} />)}
       </div>
@@ -146,6 +147,7 @@ export function DayBar({ shape, onChange, compact }: { shape: DayShape; onChange
           onChange={e => onChange({ ...shape, restShare: Number(e.target.value) / 100 })} />
         <span className="db-share-ends" aria-hidden="true"><span>{c.moreList}</span><span>{c.moreRest}</span></span>
       </label>}
+      {compact && <button type="button" className="db-fold" onClick={() => setOpen(false)}>{c.fold}</button>}
     </div>
   );
 }
