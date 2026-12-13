@@ -136,7 +136,7 @@ describe('App', () => {
     fireEvent.click(screen.getByLabelText('Talk to Orca'));
     fireEvent.click(screen.getByText('Loving It'));
     fireEvent.click(screen.getByText('Save'));
-    expect(screen.getByText(/saved on this device/i)).toBeTruthy();
+    expect(screen.getByText(/Orca saved your note/)).toBeTruthy();
     expect(JSON.parse(localStorage.getItem('orcanizer-v2')!).feedback[0].reaction).toBe('love');
     // Your Orca (name, day, data) is one tap from the same sheet
     fireEvent.click(screen.getByLabelText('Talk to Orca'));

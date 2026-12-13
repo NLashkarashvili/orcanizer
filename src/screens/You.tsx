@@ -102,7 +102,6 @@ export function You({ state, actions, onSetupDay, onBack }: { state: AppState; a
         <div className="yo-group"><button className="yo-row yo-reset" onClick={() => setSure(true)}>{c.reset}</button></div>
       ))}
 
-      <p className="yo-foot center">{c.privacy}</p>
     </div>
   );
 }

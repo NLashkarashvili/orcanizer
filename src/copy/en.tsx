@@ -34,8 +34,7 @@ export const copy = {
     reactions: [['love', 5, 'Loving It'], ['ok', 3, "It's Okay"], ['off', 2, "Something's Off"]] as const,
     placeholder: 'Anything else? (optional)',
     save: 'Save',
-    thanks: 'Thank you! Orcanized and saved on this device 💛',
-    privacy: 'Stays on this device. Nothing is sent anywhere.',
+    thanks: 'Thank you! Orca saved your note 💛',
     notes: (n: number) => `Your Notes (${n})`,
     copyAll: 'Copy All',
     copied: 'Copied ✓',
@@ -48,7 +47,7 @@ export const copy = {
 
   you: {
     title: 'Your Orca',
-    lead: (name: string) => `Everything Orca knows about your days${name ? `, ${name}` : ''}.`,
+    lead: (name: string) => `Make Orcanizer yours${name ? `, ${name}` : ''} 🌊`,
     nameLabel: 'Your Name',
     done: 'Done',
     daysTitle: 'Your Days',
@@ -58,8 +57,8 @@ export const copy = {
     saveCopySub: 'Downloads a backup file',
     bringBack: 'Bring Back a Copy',
     bringBackSub: 'Open a backup file',
-    savedCopy: 'Saved to your Downloads ✓ Keep it somewhere safe: anyone with the file can read your plans.',
-    restoreAsk: 'Bring back this copy? It replaces what is on this device now.',
+    savedCopy: 'Saved to your Downloads ✓',
+    restoreAsk: 'Bring back this copy? It replaces what you have now.',
     restored: 'Welcome back! Your copy is in place 🌊',
     notACopy: "That file isn't an Orcanizer backup.",
     demo: 'Try the demo week',
@@ -68,10 +67,9 @@ export const copy = {
     leaveDemo: 'Back to your own Orcanizer',
     reset: 'Reset Orcanizer',
     resetAsk: 'Reset everything?',
-    resetBody: 'Your tasks, weeks and goals on this device will be deleted. Save a copy first if you might want them back.',
+    resetBody: 'Your tasks, weeks and goals will be cleared. Save a copy first if you might want them back.',
     cancel: 'Cancel',
     resetYes: 'Reset',
-    privacy: 'Everything stays on this device. Nothing is sent anywhere.',
   },
 
   life: {
