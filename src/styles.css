@@ -976,7 +976,8 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .yo-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 10px 16px; text-align: left; color: var(--ink); text-decoration: none; background: none; font: inherit; }
 .yo-row + .yo-row { border-top: 1px solid var(--line); }
 .yo-row:active { background: var(--surface); }
-.yo-ic { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--surface); font-size: 18px; }
+.yo-ic { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--mint-soft); color: var(--mint); }
+.yo-ic .cat-i { color: var(--mint); vertical-align: 0; }
 .yo-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .yo-txt b { font-size: 16px; font-weight: 800; }
 .yo-txt small { font-size: 13px; color: var(--muted); font-weight: 600; }

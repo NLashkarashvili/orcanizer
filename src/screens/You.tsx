@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Logo } from '../components/Logo';
+import { CatIcon } from '../components/CatIcon';
 import { copy } from '../copy/en';
 import { today } from '../lib/dates';
 import type { Actions } from '../store/actions';
@@ -11,7 +12,7 @@ function Row({ icon, title, sub, right, onClick, href }: {
   icon: string; title: ReactNode; sub?: ReactNode; right?: ReactNode; onClick?: () => void; href?: string;
 }) {
   const inner = <>
-    <span className="yo-ic" aria-hidden="true">{icon}</span>
+    <span className="yo-ic" aria-hidden="true"><CatIcon id={icon} size={18} /></span>
     <span className="yo-txt"><b>{title}</b>{sub && <small>{sub}</small>}</span>
     <span className="yo-right">{right ?? <i className="yo-chev" aria-hidden="true">›</i>}</span>
   </>;
@@ -64,32 +65,29 @@ export function You({ state, actions, onSetupDay, onBack }: { state: AppState; a
       <div className="yo-group">
         {editing ? (
           <div className="yo-row edit">
-            <span className="yo-ic" aria-hidden="true">✏️</span>
+            <span className="yo-ic" aria-hidden="true"><CatIcon id="pencil" size={18} /></span>
             <input autoFocus aria-label={c.nameLabel} value={name} maxLength={40} autoComplete="given-name"
               onChange={e => setName(e.target.value)} onBlur={saveName} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
             <button className="yo-done" onMouseDown={e => e.preventDefault()} onClick={saveName}>{c.done}</button>
           </div>
         ) : (
-          <Row icon="✏️" title={c.nameLabel} right={<span className="yo-val">{state.profile?.name}</span>} onClick={() => setEditing(true)} />
+          <Row icon="pencil" title={c.nameLabel} right={<span className="yo-val">{state.profile?.name}</span>} onClick={() => setEditing(true)} />
         )}
-        <Row icon="🗓️" title={c.daysTitle} sub={c.daysBody} onClick={onSetupDay} />
+        <Row icon="calendar" title={c.daysTitle} sub={c.daysBody} onClick={onSetupDay} />
       </div>
 
       {!DEMO && <>
         <h3 className="yo-head">{c.dataTitle}</h3>
         <div className="yo-group">
-          <Row icon="💾" title={c.saveCopy} sub={c.saveCopySub} onClick={download} />
-          <Row icon="📂" title={c.bringBack} sub={c.bringBackSub} onClick={() => file.current?.click()} />
+          <Row icon="save" title={c.saveCopy} sub={c.saveCopySub} onClick={download} />
+          <Row icon="restore" title={c.bringBack} sub={c.bringBackSub} onClick={() => file.current?.click()} />
           <input ref={file} type="file" accept="application/json,.json" hidden onChange={e => restore(e.target.files?.[0])} />
         </div>
         {msg && <p className="yo-foot" role="status">{msg}</p>}
       </>}
 
-      <div className="yo-group">
-        {DEMO
-          ? <Row icon="🎬" title={c.leaveDemo} sub={c.inDemo} href="./" />
-          : <Row icon="🎬" title={c.demo} sub={c.demoSub} href="./?demo" />}
-      </div>
+      {/* The demo is only for showing the app; inside it, a way back out */}
+      {DEMO && <div className="yo-group"><Row icon="restore" title={c.leaveDemo} sub={c.inDemo} href="./" /></div>}
 
       {!DEMO && (sure ? (
         <div className="yo-group yo-sure" role="alertdialog" aria-label={c.reset}>
@@ -104,7 +102,7 @@ export function You({ state, actions, onSetupDay, onBack }: { state: AppState; a
         <div className="yo-group"><button className="yo-row yo-reset" onClick={() => setSure(true)}>{c.reset}</button></div>
       ))}
 
-      <p className="yo-foot center">🔒 {c.privacy}</p>
+      <p className="yo-foot center">{c.privacy}</p>
     </div>
   );
 }
