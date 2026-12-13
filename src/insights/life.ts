@@ -95,7 +95,8 @@ export function lifeDay(shape: DayShape | undefined, weekend: boolean) {
   }
   // On very full days the minimum hour for your list comes out of everyday life.
   const everyday = Math.max(0, Math.min(EVERYDAY, AWAKE - workHours - studyHours - travel - routines - CHORES - list - rest));
-  const workInList = !!work?.inList;
+  // Work lives in its own block on Today (its time set aside), so it never adds to the list's room.
+  const workInList = false;
   return {
     work: workHours, study: studyHours, travel, routines, everyday, chores: CHORES, list, rest, workInList,
     /** Room for the list: your own share, plus work hours when work tasks are planned here.

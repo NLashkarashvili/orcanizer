@@ -80,7 +80,7 @@ describe('budget and layout', () => {
     const fulltime = { kind: 'fulltime' as const, hours: 480, commute: 60, inList: false };
     expect(lifeRoom({ work: fulltime, routines: [] }, mon)).toBe(105);                          // 3h own time → 1h45
     expect(lifeRoom({ work: { ...fulltime, commute: 0 }, routines: [] }, mon)).toBe(150);       // from home → 2h30
-    expect(lifeRoom({ work: { ...fulltime, commute: 0, inList: true }, routines: [] }, mon)).toBe(630);   // work tasks planned here too
+    expect(lifeRoom({ work: { ...fulltime, commute: 0, inList: true }, routines: [] }, mon)).toBe(150);   // old "plan work here" answers add nothing: work lives in its own block
     expect(lifeRoom({ work: { ...fulltime, double: true }, routines: [] }, mon)).toBe(lifeRoom({ work: fulltime, routines: [] }, mon));   // Orca mode moved to tasks: the old switch adds nothing
     expect(lifeRoom({ routines: [], restShare: 0.2 }, mon)).toBe(570);                          // dragged to more list: 80% of 12h
     expect(lifeRoom({ routines: [], restShare: 0.7 }, mon)).toBe(210);                          // more rest & fun: 30% of 12h

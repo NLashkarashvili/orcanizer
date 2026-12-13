@@ -55,11 +55,6 @@ export function WeekdaySetup({ value, onChange }: { value: DayShape; onChange: (
       {w && <div className="lp-detail">
         <Stepper label={c.hours} value={w.hours} step={30} min={60} max={12 * 60} onChange={hours => onChange({ ...value, work: { ...w, hours } })} />
         <Stepper label={c.commute} value={w.commute} step={15} min={0} max={4 * 60} onChange={commute => onChange({ ...value, work: { ...w, commute } })} />
-        <div className="lp-yesno"><span>{c.inList}</span>
-          <button type="button" className={w.inList ? 'on' : ''} aria-pressed={w.inList} onClick={() => onChange({ ...value, work: { ...w, inList: true } })}>{c.yes}</button>
-          <button type="button" className={!w.inList ? 'on' : ''} aria-pressed={!w.inList} onClick={() => onChange({ ...value, work: { ...w, inList: false } })}>{c.no}</button>
-        </div>
-        <p className="lp-note">{w.inList ? c.inListYes : c.inListNo}</p>
       </div>}
       <div className="lp-row"><span className="lp-kind">{c.kinds.study}</span>
         {chip(s?.kind === 'school', 'school', () => setStudy('school'))}
