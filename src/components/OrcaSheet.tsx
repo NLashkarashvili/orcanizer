@@ -39,7 +39,6 @@ export function OrcaSheet({ notes, actions, onClose, onYou }: { notes: FeedbackN
         </>}
         {/* Your name, your day, your data: one tap from here */}
         {onYou && <button type="button" className="os-you" onClick={onYou}><Logo size={26} /><span>{copy.tabs.you}</span><small>{o.youHint}</small><i aria-hidden="true">›</i></button>}
-        <p className="os-privacy">{o.privacy}</p>
         <div className="os-links">
           {notes.length > 0 && <button onClick={() => setShowNotes(!showNotes)}>{o.notes(notes.length)}</button>}
           <button onClick={onClose}>{o.close}</button>
