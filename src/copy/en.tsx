@@ -47,7 +47,7 @@ export const copy = {
 
   you: {
     title: 'Your Orca',
-    lead: (name: string) => `Make Orcanizer yours${name ? `, ${name}` : ''} 🌊`,
+    lead: (name: string) => `Make Orcanizer yours${name ? `, ${name}` : ''}`,
     nameLabel: 'Your Name',
     done: 'Done',
     daysTitle: 'Your Days',

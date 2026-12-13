@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Logo } from '../components/Logo';
+import { Orca } from '../components/Orca';
 import { CatIcon } from '../components/CatIcon';
 import { copy } from '../copy/en';
 import { today } from '../lib/dates';
@@ -58,7 +58,7 @@ export function You({ state, actions, onSetupDay, onBack }: { state: AppState; a
     <div className="yo">
       {onBack && <button className="lookback-back" onClick={onBack}>‹ {copy.tabs.today}</button>}
       <div className="yo-hero">
-        <Logo size={64} />
+        <Orca size={76} pose="rest" />
         <div><h2>{c.title}</h2><p>{c.lead(state.profile?.name ?? '')}</p></div>
       </div>
 

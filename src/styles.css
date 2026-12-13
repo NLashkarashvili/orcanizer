@@ -972,7 +972,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .yo h2 { margin: 0; }
 .yo-hero { display: flex; align-items: center; gap: 14px; margin: 4px 0 22px; }
 .yo-hero p { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
-.yo-head { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px 6px; }
+.yo-head { font-size: 14px; font-weight: 800; color: var(--muted); margin: 0 0 8px 6px; }
 .yo-group { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; margin-bottom: 18px; }
 .yo-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 10px 16px; text-align: left; color: var(--ink); text-decoration: none; background: none; font: inherit; }
 .yo-row + .yo-row { border-top: 1px solid var(--line); }
@@ -987,7 +987,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .yo-chev { font-style: normal; font-size: 22px; line-height: 1; opacity: .6; }
 .yo-row.edit input { flex: 1; min-width: 0; font: inherit; font-size: 16px; font-weight: 800; color: var(--ink); background: var(--surface); border: 0; border-radius: 10px; padding: 9px 12px; outline: 2px solid var(--accent); }
 .yo-done { font-weight: 900; color: var(--accent); padding: 8px 4px; }
-.yo-reset { justify-content: center; color: var(--danger); font-weight: 800; font-size: 16px; }
+.yo-reset { justify-content: center; color: var(--muted); font-weight: 800; font-size: 15px; }
 .yo-sure { padding: 16px; }
 .yo-sure b { display: block; font-size: 17px; font-weight: 900; color: var(--danger); }
 .yo-sure p { margin: 6px 0 14px; color: var(--muted); font-size: 14px; line-height: 1.45; }
@@ -1044,7 +1044,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .lookback { display: flex; align-items: center; gap: 12px; width: 100%; margin: 22px 0 8px; padding: 14px 16px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); text-align: left; font-size: 15px; font-weight: 800; color: var(--ink); }
 .lookback span:nth-child(2) { flex: 1; }
 .lookback i { font-style: normal; font-size: 20px; color: var(--muted); }
-.lookback-back { color: var(--accent); font-weight: 800; font-size: 15px; padding: 4px 0; margin-bottom: 4px; }
+.lookback-back { color: var(--muted); font-weight: 800; font-size: 15px; padding: 4px 0; margin-bottom: 4px; }
 .lookback-h { margin: 0 0 2px; }
 
 /* Your Day: step through days */
