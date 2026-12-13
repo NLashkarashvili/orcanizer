@@ -188,10 +188,12 @@ describe('App', () => {
     expect(screen.queryByText('When things got done')).toBeNull();           // Orca Thinks already says when
     expect(screen.queryByText('focused')).toBeNull();                       // no 'things finished / focused' numbers
     expect(screen.queryByText('Finished')).toBeNull();                      // no finished list: the time is the story
-    const pick = screen.getByLabelText('Which activity') as HTMLSelectElement;
-    const other = [...pick.options].find(o => o.value !== 'all')!;
-    fireEvent.change(pick, { target: { value: other.value } });
-    expect(pick.value).toBe(other.value);
+    expect(screen.queryByLabelText('Which activity')).toBeNull();            // no dropdown: tap an activity instead
+    const row = document.querySelector('.breakdown.slim .bd-row') as HTMLButtonElement;
+    fireEvent.click(row);
+    expect(document.querySelector('.breakdown.slim .bd-item.sel')).toBeTruthy();
+    fireEvent.click(screen.getByText('Everything'));
+    expect(document.querySelector('.breakdown.slim .bd-item.sel')).toBeNull();
     expect(screen.queryByText('Your Orca')).toBeNull();                     // no Your Orca tab any more
   });
 

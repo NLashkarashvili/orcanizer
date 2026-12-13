@@ -25,7 +25,6 @@ export function YourYear({ state, actions }: { state: AppState; actions: Actions
 
   const all = timeBreakdown(state, p.from, to);
   const act = activity === 'all' ? null : all.items.find(i => i.id === activity) ?? null;
-  const b = act ? { ...all, items: [act], total: act.minutes, balance: act.balance } : all;
   const done = state.tasks
     .filter(t => t.done && t.doneDate && t.doneDate >= p.from && t.doneDate <= to && (!act || categoryOf(state, t).id === act.id));
   const lines = findings(state, p.from, to, act?.id ?? null).map(copy.week.year.find);
@@ -33,7 +32,7 @@ export function YourYear({ state, actions }: { state: AppState; actions: Actions
   return (
     <>
       <h2 className="lookback-h">{c.title}</h2>
-      {/* One line: which month (or your own dates), and which activity */}
+      {/* One line: which month, or your own dates. Tapping an activity below narrows Orca's thoughts to it. */}
       <div className="lb-filters">
         {picking
           ? <button type="button" className="lb-month lb-back" onClick={() => setPicking(false)}>‹ {c.months}</button>
@@ -48,10 +47,6 @@ export function YourYear({ state, actions }: { state: AppState; actions: Actions
             <rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" />
           </svg>
         </button>}
-        <select className="lb-act" value={act?.id ?? 'all'} aria-label={c.activity} onChange={e => setActivity(e.target.value)}>
-          <option value="all">{copy.week.activity.all}</option>
-          {all.items.map(i => <option key={i.id} value={i.id}>{i.emoji} {i.name}</option>)}
-        </select>
       </div>
       {picking && (
         <div className="frame-dates">
@@ -62,7 +57,7 @@ export function YourYear({ state, actions }: { state: AppState; actions: Actions
 
       {!done.length ? <p className="lead" style={{ marginTop: 12 }}>{c.empty}</p> : <>
         <OrcaThinks lines={lines} />
-        <TimeBreakdown b={b} onGroup={actions.setGroup} bare slim />
+        <TimeBreakdown b={all} onGroup={actions.setGroup} bare slim selected={act?.id ?? null} onSelect={id => setActivity(id ?? 'all')} />
       </>}
     </>
   );

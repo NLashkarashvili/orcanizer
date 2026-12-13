@@ -182,8 +182,8 @@ export function TimeBreakdown({ b, onGroup, selected, onSelect, bare, slim }: {
     };
   };
   return (
-    <div className={`breakdown ${onSelect ? 'inweek' : ''} ${slim ? 'slim' : ''}`}>
-      {!onSelect && <div className="dp-title">{t.title}</div>}
+    <div className={`breakdown ${onSelect && !slim ? 'inweek' : ''} ${slim ? 'slim' : ''}`}>
+      {(!onSelect || slim) && <div className="dp-title">{t.title}</div>}
       {onSelect && (
         <button type="button" className={`bd-all ${!selected ? 'sel' : ''}`} aria-pressed={!selected} onClick={() => { onSelect(null); setOpen(null); }}>
           <span><i aria-hidden="true" />{t.everything}</span><span>{fmt(b.total)}</span>
