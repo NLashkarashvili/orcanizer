@@ -1,3 +1,4 @@
+import { Orca } from '../components/Orca';
 import { useState } from 'react';
 import { AddBar } from '../components/AddBar';
 import { Logo } from '../components/Logo';
@@ -72,6 +73,8 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
         </div>
         <button className="orca" onClick={onOrca} aria-label={copy.orcaSheet.open} title={copy.orcaSheet.open}><Logo size={54} /><span className="logo-bubbles" aria-hidden="true"><i /><i /><i /></span></button>
       </header>
+      {/* A clear way in to Your Orca: the tank, your name, your days, your data */}
+      {onYou && <button type="button" className="yo-pill" onClick={onYou}><Orca size={30} pose="swim" /><span>{copy.you.doing}</span><i aria-hidden="true">›</i></button>}
 
       {!DEMO && onSetupDay && !shapeOf(state.profile) && <button className="banner sky" onClick={onSetupDay}>{copy.life.setupBanner}</button>}
       {!DEMO && !state.orcaTipSeen && L.open.length > 0 && (

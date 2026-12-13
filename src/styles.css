@@ -1280,3 +1280,5 @@ h1 .hello i { font-style: normal; font-size: 20px; color: var(--muted); vertical
 @keyframes patrol-mini { 0%, 100% { left: 6px; } 46%, 50% { left: calc(100% - 40px); } }
 .yt-note { margin: 10px 2px 0; font-size: 14px; font-weight: 700; color: var(--muted); }
 .lp-note { margin: 2px 0 0; font-size: 12px; font-weight: 700; color: var(--muted); text-align: left; }
+.yo-pill { display: flex; align-items: center; gap: 8px; margin: -6px 0 14px; padding: 4px 14px 4px 8px; border-radius: 999px; background: var(--sky-soft); color: var(--sky); font-weight: 800; font-size: 14px; width: fit-content; }
+.yo-pill i { font-style: normal; font-weight: 900; }
