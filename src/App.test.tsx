@@ -23,7 +23,7 @@ describe('App', () => {
     fireEvent.click(screen.getByText('Part-time job'));
     fireEvent.click(screen.getByText('Continue'));
     expect(screen.getByText('Anything you do regularly?')).toBeTruthy();
-    expect(document.querySelector('.db-line b')?.textContent).toBe('1h 30m');   // Orca's guess for a weekday, in one line
+    expect(document.querySelector('.db-tiles b')?.textContent).toBe('1h 30m');   // Orca's guess: a weekday, and a weekend day beside it
     fireEvent.click(screen.getByText('Gym'));
     fireEvent.click(screen.getByText('Continue'));
     fireEvent.click(screen.getByText('Start my week'));
@@ -133,13 +133,12 @@ describe('App', () => {
   it('opens Orca for a quick, optional note', async () => {
     localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
     await renderApp();
-    fireEvent.click(screen.getByLabelText('Talk to Orca'));
+    fireEvent.click(screen.getByLabelText('Open Your Orca'));                 // Orca at the top opens Your Orca
+    fireEvent.click(screen.getByText('Hi! Anything on your mind?'));          // the note is a row there
     fireEvent.click(screen.getByText('Loving It'));
     fireEvent.click(screen.getByText('Save'));
     expect(screen.getByText(/Orca saved your note/)).toBeTruthy();
     expect(JSON.parse(localStorage.getItem('orcanizer-v2')!).feedback[0].reaction).toBe('love');
-    // Your Orca is one tap away: your name in the greeting
-    fireEvent.click(screen.getByText(/, Nila/));
     expect(document.querySelector('.yo')).toBeTruthy();
     expect(screen.getByText("How's your Orca doing?")).toBeTruthy();
     expect(document.querySelector('.yo-tank .tank.sleepy')).toBeTruthy();   // nothing planned yet: Orca dozes

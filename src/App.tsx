@@ -72,11 +72,11 @@ export default function App() {
   return (
     <>
       <div className="app">
-        {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onPlay={play} onPause={pause} onOrca={() => setOrcaOpen(true)} onSetupDay={() => setDayOpen(true)} onYou={() => go('you')} />}
+        {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onPlay={play} onPause={pause} onOrca={() => go('you')} onSetupDay={() => setDayOpen(true)} />}
         {view === 'week' && <YourWeek key={weekFirst ? 'w' : 'd'} start={weekFirst ? 'week' : 'day'} state={state} actions={actions} onOpenGoals={() => go('goals')} />}
         {view === 'goals' && GOALS_ON && <Goals state={state} actions={actions} />}
         {view === 'logbook' && <YourYear state={state} actions={actions} />}
-        {view === 'you' && <You state={state} actions={actions} onSetupDay={() => setDayOpen(true)} onBack={() => go('today')} />}
+        {view === 'you' && <You state={state} actions={actions} onSetupDay={() => setDayOpen(true)} onBack={() => go('today')} onNote={() => setOrcaOpen(true)} />}
         <TabBar view={view} showGoals={GOALS_ON} go={go} />
       </div>
 

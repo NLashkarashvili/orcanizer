@@ -26,7 +26,7 @@ function Row({ icon, title, sub, right, onClick, href }: {
 }
 
 /** Your Orca: your name, the shape of your days, and your data, which lives only on this device. */
-export function You({ state, actions, onSetupDay, onBack }: { state: AppState; actions: Actions; onSetupDay: () => void; onBack?: () => void }) {
+export function You({ state, actions, onSetupDay, onBack, onNote }: { state: AppState; actions: Actions; onSetupDay: () => void; onBack?: () => void; onNote?: () => void }) {
   const c = copy.you;
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(state.profile?.name ?? '');
@@ -100,6 +100,7 @@ export function You({ state, actions, onSetupDay, onBack }: { state: AppState; a
           <Row icon="pencil" title={c.nameLabel} right={<span className="yo-val">{state.profile?.name}</span>} onClick={() => setEditing(true)} />
         )}
         <Row icon="calendar" title={c.daysTitle} onClick={onSetupDay} />
+        {onNote && <Row icon="note" title={copy.orcaSheet.title} onClick={onNote} />}
       </div>
 
       {!DEMO && <>

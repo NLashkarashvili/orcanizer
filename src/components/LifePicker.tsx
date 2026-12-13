@@ -116,9 +116,10 @@ export function DayBar({ shape, onChange, compact }: { shape: DayShape; onChange
   const share = shape.restShare ?? REST_SHARE;
   if (compact) return (
     <div className="daybar compact">
-      <p className="db-line" aria-live="polite">{c.guessLine(fmt(d.room), fmt(weekend))}</p>
-      <div className="db-track" aria-hidden="true">
-        {parts.map(([k, m]) => m > 0 && <i key={k} className={`db-${k}`} style={{ flexGrow: m }} />)}
+      <p className="db-line">{c.guessIntro}</p>
+      <div className="db-tiles" aria-live="polite">
+        <div><b>{fmt(d.room)}</b><span>{c.aWeekday}</span></div>
+        <div><b>{fmt(weekend)}</b><span>{c.aWeekend}</span></div>
       </div>
     </div>
   );

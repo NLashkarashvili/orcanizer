@@ -47,6 +47,7 @@ export const copy = {
 
   you: {
     title: 'Your Orca',
+    open: 'Open Your Orca',
     doing: "How's your Orca doing?",
     spans: { day: 'Today', week: 'This Week' },
     tankFree: (t: string, span: 'day' | 'week') => `~${t} of free time ${span === 'day' ? 'left today' : 'left this week'}`,
@@ -85,7 +86,8 @@ export const copy = {
     hours: 'Hours a day', commute: 'Commute', fromHome: '0m', classes: 'Classes a day', travel: 'Commute', typeIt: 'Tap to type an exact time',
     routinesTitle: 'Anything you do regularly?',
     routinesBody: "Tap any you do. I'll keep time for them.",
-    guessLine: (weekday: string, weekend: string) => <>That leaves about <b>{weekday}</b> a weekday for your list, and <b>{weekend}</b> at weekends.</>,
+    guessIntro: 'Free time Orca sees for your list:',
+    aWeekday: 'on a weekday', aWeekend: 'on a weekend day',
     somethingElse: '+ Something else',
     howLong: 'How long', howOften: 'How often', perWeek: (n: number) => `${n}× a week`,
     guessTitle: "Orca's guess: time for your list",

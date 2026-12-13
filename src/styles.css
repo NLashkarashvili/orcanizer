@@ -1285,3 +1285,10 @@ h1 .hello i { font-style: normal; font-size: 20px; color: var(--muted); vertical
 .daybar.compact { padding: 12px 14px; }
 .db-line { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--muted); line-height: 1.45; }
 .db-line b { color: var(--mint); font-weight: 900; }
+.db-two { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 10px; margin-top: 6px; font-size: 13px; font-weight: 800; color: var(--muted); }
+.db-two b { color: var(--mint); font-weight: 900; font-size: 15px; min-width: 52px; text-align: right; }
+.db-two .db-track { height: 12px; }
+.db-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.db-tiles div { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--bg); }
+.db-tiles b { font-size: 22px; font-weight: 900; color: var(--mint); }
+.db-tiles span { font-size: 12px; font-weight: 700; color: var(--muted); }

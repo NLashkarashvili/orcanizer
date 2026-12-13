@@ -29,6 +29,7 @@ const P: Record<string, ReactNode> = {
   clubs: <><rect x="4" y="4" width="16" height="16" rx="3.5" /><circle cx="8.5" cy="8.5" r=".6" fill="currentColor" /><circle cx="15.5" cy="15.5" r=".6" fill="currentColor" /><circle cx="15.5" cy="8.5" r=".6" fill="currentColor" /><circle cx="8.5" cy="15.5" r=".6" fill="currentColor" /><circle cx="12" cy="12" r=".6" fill="currentColor" /></>,
   walk: <><circle cx="13" cy="4.5" r="2" /><path d="m9 21 2.5-6.5L14 17v4M11.5 14.5l1-6 3.5 3 2.5 1M12.5 8.5 9 10l-1.5 3" /></>,
   // Your Orca's settings
+  note: <path d="M4 5.5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z" />,
   pencil: <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4" />,
   calendar: <><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>,
   save: <><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" /><path d="M4.5 17v1.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V17" /></>,
