@@ -1250,3 +1250,12 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .alsopick button[data-tip]:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 4px 8px; border-radius: 8px; background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 800; white-space: nowrap; pointer-events: none; z-index: 10; }
 .alsopick .ap-x { background: none; color: var(--muted); font-size: 16px; font-weight: 800; }
 .chip.alsochip { border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--mint); cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
+
+/* Sheets: a small handle on top so they read as a card that slides up; never taller than the screen */
+.panel { max-height: calc(100dvh - 24px); overflow-y: auto; }
+.panel::before { content: ''; display: block; width: 38px; height: 4px; border-radius: 2px; background: var(--line); margin: -14px auto 14px; }
+.panel.center::before { display: none; }
+/* On a wider screen (a laptop, or the app's window), the sheet floats as a whole card, with a closed bottom */
+@media (min-width: 520px) {
+  .panel { bottom: 24px; border-radius: 28px; padding-bottom: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.35); max-height: calc(100dvh - 48px); }
+}
