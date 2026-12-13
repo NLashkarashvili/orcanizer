@@ -59,7 +59,7 @@ export function You({ state, actions, onSetupDay, onBack }: { state: AppState; a
       {onBack && <button className="lookback-back" onClick={onBack}>‹ {copy.tabs.today}</button>}
       <div className="yo-hero">
         <Orca size={76} pose="rest" />
-        <div><h2>{c.title}</h2><p>{c.lead(state.profile?.name ?? '')}</p></div>
+        <h2>{c.title}</h2>
       </div>
 
       <div className="yo-group">
