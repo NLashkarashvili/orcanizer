@@ -1,3 +1,4 @@
+import { DayTank } from '../components/DayTank';
 import { useState } from 'react';
 import { AddBar } from '../components/AddBar';
 import { Logo } from '../components/Logo';
@@ -12,7 +13,6 @@ import type { Actions } from '../store/actions';
 import { DEMO, GOALS_ON, dayNum, inDiscovery, isLongSession, LONG_SESSION_MIN, peekDay, sessionMinutes, workBlock } from '../store/state';
 import type { AppState, Task } from '../store/types';
 
-const RING = 2 * Math.PI * 24;
 
 export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, onSetupDay }: {
   state: AppState; actions: Actions; now: number; onDone: (task: Task, rect?: DOMRect) => void;
@@ -97,11 +97,8 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
       )}
 
       <div className="budget">
-        <svg className={`ring ${over ? 'over' : ''}`} width="56" height="56" viewBox="0 0 56 56" style={{ transform: 'rotate(-90deg)' }}>
-          <circle className="track" cx="28" cy="28" r="24" fill="none" strokeWidth="7" />
-          <circle className="prog" cx="28" cy="28" r="24" fill="none" strokeWidth="7" strokeLinecap="round"
-            strokeDasharray={RING} strokeDashoffset={RING * (1 - (doneMin + toGo ? doneMin / (doneMin + toGo) : 0))} />
-        </svg>
+        {/* Today's free time as a little tank: Orca swims in what's left */}
+        <DayTank room={B.b} done={doneMin} toGo={toGo} />
         <div>{status}</div>
       </div>
 

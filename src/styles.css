@@ -1259,3 +1259,11 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 @media (min-width: 520px) {
   .panel { bottom: 8px; border-radius: 28px; padding-bottom: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.35); max-height: calc(100dvh - 48px); }
 }
+
+/* Today's little tank, in place of the ring */
+.tank.mini { flex: none; width: 92px; height: 60px; margin: 0; border-radius: 14px; }
+.tank.mini .tank-orca { bottom: 2px; animation-name: patrol-mini; }
+.tank.mini.puddle .tank-orca { bottom: -4px; }
+@keyframes patrol-mini { 0%, 100% { left: 3px; } 46%, 50% { left: calc(100% - 34px); } }
+.tank.mini .tank-surface { top: -6px; height: 8px; }
+.tank.mini .joy { position: absolute; left: 22px; top: -4px; }
