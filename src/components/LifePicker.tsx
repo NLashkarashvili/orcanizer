@@ -105,13 +105,23 @@ export function RoutineSetup({ value, onChange }: { value: DayShape; onChange: (
  * Orca's guess: the room for your list on a weekday and at weekends, how a weekday splits up,
  * and a slider to choose more list time or more rest & fun.
  */
-export function DayBar({ shape, onChange }: { shape: DayShape; onChange?: (d: DayShape) => void }) {
+export function DayBar({ shape, onChange, compact }: { shape: DayShape; onChange?: (d: DayShape) => void;
+  /** Just one line and the bar (sign-up): the details and the slider live in Your Days. */
+  compact?: boolean }) {
   const d = lifeDay(shape, false), weekend = lifeDay(shape, true).room;
   const parts = [
     [d.workInList ? 'worklist' : 'work', d.work], ['study', d.study], ['travel', d.travel], ['routines', d.routines],
     ['everyday', d.everyday], ['chores', d.chores], ['list', d.list], ['rest', d.rest],
   ] as const;
   const share = shape.restShare ?? REST_SHARE;
+  if (compact) return (
+    <div className="daybar compact">
+      <p className="db-line" aria-live="polite">{c.guessLine(fmt(d.room), fmt(weekend))}</p>
+      <div className="db-track" aria-hidden="true">
+        {parts.map(([k, m]) => m > 0 && <i key={k} className={`db-${k}`} style={{ flexGrow: m }} />)}
+      </div>
+    </div>
+  );
   return (
     <div className="daybar">
       <div className="db-head">{c.guessTitle}<Help text={c.guessHelp} label={c.guessTitle} /></div>

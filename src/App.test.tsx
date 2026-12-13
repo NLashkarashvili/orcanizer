@@ -23,7 +23,7 @@ describe('App', () => {
     fireEvent.click(screen.getByText('Part-time job'));
     fireEvent.click(screen.getByText('Continue'));
     expect(screen.getByText('Anything you do regularly?')).toBeTruthy();
-    expect(document.querySelector('.db-guess b')?.textContent).toBe('1h 30m');   // Orca's guess for a weekday, shown once the picture is complete
+    expect(document.querySelector('.db-line b')?.textContent).toBe('1h 30m');   // Orca's guess for a weekday, in one line
     fireEvent.click(screen.getByText('Gym'));
     fireEvent.click(screen.getByText('Continue'));
     fireEvent.click(screen.getByText('Start my week'));

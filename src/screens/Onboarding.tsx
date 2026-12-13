@@ -52,15 +52,15 @@ export function Onboarding({ onFinish }: { onFinish: (name: string, day: DayShap
         <h1>{copy.life.title}</h1>
         <p>{copy.life.body}</p>
         <WeekdaySetup value={day} onChange={setDay} />
-        <button className="cta" onClick={() => go(3)}>{day.work || day.study ? o.next : copy.life.none}</button>
+        <button className="cta" onClick={() => go(3)}>{o.next}</button>
       </>}
 
       {step === 3 && <>
         <h1>{copy.life.routinesTitle}</h1>
         <p>{copy.life.routinesBody}</p>
         <RoutineSetup value={day} onChange={setDay} />
-        <DayBar shape={day} onChange={setDay} />
-        <button className="cta" onClick={() => go(4)}>{day.routines.length ? o.next : copy.life.none}</button>
+        <DayBar shape={day} compact />
+        <button className="cta" onClick={() => go(4)}>{o.next}</button>
       </>}
 
       {step === 4 && <>
