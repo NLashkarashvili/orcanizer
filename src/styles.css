@@ -1176,3 +1176,19 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .os-you span { font-weight: 800; }
 .os-you small { color: var(--muted); font-weight: 700; font-size: 12px; }
 .os-you i { margin-left: auto; font-style: normal; color: var(--muted); font-weight: 900; }
+
+/* Logbook, calmer: one line of controls, thin bars, the extra time as text */
+.lb-month { display: flex; align-items: center; gap: 2px; height: 38px; padding: 0 4px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); font-size: 14px; font-weight: 800; color: var(--ink); }
+.lb-month span { min-width: 92px; text-align: center; }
+.lb-month button { width: 30px; height: 30px; border-radius: 9px; font-size: 18px; font-weight: 900; color: var(--muted); }
+.lb-month button:disabled { opacity: .3; }
+.lb-back { padding: 0 12px; color: var(--muted); }
+.lb-cal { width: 38px; height: 38px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); font-size: 16px; }
+.lb-filters .lb-act { margin-left: auto; height: 38px; }
+.breakdown.slim .bd-row { padding: 6px 0 8px; }
+.breakdown.slim .bd-track { height: 6px; border-radius: 4px; margin-top: 4px; }
+.breakdown.slim .bd-track i.est { border-radius: 4px 0 0 4px; }
+.breakdown.slim .bd-track i.est:last-child { border-radius: 4px; }
+.breakdown.slim .bd-track i.extra, .breakdown.slim .bd-track i.saved { border-radius: 0 4px 4px 0; }
+.breakdown.slim .bd-track i b { display: none; }
+.bd-time b.over { color: var(--accent); font-weight: 800; }

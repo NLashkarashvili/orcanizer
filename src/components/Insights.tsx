@@ -142,12 +142,14 @@ export function MonthDots({ days, now = new Date() }: { days: Record<string, Day
  * the estimate in teal plus extra time as a coral "+51m" or time saved as a dotted "−10m".
  * Tap a category to see its tasks; tap a task to move it to another category or one of your own.
  */
-export function TimeBreakdown({ b, onGroup, selected, onSelect, bare }: {
+export function TimeBreakdown({ b, onGroup, selected, onSelect, bare, slim }: {
   b: Breakdown; onGroup?: (title: string, name: string | null) => void;
   /** Inside the week card: the rows pick which activity the chart above shows (no title or summary of its own). */
   selected?: string | null; onSelect?: (id: string | null) => void;
   /** Just the activity rows: no title or summary blocks. */
   bare?: boolean;
+  /** Calm look for long lists (the logbook): thin bars, the extra time as text beside the total, the biggest few first. */
+  slim?: boolean;
 }) {
   const t = copy.week.breakdown;
   const [open, setOpen] = useState<string | null>(null);
@@ -156,7 +158,7 @@ export function TimeBreakdown({ b, onGroup, selected, onSelect, bare }: {
   if (!b.items.length) return null;
   // In the week card, the biggest few first; the small ones wait behind "more" so nothing needs long scrolling.
   const TOP = 4;
-  const rows = onSelect && !all ? b.items.filter((c, i) => i < TOP || c.id === selected) : b.items;
+  const rows = (onSelect || slim) && !all ? b.items.filter((c, i) => i < TOP || c.id === selected) : b.items;
   const span = Math.max(...b.items.map(i => i.minutes + Math.max(0, -(i.balance ?? 0))));
   // Scaling: a bar's length grows with the square root of its time, so short categories still have room
   // (and longer ones are still longer). Inside a bar, the split is exact: the coral (or striped) part is its
@@ -165,7 +167,7 @@ export function TimeBreakdown({ b, onGroup, selected, onSelect, bare }: {
     const bal = Math.round(balance ?? 0), over = bal > 5 ? bal : 0, under = bal < -5 ? -bal : 0;
     const whole = minutes + under;
     const len = `${Math.sqrt(Math.max(0, whole) / span) * 100}%`;
-    const share = (m: number) => `max(34px, ${(m / whole) * 100}%)`;   // never too small to hold its number
+    const share = (m: number) => slim ? `max(4px, ${(m / whole) * 100}%)` : `max(34px, ${(m / whole) * 100}%)`;   // never too small to hold its number (slim: no number inside)
     return {
       ok: balance != null && !over && !under,
       track: (
@@ -180,7 +182,7 @@ export function TimeBreakdown({ b, onGroup, selected, onSelect, bare }: {
     };
   };
   return (
-    <div className={`breakdown ${onSelect ? 'inweek' : ''}`}>
+    <div className={`breakdown ${onSelect ? 'inweek' : ''} ${slim ? 'slim' : ''}`}>
       {!onSelect && <div className="dp-title">{t.title}</div>}
       {onSelect && (
         <button type="button" className={`bd-all ${!selected ? 'sel' : ''}`} aria-pressed={!selected} onClick={() => { onSelect(null); setOpen(null); }}>
@@ -209,8 +211,8 @@ export function TimeBreakdown({ b, onGroup, selected, onSelect, bare }: {
         return (
           <div key={cat.id} className={`bd-item ${isOpen ? 'open' : ''} ${onSelect && selected === cat.id ? 'sel' : ''}`}>
             <button className="bd-row" aria-expanded={isOpen} onClick={() => { setOpen(isOpen ? null : cat.id); setMoving(null); onSelect?.(isOpen ? null : cat.id); }}>
-              <span className="bd-label"><span className="bd-emoji" aria-hidden="true">{cat.emoji}</span> {cat.name}<em> · {cat.tasks.length}</em></span>
-              <span className="bd-time">{fmt(cat.minutes)}{main.ok && <span className="bal ok">{t.onTime}</span>}<span className="bd-chev" aria-hidden="true">›</span></span>
+              <span className="bd-label"><span className="bd-emoji" aria-hidden="true">{cat.emoji}</span> {cat.name}{!slim && <em> · {cat.tasks.length}</em>}</span>
+              <span className="bd-time">{fmt(cat.minutes)}{slim && (cat.balance ?? 0) > 5 && <b className="over"> +{fmt(Math.round(cat.balance!))}</b>}{main.ok && <span className="bal ok">{t.onTime}</span>}<span className="bd-chev" aria-hidden="true">›</span></span>
               {main.track}
             </button>
             {isOpen && <div className="bd-tasks">
@@ -235,7 +237,7 @@ export function TimeBreakdown({ b, onGroup, selected, onSelect, bare }: {
           </div>
         );
       })}
-      {onSelect && b.items.length > rows.length && (
+      {(onSelect || slim) && b.items.length > rows.length && (
         <button type="button" className="bd-more" onClick={() => setAll(true)}>{t.more(b.items.length - rows.length)}</button>
       )}
     </div>

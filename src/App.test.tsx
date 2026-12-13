@@ -179,7 +179,13 @@ describe('App', () => {
     fireEvent.click(screen.getByText('See your full week'));
     expect(screen.queryByRole('tab', { name: 'Month' })).toBeNull();
     fireEvent.click(screen.getByText('Logbook'));
-    expect(screen.getByRole('radio', { name: 'This month' }).getAttribute('aria-checked')).toBe('true');
+    const month = new Date().toLocaleDateString(undefined, { month: 'long' });
+    expect(screen.getByText(month)).toBeTruthy();                           // this month first
+    expect((screen.getByLabelText('Later month') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText('Earlier month'));
+    expect((screen.getByLabelText('Later month') as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(screen.getByLabelText('Later month'));
+    expect(screen.queryByText('When things got done')).toBeNull();           // Orca Thinks already says when
     expect(screen.queryByText('focused')).toBeNull();                       // no 'things finished / focused' numbers
     expect(screen.getByText('Finished')).toBeTruthy();
     const pick = screen.getByLabelText('Which activity') as HTMLSelectElement;

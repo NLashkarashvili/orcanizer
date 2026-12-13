@@ -1,28 +1,29 @@
 import { useState } from 'react';
-import { DayParts, TimeBreakdown } from '../components/Insights';
+import { TimeBreakdown } from '../components/Insights';
 import { OrcaThinks } from '../components/OrcaThinks';
 import { copy } from '../copy/en';
 import { categoryOf, findings } from '../insights/analyst';
 import { timeBreakdown } from '../insights/breakdown';
 import { monthPeriod, type Period } from '../insights/period';
-import { partsOfDay, workedHours } from '../insights/week';
 import { today } from '../lib/dates';
 import { fmt } from '../lib/format';
 import type { Actions } from '../store/actions';
 import type { AppState } from '../store/types';
 
-type Preset = 'month' | 'last' | 'custom';
 const SHOWN = 30;   // the finished list shows this many, then 'more'
 
 /** The logbook: look anything up. A time frame (this month first) and, if you like, one activity. */
 export function YourYear({ state, actions }: { state: AppState; actions: Actions }) {
   const c = copy.week.year;
-  const now = new Date(), prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-  const [preset, setPreset] = useState<Preset>('month');
+  const now = new Date();
+  const [back, setBack] = useState(0);                       // months back from this one
+  const [picking, setPicking] = useState(false);             // own dates instead of a month
+  const shown = new Date(now.getFullYear(), now.getMonth() - back, 1);
   const [custom, setCustom] = useState<Period>(() => monthPeriod(now.getFullYear(), now.getMonth()));
   const [activity, setActivity] = useState<string>('all');
   const [more, setMore] = useState(false);
-  const p: Period = preset === 'month' ? monthPeriod(now.getFullYear(), now.getMonth()) : preset === 'last' ? monthPeriod(prev.getFullYear(), prev.getMonth()) : custom;
+  const p: Period = picking ? custom : monthPeriod(shown.getFullYear(), shown.getMonth());
+  const monthName = shown.toLocaleDateString(undefined, { month: 'long', ...(shown.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) });
   const to = p.to > today() ? today() : p.to;
 
   const all = timeBreakdown(state, p.from, to);
@@ -37,20 +38,22 @@ export function YourYear({ state, actions }: { state: AppState; actions: Actions
   return (
     <>
       <h2 className="lookback-h">{c.title}</h2>
+      {/* One line: which month (or your own dates), and which activity */}
       <div className="lb-filters">
-        <div className="frames" role="radiogroup" aria-label={c.frame}>
-          {(['month', 'last', 'custom'] as Preset[]).map(k => (
-            <button key={k} role="radio" aria-checked={preset === k} className={preset === k ? 'on' : ''} onClick={() => setPreset(k)}>
-              {k === 'month' ? c.thisMonth : k === 'last' ? c.lastMonth : c.custom}
-            </button>
-          ))}
-        </div>
+        {picking
+          ? <button type="button" className="lb-month lb-back" onClick={() => setPicking(false)}>‹ {c.months}</button>
+          : <div className="lb-month" role="group" aria-label={c.frame}>
+              <button type="button" aria-label={c.prevMonth} onClick={() => setBack(back + 1)}>‹</button>
+              <span aria-live="polite">{monthName}</span>
+              <button type="button" aria-label={c.nextMonth} disabled={back === 0} onClick={() => setBack(back - 1)}>›</button>
+            </div>}
+        {!picking && <button type="button" className="lb-cal" aria-label={c.custom} title={c.custom} onClick={() => setPicking(true)}>📅</button>}
         <select className="lb-act" value={act?.id ?? 'all'} aria-label={c.activity} onChange={e => setActivity(e.target.value)}>
           <option value="all">{copy.week.activity.all}</option>
           {all.items.map(i => <option key={i.id} value={i.id}>{i.emoji} {i.name}</option>)}
         </select>
       </div>
-      {preset === 'custom' && (
+      {picking && (
         <div className="frame-dates">
           <label>{c.from}<input type="date" value={custom.from} max={custom.to} onChange={e => e.target.value && setCustom({ ...custom, from: e.target.value })} /></label>
           <label>{c.to}<input type="date" value={custom.to} min={custom.from} onChange={e => e.target.value && setCustom({ ...custom, to: e.target.value })} /></label>
@@ -59,8 +62,7 @@ export function YourYear({ state, actions }: { state: AppState; actions: Actions
 
       {!done.length ? <p className="lead" style={{ marginTop: 12 }}>{c.empty}</p> : <>
         <OrcaThinks lines={lines} />
-        <TimeBreakdown b={b} onGroup={actions.setGroup} bare />
-        <DayParts parts={partsOfDay(workedHours(done))} peak={null} />
+        <TimeBreakdown b={b} onGroup={actions.setGroup} bare slim />
         <div className="lb-list">
           <div className="dp-title">{c.finishedList}</div>
           {(more ? done : done.slice(0, SHOWN)).map(t => (

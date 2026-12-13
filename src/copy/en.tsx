@@ -294,6 +294,8 @@ export const copy = {
       thisMonth: 'This month',
       lastMonth: 'Last month',
       custom: 'Pick dates',
+      months: 'Months',
+      prevMonth: 'Earlier month', nextMonth: 'Later month',
       from: 'From', to: 'To',
       activity: 'Which activity',
       finishedList: 'Finished',
