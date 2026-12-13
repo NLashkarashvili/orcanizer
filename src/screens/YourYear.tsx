@@ -42,7 +42,12 @@ export function YourYear({ state, actions }: { state: AppState; actions: Actions
               <span aria-live="polite">{monthName}</span>
               <button type="button" aria-label={c.nextMonth} disabled={back === 0} onClick={() => setBack(back - 1)}>›</button>
             </div>}
-        {!picking && <button type="button" className="lb-cal" aria-label={c.custom} title={c.custom} onClick={() => setPicking(true)}>📅</button>}
+        {!picking && <button type="button" className="lb-cal" aria-label={c.custom} title={c.custom} onClick={() => setPicking(true)}>
+          {/* a plain calendar outline: the emoji one shows a fixed date (17 July), which reads like a real date */}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" />
+          </svg>
+        </button>}
         <select className="lb-act" value={act?.id ?? 'all'} aria-label={c.activity} onChange={e => setActivity(e.target.value)}>
           <option value="all">{copy.week.activity.all}</option>
           {all.items.map(i => <option key={i.id} value={i.id}>{i.emoji} {i.name}</option>)}
