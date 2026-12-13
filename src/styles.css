@@ -1311,4 +1311,6 @@ button.db-tiles { all: unset; display: grid; grid-template-columns: 1fr 1fr; gap
 .db-r b { font-weight: 900; }
 .db-r.taken { color: var(--muted); }
 .db-r small { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--muted); line-height: 1.4; }
-.db-r:first-child b { color: var(--mint); }
+.db-r.plans b, .db-r.plans span { color: var(--mint); }
+.db-rows { padding-top: 10px; border-top: 1px solid var(--line); }
+.db-r.taken b { color: var(--muted); }

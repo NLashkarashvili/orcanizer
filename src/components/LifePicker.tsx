@@ -134,10 +134,11 @@ export function DayBar({ shape, onChange }: { shape: DayShape; onChange?: (d: Da
         <i className="db-list" style={{ flexGrow: d.list }} />
         <i className="db-rest" style={{ flexGrow: d.rest }} />
       </div>
+      {/* The rows follow the bar, left to right: set aside, your plans, rest & fun */}
       <div className="db-rows">
-        <div className="db-r"><i className="db-list" /><span>{c.parts.list}</span><b>{fmt(d.list)}</b></div>
+        <div className="db-r taken"><i className="db-taken" /><span>{c.takenLabel}<small>{taken.map(([k]) => c.parts[k].toLowerCase()).join(', ')}</small></span><b>{fmt(takenMin)}</b></div>
+        <div className="db-r plans"><i className="db-list" /><span>{c.parts.list}</span><b>{fmt(d.list)}</b></div>
         <div className="db-r"><i className="db-rest" /><span>{c.parts.rest}</span><b>{fmt(d.rest)}</b></div>
-        <div className="db-r taken"><i className="db-taken" /><span>{c.takenLabel}<small>{taken.map(([k, m]) => `${c.parts[k]} ${fmt(m)}`).join(' · ')}</small></span><b>{fmt(takenMin)}</b></div>
       </div>
       {onChange && <label className="db-share">
         <span className="db-share-l">{c.shareTitle}</span>
