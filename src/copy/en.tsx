@@ -30,7 +30,7 @@ export const copy = {
     open: 'Talk to Orca',
     visit: 'Visit Your Orca',
     title: 'Hi! Anything on your mind?',
-    body: 'Tell me how Orcanizer feels. Totally optional.',
+    body: 'Tell me how Orcanizer feels.',
     reactions: [['love', 5, 'Loving It'], ['ok', 3, "It's Okay"], ['off', 2, "Something's Off"]] as const,
     placeholder: 'Anything else? (optional)',
     save: 'Save',
