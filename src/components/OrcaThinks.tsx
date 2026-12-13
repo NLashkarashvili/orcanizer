@@ -3,7 +3,7 @@ import { copy } from '../copy/en';
 import { OrcaSleuth } from './OrcaSleuth';
 import { OrcaThinking } from './OrcaThinking';
 
-/** Orca the analyst: closed, a peek at the first finding; open, each finding as its own little note. Tap the heading to fold. */
+/** Orca the analyst: closed, one quiet line with how many things Orca found; open, each finding as its own little note. Tap the heading to fold. */
 export function OrcaThinks({ lines }: { lines: ReactNode[] }) {
   const [open, setOpen] = useState(false);
   const c = copy.week.thinks;
@@ -12,11 +12,8 @@ export function OrcaThinks({ lines }: { lines: ReactNode[] }) {
     <div className={`orcathinks ${open ? 'open' : ''}`}>
       <button type="button" className="ot-head" aria-expanded={open} onClick={() => setOpen(!open)}>
         <OrcaSleuth size={38} />
-        <span className="ot-titles">
-          <b>{open ? c.found : c.title}</b>
-          {!open && <span className="ot-peek">{lines[0]}</span>}
-        </span>
-        {!open && lines.length > 1 && <span className="ot-n">{c.more(lines.length - 1)}</span>}
+        <b className="ot-title">{open ? c.found : c.title}</b>
+        {!open && <span className="ot-n">{lines.length}</span>}
         <i aria-hidden="true">{open ? '⌃' : '›'}</i>
       </button>
       {open && <>

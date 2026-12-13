@@ -1183,7 +1183,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .lb-month button { width: 30px; height: 30px; border-radius: 9px; font-size: 18px; font-weight: 900; color: var(--muted); }
 .lb-month button:disabled { opacity: .3; }
 .lb-back { padding: 0 12px; color: var(--muted); }
-.lb-cal { width: 38px; height: 38px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); color: var(--muted); display: grid; place-items: center; }
+.lb-cal { height: 38px; padding: 0 12px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); color: var(--muted); display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; }
 .lb-filters .lb-act { margin-left: auto; height: 38px; }
 .breakdown.slim .bd-row { padding: 6px 0 8px; }
 .breakdown.slim .bd-track { height: 6px; border-radius: 4px; margin-top: 4px; }
@@ -1197,11 +1197,8 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 /* Orca Thinks: one card; closed it peeks at the first finding, open it lists each as a soft note */
 .orcathinks { margin: 4px 0 12px; padding: 10px 12px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
 .orcathinks .ot-head { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0; padding: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; }
-.ot-titles { display: grid; gap: 2px; min-width: 0; flex: 1; }
-.ot-titles b { font-size: 15px; }
-.ot-peek { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ot-peek b { font-weight: 800; }
-.ot-n { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--bg); font-size: 12px; font-weight: 800; color: var(--muted); }
+.ot-title { flex: 1; font-size: 15px; }
+.ot-n { flex: none; min-width: 22px; padding: 2px 8px; border-radius: 999px; background: var(--bg); font-size: 12px; font-weight: 800; color: var(--muted); text-align: center; }
 .orcathinks .ot-head i { flex: none; font-style: normal; color: var(--muted); font-weight: 900; }
 .ot-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
 .ot-list li { padding: 9px 12px; border-radius: 12px; background: var(--bg); font-size: 14px; line-height: 1.45; }
@@ -1223,3 +1220,11 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .rp-grid button.in { background: color-mix(in srgb, var(--mint) 22%, transparent); }
 .rp-grid button.end { background: var(--mint); color: #fff; border-radius: 10px; font-weight: 900; }
 .rp-hint { margin-top: 8px; text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); }
+
+.rp-boxes { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.rp-box { flex: 1; display: grid; gap: 1px; padding: 6px 12px; border-radius: 12px; background: var(--bg); border: 2px solid transparent; text-align: left; color: var(--ink); }
+.rp-box small { font-size: 11px; font-weight: 800; color: var(--muted); }
+.rp-box b { font-size: 15px; }
+.rp-box.on { border-color: var(--mint); }
+.rp .rp-hint { margin: 8px 0 4px; }
+.rp-go { width: 100%; margin-top: 10px; }

@@ -167,7 +167,6 @@ describe('App', () => {
     fireEvent.click(screen.getByText('See your full week'));
     fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
     expect(document.querySelector('.ot-list')).toBeNull();
-    expect(document.querySelector('.ot-peek')).toBeTruthy();                 // closed: a peek at the first finding
     fireEvent.click(screen.getByText('Orca Thinks…'));
     expect(screen.getByText('Orca Found…')).toBeTruthy();
     expect(document.querySelectorAll('.ot-list li').length).toBeGreaterThan(0);
@@ -189,8 +188,10 @@ describe('App', () => {
     expect(screen.queryByText('When things got done')).toBeNull();           // Orca Thinks already says when
     fireEvent.click(screen.getByLabelText('Pick dates'));                   // a small calendar: first day, then last
     const days = [...document.querySelectorAll('.rp-grid button:not(:disabled)')] as HTMLButtonElement[];
-    fireEvent.click(days[0]); expect(screen.getByText('Now the last day')).toBeTruthy();
+    expect(screen.getByText('Tap a day to start from')).toBeTruthy();
+    fireEvent.click(days[0]); expect(screen.getByText('Now tap the last day')).toBeTruthy();
     fireEvent.click(days[1]);
+    fireEvent.click(screen.getByText(/^Show /));
     expect(document.querySelector('.rp')).toBeNull();
     expect(screen.getByLabelText('Back to months')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Back to months'));

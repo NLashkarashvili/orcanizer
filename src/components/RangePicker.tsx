@@ -3,25 +3,36 @@ import { copy } from '../copy/en';
 import { dateKey, today } from '../lib/dates';
 import type { Period } from '../insights/period';
 
-/** A small month calendar: tap the first day, then the last. Days ahead of today can't be picked. */
+const short = (k: string) => new Date(`${k}T12:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+
+/** Pick dates the obvious way: a From box and a To box above a small calendar. The box that's lit is the one a tapped day fills;
+ * after From, it moves on to To. Then one button shows those days. Days ahead of today can't be picked. */
 export function RangePicker({ value, onPick }: { value: Period; onPick: (p: Period) => void }) {
   const c = copy.week.year;
-  const [month, setMonth] = useState(() => { const d = new Date(`${value.to}T12:00`); return new Date(d.getFullYear(), d.getMonth(), 1); });
-  const [start, setStart] = useState<string | null>(null);   // first tap, waiting for the second
+  const [from, setFrom] = useState(value.from);
+  const [to, setTo] = useState(value.to > today() ? today() : value.to);
+  const [which, setWhich] = useState<'from' | 'to'>('from');
+  const [month, setMonth] = useState(() => { const d = new Date(`${value.from}T12:00`); return new Date(d.getFullYear(), d.getMonth(), 1); });
   const now = today();
   const first = (month.getDay() + 6) % 7;                    // weeks start on Monday
   const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const keys = Array.from({ length: count }, (_, i) => dateKey(new Date(month.getFullYear(), month.getMonth(), i + 1)));
   const isThisMonth = month.getFullYear() === new Date().getFullYear() && month.getMonth() === new Date().getMonth();
   const step = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1));
-  const from = start ?? value.from, to = start ?? value.to;
   const tap = (k: string) => {
-    if (!start) { setStart(k); return; }
-    onPick(k < start ? { from: k, to: start } : { from: start, to: k });
-    setStart(null);
+    if (which === 'from') { setFrom(k); if (k > to) setTo(k); setWhich('to'); }
+    else if (k < from) { setFrom(k); }   // a day before From: it becomes the new From
+    else setTo(k);
   };
+  const box = (w: 'from' | 'to', label: string, k: string) => (
+    <button type="button" className={`rp-box ${which === w ? 'on' : ''}`} aria-pressed={which === w} onClick={() => setWhich(w)}>
+      <small>{label}</small><b>{short(k)}</b>
+    </button>
+  );
   return (
     <div className="rp" role="group" aria-label={c.custom}>
+      <div className="rp-boxes">{box('from', c.from, from)}<span aria-hidden="true">→</span>{box('to', c.to, to)}</div>
+      <div className="rp-hint">{which === 'from' ? c.pickFirst : c.pickLast}</div>
       <div className="rp-head">
         <button type="button" aria-label={c.prevMonth} onClick={() => step(-1)}>‹</button>
         <b>{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</b>
@@ -38,7 +49,7 @@ export function RangePicker({ value, onPick }: { value: Period; onPick: (p: Peri
           );
         })}
       </div>
-      <div className="rp-hint">{start ? c.pickLast : c.pickFirst}</div>
+      <button type="button" className="cta rp-go" onClick={() => onPick({ from, to })}>{c.showDays(from === to ? short(from) : `${short(from)} – ${short(to)}`)}</button>
     </div>
   );
 }
