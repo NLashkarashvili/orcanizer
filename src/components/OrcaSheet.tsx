@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { copy } from '../copy/en';
 import type { Actions } from '../store/actions';
 import type { FeedbackNote } from '../store/types';
@@ -20,10 +20,16 @@ export function OrcaSheet({ notes, actions, onClose, onYou }: { notes: FeedbackN
     try { await navigator.clipboard.writeText(all); setCopied(true); } catch { /* clipboard unavailable */ }
   };
 
+  useEffect(() => {   // Esc closes it, like tapping outside
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    addEventListener('keydown', esc);
+    return () => removeEventListener('keydown', esc);
+  }, [onClose]);
+
   return (
     <div id="sheet" className="show">
-      <div className="scrim" onClick={onClose} />
-      <div className="panel orcasheet">
+      <div className="scrim" onClick={onClose} aria-label={o.close} />
+      <div className="panel orcasheet" role="dialog" aria-label={o.title}>
         <div className="os-head"><Orca size={70} pose="rest" /><div><h3>{o.title}</h3><p>{saved ? o.thanks : o.body}</p></div></div>
         {!saved && <>
           <div className="os-reactions">
@@ -38,10 +44,8 @@ export function OrcaSheet({ notes, actions, onClose, onYou }: { notes: FeedbackN
         </>}
         {/* A little Orca swimming by: tap to visit Your Orca */}
         {onYou && <button type="button" className="os-you" onClick={onYou}><span className="os-swim" aria-hidden="true"><Orca size={44} pose="swim" /></span><span>{o.visit}</span><i aria-hidden="true">›</i></button>}
-        <div className="os-links">
-          {notes.length > 0 && <button onClick={() => setShowNotes(!showNotes)}>{o.notes(notes.length)}</button>}
-          <button onClick={onClose}>{o.close}</button>
-        </div>
+        {/* No Close button: tap outside, swipe the handle's way, or Esc */}
+        {notes.length > 0 && <div className="os-links"><button onClick={() => setShowNotes(!showNotes)}>{o.notes(notes.length)}</button></div>}
         {showNotes && (
           <div className="os-notes">
             {[...notes].reverse().map(n => (
