@@ -140,7 +140,7 @@ describe('App', () => {
     expect(JSON.parse(localStorage.getItem('orcanizer-v2')!).feedback[0].reaction).toBe('love');
     // Your Orca (name, day, data) is one tap from the same sheet
     fireEvent.click(screen.getByLabelText('Talk to Orca'));
-    fireEvent.click(screen.getByText('Your Orca'));
+    fireEvent.click(screen.getByText('Visit Your Orca'));
     expect(document.querySelector('.yo')).toBeTruthy();
   });
 

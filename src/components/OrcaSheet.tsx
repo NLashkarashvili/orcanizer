@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Logo } from './Logo';
 import { copy } from '../copy/en';
 import type { Actions } from '../store/actions';
 import type { FeedbackNote } from '../store/types';
@@ -37,8 +36,8 @@ export function OrcaSheet({ notes, actions, onClose, onYou }: { notes: FeedbackN
           <textarea value={text} onChange={e => setText(e.target.value)} placeholder={o.placeholder} rows={2} maxLength={1000} />
           <button className="cta" disabled={!reaction && !text.trim()} onClick={save}>{o.save}</button>
         </>}
-        {/* Your name, your day, your data: one tap from here */}
-        {onYou && <button type="button" className="os-you" onClick={onYou}><Logo size={26} /><span>{copy.tabs.you}</span><small>{o.youHint}</small><i aria-hidden="true">›</i></button>}
+        {/* A little Orca swimming by: tap to visit Your Orca */}
+        {onYou && <button type="button" className="os-you" onClick={onYou}><span className="os-swim" aria-hidden="true"><Orca size={44} pose="swim" /></span><span>{o.visit}</span><i aria-hidden="true">›</i></button>}
         <div className="os-links">
           {notes.length > 0 && <button onClick={() => setShowNotes(!showNotes)}>{o.notes(notes.length)}</button>}
           <button onClick={onClose}>{o.close}</button>

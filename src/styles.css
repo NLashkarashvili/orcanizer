@@ -1176,10 +1176,11 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .lb-item .tick { width: 20px; height: 20px; border-radius: 50%; background: var(--mint); color: #fff; display: grid; place-items: center; font-size: 11px; flex: none; }
 .lb-t { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-item small { color: var(--muted); font-weight: 700; white-space: nowrap; }
-.os-you { display: flex; align-items: center; gap: 10px; width: 100%; margin: 12px 0 4px; padding: 10px 12px; border-radius: 14px; background: var(--bg); color: var(--ink); text-align: left; }
-.os-you span { font-weight: 800; }
-.os-you small { color: var(--muted); font-weight: 700; font-size: 12px; }
-.os-you i { margin-left: auto; font-style: normal; color: var(--muted); font-weight: 900; }
+.os-you { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px auto 2px; padding: 6px 16px 6px 8px; border-radius: 999px; background: var(--mint-soft); color: var(--mint); font-weight: 800; font-size: 14px; }
+.os-you i { font-style: normal; font-weight: 900; }
+.os-swim { display: inline-block; line-height: 0; animation: os-bob 2.4s ease-in-out infinite; }
+@keyframes os-bob { 0%, 100% { transform: translate(-2px, 1px) rotate(-3deg); } 50% { transform: translate(2px, -2px) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .os-swim { animation: none; } }
 
 /* Logbook, calmer: one line of controls, thin bars, the extra time as text */
 .lb-month { display: flex; align-items: center; gap: 2px; height: 38px; padding: 0 4px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); font-size: 14px; font-weight: 800; color: var(--ink); }

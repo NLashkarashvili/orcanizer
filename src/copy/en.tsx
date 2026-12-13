@@ -28,7 +28,7 @@ export const copy = {
 
   orcaSheet: {
     open: 'Talk to Orca',
-    youHint: 'name, your day, your data',
+    visit: 'Visit Your Orca',
     title: 'Hi! Anything on your mind?',
     body: 'Tell me how Orcanizer feels. Totally optional.',
     reactions: [['love', 5, 'Loving It'], ['ok', 3, "It's Okay"], ['off', 2, "Something's Off"]] as const,
