@@ -121,19 +121,23 @@ export function DayBar({ shape, onChange }: { shape: DayShape; onChange?: (d: Da
     </div>
   );
   const d = day === 'weekday' ? wd : we;
-  const parts = ([
-    ['work', d.work], ['study', d.study], ['travel', d.travel], ['routines', d.routines],
-    ['everyday', d.everyday], ['chores', d.chores], ['list', d.list], ['rest', d.rest],
-  ] as const).filter(([, m]) => m > 0);
+  // Three plain parts: what's already spoken for (grey), your list (mint) and rest & fun (soft mint).
+  const taken = ([['work', d.work], ['study', d.study], ['travel', d.travel], ['routines', d.routines], ['everyday', d.everyday], ['chores', d.chores]] as const)
+    .filter(([, m]) => m > 0);
+  const takenMin = taken.reduce((a, [, m]) => a + m, 0);
   return (
     <div className="daybar">
       <button type="button" className="db-back" onClick={() => setDay(null)}>‹ {c.guessTitle}</button>
       <div className="db-one" aria-live="polite"><b>{fmt(d.room)}</b><span>{day === 'weekday' ? c.aWeekday : c.aWeekend}</span></div>
       <div className="db-track" aria-hidden="true">
-        {parts.map(([k, m]) => <i key={k} className={`db-${k}`} style={{ flexGrow: m }} />)}
+        <i className="db-taken" style={{ flexGrow: takenMin }} />
+        <i className="db-list" style={{ flexGrow: d.list }} />
+        <i className="db-rest" style={{ flexGrow: d.rest }} />
       </div>
-      <div className="db-legend">
-        {parts.map(([k, m]) => <span key={k}><i className={`db-${k}`} />{c.parts[k]}<b>{fmt(m)}</b></span>)}
+      <div className="db-rows">
+        <div className="db-r"><i className="db-list" /><span>{c.parts.list}</span><b>{fmt(d.list)}</b></div>
+        <div className="db-r"><i className="db-rest" /><span>{c.parts.rest}</span><b>{fmt(d.rest)}</b></div>
+        <div className="db-r taken"><i className="db-taken" /><span>{c.takenLabel}<small>{taken.map(([k, m]) => `${c.parts[k]} ${fmt(m)}`).join(' · ')}</small></span><b>{fmt(takenMin)}</b></div>
       </div>
       {onChange && <label className="db-share">
         <span className="db-share-l">{c.shareTitle}</span>

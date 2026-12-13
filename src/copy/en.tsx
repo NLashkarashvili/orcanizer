@@ -99,6 +99,7 @@ export const copy = {
     moreList: 'More list', moreRest: 'More rest & fun',
     parts: { work: 'Work', worklist: 'Work (planned here)', study: 'Study', travel: 'Getting there & back', routines: 'Regular things',
       everyday: 'Meals & getting ready', chores: 'Chores & errands', list: 'Your list', rest: 'Rest & fun' },
+    takenLabel: 'Already spoken for',
     setupBanner: <>🐋 <b>Tell me about your weekdays</b> so I can size your days better.</>,
     sheetTitle: 'Your days',
     done: 'Done',
