@@ -6,7 +6,7 @@ import { Orca } from './Orca';
 import { OrcaFace } from './OrcaFace';
 
 /** Tap Orca to leave a quick thought. Very light: one tap is enough, text is optional, nothing leaves the device. */
-export function OrcaSheet({ notes, actions, onClose, onYou }: { notes: FeedbackNote[]; actions: Actions; onClose: () => void; onYou?: () => void }) {
+export function OrcaSheet({ notes, actions, onClose }: { notes: FeedbackNote[]; actions: Actions; onClose: () => void }) {
   const o = copy.orcaSheet;
   const [reaction, setReaction] = useState<FeedbackNote['reaction'] | null>(null);
   const [text, setText] = useState('');
@@ -42,8 +42,6 @@ export function OrcaSheet({ notes, actions, onClose, onYou }: { notes: FeedbackN
           <textarea value={text} onChange={e => setText(e.target.value)} placeholder={o.placeholder} rows={2} maxLength={1000} />
           <button className="cta" disabled={!reaction && !text.trim()} onClick={save}>{o.save}</button>
         </>}
-        {/* A little Orca swimming by: tap to visit Your Orca */}
-        {onYou && <button type="button" className="os-you" onClick={onYou}><span className="os-swim" aria-hidden="true"><Orca size={44} pose="swim" /></span><span>{o.visit}</span><i aria-hidden="true">›</i></button>}
         {/* No Close button: tap outside, swipe the handle's way, or Esc */}
         {notes.length > 0 && <div className="os-links"><button onClick={() => setShowNotes(!showNotes)}>{o.notes(notes.length)}</button></div>}
         {showNotes && (

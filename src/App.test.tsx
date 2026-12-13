@@ -138,10 +138,13 @@ describe('App', () => {
     fireEvent.click(screen.getByText('Save'));
     expect(screen.getByText(/Orca saved your note/)).toBeTruthy();
     expect(JSON.parse(localStorage.getItem('orcanizer-v2')!).feedback[0].reaction).toBe('love');
-    // Your Orca (name, day, data) is one tap from the same sheet
-    fireEvent.click(screen.getByLabelText('Talk to Orca'));
-    fireEvent.click(screen.getByText('Visit Your Orca'));
+    // Your Orca is one tap away: your name in the greeting
+    fireEvent.click(screen.getByText(/, Nila/));
     expect(document.querySelector('.yo')).toBeTruthy();
+    expect(screen.getByText("How's your Orca doing?")).toBeTruthy();
+    expect(document.querySelector('.yo-tank .tank.sleepy')).toBeTruthy();   // nothing planned yet: Orca dozes
+    fireEvent.click(screen.getByRole('tab', { name: 'This Week' }));
+    expect(screen.getByText(/left this week/)).toBeTruthy();
   });
 
   it('shows the week in one card: tapping an activity shows its days in the chart', async () => {

@@ -47,6 +47,10 @@ export const copy = {
 
   you: {
     title: 'Your Orca',
+    doing: "How's your Orca doing?",
+    spans: { day: 'Today', week: 'This Week' },
+    tankFree: (t: string, span: 'day' | 'week') => `~${t} of free time ${span === 'day' ? 'left today' : 'left this week'}`,
+    tankOver: 'More planned than fits. Orca is splashing in a puddle!',
     lead: (name: string) => `Make Orcanizer yours${name ? `, ${name}` : ''}`,
     nameLabel: 'Your Name',
     done: 'Done',

@@ -1,4 +1,3 @@
-import { DayTank } from '../components/DayTank';
 import { useState } from 'react';
 import { AddBar } from '../components/AddBar';
 import { Logo } from '../components/Logo';
@@ -13,10 +12,11 @@ import type { Actions } from '../store/actions';
 import { DEMO, GOALS_ON, dayNum, inDiscovery, isLongSession, LONG_SESSION_MIN, peekDay, sessionMinutes, workBlock } from '../store/state';
 import type { AppState, Task } from '../store/types';
 
+const RING = 2 * Math.PI * 24;
 
-export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, onSetupDay }: {
+export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, onSetupDay, onYou }: {
   state: AppState; actions: Actions; now: number; onDone: (task: Task, rect?: DOMRect) => void;
-  onPlay: (id: string) => void; onPause: (id: string) => void; onOrca: () => void; onSetupDay?: () => void;
+  onPlay: (id: string) => void; onPause: (id: string) => void; onOrca: () => void; onSetupDay?: () => void; onYou?: () => void;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [undoing, setUndoing] = useState<string | null>(null);   // undo takes two taps, so a stray tap never puts something back
@@ -67,7 +67,8 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
       <header className="top">
         <div>
           <div className="date">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-          <h1>{copy.greet(new Date().getHours())}, {state.profile?.name}</h1>
+          {/* Your name opens Your Orca: one tap */}
+          <h1><button type="button" className="hello" onClick={onYou} disabled={!onYou} title={copy.tabs.you}>{copy.greet(new Date().getHours())}, {state.profile?.name} <i aria-hidden="true">›</i></button></h1>
         </div>
         <button className="orca" onClick={onOrca} aria-label={copy.orcaSheet.open} title={copy.orcaSheet.open}><Logo size={54} /><span className="logo-bubbles" aria-hidden="true"><i /><i /><i /></span></button>
       </header>
@@ -97,8 +98,11 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
       )}
 
       <div className="budget">
-        {/* Today's free time as a little tank: Orca swims in what's left */}
-        <DayTank room={B.b} done={doneMin} toGo={toGo} />
+        <svg className={`ring ${over ? 'over' : ''}`} width="56" height="56" viewBox="0 0 56 56" style={{ transform: 'rotate(-90deg)' }}>
+          <circle className="track" cx="28" cy="28" r="24" fill="none" strokeWidth="7" />
+          <circle className="prog" cx="28" cy="28" r="24" fill="none" strokeWidth="7" strokeLinecap="round"
+            strokeDasharray={RING} strokeDashoffset={RING * (1 - (doneMin + toGo ? doneMin / (doneMin + toGo) : 0))} />
+        </svg>
         <div>{status}</div>
       </div>
 

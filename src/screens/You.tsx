@@ -1,6 +1,12 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Orca } from '../components/Orca';
 import { CatIcon } from '../components/CatIcon';
+import { DayTank } from '../components/DayTank';
+import { budget, layout } from '../insights/plan';
+import { freeTime, timeBreakdown } from '../insights/breakdown';
+import { daysAgo } from '../lib/dates';
+import { fmt } from '../lib/format';
+import { peekDay } from '../store/state';
 import { copy } from '../copy/en';
 import { today } from '../lib/dates';
 import type { Actions } from '../store/actions';
@@ -27,6 +33,13 @@ export function You({ state, actions, onSetupDay, onBack }: { state: AppState; a
   const [sure, setSure] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
+  // How's your Orca doing: today's or this week's free time as a tank, just for fun
+  const [span, setSpan] = useState<'day' | 'week'>('day');
+  const toGo = layout(state).toGo;
+  const tank = span === 'day'
+    ? { room: budget(state).b, done: peekDay(state).worked, toGo }
+    : { room: freeTime(state, daysAgo(6), today()), done: timeBreakdown(state, daysAgo(6), today()).total, toGo };
+  const freeLeft = Math.max(0, tank.room - tank.done - tank.toGo);
 
   const saveName = () => {
     const n = name.trim();
@@ -60,6 +73,19 @@ export function You({ state, actions, onSetupDay, onBack }: { state: AppState; a
       <div className="yo-hero">
         <Orca size={76} pose="rest" />
         <h2>{c.title}</h2>
+      </div>
+
+      <div className="yo-tank">
+        <div className="yt-head">
+          <b>{c.doing}</b>
+          <div className="seg" role="tablist">
+            {(['day', 'week'] as const).map(v => (
+              <button key={v} role="tab" aria-selected={span === v} className={span === v ? 'on' : ''} onClick={() => setSpan(v)}>{c.spans[v]}</button>
+            ))}
+          </div>
+        </div>
+        <DayTank room={tank.room} done={tank.done} toGo={tank.toGo} />
+        <p className="yt-note">{tank.room - tank.done - tank.toGo < 0 ? c.tankOver : c.tankFree(fmt(freeLeft), span)}</p>
       </div>
 
       <div className="yo-group">
