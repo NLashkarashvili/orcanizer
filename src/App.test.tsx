@@ -134,7 +134,7 @@ describe('App', () => {
     localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
     await renderApp();
     fireEvent.click(screen.getByLabelText('Open Your Orca'));                 // Orca at the top opens Your Orca
-    fireEvent.click(screen.getByText('Hi! Anything on your mind?'));          // the note is a row there
+    fireEvent.click(screen.getByText('Tell Orca What You Think'));            // the note is a row there
     fireEvent.click(screen.getByText('Loving It'));
     fireEvent.click(screen.getByText('Save'));
     expect(screen.getByText(/Orca saved your note/)).toBeTruthy();

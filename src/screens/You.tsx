@@ -100,7 +100,6 @@ export function You({ state, actions, onSetupDay, onBack, onNote }: { state: App
           <Row icon="pencil" title={c.nameLabel} right={<span className="yo-val">{state.profile?.name}</span>} onClick={() => setEditing(true)} />
         )}
         <Row icon="calendar" title={c.daysTitle} onClick={onSetupDay} />
-        {onNote && <Row icon="note" title={copy.orcaSheet.title} onClick={onNote} />}
       </div>
 
       {!DEMO && <>
@@ -115,6 +114,9 @@ export function You({ state, actions, onSetupDay, onBack, onNote }: { state: App
 
       {/* The demo is only for showing the app; inside it, a way back out */}
       {DEMO && <div className="yo-group"><Row icon="restore" title={c.leaveDemo} sub={c.inDemo} href="./" /></div>}
+
+      {/* Your thoughts on the app: its own little group, before Reset */}
+      {onNote && <div className="yo-group"><Row icon="note" title={c.tellOrca} onClick={onNote} /></div>}
 
       {!DEMO && (sure ? (
         <div className="yo-group yo-sure" role="alertdialog" aria-label={c.reset}>
