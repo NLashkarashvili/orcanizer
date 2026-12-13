@@ -37,7 +37,7 @@ interface Props {
 const ALSO = ['growing', 'love', 'hobbies', 'selfcare', 'body', 'admin', 'work', 'other'];
 
 export function TaskCard({ task, later, samples, goal, now, expanded, onToggleExpanded, onDone, onPlay, onPause, onOpenFocus, onRemove, onCycleRepeat, onSetTime, inBlock, move, onOrca, onAlso }: Props) {
-  const [askAlso, setAskAlso] = useState(false);   // just turned Orca mode on: what's the other thing?
+  const [askAlso, setAskAlso] = useState(false);   // the small 'what else?' row is open
   const [fixing, setFixing] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const delRef = useRef<HTMLButtonElement>(null);
@@ -59,7 +59,7 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
     <div ref={ref} className={`task ${later ? 'later' : ''} ${inBlock ? 'inblock' : ''} ${task.block ? 'isblock' : ''} ${task.orca ? 'orca-on' : ''}`}>
       {onOrca && !task.block && (
         <button type="button" className={`orcatog ${task.orca ? 'on' : ''}`} aria-pressed={!!task.orca} aria-label={copy.today.orcaLabel}
-          data-tip={task.orca ? copy.today.orcaOn : copy.today.orcaTip} onClick={() => { setAskAlso(!task.orca && !!onAlso); onOrca(); }}>🐋</button>
+          data-tip={task.orca ? copy.today.orcaOn : copy.today.orcaTip} onClick={onOrca}>🐋</button>
       )}
       {/* Delete: a small × in the top-left corner opens a clear question on the card */}
       <button ref={delRef} type="button" className={`deltog ${confirmDel ? 'ask' : ''}`} aria-label={confirmDel ? copy.today.removeSure : copy.today.remove}
@@ -78,20 +78,23 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
                     onKeyDown={ev => { if (ev.key === 'Enter') ev.currentTarget.blur(); if (ev.key === 'Escape') setFixing(null); }} />
                 : <button type="button" className="chip paused" title={copy.today.fixTime} onClick={() => setFixing(fmt(e))}>⏱ <u>{fmt(e)}</u> / ~{fmt(p.min)}</button>
               : <span className="chip">⏱ {e >= 1 ? `${fmt(e)} / ` : ''}~{fmt(p.min)}</span>}
-          {task.orca && task.alsoCat && onAlso && (
-            <button type="button" className="chip alsochip" title={copy.today.alsoChange} onClick={() => setAskAlso(true)}>🐋 + <CatIcon id={categoryByName(task.alsoCat).id} size={13} /> {categoryByName(task.alsoCat).name}</button>
+          {/* Optional, never asked: a quiet '+ what else?' on Orca-mode tasks; once picked, Orca remembers it */}
+          {task.orca && onAlso && !askAlso && (
+            <button type="button" className="chip alsochip" title={task.alsoCat ? copy.today.alsoChange : copy.today.alsoAsk} onClick={() => setAskAlso(true)}>
+              {task.alsoCat ? <>+ <CatIcon id={categoryByName(task.alsoCat).id} size={13} /> {categoryByName(task.alsoCat).name}</> : copy.today.alsoAdd}
+            </button>
           )}
           {goal && <span className="chip goalchip">✧ {goal.title}</span>}
           {task.repeat && <span className="chip">{copy.today.repeatChip(task.repeat)}</span>}
         </div>
-        {/* Asked once, when Orca mode goes on; Orca remembers it for this task next time */}
+        {/* One row of activity icons (names on hover); × means nothing to log */}
         {askAlso && task.orca && onAlso && (
           <div className="alsopick" role="group" aria-label={copy.today.alsoAsk}>
-            <span>{copy.today.alsoAsk}</span>
             {ALSO.map(id => { const c = categoryByName(id); return (
-              <button key={id} type="button" className={`gchip ${task.alsoCat === id ? 'on' : ''}`} onClick={() => { onAlso(id); setAskAlso(false); }}><CatIcon id={id} size={14} /> {c.name}</button>
+              <button key={id} type="button" className={task.alsoCat === id ? 'on' : ''} aria-label={c.name} data-tip={c.name}
+                onClick={() => { onAlso(id); setAskAlso(false); }}><CatIcon id={id} size={16} /></button>
             ); })}
-            <button type="button" className="gchip skip" onClick={() => { onAlso(null); setAskAlso(false); }}>{copy.today.alsoNone}</button>
+            <button type="button" className="ap-x" aria-label={copy.today.alsoNone} title={copy.today.alsoNone} onClick={() => { onAlso(null); setAskAlso(false); }}>×</button>
           </div>
         )}
         {expanded && (

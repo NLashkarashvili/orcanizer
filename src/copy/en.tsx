@@ -157,6 +157,7 @@ export const copy = {
     orcaTip: 'Orca mode: two things at once 🐋',
     orcaOn: 'Orca mode on · tap to turn off',
     alsoAsk: 'The other thing is…',
+    alsoAdd: '+ what else?',
     alsoNone: 'Nothing to log',
     alsoChange: 'Change the other thing',
     orcaIntro: <><b>🐋 Orca mode:</b> two things at once. Tap the little orca on a task.</>,
