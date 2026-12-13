@@ -187,13 +187,18 @@ describe('App', () => {
     fireEvent.click(screen.getByLabelText('Later month'));
     expect(screen.queryByText('When things got done')).toBeNull();           // Orca Thinks already says when
     fireEvent.click(screen.getByLabelText('Pick dates'));                   // a small calendar: first day, then last
+    expect(screen.getByText('Type the dates, or tap a day to start from')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('From'), { target: { value: `${new Date().getFullYear() - 1}-03-04` } });   // typed: any year
+    expect(screen.getByText(new Date(new Date().getFullYear() - 1, 2, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }))).toBeTruthy();
     const days = [...document.querySelectorAll('.rp-grid button:not(:disabled)')] as HTMLButtonElement[];
-    expect(screen.getByText('Tap a day to start from')).toBeTruthy();
     fireEvent.click(days[0]); expect(screen.getByText('Now tap the last day')).toBeTruthy();
     fireEvent.click(days[1]);
     fireEvent.click(screen.getByText(/^Show /));
     expect(document.querySelector('.rp')).toBeNull();
     expect(screen.getByLabelText('Back to months')).toBeTruthy();
+    fireEvent.click(screen.getByText('Dates'));
+    fireEvent.click(screen.getByText('This year'));                         // quick pick for a long look back
+    expect(document.querySelector('.rp')).toBeNull();
     fireEvent.click(screen.getByLabelText('Back to months'));
     expect(screen.getByText(month)).toBeTruthy();
     expect(screen.queryByText('focused')).toBeNull();                       // no 'things finished / focused' numbers

@@ -1224,7 +1224,11 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .rp-boxes { display: flex; align-items: center; gap: 8px; color: var(--muted); }
 .rp-box { flex: 1; display: grid; gap: 1px; padding: 6px 12px; border-radius: 12px; background: var(--bg); border: 2px solid transparent; text-align: left; color: var(--ink); }
 .rp-box small { font-size: 11px; font-weight: 800; color: var(--muted); }
-.rp-box b { font-size: 15px; }
+.rp-box input { all: unset; font-size: 15px; font-weight: 800; color: var(--ink); color-scheme: light dark; cursor: text; min-width: 0; }
+.rp-box input::-webkit-calendar-picker-indicator { opacity: .5; cursor: pointer; }
+.rp-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.rp-quick button { padding: 6px 12px; border-radius: 999px; background: var(--bg); font-size: 13px; font-weight: 800; color: var(--muted); }
+.rp-quick button.on { background: var(--mint-soft); color: var(--mint); }
 .rp-box.on { border-color: var(--mint); }
 .rp .rp-hint { margin: 8px 0 4px; }
 .rp-go { width: 100%; margin-top: 10px; }

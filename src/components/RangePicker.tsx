@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { copy } from '../copy/en';
-import { dateKey, today } from '../lib/dates';
+import { dateKey, daysAgo, today } from '../lib/dates';
 import type { Period } from '../insights/period';
 
 const short = (k: string) => new Date(`${k}T12:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
@@ -24,13 +24,34 @@ export function RangePicker({ value, onPick }: { value: Period; onPick: (p: Peri
     else if (k < from) { setFrom(k); }   // a day before From: it becomes the new From
     else setTo(k);
   };
+  const jump = (k: string) => { const d = new Date(`${k}T12:00`); setMonth(new Date(d.getFullYear(), d.getMonth(), 1)); };
+  // Typed (or chosen with the phone's own date wheel): any day, any year, no tapping through months.
+  const typed = (w: 'from' | 'to', k: string) => {
+    if (!k || k > now) return;
+    if (w === 'from') { setFrom(k); if (k > to) setTo(k); } else { setTo(k); if (k < from) setFrom(k); }
+    jump(k);
+  };
   const box = (w: 'from' | 'to', label: string, k: string) => (
-    <button type="button" className={`rp-box ${which === w ? 'on' : ''}`} aria-pressed={which === w} onClick={() => setWhich(w)}>
-      <small>{label}</small><b>{short(k)}</b>
-    </button>
+    <label className={`rp-box ${which === w ? 'on' : ''}`} onClick={() => setWhich(w)}>
+      <small>{label}</small>
+      <input type="date" value={k} max={now} aria-label={label} onFocus={() => setWhich(w)} onChange={e => typed(w, e.target.value)} />
+    </label>
   );
+  // Quick picks for longer looks back
+  const y = new Date().getFullYear();
+  const quick: [string, string, string][] = [
+    [c.quick.days30, daysAgo(29), now],
+    [c.quick.months3, daysAgo(90), now],
+    [c.quick.thisYear, `${y}-01-01`, now],
+    [c.quick.lastYear, `${y - 1}-01-01`, `${y - 1}-12-31`],
+  ];
   return (
     <div className="rp" role="group" aria-label={c.custom}>
+      <div className="rp-quick">
+        {quick.map(([label, f, t]) => (
+          <button key={label} type="button" className={from === f && to === t ? 'on' : ''} onClick={() => onPick({ from: f, to: t })}>{label}</button>
+        ))}
+      </div>
       <div className="rp-boxes">{box('from', c.from, from)}<span aria-hidden="true">→</span>{box('to', c.to, to)}</div>
       <div className="rp-hint">{which === 'from' ? c.pickFirst : c.pickLast}</div>
       <div className="rp-head">
