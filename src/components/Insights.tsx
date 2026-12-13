@@ -1,3 +1,4 @@
+import { CatIcon } from './CatIcon';
 import { copy, MOODS, PEAK_EMOJI } from '../copy/en';
 import { dateKey, today } from '../lib/dates';
 import { fmt } from '../lib/format';
@@ -211,7 +212,7 @@ export function TimeBreakdown({ b, onGroup, selected, onSelect, bare, slim }: {
         return (
           <div key={cat.id} className={`bd-item ${isOpen ? 'open' : ''} ${onSelect && selected === cat.id ? 'sel' : ''}`}>
             <button className="bd-row" aria-expanded={isOpen} onClick={() => { setOpen(isOpen ? null : cat.id); setMoving(null); onSelect?.(isOpen ? null : cat.id); }}>
-              <span className="bd-label"><span className="bd-emoji" aria-hidden="true">{cat.emoji}</span> {cat.name}{!slim && <em> · {cat.tasks.length}</em>}</span>
+              <span className="bd-label"><span className="bd-emoji"><CatIcon id={cat.id} /></span> {cat.name}{!slim && <em> · {cat.tasks.length}</em>}</span>
               <span className="bd-time">{fmt(cat.minutes)}{slim && (cat.balance ?? 0) > 5 && <b className="over"> +{fmt(Math.round(cat.balance!))}</b>}{main.ok && <span className="bal ok">{t.onTime}</span>}<span className="bd-chev" aria-hidden="true">›</span></span>
               {main.track}
             </button>
@@ -252,7 +253,7 @@ function MovePicker({ current, choices, onPick }: { current: string; choices: Br
     <div className="bd-pick">
       <span className="bd-pick-l">{t.moveTo}</span>
       {choices.filter(c => c.id !== current).map(c => (
-        <button key={c.id} className="gchip" onClick={() => onPick(c.name)}><span aria-hidden="true">{c.emoji}</span> {c.name}</button>
+        <button key={c.id} className="gchip" onClick={() => onPick(c.name)}><CatIcon id={c.id} size={15} /> {c.name}</button>
       ))}
       <form className="bd-new" onSubmit={e => { e.preventDefault(); if (draft.trim()) onPick(draft); }}>
         <input value={draft} onChange={e => setDraft(e.target.value)} placeholder={t.newGroup} maxLength={40} aria-label={t.newGroup} />

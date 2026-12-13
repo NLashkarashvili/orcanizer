@@ -1,3 +1,4 @@
+import { CatIcon } from './CatIcon';
 import { useRef, useState } from 'react';
 import { copy } from '../copy/en';
 import { OrcaThinking } from './OrcaThinking';
@@ -50,7 +51,7 @@ export function AddBar({ samples, ideas = [], onAdd, onLog }: {
             <div className="sugg-groups">
               {groups.map(g => (
                 <button key={g} type="button" className="sugg-g" onMouseDown={e => e.preventDefault()} onClick={() => setGroup(g)}>
-                  <span aria-hidden="true">{copy.suggest.groups[g][0]}</span> {copy.suggest.groups[g][1]}
+                  <CatIcon id={g} size={16} /> {copy.suggest.groups[g][1]}
                 </button>
               ))}
             </div>

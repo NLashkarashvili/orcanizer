@@ -749,7 +749,9 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .daysheet h3 { margin: 4px 0 6px; }
 
 /* categories, like a money app: a row per category, its tasks inside */
-.bd-emoji { font-size: 15px; }
+.bd-emoji { display: inline-flex; vertical-align: -3px; }
+.cat-i { color: var(--mint); flex: none; vertical-align: -3px; }
+.sugg-g .cat-i, .gchip .cat-i { vertical-align: -2px; }
 .bd-tasks { display: grid; gap: 2px; padding: 4px 0 2px; }
 .bd-tline { width: 100%; display: flex; justify-content: space-between; gap: 8px; padding: 7px 4px; background: none; border: 0; border-top: 1px solid var(--line);
   color: inherit; font: inherit; font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; }

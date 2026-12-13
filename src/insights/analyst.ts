@@ -5,8 +5,8 @@ import { partsOfDay, workedHours, type PartOfDay } from './week';
 
 /** What Orca the analyst can say about a stretch of days (optionally one activity). Rules on the device, nothing sent anywhere. */
 export type Finding =
-  | { kind: 'top'; emoji: string; name: string; minutes: number }
-  | { kind: 'over'; emoji: string; name: string; minutes: number }
+  | { kind: 'top'; id: string; emoji: string; name: string; minutes: number }
+  | { kind: 'over'; id: string; emoji: string; name: string; minutes: number }
   | { kind: 'mult'; mult: number }
   | { kind: 'avg'; minutes: number }
   | { kind: 'peak'; peak: PartOfDay }
@@ -23,14 +23,14 @@ export function findings(s: AppState, from: string, to: string, activity: string
   if (!done.length) return [];
   const out: Finding[] = [];
   const b = timeBreakdown(s, from, to);
-  if (!activity && b.items[0]) out.push({ kind: 'top', emoji: b.items[0].emoji, name: b.items[0].name, minutes: b.items[0].minutes });
+  if (!activity && b.items[0]) out.push({ kind: 'top', id: b.items[0].id, emoji: b.items[0].emoji, name: b.items[0].name, minutes: b.items[0].minutes });
   const guessed = done.filter(t => t.guess && t.actual >= 1);
   if (guessed.length >= 3) {
     const mult = guessed.reduce((a, t) => a + t.actual, 0) / guessed.reduce((a, t) => a + t.guess!, 0);
     if (mult > 1.15 || mult < 0.85) out.push({ kind: 'mult', mult });
   }
   const over = b.items.filter(c => (!activity || c.id === activity) && (c.balance ?? 0) > 15).sort((x, y) => (y.balance ?? 0) - (x.balance ?? 0))[0];
-  if (over) out.push({ kind: 'over', emoji: over.emoji, name: over.name, minutes: Math.round(over.balance!) });
+  if (over) out.push({ kind: 'over', id: over.id, emoji: over.emoji, name: over.name, minutes: Math.round(over.balance!) });
   if (activity) {
     const timed = done.filter(t => t.actual >= 1);
     if (timed.length >= 2) out.push({ kind: 'avg', minutes: Math.round(timed.reduce((a, t) => a + t.actual, 0) / timed.length) });

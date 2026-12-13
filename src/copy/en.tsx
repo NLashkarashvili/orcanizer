@@ -1,3 +1,4 @@
+import { CatIcon } from '../components/CatIcon';
 import type { Finding } from '../insights/analyst';
 import type { Life } from '../insights/life';
 /**
@@ -309,8 +310,8 @@ export const copy = {
       finishedList: 'Finished',
       find: (f: Finding): ReactNode => {
         switch (f.kind) {
-          case 'top': return <>Most of your time went to {f.emoji} <b>{f.name}</b> ({fmt(f.minutes)}).</>;
-          case 'over': return <>{f.emoji} <b>{f.name}</b> ran {fmt(f.minutes)} over plan. Orca will adjust its times.</>;
+          case 'top': return <>Most of your time went to <CatIcon id={f.id} size={15} /> <b>{f.name}</b> ({fmt(f.minutes)}).</>;
+          case 'over': return <><CatIcon id={f.id} size={15} /> <b>{f.name}</b> ran {fmt(f.minutes)} over plan. Orca will adjust its times.</>;
           case 'mult': return <>Tasks took about <b>{f.mult.toFixed(1)}×</b> your first guess.</>;
           case 'avg': return <>One usually takes about <b>{fmt(f.minutes)}</b>.</>;
           case 'peak': return <><b>{f.peak[0].toUpperCase() + f.peak.slice(1)}s</b> are when you get the most done {PEAK_EMOJI[f.peak]}</>;

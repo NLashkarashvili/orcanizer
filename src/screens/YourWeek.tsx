@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { DayParts, TimeBreakdown } from '../components/Insights';
 import { Star } from '../components/Orca';
+import { CatIcon } from '../components/CatIcon';
 import { Orcanizing } from '../components/Orcanizing';
 import { OrcaThinks } from '../components/OrcaThinks';
 import { Backfill, BACKFILL_DAYS } from '../components/Backfill';
@@ -113,7 +114,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
     const overs = Object.fromEntries(keys.map((k, i) => [k, perDay[i].over]));
     return (
       <div className="stripcard weekcard" ref={cardRef}>
-        <div className="sc-head"><b>{act ? `${act.emoji} ${act.name}` : copy.week.activity.title}</b></div>
+        <div className="sc-head"><b>{act ? <><CatIcon id={act.id} /> {act.name}</> : copy.week.activity.title}</b></div>
         <WeekStrip days={state.days} end={end} picked={picked} onPick={k => setPicked(picked === k ? null : k)} values={values} show={fmt} quiet overs={overs} />
         {picked && (
           <div className="mood inset">
