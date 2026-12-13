@@ -1279,3 +1279,4 @@ h1 .hello i { font-style: normal; font-size: 20px; color: var(--muted); vertical
 .yo-tank .tank.mini .tank-surface { top: -8px; height: 10px; }
 @keyframes patrol-mini { 0%, 100% { left: 6px; } 46%, 50% { left: calc(100% - 40px); } }
 .yt-note { margin: 10px 2px 0; font-size: 14px; font-weight: 700; color: var(--muted); }
+.lp-note { margin: 2px 0 0; font-size: 12px; font-weight: 700; color: var(--muted); text-align: left; }

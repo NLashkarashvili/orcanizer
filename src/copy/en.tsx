@@ -83,7 +83,9 @@ export const copy = {
     none: 'None of these',
     kinds: { work: 'Work', study: 'Study' },
     hours: 'Hours a day', commute: 'Commute', fromHome: '0m', classes: 'Classes a day', travel: 'Commute', typeIt: 'Tap to type an exact time',
-    inList: 'Plan work tasks here too?', yes: 'Yes', no: 'No',
+    inList: 'Plan your work tasks here too?', yes: 'Yes', no: 'No',
+    inListYes: 'Your work hours count as time for your list, so work tasks fit in.',
+    inListNo: 'Orca keeps your work hours aside. Your list is for the rest of the day.',
     routinesTitle: 'Anything you do regularly?',
     routinesBody: "Sport, music, a class, the school run… I'll keep time for them, so your days stay realistic.",
     somethingElse: '+ Something else',
@@ -104,7 +106,7 @@ export const copy = {
 
   onboarding: {
     hiTitle: "Hi, I'm Orca.",
-    hiBody: <>Together we'll orcanize days that actually fit <i>you</i>.</>,
+    hiBody: <>I'll help you plan days that fit <i>you</i>, and I get better at it every day.</>,
     begin: "Let's Get You Orcanized",
     nameTitle: "What's your orca name? 🐋",
     namePlaceholder: 'Your name',

@@ -59,6 +59,7 @@ export function WeekdaySetup({ value, onChange }: { value: DayShape; onChange: (
           <button type="button" className={w.inList ? 'on' : ''} aria-pressed={w.inList} onClick={() => onChange({ ...value, work: { ...w, inList: true } })}>{c.yes}</button>
           <button type="button" className={!w.inList ? 'on' : ''} aria-pressed={!w.inList} onClick={() => onChange({ ...value, work: { ...w, inList: false } })}>{c.no}</button>
         </div>
+        <p className="lp-note">{w.inList ? c.inListYes : c.inListNo}</p>
       </div>}
       <div className="lp-row"><span className="lp-kind">{c.kinds.study}</span>
         {chip(s?.kind === 'school', 'school', () => setStudy('school'))}
