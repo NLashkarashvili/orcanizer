@@ -551,4 +551,15 @@ describe("Your Orca's tank", () => {
     expect(tankFor(s, today()).done).toBe(b.freeUsed);
     expect(tankFor(s, today()).room).toBe(b.room);
   });
+
+  it('a regular thing that takes longer than usual uses time for plans, but only the extra', () => {
+    const { s, actions } = setup();
+    actions.addTask('Shower', 20);
+    actions.finish(s.tasks[0].id, 20);
+    expect(tankFor(s, today()).done).toBe(0);         // as usual: set aside already
+    actions.addTask('Shower', 20);
+    actions.finish(s.tasks[1].id, 80);
+    expect(tankFor(s, today()).done).toBe(60);        // an hour longer: that hour comes from your plans
+    expect(timeBreakdown(s, today(), today()).freeUsed).toBe(60);
+  });
 });

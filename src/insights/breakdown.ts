@@ -113,7 +113,10 @@ export function freeTime(s: AppState, from: string, to: string): number {
   return room;
 }
 
-/** Free time used across the days: everything done except work, routines and meals (their time is set aside already). */
+/**
+ * Time for plans used across the days: plans and chores, plus whatever a regular thing (a shower,
+ * the gym, work) took beyond its usual time. Only that extra: the usual time is set aside already.
+ */
 export function freeUsed(s: AppState, from: string, to: string): number {
   if (s.startDate && s.startDate > from) from = s.startDate;
   let used = 0;
@@ -121,5 +124,10 @@ export function freeUsed(s: AppState, from: string, to: string): number {
     const v = s.days[k];
     if (v) used += Math.max(0, v.worked - (v.fixed ?? 0));
   }
-  return used;
+  for (const t of s.tasks) {
+    if (!t.done || !t.fixed || t.parentId || !t.doneDate || t.doneDate < from || t.doneDate > to) continue;
+    const usual = t.guess ?? t.estimate;
+    if (usual && t.actual >= 1) used += Math.max(0, t.actual - usual);
+  }
+  return Math.round(used);
 }
