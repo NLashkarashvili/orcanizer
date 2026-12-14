@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { matchIdeas, type Idea } from './Suggestions';
+import { emptyState } from '../store/state';
+import { ideasFor, matchIdeas, type Idea } from './Suggestions';
 
 const ideas: Idea[] = [
   { title: 'Work', minutes: 300, fixed: true }, { title: 'pilates', minutes: 40, fixed: true },
@@ -16,5 +17,15 @@ describe('suggestions while typing', () => {
   });
   it('stays quiet when nothing matches', () => {
     expect(matchIdeas(ideas, 'zebra')).toEqual([]);
+  });
+});
+
+describe('ideasFor', () => {
+  it('puts Work you did before under Work, as your block, not under Done before', () => {
+    const s = emptyState();
+    s.samples = [{ id: 'a', title: 'Work', guess: null, actual: 420 }, { id: 'b', title: 'Read paper', guess: null, actual: 50 }];
+    const work = ideasFor(s).find(i => i.title === 'Work')!;
+    expect(work).toMatchObject({ group: 'work', block: true, fixed: true, minutes: 420 });
+    expect(ideasFor(s).find(i => i.title === 'Read paper')?.group).toBe('again');
   });
 });

@@ -1,6 +1,7 @@
 import { copy } from '../copy/en';
 import { isWeekend, shapeOf } from '../insights/life';
 import { today } from '../lib/dates';
+import { isBlockTitle } from '../store/state';
 import type { AppState } from '../store/types';
 
 export type Group = 'work' | 'regular' | 'everyday' | 'chores' | 'hobbies' | 'again';
@@ -19,16 +20,20 @@ export function ideasFor(state: AppState): Idea[] {
   const past = new Map<string, Idea>();
   for (const s of [...state.samples].reverse()) {
     const k = s.title.trim().toLowerCase();
-    if (!past.has(k)) past.set(k, { title: s.title.trim(), minutes: Math.round(s.actual), fixed: false, group: 'again' });
+    // Work or Study you've done before is your block, so it sits under Work, not "Done before".
+    if (!past.has(k)) past.set(k, isBlockTitle(k)
+      ? { title: s.title.trim(), minutes: Math.round(s.actual), fixed: true, group: 'work', block: true }
+      : { title: s.title.trim(), minutes: Math.round(s.actual), fixed: false, group: 'again' });
   }
   const all: Idea[] = [
     ...(shape?.work && !isWeekend(today()) ? [{ title: c.workTitle, emoji: '💼', minutes: Math.min(300, shape.work.hours), fixed: true, group: 'work' as const, block: true }] : []),
+    ...[...past.values()].filter(i => i.block),
     ...c.workIdeas.map(([emoji, title, minutes]) => ({ title, emoji, minutes, fixed: false, group: 'work' as const })),
     ...(shape?.routines ?? []).map(r => ({ title: r.name, emoji: r.emoji === '⭐' ? undefined : r.emoji, minutes: r.minutes, fixed: true, group: 'regular' as const })),
     ...c.everydayIdeas.map(([emoji, title, minutes]) => ({ title, emoji, minutes, fixed: true, group: 'everyday' as const })),
     ...c.choreIdeas.map(([emoji, title, minutes]) => ({ title, emoji, minutes, fixed: false, group: 'chores' as const })),
     ...c.hobbyIdeas.map(([emoji, title, minutes]) => ({ title, emoji, minutes, fixed: false, group: 'hobbies' as const })),
-    ...past.values(),
+    ...[...past.values()].filter(i => !i.block),
   ];
   const seen = new Set<string>();
   return all.filter(i => { const k = i.title.toLowerCase(); if (taken.has(k) || seen.has(k)) return false; seen.add(k); return true; });

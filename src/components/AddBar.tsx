@@ -41,7 +41,12 @@ export function AddBar({ samples, ideas = [], onAdd, onLog }: {
         if (logging) {
           if (!took) { timeField.current?.focus(); return; }
           onLog?.(t, took); setLogging(false);
-        } else onAdd(t, g);
+        } else {
+          // Typed in full instead of tapped: use what Orca already knows about it (your work hours, a routine's time).
+          const known = ideas.find(i => i.title.toLowerCase() === t.toLowerCase());
+          if (known) onAdd(known.title, g ?? known.minutes, known.fixed, { block: known.block, work: known.group === 'work' && !known.block });
+          else onAdd(t, g);
+        }
         setTitle(''); setGuess('');
         input.current?.focus();
       }}>
