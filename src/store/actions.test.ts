@@ -543,5 +543,12 @@ describe("Your Orca's tank", () => {
     expect(after.toGo).toBe(0);
     actions.addTask('Paint', 30);
     expect(tankFor(s, today()).toGo).toBeGreaterThan(0);
+    actions.finish(s.tasks.find(t => t.title === 'Paint')!.id, 40);
+    // Your Day and the tank agree: everything spent counts in the total, only plans use free time
+    const b = timeBreakdown(s, today(), today());
+    expect(b.total).toBe(400);
+    expect(b.freeUsed).toBe(40);
+    expect(tankFor(s, today()).done).toBe(b.freeUsed);
+    expect(tankFor(s, today()).room).toBe(b.room);
   });
 });

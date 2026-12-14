@@ -1,4 +1,5 @@
-import { dateKey, today } from '../lib/dates';
+import { today } from '../lib/dates';
+import { freeTime, freeUsed } from './breakdown';
 import { clamp, sum } from '../lib/format';
 import { elapsed, isVisible, peekDay } from '../store/state';
 import type { AppState, DayStats, Sample, Task } from '../store/types';
@@ -70,13 +71,7 @@ export function layout(s: AppState, now = Date.now()) {
  * when your plans really don't fit, never because of your job or the gym.
  */
 export function tankFor(s: AppState, from: string, to = today(), now = Date.now()) {
-  let room = 0, done = 0;
-  for (let d = new Date(`${from}T12:00`), k = from; k <= to; d.setDate(d.getDate() + 1), k = dateKey(d)) {
-    if (s.startDate && k < s.startDate) continue;
-    room += budget(s, k).b + CHORES;
-    const v = s.days[k];
-    if (v) done += Math.max(0, v.worked - (v.fixed ?? 0));
-  }
+  const room = freeTime(s, from, to), done = freeUsed(s, from, to);   // the same measure as "Where your time went"
   const toGo = sum(layout(s, now).open.filter(t => !t.fixed && !t.orca), t => remaining(t, s.samples, now));
   return { room, done, toGo };
 }

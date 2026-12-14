@@ -195,10 +195,11 @@ export function TimeBreakdown({ b, onGroup, selected, onSelect, bare, slim }: {
         {b.room > 0 && <div className="bd-block">
           <span className="bd-k">{t.usedLabel}</span>
           <b>{fmt(b.total)}</b>
-          <span className="bd-s">{b.total <= b.room ? t.ofFree(b.room) : t.moreFree(b.room)}</span>
+          <span className="bd-s">{b.freeUsed <= b.room ? t.ofFree(b.freeUsed, b.room) : t.moreFree(b.freeUsed, b.room)}</span>
+          {/* the bar is free time only, the same water as Your Orca's tank */}
           <span className="bd-used-track">
-            <i className="est" style={{ width: `${Math.min(100, ((b.total - Math.max(0, b.balance ?? 0)) / Math.max(b.room, b.total)) * 100)}%` }} />
-            {(b.balance ?? 0) > 5 && <i className="extra" style={{ width: `${(b.balance! / Math.max(b.room, b.total)) * 100}%` }} />}
+            <i className="est" style={{ width: `${Math.min(100, (Math.min(b.freeUsed, b.room) / Math.max(b.room, b.freeUsed)) * 100)}%` }} />
+            {b.freeUsed > b.room + 5 && <i className="extra" style={{ width: `${((b.freeUsed - b.room) / b.freeUsed) * 100}%` }} />}
           </span>
         </div>}
         {b.balance != null && b.estimated != null && <div className="bd-block">

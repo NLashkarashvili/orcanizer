@@ -355,8 +355,9 @@ export const copy = {
       add: 'Add',
       /** The summary blocks. Time is like money with a fixed income: it can't go into overdraft. */
       usedLabel: 'Time spent',
-      ofFree: (room: number) => `of ${fmt(room)} free`,
-      moreFree: (room: number) => `more than ${fmt(room)} free 🌊`,
+      /** Of all the time spent, how much came from free time (plans and chores). */
+      ofFree: (used: number, room: number) => `${fmt(used)} of ${fmt(room)} free time`,
+      moreFree: (used: number, room: number) => `${fmt(used)} of free time, more than the ${fmt(room)} there was 🌊`,
       estLabel: 'Estimated',
       vsEstimate: (m: number) => Math.abs(m) <= 5 ? 'right on it 🎯' : m > 0 ? `took ${fmt(m)} more` : `${fmt(-m)} less 🎉`,
     },

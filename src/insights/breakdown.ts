@@ -35,6 +35,8 @@ export interface Breakdown {
   estimated: number | null;
   /** Free time across the days: each day's room for the list plus the chores allowance, like a month's income. */
   room: number;
+  /** How much of that free time was used: plans and chores only (work, routines and meals have their own time set aside). */
+  freeUsed: number;
   /** Every category a task can be moved to: the built-in ones, then the user's own. */
   choices: Category[];
 }
@@ -96,7 +98,7 @@ export function timeBreakdown(s: AppState, from: string, to: string): Breakdown 
   const items = [...cats.values()].sort((a, b) => b.minutes - a.minutes);
   items.forEach(c => c.tasks.sort((a, b) => b.minutes - a.minutes));
   const own = [...new Set(Object.values(s.groups ?? {}))].map(categoryByName).filter(c => c.id.startsWith('own:'));
-  return { items, total: sum(items, c => c.minutes) - alongside, balance: overall, estimated, room: freeTime(s, from, to), choices: [...CATEGORIES, ...own] };
+  return { items, total: sum(items, c => c.minutes) - alongside, balance: overall, estimated, room: freeTime(s, from, to), freeUsed: freeUsed(s, from, to), choices: [...CATEGORIES, ...own] };
 }
 
 /** Free time from one day to another (inclusive): each day's room for the list, plus the chores allowance.
@@ -109,4 +111,15 @@ export function freeTime(s: AppState, from: string, to: string): number {
     room += budget(s, k).b + CHORES;
   }
   return room;
+}
+
+/** Free time used across the days: everything done except work, routines and meals (their time is set aside already). */
+export function freeUsed(s: AppState, from: string, to: string): number {
+  if (s.startDate && s.startDate > from) from = s.startDate;
+  let used = 0;
+  for (let d = new Date(`${from}T12:00`), k = from; k <= to; d.setDate(d.getDate() + 1), k = dateKey(d)) {
+    const v = s.days[k];
+    if (v) used += Math.max(0, v.worked - (v.fixed ?? 0));
+  }
+  return used;
 }
