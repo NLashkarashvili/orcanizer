@@ -147,7 +147,7 @@ describe('App', () => {
     expect(screen.getByText("How's your Orca doing?")).toBeTruthy();
     expect(document.querySelector('.yo-tank .tank.sleepy')).toBeTruthy();   // nothing planned yet: Orca dozes
     fireEvent.click(screen.getByRole('tab', { name: 'This Week' }));
-    expect(screen.getByText(/left this week/)).toBeTruthy();
+    expect(screen.getByText(/left for your plans this week/)).toBeTruthy();
   });
 
   it('shows the week in one card: tapping an activity shows its days in the chart', async () => {

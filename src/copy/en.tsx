@@ -51,7 +51,7 @@ export const copy = {
     tellOrca: 'Tell Orca What You Think',
     doing: "How's your Orca doing?",
     spans: { day: 'Today', week: 'This Week' },
-    tankFree: (t: string, span: 'day' | 'week') => `~${t} of free time ${span === 'day' ? 'left today' : 'left this week'}`,
+    tankFree: (t: string, span: 'day' | 'week') => `~${t} left for your plans ${span === 'day' ? 'today' : 'this week'}`,
     tankOver: 'More planned than fits. Orca is splashing in a puddle!',
     lead: (name: string) => `Make Orcanizer yours${name ? `, ${name}` : ''}`,
     nameLabel: 'Your Name',
@@ -355,9 +355,9 @@ export const copy = {
       add: 'Add',
       /** The summary blocks. Time is like money with a fixed income: it can't go into overdraft. */
       usedLabel: 'Time spent',
-      /** Of all the time spent, how much came from free time (plans and chores). */
-      ofFree: (used: number, room: number) => `${fmt(used)} of ${fmt(room)} free time`,
-      moreFree: (used: number, room: number) => `${fmt(used)} of free time, more than the ${fmt(room)} there was 🌊`,
+      /** Of all the time spent, how much went on plans and chores. */
+      ofFree: (used: number, room: number) => `${fmt(used)} of ${fmt(room)} for your plans`,
+      moreFree: (used: number, room: number) => `${fmt(used)} on plans, more than the ${fmt(room)} there was 🌊`,
       estLabel: 'Estimated',
       vsEstimate: (m: number) => Math.abs(m) <= 5 ? 'right on it 🎯' : m > 0 ? `took ${fmt(m)} more` : `${fmt(-m)} less 🎉`,
     },
