@@ -86,7 +86,7 @@ export function timeBreakdown(s: AppState, from: string, to: string): Breakdown 
     if (minutes < 1) continue;
     const cat = categoryByName(t.alsoCat);
     const c = cats.get(cat.id) ?? { ...cat, custom: cat.id.startsWith('own:'), minutes: 0, count: 0, balance: null, tasks: [] };
-    const label = `${t.title.trim()} 🐋`;
+    const label = t.title.trim();   // shown as "during Shower": the other thing, not the shower itself
     let line = c.tasks.find(x => x.alongside && x.label === label);
     if (!line) c.tasks.push(line = { label, minutes: 0, count: 0, balance: null, alongside: true });
     line.minutes += minutes; line.count++;

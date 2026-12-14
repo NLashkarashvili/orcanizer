@@ -348,6 +348,8 @@ export const copy = {
       title: 'Where your time went',
       onTime: 'on time',
       hint: 'Tap a task to move it to another category',
+      /** Orca mode: what you did alongside a task (a podcast in the shower), filed under its own activity. */
+      during: (title: string) => `Alongside ${title}`,
       moveTo: 'Move to',
       newGroup: 'Your own…',
       add: 'Add',

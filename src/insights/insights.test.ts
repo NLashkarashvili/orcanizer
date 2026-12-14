@@ -170,5 +170,7 @@ describe('Orca mode: the other thing', () => {
     expect(b.items.find(i => i.id === 'growing')?.minutes).toBe(30);
     expect(b.items.find(i => i.id === 'selfcare')?.minutes).toBe(30);
     expect(b.total).toBe(30);
+    const line = b.items.find(i => i.id === 'growing')!.tasks[0];
+    expect(line).toMatchObject({ label: 'Shower', alongside: true });   // shown as "🐋 Alongside Shower"
   });
 });
