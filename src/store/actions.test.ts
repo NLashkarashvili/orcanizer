@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { timeBreakdown } from '../insights/breakdown';
 import { estimate } from '../insights/estimate';
-import { layout } from '../insights/plan';
+import { layout, tankFor } from '../insights/plan';
 import { today } from '../lib/dates';
 import { monthBudget } from '../insights/month';
 import { makeActions } from './actions';
@@ -519,3 +519,29 @@ describe('blocks', () => {
   });
 });
 
+
+describe("Your Orca's tank", () => {
+  const gym = { id: 'g', name: 'Gym', emoji: '🏋️', minutes: 60, perWeek: 3 };
+  it('typing a routine by name makes it a regular thing, not an extra plan', () => {
+    const { s, actions } = setup({ profile: { name: 'N', day: { routines: [gym] } } });
+    actions.addTask('gym', null);
+    actions.addTask('Paint', 30);
+    expect(s.tasks[0].fixed).toBe(true);
+    expect(s.tasks[1].fixed).toBeUndefined();
+  });
+
+  it('work and routines never drain the tank; only plans and chores do', () => {
+    const { s, actions } = setup({ profile: { name: 'N', day: { routines: [gym] } } });
+    const before = tankFor(s, today());
+    actions.addTask('Work', 300, true, { block: true });
+    actions.addTask('Gym', 60);
+    actions.logDone('Gym', 60);
+    actions.finish(s.tasks[0].id, 300);
+    const after = tankFor(s, today());
+    expect(after.room).toBe(before.room);
+    expect(after.done).toBe(0);
+    expect(after.toGo).toBe(0);
+    actions.addTask('Paint', 30);
+    expect(tankFor(s, today()).toGo).toBeGreaterThan(0);
+  });
+});

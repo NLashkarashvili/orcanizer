@@ -2,11 +2,9 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Orca } from '../components/Orca';
 import { CatIcon } from '../components/CatIcon';
 import { DayTank } from '../components/DayTank';
-import { budget, layout } from '../insights/plan';
-import { freeTime, timeBreakdown } from '../insights/breakdown';
+import { tankFor } from '../insights/plan';
 import { daysAgo } from '../lib/dates';
 import { fmt } from '../lib/format';
-import { peekDay } from '../store/state';
 import { copy } from '../copy/en';
 import { today } from '../lib/dates';
 import type { Actions } from '../store/actions';
@@ -35,10 +33,7 @@ export function You({ state, actions, onSetupDay, onBack, onNote }: { state: App
   const file = useRef<HTMLInputElement>(null);
   // How's your Orca doing: today's or this week's free time as a tank, just for fun
   const [span, setSpan] = useState<'day' | 'week'>('day');
-  const toGo = layout(state).toGo;
-  const tank = span === 'day'
-    ? { room: budget(state).b, done: peekDay(state).worked, toGo }
-    : { room: freeTime(state, daysAgo(6), today()), done: timeBreakdown(state, daysAgo(6), today()).total, toGo };
+  const tank = tankFor(state, span === 'day' ? today() : daysAgo(6));
   const freeLeft = Math.max(0, tank.room - tank.done - tank.toGo);
 
   const saveName = () => {

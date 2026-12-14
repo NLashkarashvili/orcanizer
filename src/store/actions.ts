@@ -1,5 +1,5 @@
 import { groupKey } from '../insights/breakdown';
-import { isChore, isEveryday, type DayShape } from '../insights/life';
+import { isChore, isEveryday, shapeOf, type DayShape } from '../insights/life';
 import { nextOccurrence, quarterOf, timeZone, today, dateKey } from '../lib/dates';
 import { uid } from '../lib/format';
 import { estimate } from '../insights/estimate';
@@ -13,6 +13,12 @@ const task = (s: AppState, id: string) => s.tasks.find(t => t.id === id);
 const goal = (s: AppState, id: string) => s.goals.find(g => g.id === id);
 
 /** Count minutes on a task towards a day (negative to take them back). Chores are noted separately. */
+/** Everyday life (meals, getting ready) or one of your routines by name: time Orca has already set aside. */
+function isRegular(s: AppState, title: string) {
+  const k = title.trim().toLowerCase();
+  return isEveryday(title) || !!shapeOf(s.profile)?.routines.some(r => r.name.trim().toLowerCase() === k);
+}
+
 function addWork(s: AppState, t: Task, minutes: number, key?: string) {
   if (t.parentId) return;   // inside a block: the block's own time already covers it
   const d = dayOf(s, key);
@@ -99,7 +105,8 @@ export function makeActions(update: Update) {
     syncTimeZone: () => update(s => { if (s.profile && s.profile.timeZone !== timeZone()) s.profile.timeZone = timeZone(); }),
 
     /** `work`: a work task (emails, a meeting), which goes inside today's Work block if there is one. */
-    addTask: (title: string, guess: number | null, fixed = isEveryday(title), o: { block?: boolean; work?: boolean } = {}) => update(s => {
+    addTask: (title: string, guess: number | null, fixedIn?: boolean, o: { block?: boolean; work?: boolean } = {}) => update(s => {
+      const fixed = fixedIn ?? isRegular(s, title);   // meals, or one of your routines: its time is already set aside
       const block = o.block || isBlockTitle(title);
       const parent = o.work && !block ? workBlock(s) : undefined;
       // Orca learns: a task you did in Orca mode last time (a podcast) starts in Orca mode again.
@@ -124,7 +131,7 @@ export function makeActions(update: Update) {
       const now = key === today();
       const t: Task = { id: uid(), title, guess: null, ts: now ? Date.now() : new Date(`${key}T12:00`).getTime(), created: key, done: true, actual: minutes, answered: minutes,
         startedAt: null, starDate: null, doneDate: key, doneHour: now ? new Date().getHours() : hour,   // no plan to compare with: never counted as on time or over
-        ...(hour != null ? { workedHour: hour } : {}), ...(isEveryday(title) ? { fixed: true } : {}) };
+        ...(hour != null ? { workedHour: hour } : {}), ...(isRegular(s, title) ? { fixed: true } : {}) };
       s.tasks.push(t);
       const d = dayOf(s, key);
       d.added++; d.done++;
