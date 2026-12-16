@@ -388,7 +388,66 @@ describe('You: name and data', () => {
     const { s, actions } = setup();
     actions.addTask('Read', 30);
     actions.startFresh();
-    expect(s).toEqual(emptyState());
+    expect(s).toEqual({ ...emptyState(), orcaCounted: true });   // so old-data repairs never run on new data
+  });
+});
+
+describe('review fixes', () => {
+  it('after starting fresh, Orca-mode time is never added a second time on reload', async () => {
+    const { s, actions } = setup();
+    actions.startFresh();
+    Object.assign(s, { profile: { name: 'N' }, startDate: today() });
+    actions.addTask('Shower', 20);
+    actions.toggleOrca(s.tasks[0].id);
+    actions.finish(s.tasks[0].id, 30);
+    const before = s.days[today()].worked;
+    const saved = JSON.stringify(s);
+    vi.stubGlobal('localStorage', { getItem: () => saved, setItem: () => {} });
+    const { load } = await import('./state');
+    expect(load().days[today()].worked).toBe(before);
+    vi.unstubAllGlobals();
+  });
+
+  it('a regular thing with no usual time never counts as running long', () => {
+    const { s, actions } = setup();
+    actions.addTask('Shower', null);
+    actions.finish(s.tasks[0].id, 60);
+    expect(tankFor(s, today()).done).toBe(0);
+  });
+
+  it('a task still open when Work is ticked off keeps its time in Work, counted once', () => {
+    const { s, actions } = setup();
+    actions.addTask('Work', 240, true, { block: true });
+    const work = s.tasks[0];
+    actions.addTask('Report', 90, false, { work: true });
+    const report = s.tasks[1];
+    expect(report.parentId).toBe(work.id);
+    report.actual = 60;                       // an hour on it inside Work
+    actions.finish(work.id, 240);
+    expect(report.parentId).toBeUndefined();  // what's left joins the list
+    actions.finish(report.id, 30);            // 30m more on its own
+    const b = timeBreakdown(s, today(), today());
+    expect(b.total).toBe(270);                // 4h of Work + 30m after, not 5h30
+    actions.undo(report.id); actions.undo(work.id);
+  });
+
+  it('undoing Work brings back what left it', () => {
+    const { s, actions } = setup();
+    actions.addTask('Work', 240, true, { block: true });
+    actions.addTask('Report', 90, false, { work: true });
+    s.tasks[1].actual = 20;
+    actions.finish(s.tasks[0].id, 240);
+    actions.undo(s.tasks[0].id);
+    expect(s.tasks[1].parentId).toBe(s.tasks[0].id);
+  });
+
+  it('a task with time already on it is not moved into a block', () => {
+    const { s, actions } = setup();
+    actions.addTask('Work', 240, true, { block: true });
+    actions.addTask('Emails', 30);
+    s.tasks[1].actual = 30;
+    actions.setBlock(s.tasks[1].id, s.tasks[0].id);
+    expect(s.tasks[1].parentId).toBeUndefined();
   });
 });
 

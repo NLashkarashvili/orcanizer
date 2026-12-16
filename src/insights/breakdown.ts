@@ -1,8 +1,7 @@
 import { sum } from '../lib/format';
 import type { AppState, Task } from '../store/types';
-import { dateKey, today } from '../lib/dates';
-import { CHORES } from './life';
-import { budget } from './plan';
+import { freeTime, freeUsed } from './plan';
+export { freeTime, freeUsed };
 import { categorize, categoryByName, CATEGORIES, groupKey, type Category } from './categories';
 
 export { groupKey };
@@ -59,7 +58,8 @@ export function timeBreakdown(s: AppState, from: string, to: string): Breakdown 
   for (const t of s.tasks) if (t.parentId && inRange(t)) inside.set(t.parentId, (inside.get(t.parentId) ?? 0) + spent(t));
   for (const t of s.tasks) {
     if (!inRange(t)) continue;
-    const minutes = t.block ? Math.max(0, spent(t) - (inside.get(t.id) ?? 0)) : spent(t);
+    // A task that left a block when it was ticked off: what it had inside is already part of the block's time.
+    const minutes = t.block ? Math.max(0, spent(t) - (inside.get(t.id) ?? 0)) : Math.max(0, spent(t) - (t.inBlock ?? 0));
     if (minutes < 1) continue;
     const block = t.parentId ? s.tasks.find(x => x.id === t.parentId) : undefined;
     const cat = block ? categorize(block.title, s.groups, !!block.goalId) : categorize(t.title, s.groups, !!t.goalId);
@@ -101,33 +101,3 @@ export function timeBreakdown(s: AppState, from: string, to: string): Breakdown 
   return { items, total: sum(items, c => c.minutes) - alongside, balance: overall, estimated, room: freeTime(s, from, to), freeUsed: freeUsed(s, from, to), choices: [...CATEGORIES, ...own] };
 }
 
-/** Free time from one day to another (inclusive): each day's room for the list, plus the chores allowance.
- *  Days before the person started using the app don't count. */
-export function freeTime(s: AppState, from: string, to: string): number {
-  if (s.startDate && s.startDate > from) from = s.startDate;
-  if (to > today()) to = today();   // days that haven't happened yet have no free time to count
-  let room = 0;
-  for (let d = new Date(`${from}T12:00`), k = from; k <= to; d.setDate(d.getDate() + 1), k = dateKey(d)) {
-    room += budget(s, k).b + CHORES;
-  }
-  return room;
-}
-
-/**
- * Time for plans used across the days: plans and chores, plus whatever a regular thing (a shower,
- * the gym, work) took beyond its usual time. Only that extra: the usual time is set aside already.
- */
-export function freeUsed(s: AppState, from: string, to: string): number {
-  if (s.startDate && s.startDate > from) from = s.startDate;
-  let used = 0;
-  for (let d = new Date(`${from}T12:00`), k = from; k <= to; d.setDate(d.getDate() + 1), k = dateKey(d)) {
-    const v = s.days[k];
-    if (v) used += Math.max(0, v.worked - (v.fixed ?? 0));
-  }
-  for (const t of s.tasks) {
-    if (!t.done || !t.fixed || t.parentId || !t.doneDate || t.doneDate < from || t.doneDate > to) continue;
-    const usual = t.guess ?? t.estimate;
-    if (usual && t.actual >= 1) used += Math.max(0, t.actual - usual);
-  }
-  return Math.round(used);
-}

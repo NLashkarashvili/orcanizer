@@ -73,6 +73,11 @@ function reverse(s: AppState, t: Task) {
     if (spawned && !spawned.done) s.tasks = s.tasks.filter(x => x.id !== spawned.id);
     t.spawnedId = undefined;
   }
+  // Undoing a block brings back the tasks that left it, if nothing happened to them since.
+  if (t.block) s.tasks.forEach(c => {
+    if (c.fromBlock !== t.id || c.done || c.startedAt || c.actual !== c.inBlock) return;
+    c.parentId = t.id; delete c.fromBlock; delete c.inBlock;
+  });
   t.done = false; t.doneDate = undefined; t.doneHour = undefined;
   if (!t.longestRun) t.workedHour = undefined;   // it came from the 'When?' answer, which is asked again
   s.samples = s.samples.filter(x => x.id !== t.id);
@@ -98,7 +103,7 @@ export function makeActions(update: Update) {
     /** Forget everything on this device and start again from the welcome screen. */
     startFresh: () => update(s => {
       for (const k of Object.keys(s)) delete (s as unknown as Record<string, unknown>)[k];
-      Object.assign(s, emptyState());
+      Object.assign(s, emptyState(), { orcaCounted: true });   // nothing old to repair: never re-add Orca-mode time
     }),
 
     /** Keep the stored time zone current (e.g. after travelling). */
@@ -121,7 +126,7 @@ export function makeActions(update: Update) {
     /** Put a task into a block, or take it out (null). Time already on it stays where it was counted. */
     setBlock: (id: string, parentId: string | null) => update(s => {
       const t = task(s, id), p = parentId ? task(s, parentId) : undefined;
-      if (!t || t.block || t.done || t.startedAt) return;
+      if (!t || t.block || t.done || t.startedAt || t.actual > 0) return;   // time already counted on its own stays its own
       if (p?.block && !p.done) t.parentId = p.id; else delete t.parentId;
     }),
 
@@ -203,7 +208,13 @@ export function makeActions(update: Update) {
         addWork(s, t, t.assumed, day);
       }
       t.done = true; t.doneDate = day; t.doneHour = day === today() ? new Date().getHours() : t.workedHour;
-      if (t.block) s.tasks.forEach(c => { if (c.parentId === t.id && !c.done) { stopTimer(s, c); delete c.parentId; } });   // what's left joins the list
+      if (t.block) s.tasks.forEach(c => {
+        if (c.parentId !== t.id || c.done) return;
+        stopTimer(s, c);
+        // What's left joins the list. Time it already had was part of the block's, so it stays counted there, once.
+        if (c.actual > 0) { c.fromBlock = t.id; c.inBlock = c.actual; }
+        delete c.parentId;
+      });
       const d = dayOf(s, day);
       d.done++;
       if (t.msId) {

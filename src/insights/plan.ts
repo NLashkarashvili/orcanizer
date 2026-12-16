@@ -1,5 +1,4 @@
-import { today } from '../lib/dates';
-import { freeTime, freeUsed } from './breakdown';
+import { dateKey, today } from '../lib/dates';
 import { clamp, sum } from '../lib/format';
 import { elapsed, isVisible, peekDay } from '../store/state';
 import type { AppState, DayStats, Sample, Task } from '../store/types';
@@ -74,4 +73,35 @@ export function tankFor(s: AppState, from: string, to = today(), now = Date.now(
   const room = freeTime(s, from, to), done = freeUsed(s, from, to);   // the same measure as "Where your time went"
   const toGo = sum(layout(s, now).open.filter(t => !t.fixed && !t.orca), t => remaining(t, s.samples, now));
   return { room, done, toGo };
+}
+
+/** Free time from one day to another (inclusive): each day's room for the list, plus the chores allowance.
+ *  Days before the person started using the app don't count. */
+export function freeTime(s: AppState, from: string, to: string): number {
+  if (s.startDate && s.startDate > from) from = s.startDate;
+  if (to > today()) to = today();   // days that haven't happened yet have no free time to count
+  let room = 0;
+  for (let d = new Date(`${from}T12:00`), k = from; k <= to; d.setDate(d.getDate() + 1), k = dateKey(d)) {
+    room += budget(s, k).b + CHORES;
+  }
+  return room;
+}
+
+/**
+ * Time for plans used across the days: plans and chores, plus whatever a regular thing (a shower,
+ * the gym, work) took beyond its usual time. Only that extra: the usual time is set aside already.
+ */
+export function freeUsed(s: AppState, from: string, to: string): number {
+  if (s.startDate && s.startDate > from) from = s.startDate;
+  let used = 0;
+  for (let d = new Date(`${from}T12:00`), k = from; k <= to; d.setDate(d.getDate() + 1), k = dateKey(d)) {
+    const v = s.days[k];
+    if (v) used += Math.max(0, v.worked - (v.fixed ?? 0));
+  }
+  for (const t of s.tasks) {
+    if (!t.done || !t.fixed || t.parentId || !t.doneDate || t.doneDate < from || t.doneDate > to) continue;
+    // Only against a real usual time (a routine's, a guess), never Orca's default; and only time the day counted.
+    if (t.guess && t.actual >= 1) used += Math.max(0, t.actual - (t.uncounted ?? 0) - t.guess);
+  }
+  return Math.round(used);
 }
