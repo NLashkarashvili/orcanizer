@@ -13,7 +13,7 @@ import { partsOfDay, workedHours } from '../insights/week';
 import type { WeekReview } from '../insights/week';
 import type { Actions } from '../store/actions';
 import { dateKey, daysAgo, today, weekDays } from '../lib/dates';
-import { fmt, fmtShort } from '../lib/format';
+import { fmt, fmtHours } from '../lib/format';
 import { dayNum, goalsNudge, GOALS_ON, weekIdx } from '../store/state';
 import type { AppState } from '../store/types';
 
@@ -115,7 +115,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
     return (
       <div className="stripcard weekcard" ref={cardRef}>
         <div className="sc-head"><b>{act ? <><CatIcon id={act.id} /> {act.name}</> : copy.week.activity.title}</b></div>
-        <WeekStrip days={state.days} end={end} picked={picked} onPick={k => setPicked(picked === k ? null : k)} values={values} show={fmtShort} overs={overs} />
+        <WeekStrip days={state.days} end={end} picked={picked} onPick={k => setPicked(picked === k ? null : k)} values={values} show={fmtHours} overs={overs} />
         {picked && (
           <div className="mood inset">
             <span>{copy.week.dayFeel(picked)} <small className="wc-daytime">{fmt(values[picked] ?? 0)}{(overs[picked] ?? 0) > 5 && <b className="over"> +{fmt(overs[picked])}</b>}</small></span>

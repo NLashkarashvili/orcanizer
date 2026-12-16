@@ -15,13 +15,6 @@ export function fmt(minutes: number) {
   return `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}`;
 }
 
-/** Short enough to sit above a bar on a phone: 45 → "45m", 260 → "4h20", 360 → "6h" */
-export function fmtShort(minutes: number) {
-  const m = Math.round(minutes);
-  if (m < 60) return `${m}m`;
-  return `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, '0') : ''}`;
-}
-
 /** Whole hours for budgets: 45 → "45m", 130 → "2h", 2280 → "38h" */
 export const fmtHours = (minutes: number) => (Math.abs(minutes) < 60 ? `${Math.round(Math.abs(minutes))}m` : `${Math.round(Math.abs(minutes) / 60)}h`);
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseTime, fmtShort } from './format';
+import { parseTime, fmtHours } from './format';
 
 describe('typing a time', () => {
   it('reads the usual ways people write a time', () => {
@@ -20,8 +20,8 @@ describe('typing a time', () => {
   });
 });
 
-describe('fmtShort', () => {
-  it('fits above a bar', () => {
-    expect([45, 60, 260, 360, 605].map(fmtShort)).toEqual(['45m', '1h', '4h20', '6h', '10h05']);
+describe('fmtHours', () => {
+  it('fits above a bar on a small phone: whole hours', () => {
+    expect([45, 60, 89, 260, 360, 605].map(fmtHours)).toEqual(['45m', '1h', '1h', '4h', '6h', '10h']);
   });
 });
