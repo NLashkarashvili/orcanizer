@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseTime } from './format';
+import { parseTime, fmtShort } from './format';
 
 describe('typing a time', () => {
   it('reads the usual ways people write a time', () => {
@@ -17,5 +17,11 @@ describe('typing a time', () => {
   it('ignores what is not a time', () => {
     expect(parseTime('soon', false)).toBeNull();
     expect(parseTime('', false)).toBeNull();
+  });
+});
+
+describe('fmtShort', () => {
+  it('fits above a bar', () => {
+    expect([45, 60, 260, 360, 605].map(fmtShort)).toEqual(['45m', '1h', '4h20', '6h', '10h05']);
   });
 });
