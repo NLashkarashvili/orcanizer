@@ -359,10 +359,10 @@ describe('what fills your weekdays', () => {
 describe('You: name and data', () => {
   it('changes the name, ignoring blanks', () => {
     const { s, actions } = setup();
-    actions.setName('  Nini ');
-    expect(s.profile?.name).toBe('Nini');
+    actions.setName('  Sam ');
+    expect(s.profile?.name).toBe('Sam');
     actions.setName('   ');
-    expect(s.profile?.name).toBe('Nini');
+    expect(s.profile?.name).toBe('Sam');
   });
 
   it('a saved copy comes back exactly', () => {
