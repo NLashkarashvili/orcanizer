@@ -1320,3 +1320,7 @@ button.db-tiles { all: unset; display: grid; grid-template-columns: 1fr 1fr; gap
 .db-chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .db-chips button { flex: 1 1 auto; min-width: 44px; padding: 8px 10px; border-radius: 12px; font-size: 13px; font-weight: 800; color: var(--muted); background: var(--card-2, rgba(255,255,255,.04)); border: 1px solid var(--line); }
 .db-chips button.on { color: var(--ink); border-color: var(--mint, var(--accent)); box-shadow: inset 0 0 0 1px var(--mint, var(--accent)); }
+
+/* Your Orca tab: the orca's white patches stay white, the saddle a soft grey */
+.tab-orca .patch { fill: #fff; }
+.tab-orca .saddle { fill: #fff; opacity: .5; }
