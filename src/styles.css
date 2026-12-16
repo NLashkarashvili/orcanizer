@@ -1324,3 +1324,4 @@ button.db-tiles { all: unset; display: grid; grid-template-columns: 1fr 1fr; gap
 /* Your Orca tab: the orca's white patches stay white, the saddle a soft grey */
 .tab-orca .patch { fill: #fff; }
 .tab-orca .saddle { fill: #fff; opacity: .5; }
+.tab-orca { margin: -2px auto; }   /* a little bigger than the other icons (it has more detail), same row height */
