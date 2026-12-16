@@ -2,7 +2,7 @@ import { CatIcon, routineIcon } from './CatIcon';
 import { useState } from 'react';
 import { copy } from '../copy/en';
 import {
-  lifeDay, REST_RANGE, REST_SHARE, ROUTINE_PRESETS, STUDY_DEFAULTS, WORK_DEFAULTS,
+  CHORE_CHOICES, choresOf, lifeDay, REST_RANGE, REST_SHARE, ROUTINE_PRESETS, STUDY_DEFAULTS, WORK_DEFAULTS,
   type DayShape, type Routine, type StudyKind, type WorkKind,
 } from '../insights/life';
 import { fmt, parseTime, uid } from '../lib/format';
@@ -140,6 +140,16 @@ export function DayBar({ shape, onChange }: { shape: DayShape; onChange?: (d: Da
         <div className="db-r plans"><i className="db-list" /><span>{c.parts.list}</span><b>{fmt(d.list)}</b></div>
         <div className="db-r"><i className="db-rest" /><span>{c.parts.rest}</span><b>{fmt(d.rest)}</b></div>
       </div>
+      {onChange && <div className="db-chores">
+        <span className="db-share-l">{c.choresTitle}</span>
+        <div className="db-chips" role="radiogroup" aria-label={c.choresTitle}>
+          {CHORE_CHOICES.map(m => (
+            <button key={m} type="button" role="radio" aria-checked={choresOf(shape) === m} className={choresOf(shape) === m ? 'on' : ''}
+              onClick={() => onChange({ ...shape, chores: m })}>{m ? fmt(m) : c.choresNone}</button>
+          ))}
+        </div>
+        {choresOf(shape) === 0 && <small className="lp-note">{c.choresNoneHelp}</small>}
+      </div>}
       {onChange && <label className="db-share">
         <span className="db-share-l">{c.shareTitle}</span>
         <input type="range" min={REST_RANGE[0] * 100} max={REST_RANGE[1] * 100} step={5} value={Math.round(share * 100)}

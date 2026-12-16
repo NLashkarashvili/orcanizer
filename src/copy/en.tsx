@@ -100,6 +100,10 @@ export const copy = {
     parts: { work: 'Work', worklist: 'Work (planned here)', study: 'Study', travel: 'Getting there & back', routines: 'Regular things',
       everyday: 'Meals & getting ready', chores: 'Chores & errands', list: 'For your plans', rest: 'For rest & fun' },
     takenLabel: 'Set aside',
+    /** How much time a day keeps for chores & errands; None = you plan them like anything else. */
+    choresTitle: 'Time for chores & errands',
+    choresNone: 'None',
+    choresNoneHelp: "You'll plan chores yourself, like everything else.",
     short: { work: 'work', study: 'study', travel: 'commute', routines: 'regular things', everyday: 'meals', chores: 'chores' } as Record<string, string>,
     list_: (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0] ?? ''),
     setupBanner: <>🐋 <b>Tell me about your weekdays</b> so I can size your days better.</>,

@@ -20,7 +20,12 @@ export interface Study { kind: StudyKind; hours: number; travel: number; double?
 /** Something done regularly, e.g. the gym 3× a week for an hour. */
 export interface Routine { id: string; name: string; emoji: string; minutes: number; perWeek: number; double?: boolean }
 /** `restShare`: how much of your own time is kept for rest & fun (dragged by the user; default 40%). */
-export interface DayShape { work?: Work; study?: Study; routines: Routine[]; restShare?: number }
+/** `chores`: minutes a day kept for chores & errands (default 1h30; 0 = you plan chores yourself, like anything else). */
+export interface DayShape { work?: Work; study?: Study; routines: Routine[]; restShare?: number; chores?: number }
+/** The chores allowance a day keeps. */
+export const choresOf = (shape: DayShape | undefined) => shape?.chores ?? CHORES;
+/** The choices for it, in minutes. */
+export const CHORE_CHOICES = [0, 30, 60, 90, 120];
 
 /** Defaults for a new choice (all minutes). */
 export const WORK_DEFAULTS: Record<WorkKind, Omit<Work, 'kind'>> = {
@@ -93,12 +98,15 @@ export function lifeDay(shape: DayShape | undefined, weekend: boolean) {
     list = Math.max(MIN_ROOM, Math.round((own - rest) / 15) * 15);
     rest = Math.max(0, own - list);
   }
+  // Chores you plan yourself: the time a day would keep for them goes to your plans instead (where they now live).
+  const chores = choresOf(shape);
+  list += CHORES - chores;
   // On very full days the minimum hour for your list comes out of everyday life.
-  const everyday = Math.max(0, Math.min(EVERYDAY, AWAKE - workHours - studyHours - travel - routines - CHORES - list - rest));
+  const everyday = Math.max(0, Math.min(EVERYDAY, AWAKE - workHours - studyHours - travel - routines - chores - list - rest));
   // Work lives in its own block on Today (its time set aside), so it never adds to the list's room.
   const workInList = false;
   return {
-    work: workHours, study: studyHours, travel, routines, everyday, chores: CHORES, list, rest, workInList,
+    work: workHours, study: studyHours, travel, routines, everyday, chores, list, rest, workInList,
     /** Room for the list: your own share, plus work hours when work tasks are planned here.
      *  (Orca mode is now set on a task, not here: old `double` switches no longer add time.) */
     room: list + (workInList ? workHours : 0),

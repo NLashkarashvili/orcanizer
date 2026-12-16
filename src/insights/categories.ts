@@ -45,6 +45,12 @@ export function categoryByName(name: string): Category {
 
 const byId = (id: string) => CATEGORIES.find(c => c.id === id)!;
 
+/** A chore (uses the chores allowance): your own choice wins (moved to Home or out of it), else Orca's guess from the words. */
+export function isChoreFor(title: string, chosen?: Record<string, string>) {
+  const own = chosen?.[groupKey(title)];
+  return own ? categoryByName(own).id === 'home' : isChore(title);
+}
+
 /**
  * Which category a task belongs to: the user's own choice first, then chores, then word-matching;
  * tasks for a goal that match nothing are a side project; everything else is Other.

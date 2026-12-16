@@ -174,3 +174,29 @@ describe('Orca mode: the other thing', () => {
     expect(line).toMatchObject({ label: 'Shower', alongside: true });   // shown as "🐋 Alongside Shower"
   });
 });
+
+describe('chores: your choice', () => {
+  it('None gives the chores time to your plans, and chores are planned like anything else', async () => {
+    const { lifeDay } = await import('./life');
+    const usual = lifeDay({ routines: [] }, false), none = lifeDay({ routines: [], chores: 0 }, false);
+    expect(none.chores).toBe(0);
+    expect(none.list - usual.list).toBe(90);
+    expect(none.rest).toBe(usual.rest);
+  });
+
+  it('moving a task to Home makes it a chore; moving it out makes it a plan', async () => {
+    const { isChoreFor } = await import('./categories');
+    expect(isChoreFor('Cooking')).toBe(true);
+    expect(isChoreFor('Cooking', { cooking: 'Hobbies & making' })).toBe(false);
+    expect(isChoreFor('Gift shopping')).toBe(false);
+    expect(isChoreFor('Gift shopping', { 'gift shopping': 'Home' })).toBe(true);
+  });
+
+  it('with chores off, a chore goes on your list instead of its own allowance', () => {
+    const s = { ...emptyState(), profile: { name: 'N', day: { routines: [], chores: 0 } }, startDate: today() } as AppState;
+    s.tasks = [task('Laundry', 30)];
+    const l = layout(s);
+    expect(l.above.length + l.below.length).toBe(1);
+    expect(l.planned).toBeGreaterThan(0);   // counted against your plans
+  });
+});

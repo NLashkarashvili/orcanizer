@@ -3,7 +3,8 @@ import { clamp, sum } from '../lib/format';
 import { elapsed, isVisible, peekDay } from '../store/state';
 import type { AppState, DayStats, Sample, Task } from '../store/types';
 import { estimate } from './estimate';
-import { CHORES, isChore, isWeekend, lifeRoom, shapeOf, UNKNOWN_ROOM } from './life';
+import { choresOf, isWeekend, lifeRoom, shapeOf, UNKNOWN_ROOM } from './life';
+import { isChoreFor } from './categories';
 
 export const DEFAULT_BUDGET = UNKNOWN_ROOM;   // minutes for your list per day, for someone who skipped the life question
 
@@ -46,13 +47,13 @@ export function layout(s: AppState, now = Date.now()) {
   const day = peekDay(s);
   const room = budget(s).b - listWorked(day);
   // Chores use their own allowance first, so a bit of laundry never pushes your list below the line.
-  let choreRoom = Math.max(0, CHORES - (day.chores ?? 0));
+  let choreRoom = Math.max(0, choresOf(shapeOf(s.profile)) - (day.chores ?? 0));
   const above: Task[] = [], below: Task[] = [];
   let used = 0, spilled = false;
   for (const t of open) {
     const r = remaining(t, s.samples, now);
     if (t.fixed || t.orca) { above.push(t); continue; }   // your job or a regular thing: its time is already set aside; Orca mode rides along
-    if (isChore(t.title) && r <= choreRoom) { above.push(t); choreRoom -= r; continue; }
+    if (isChoreFor(t.title, s.groups) && r <= choreRoom) { above.push(t); choreRoom -= r; continue; }
     // A task you've started stays in play until you tick it off, however long it has taken.
     if (started(t) || (!spilled && used + r <= room)) { above.push(t); used += r; }
     else { spilled = true; below.push(t); }
@@ -82,7 +83,7 @@ export function freeTime(s: AppState, from: string, to: string): number {
   if (to > today()) to = today();   // days that haven't happened yet have no free time to count
   let room = 0;
   for (let d = new Date(`${from}T12:00`), k = from; k <= to; d.setDate(d.getDate() + 1), k = dateKey(d)) {
-    room += budget(s, k).b + CHORES;
+    room += budget(s, k).b + choresOf(shapeOf(s.profile));
   }
   return room;
 }

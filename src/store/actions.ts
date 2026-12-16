@@ -1,5 +1,6 @@
 import { groupKey } from '../insights/breakdown';
-import { isChore, isEveryday, shapeOf, type DayShape } from '../insights/life';
+import { choresOf, isEveryday, shapeOf, type DayShape } from '../insights/life';
+import { isChoreFor } from '../insights/categories';
 import { nextOccurrence, quarterOf, timeZone, today, dateKey } from '../lib/dates';
 import { uid } from '../lib/format';
 import { estimate } from '../insights/estimate';
@@ -24,7 +25,7 @@ function addWork(s: AppState, t: Task, minutes: number, key?: string) {
   const d = dayOf(s, key);
   d.worked = Math.max(0, d.worked + minutes);
   if (t.fixed) d.fixed = Math.max(0, (d.fixed ?? 0) + minutes);
-  else if (isChore(t.title)) d.chores = Math.max(0, (d.chores ?? 0) + minutes);
+  else if (choresOf(shapeOf(s.profile)) > 0 && isChoreFor(t.title, s.groups)) d.chores = Math.max(0, (d.chores ?? 0) + minutes);
 }
 
 /** Stop the timer and count the session: its real length, or `minutes` when the person corrected it. */
