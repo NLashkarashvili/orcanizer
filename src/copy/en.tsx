@@ -47,7 +47,6 @@ export const copy = {
 
   you: {
     title: 'Your Orca',
-    open: 'Open Your Orca',
     tellOrca: 'Tell Orca What You Think',
     doing: "How's your Orca doing?",
     spans: { day: 'Today', week: 'This Week' },

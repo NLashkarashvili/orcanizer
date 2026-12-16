@@ -24,7 +24,7 @@ function Row({ icon, title, sub, right, onClick, href }: {
 }
 
 /** Your Orca: your name, the shape of your days, and your data, which lives only on this device. */
-export function You({ state, actions, onSetupDay, onBack, onNote }: { state: AppState; actions: Actions; onSetupDay: () => void; onBack?: () => void; onNote?: () => void }) {
+export function You({ state, actions, onSetupDay, onNote }: { state: AppState; actions: Actions; onSetupDay: () => void; onNote?: () => void }) {
   const c = copy.you;
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(state.profile?.name ?? '');
@@ -64,7 +64,6 @@ export function You({ state, actions, onSetupDay, onBack, onNote }: { state: App
 
   return (
     <div className="yo">
-      {onBack && <button className="lookback-back" onClick={onBack}>‹ {copy.tabs.today}</button>}
       <div className="yo-hero">
         <Orca size={76} pose="rest" />
         <h2>{c.title}</h2>

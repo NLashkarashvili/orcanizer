@@ -14,9 +14,9 @@ import type { AppState, Task } from '../store/types';
 
 const RING = 2 * Math.PI * 24;
 
-export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, onSetupDay }: {
+export function Today({ state, actions, now, onDone, onPlay, onPause, onSetupDay }: {
   state: AppState; actions: Actions; now: number; onDone: (task: Task, rect?: DOMRect) => void;
-  onPlay: (id: string) => void; onPause: (id: string) => void; onOrca: () => void; onSetupDay?: () => void;
+  onPlay: (id: string) => void; onPause: (id: string) => void; onSetupDay?: () => void;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [undoing, setUndoing] = useState<string | null>(null);   // undo takes two taps, so a stray tap never puts something back
@@ -70,7 +70,7 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onOrca, on
           <h1>{copy.greet(new Date().getHours())}, {state.profile?.name}</h1>
         </div>
         {/* Orca at the top, like a profile picture: opens Your Orca */}
-        <button className="orca" onClick={onOrca} aria-label={copy.you.open} title={copy.you.open}><Logo size={54} /><span className="logo-bubbles" aria-hidden="true"><i /><i /><i /></span></button>
+        <div className="orca" aria-hidden="true"><Logo size={54} /></div>
       </header>
 
       {!DEMO && onSetupDay && !shapeOf(state.profile) && <button className="banner sky" onClick={onSetupDay}>{copy.life.setupBanner}</button>}

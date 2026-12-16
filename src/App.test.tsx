@@ -137,7 +137,7 @@ describe('App', () => {
   it('opens Orca for a quick, optional note', async () => {
     localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
     await renderApp();
-    fireEvent.click(screen.getByLabelText('Open Your Orca'));                 // Orca at the top opens Your Orca
+    fireEvent.click(screen.getByRole('button', { name: /Your Orca/ }));       // its own tab, from anywhere
     fireEvent.click(screen.getByText('Tell Orca What You Think'));            // the note is a row there
     fireEvent.click(screen.getByText('Loving It'));
     fireEvent.click(screen.getByText('Save'));
@@ -217,7 +217,7 @@ describe('App', () => {
     expect(document.querySelector('.breakdown.slim .bd-item.sel')).toBeTruthy();
     fireEvent.click(screen.getByText('Everything'));
     expect(document.querySelector('.breakdown.slim .bd-item.sel')).toBeNull();
-    expect(screen.queryByText('Your Orca')).toBeNull();                     // no Your Orca tab any more
+    expect(document.querySelectorAll('.tabs button').length).toBe(4);       // Today · Your Week · Logbook · Your Orca
   });
 
   it('orcanizes the week once, then shows the report straight away', async () => {
