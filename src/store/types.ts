@@ -106,10 +106,16 @@ export interface AppState {
   samples: Sample[];
   focusOpen: boolean;
   revealSeen: boolean;
-  /** Index of the last finished week Orca has celebrated (0 = discovery week). */
+  /** Old: index of the last 7-day block celebrated (before weeks ran Monday to Sunday). */
   celebratedWeek?: number;
-  /** Last week whose report Orca has 'orcanized' (the short preparing animation). */
+  /** Old: the last 7-day block orcanized. */
   orcanizedWeek?: number;
+  /** The Monday of the last finished week Orca has celebrated (weeks run Monday to Sunday). */
+  celebratedMonday?: string;
+  /** The Monday of the last week whose report Orca has 'orcanized' (the short preparing animation). */
+  orcanizedMonday?: string;
+  /** `weeks` is keyed by each week's Monday ("2026-12-08"), not by old 7-day block numbers. */
+  weeksByMonday?: boolean;
   /** Last month ("2026-11") whose report Orca has orcanized. */
   orcanizedMonth?: string;
   goalsSeen?: boolean;

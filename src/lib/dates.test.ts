@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysAgo, weekDays } from './dates';
+import { daysAgo, weekDays, mondayOf, weekLabel } from './dates';
 
 describe('daysAgo', () => {
   it('steps back one calendar day at a time across a clock change', () => {
@@ -16,10 +16,21 @@ describe('daysAgo', () => {
   });
 });
 
-describe('weekDays', () => {
-  it('gives seven distinct consecutive days', () => {
-    const keys = weekDays(1).map(d => d.key);
-    expect(new Set(keys).size).toBe(7);
-    expect([...keys].sort()).toEqual(keys);
+describe('weeks run Monday to Sunday', () => {
+  it('finds the Monday of any day, across months and years', () => {
+    expect(mondayOf('2026-12-17')).toBe('2026-12-14');   // a Thursday
+    expect(mondayOf('2026-12-14')).toBe('2026-12-14');   // a Monday is its own week's start
+    expect(mondayOf('2026-12-20')).toBe('2026-12-14');   // Sunday still belongs to that week
+    expect(mondayOf('2027-01-01')).toBe('2026-12-28');
+  });
+
+  it('gives the seven days Monday first', () => {
+    const keys = weekDays('2026-12-28').map(d => d.key);
+    expect(keys).toEqual(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03']);
+  });
+
+  it('labels a week by its dates', () => {
+    expect(weekLabel('2026-12-07')).toMatch(/7.*13/);
+    expect(weekLabel('2026-12-28')).toMatch(/28.*3/);
   });
 });

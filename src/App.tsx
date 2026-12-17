@@ -12,9 +12,8 @@ import { Onboarding } from './screens/Onboarding';
 import { YourYear } from './screens/YourYear';
 import { Today } from './screens/Today';
 import { You } from './screens/You';
-import { weekTiles, YourWeek } from './screens/YourWeek';
-import { engine } from './insights/engine';
-import { isLongSession, running, sessionMinutes, stoppedBy, weekToCelebrate, GOALS_ON } from './store/state';
+import { YourWeek } from './screens/YourWeek';
+import { isLongSession, running, sessionMinutes, stoppedBy, weekToCelebrate, firstWeek, GOALS_ON } from './store/state';
 import type { Task } from './store/types';
 import { useApp, useTick } from './store/useApp';
 
@@ -24,7 +23,7 @@ export default function App() {
   const [asking, setAsking] = useState<string | null>(null);
   const [orcaOpen, setOrcaOpen] = useState(false);
   const [longAsk, setLongAsk] = useState<{ id: string; then: (minutes?: number) => void } | null>(null);   // a long timer: count all of it? (for that task, not whichever is running)
-  const [weekFirst, setWeekFirst] = useState(false);   // Orca's week popup opens the report on the week, not the day
+  const [weekFirst, setWeekFirst] = useState<string | null>(null);   // Orca's week popup opens that week (its Monday), not the day
   const [dayOpen, setDayOpen] = useState(false);   // the 'your days' sheet   // task waiting for "how long did it take?"
   const active = running(state);
   const longTask = longAsk ? state.tasks.find(t => t.id === longAsk.id) : undefined;
@@ -34,7 +33,7 @@ export default function App() {
     return <div className="app"><Onboarding onFinish={(name, day) => { actions.finishOnboarding(name, day); confetti(innerWidth / 2, innerHeight / 3, 30); }} /></div>;
   }
 
-  const go = (v: View, week = false) => {
+  const go = (v: View, week: string | null = null) => {
     setView(v); setWeekFirst(week);
     if (v === 'goals' && !state.goalsSeen) actions.markGoalsSeen();
     scrollTo(0, 0);
@@ -73,7 +72,7 @@ export default function App() {
     <>
       <div className="app">
         {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onPlay={play} onPause={pause} onSetupDay={() => setDayOpen(true)} />}
-        {view === 'week' && <YourWeek key={weekFirst ? 'w' : 'd'} start={weekFirst ? 'week' : 'day'} state={state} actions={actions} onOpenGoals={() => go('goals')} />}
+        {view === 'week' && <YourWeek key={weekFirst ?? 'd'} start={weekFirst ? 'week' : 'day'} week={weekFirst ?? undefined} state={state} actions={actions} onOpenGoals={() => go('goals')} />}
         {view === 'goals' && GOALS_ON && <Goals state={state} actions={actions} />}
         {view === 'logbook' && <YourYear state={state} actions={actions} />}
         {view === 'you' && <You state={state} actions={actions} onSetupDay={() => setDayOpen(true)} onNote={() => setOrcaOpen(true)} />}
@@ -105,8 +104,8 @@ export default function App() {
       {orcaOpen && <OrcaSheet notes={state.feedback ?? []} actions={actions} onClose={() => setOrcaOpen(false)} />}
 
       {celebrate != null && !askingTask && !orcaOpen && (
-        <WeekPopup name={state.profile.name} first={celebrate === 0} stats={weekTiles(engine.weekReview(state))}
-          onShow={() => { actions.celebrateWeek(celebrate); go('week', true); confetti(innerWidth / 2, 120, 30); }} />
+        <WeekPopup name={state.profile.name} first={firstWeek(state)}
+          onShow={() => { actions.celebrateWeek(celebrate); go('week', celebrate); confetti(innerWidth / 2, 120, 30); }} />
       )}
     </>
   );

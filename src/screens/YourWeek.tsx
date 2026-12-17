@@ -1,6 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { DayParts, TimeBreakdown } from '../components/Insights';
-import { Star } from '../components/Orca';
 import { CatIcon } from '../components/CatIcon';
 import { Orcanizing } from '../components/Orcanizing';
 import { OrcaThinks } from '../components/OrcaThinks';
@@ -10,31 +9,25 @@ import { copy } from '../copy/en';
 import { engine } from '../insights/engine';
 import { timeBreakdown } from '../insights/breakdown';
 import { partsOfDay, workedHours } from '../insights/week';
-import type { WeekReview } from '../insights/week';
 import type { Actions } from '../store/actions';
-import { dateKey, daysAgo, today, weekDays } from '../lib/dates';
+import { addDays, dateKey, daysAgo, mondayOf, today, weekDays, weekLabel } from '../lib/dates';
 import { fmt, fmtHours } from '../lib/format';
-import { dayNum, goalsNudge, GOALS_ON, weekIdx } from '../store/state';
+import { dayNum, goalsNudge, GOALS_ON } from '../store/state';
 import type { AppState } from '../store/types';
-
-/** The week's three headline numbers, shared by the review and Orca's summary popup. */
-export function weekTiles(r: WeekReview): [ReactNode, string][] {
-  const t = copy.week.tiles;
-  const tiles: [ReactNode, string][] = [[r.done, t.finished], [r.done ? t.pace(r.sweet) : t.paceSoon, t.paceLabel]];
-  if (GOALS_ON) tiles.splice(1, 0, [<>{r.goalMoves} <Star on size={18} /></>, t.goalSteps]);
-  return tiles;
-}
 
 type View = 'day' | 'week';
 
-export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
+export function YourWeek({ state, actions, onOpenGoals, start = 'day', week }: {
   state: AppState; actions: Actions; onOpenGoals: () => void; start?: 'day' | 'week';
+  /** The week to open on (its Monday), e.g. the one Orca just celebrated; this week by default. */
+  week?: string;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [view, setView] = useState<View>(start);   // today first, then the week
   const [dayKey, setDayKey] = useState(today);     // the day the Day view shows: today, or an earlier one
   const [removing, setRemoving] = useState<string | null>(null);
   const [activity, setActivity] = useState('all');
+  const [weekMon, setWeekMon] = useState(() => week ?? mondayOf(today()));
   const cardRef = useRef<HTMLDivElement>(null);   // the week chart: everything, or one activity   // removing a logged item takes two taps
   const n = dayNum(state);
 
@@ -60,10 +53,11 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
     const first = state.startDate && state.startDate < daysAgo(BACKFILL_DAYS) ? state.startDate : daysAgo(BACKFILL_DAYS);
     const dayLabel = isToday ? copy.week.day.today : copy.week.day.on(key);
     const doneToday = state.tasks.filter(t => t.done && t.doneDate === key);
-    const reviewedWeek = weekIdx(n) - 1;
+    const lastMon = addDays(mondayOf(today()), -7);
+    const weekToOrcanize = !!state.startDate && state.startDate <= addDays(lastMon, 6) && state.orcanizedMonday !== lastMon;
     return (
       <>
-        {n > 7 && state.orcanizedWeek !== reviewedWeek && <Orcanizing what="week" onDone={() => actions.markOrcanized(reviewedWeek)} />}
+        {weekToOrcanize && <Orcanizing what="week" onDone={() => actions.markOrcanized(lastMon)} />}
         {header('', '')}
         {/* Step back through earlier days, and forward again up to today */}
         <div className="daynav">
@@ -102,8 +96,8 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
   }
 
   // The week in one card: time each day on top; below, where it went. Tapping an activity shows its days above.
-  const weekCard = (from: string, to: string, end: number, caption: ReactNode = copy.week.chartCaption) => {
-    const keys = weekDays(end).map(d => d.key);
+  const weekCard = (from: string, to: string, monday: string, caption: ReactNode = copy.week.chartCaption) => {
+    const keys = weekDays(monday).map(d => d.key).filter(k => k <= to);
     const b = timeBreakdown(state, from, to);
     const act = b.items.find(a => a.id === activity);
     const perDay = keys.map(k => {
@@ -115,7 +109,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
     return (
       <div className="stripcard weekcard" ref={cardRef}>
         <div className="sc-head"><b>{act ? <><CatIcon id={act.id} /> {act.name}</> : copy.week.activity.title}</b></div>
-        <WeekStrip days={state.days} end={end} picked={picked} onPick={k => setPicked(picked === k ? null : k)} values={values} show={fmtHours} overs={overs} />
+        <WeekStrip days={state.days} monday={monday} picked={picked} onPick={k => setPicked(picked === k ? null : k)} values={values} show={fmtHours} overs={overs} />
         {picked && (
           <div className="mood inset">
             <span>{copy.week.dayFeel(picked)} <small className="wc-daytime">{fmt(values[picked] ?? 0)}{(overs[picked] ?? 0) > 5 && <b className="over"> +{fmt(overs[picked])}</b>}</small></span>
@@ -129,7 +123,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
     );
   };
 
-  const feel = (week: number) => {
+  const feel = (week: string) => {
     const mood = state.weeks[week]?.mood;
     return (
       <div className="mood">
@@ -139,41 +133,37 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day' }: {
     );
   };
 
-  const from = daysAgo(6);
-  const thisWeekHours = workedHours(state.tasks.filter(t => t.done && t.doneDate && t.doneDate >= from));
+  // Weeks run Monday to Sunday: this week first, ‹ › to step back to earlier ones (like days).
+  const thisMon = mondayOf(today()), sun = addDays(weekMon, 6), isThis = weekMon === thisMon;
+  const last = isThis ? today() : sun;
+  const firstMon = mondayOf(state.startDate ?? today());
+  const r = engine.weekReview(state, weekMon, last);
+  const label = isThis ? copy.week.thisWeek : weekMon === addDays(thisMon, -7) ? copy.week.lastWeek : weekLabel(weekMon);
+  const lead = isThis ? (n <= 7 ? copy.week.discoveryLead : copy.week.soFarLead) : copy.week.reviewLead;
 
-  if (n <= 7) {
-    return (
-      <>
-        {header(copy.week.title, copy.week.discoveryLead)}
-        {weekCard(from, today(), 0)}
-        <DayParts parts={partsOfDay(thisWeekHours)} peak={null} />
-        {n >= 6 && feel(weekIdx(n))}
-        <p className="lead" style={{ marginTop: 16 }}>{copy.week.timerTip}</p>
-      </>
-    );
-  }
-
-  const r = engine.weekReview(state);
-  const tips = r.tips;
-  const reviewed = weekIdx(n) - 1;
+  // The week that just ended gets Orca's short 'orcanizing' moment, once.
+  const lastMon = addDays(thisMon, -7);
+  const orcanize = weekMon === lastMon && !!state.startDate && state.startDate <= addDays(lastMon, 6) && state.orcanizedMonday !== lastMon;
 
   return (
     <>
-      {state.orcanizedWeek !== reviewed && <Orcanizing what="week" onDone={() => actions.markOrcanized(reviewed)} />}
-      {header(copy.week.title, copy.week.reviewLead)}
-      {GOALS_ON && goalsNudge(state) && !state.goalsSeen && <button className="banner sun" onClick={onOpenGoals}>{copy.week.goalsOpen}</button>}
+      {orcanize && <Orcanizing what="week" onDone={() => actions.markOrcanized(lastMon)} />}
+      {header(copy.week.title, lead)}
+      <div className="daynav">
+        <button type="button" aria-label={copy.week.prevWeek} title={copy.week.prevWeek} disabled={weekMon <= firstMon} onClick={() => { setWeekMon(addDays(weekMon, -7)); setPicked(null); }}>‹</button>
+        <span>{label}</span>
+        <button type="button" aria-label={copy.week.nextWeek} title={copy.week.nextWeek} disabled={isThis} onClick={() => { setWeekMon(addDays(weekMon, 7)); setPicked(null); }}>›</button>
+      </div>
       {/* Orca's suggestions wait behind a small button; open them when you want them */}
-      <OrcaThinks lines={[
+      {n > 7 && r.done > 0 && <OrcaThinks lines={[
         ...(r.peak ? [copy.week.thinksPeak(r.peak)] : []),
         ...(r.done ? [copy.week.thinksPace(r.sweet)] : []),
-        ...tips.map(t => copy.week.tip(t)),
-      ]} />
-
-      {weekCard(daysAgo(7), daysAgo(1), 1, r.bestMood ? copy.week.feltBest(r.bestDays, r.bestMood) : copy.week.chartCaption)}
-      {/* At the end, just how the week felt; its patterns live in Orca Thinks */}
-      {feel(weekIdx(n) - 1)}
-
+        ...r.tips.map(t => copy.week.tip(t)),
+      ]} />}
+      {GOALS_ON && goalsNudge(state) && !state.goalsSeen && <button className="banner sun" onClick={onOpenGoals}>{copy.week.goalsOpen}</button>}
+      {weekCard(weekMon, last, weekMon, r.bestMood ? copy.week.feltBest(r.bestDays, r.bestMood) : copy.week.chartCaption)}
+      {/* At the end, just how the week felt */}
+      {feel(weekMon)}
     </>
   );
 }

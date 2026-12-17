@@ -18,12 +18,30 @@ export const dayName = (key: string) => new Date(`${key}T12:00`).toLocaleDateStr
 export const dayShort = (key: string) => new Date(`${key}T12:00`).toLocaleDateString(undefined, { weekday: 'short' });
 const dayLetter =(key: string) => new Date(`${key}T12:00`).toLocaleDateString(undefined, { weekday: 'narrow' });
 
-/** The 7 days ending `end` days before today (end = 0 includes today). */
-export function weekDays(end = 0) {
+/** A day key `n` days after `key` (negative for before). */
+export const addDays = (key: string, n: number) => {
+  const d = new Date(`${key}T12:00`);
+  return dateKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12));
+};
+
+/** Weeks run Monday to Sunday. The Monday of the week `key` is in. */
+export const mondayOf = (key: string) => addDays(key, -((new Date(`${key}T12:00`).getDay() + 6) % 7));
+
+/** The 7 days of the week starting on `monday`, Monday first. */
+export function weekDays(monday: string) {
   return Array.from({ length: 7 }, (_, i) => {
-    const key = daysAgo(6 - i + end);
+    const key = addDays(monday, i);
     return { key, letter: dayLetter(key) };
   });
+}
+
+/** "8–14 Dec", or "29 Dec – 4 Jan" across months. */
+export function weekLabel(monday: string) {
+  const sun = addDays(monday, 6);
+  const d = (k: string, o: Intl.DateTimeFormatOptions) => new Date(`${k}T12:00`).toLocaleDateString(undefined, o);
+  return monday.slice(0, 7) === sun.slice(0, 7)
+    ? `${d(monday, { day: 'numeric' })}–${d(sun, { day: 'numeric', month: 'short' })}`
+    : `${d(monday, { day: 'numeric', month: 'short' })} – ${d(sun, { day: 'numeric', month: 'short' })}`;
 }
 
 /** Quarters ("seasons") are keyed like "2026-Q4". */

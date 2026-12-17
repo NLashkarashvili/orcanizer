@@ -1,4 +1,4 @@
-import { daysBetween, today } from '../lib/dates';
+import { addDays, daysBetween, mondayOf, today } from '../lib/dates';
 import type { AppState, DayStats, Task } from './types';
 import { seedDemo } from './demo';
 
@@ -19,7 +19,7 @@ export function load(): AppState {
   if (DEMO) return seedDemo();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    return orcaBack(withBlocks({ ...emptyState(), ...(saved ?? {}) }));
+    return mondayWeeks(orcaBack(withBlocks({ ...emptyState(), ...(saved ?? {}) })));
   } catch {
     return emptyState();
   }
@@ -81,12 +81,31 @@ export function dayOf(s: AppState, key = today()): DayStats {
 
 export const dayNum = (s: AppState) => (s.startDate ? daysBetween(s.startDate, today()) + 1 : 1);
 export const inDiscovery = (s: AppState) => dayNum(s) <= 7;
-export const weekIdx = (n: number) => Math.floor((n - 1) / 7);
-/** The finished week Orca hasn't celebrated yet, if any. */
-export function weekToCelebrate(s: AppState): number | null {
-  const finished = weekIdx(dayNum(s)) - 1;
-  const celebrated = s.celebratedWeek ?? (s.revealSeen ? 0 : -1);
-  return finished >= 0 && finished > celebrated ? finished : null;
+/** The finished Monday–Sunday week Orca hasn't celebrated yet (its Monday), if any. Never the week you started in mid-way… unless it's over. */
+export function weekToCelebrate(s: AppState, todayKey = today()): string | null {
+  if (!s.startDate) return null;
+  const last = addDays(mondayOf(todayKey), -7);
+  if (s.startDate > addDays(last, 6)) return null;                     // started this week: nothing finished yet
+  if (s.celebratedMonday && s.celebratedMonday >= last) return null;
+  return last;
+}
+/** The very first week Orca celebrates gets its own words. */
+export const firstWeek = (s: AppState) => !s.celebratedMonday && !s.revealSeen;
+
+/** Weeks used to be 7-day blocks counted from the first day; now they run Monday to Sunday.
+ *  Move week feelings to the Monday of each old block's last day, and don't celebrate a week twice. Once. */
+function mondayWeeks(s: AppState): AppState {
+  if (s.weeksByMonday) return s;
+  if (s.startDate) {
+    const weeks: AppState['weeks'] = {};
+    for (const [k, v] of Object.entries(s.weeks ?? {})) weeks[/^\d+$/.test(k) ? mondayOf(addDays(s.startDate, 7 * Number(k) + 6)) : k] = v;
+    s.weeks = weeks;
+  }
+  const last = addDays(mondayOf(today()), -7);
+  if (!s.celebratedMonday && (s.celebratedWeek != null || s.revealSeen)) s.celebratedMonday = last;
+  if (!s.orcanizedMonday && s.orcanizedWeek != null) s.orcanizedMonday = last;
+  s.weeksByMonday = true;
+  return s;
 }
 /** Goals are there from day one; the "goals are open" nudge waits until discovery week is over. */
 export const goalsNudge = (s: AppState) => DEMO || !inDiscovery(s);

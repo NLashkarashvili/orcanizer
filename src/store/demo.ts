@@ -10,7 +10,7 @@ export function seedDemo(): AppState {
 
   const pool = ['Write ML report', 'Review pull request', 'Reply to emails', 'Read paper on transformers', 'Plan film shoot',
     'Call mom', 'Fix data pipeline', 'Update CV', 'Bake bread', 'Edit short film', 'Gym', 'Grocery shopping', 'Study Spanish', 'Tidy desk', 'Evening bath'];
-  const s: AppState = { profile: { name, day: { work: { kind: 'fulltime', hours: 480, commute: 60, inList: true }, routines: [{ id: 'r1', name: 'Gym', emoji: '🏋️', minutes: 60, perWeek: 3 }] } }, startDate: daysAgo(7), tasks: [], days: {}, weeks: {}, goals: [], samples: [], focusOpen: false, revealSeen: false };
+  const s: AppState = { profile: { name, day: { work: { kind: 'fulltime', hours: 480, commute: 60, inList: true }, routines: [{ id: 'r1', name: 'Gym', emoji: '🏋️', minutes: 60, perWeek: 3 }] } }, startDate: daysAgo(7), tasks: [], days: {}, weeks: {}, goals: [], samples: [], focusOpen: false, revealSeen: false, weeksByMonday: true };
 
   //                7 days ago … yesterday
   const done = [3, 2, 4, 1, 3, 2, 3], added = [6, 5, 6, 4, 5, 5, 4];

@@ -96,9 +96,9 @@ describe('App', () => {
 
   it('shows the demo week with Orca, the review, and goals', async () => {
     await renderApp('?demo&goals');
-    expect(screen.getByText(/You finished your discovery week/)).toBeTruthy();
-    expect(screen.getByText('things finished')).toBeTruthy();   // quick summary in the popup
-    fireEvent.click(screen.getByText('See your full week'));
+    expect(screen.getByText(/Take a look at how it went/)).toBeTruthy();
+    expect(screen.queryByText('things finished')).toBeNull();   // just a celebration, no numbers
+    fireEvent.click(screen.getByText('See your week'));
     expect(screen.getByText("Here's your week, orcanized.")).toBeTruthy();
     expect(screen.getByText(/Felt best on/)).toBeTruthy();
     expect(screen.queryByText('Your week in short')).toBeNull();             // its patterns are in Orca Thinks now
@@ -112,7 +112,7 @@ describe('App', () => {
 
   it('ends a goal with a quest-complete scene after its last step', async () => {
     await renderApp('?demo&goals');
-    fireEvent.click(screen.getByText('See your full week'));
+    fireEvent.click(screen.getByText('See your week'));
     fireEvent.click(screen.getByText('Goals'));
     const card = screen.getByText('Make a short film').closest('.goal')!;
     const open = () => [...card.querySelectorAll('.step:not(.done) .scheck')] as HTMLElement[];
@@ -125,13 +125,36 @@ describe('App', () => {
   });
 
   it('celebrates every finished week, once', async () => {
-    const start = new Date(Date.now() - 14 * 864e5).toLocaleDateString('en-CA');   // day 15: week 2 just finished
-    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: start, revealSeen: true, celebratedWeek: 0 }));
+    const { addDays, mondayOf, today } = await import('./lib/dates');
+    const lastMon = addDays(mondayOf(today()), -7);
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: addDays(lastMon, -7), revealSeen: true,
+      celebratedMonday: addDays(lastMon, -7), weeksByMonday: true }));   // the week before was celebrated; last week (Mon–Sun) not yet
     await renderApp();
-    expect(screen.getByText('Another week, Nila!')).toBeTruthy();
-    fireEvent.click(screen.getByText('See your full week'));
+    expect(screen.getByText('Another week done, Nila!')).toBeTruthy();
+    fireEvent.click(screen.getByText('See your week'));
+    expect(screen.getByText('Last week')).toBeTruthy();                       // opens on the week it celebrated
     fireEvent.click(screen.getByText('Today'));
-    expect(screen.queryByText('Another week, Nila!')).toBeNull();
+    expect(screen.queryByText('Another week done, Nila!')).toBeNull();
+  });
+
+  it('steps through weeks, Monday to Sunday, like days', async () => {
+    const { addDays, mondayOf, today } = await import('./lib/dates');
+    const thisMon = mondayOf(today());
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: addDays(thisMon, -14), revealSeen: true,
+      celebratedMonday: addDays(thisMon, -7), orcanizedMonday: addDays(thisMon, -7), weeksByMonday: true }));
+    await renderApp();
+    fireEvent.click(screen.getByText('Your Week'));
+    fireEvent.click(screen.getByText('Week'));
+    expect(screen.getByText('This week')).toBeTruthy();
+    expect(screen.getByLabelText('Week after').hasAttribute('disabled')).toBe(true);   // nothing after this week
+    expect(document.querySelectorAll('.strip .col').length).toBe(7);                     // Monday to Sunday
+    fireEvent.click(screen.getByLabelText('Week before'));
+    expect(screen.getByText('Last week')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Week before'));
+    expect(screen.getByLabelText('Week before').hasAttribute('disabled')).toBe(true);  // back to the week you started
+    fireEvent.click(screen.getByLabelText('Week after'));
+    fireEvent.click(screen.getByLabelText('Week after'));
+    expect(screen.getByText('This week')).toBeTruthy();
   });
 
   it('opens Orca for a quick, optional note', async () => {
@@ -152,7 +175,7 @@ describe('App', () => {
 
   it('shows the week in one card: tapping an activity shows its days in the chart', async () => {
     await renderApp('?demo');
-    fireEvent.click(screen.getByText('See your full week'));
+    fireEvent.click(screen.getByText('See your week'));
     fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
     const card = document.querySelector('.weekcard')!;
     expect(card.querySelector('.breakdown.inweek')).toBeTruthy();          // where the time went, inside the same card
@@ -172,7 +195,7 @@ describe('App', () => {
 
   it("keeps Orca's suggestions behind 'Orca Thinks' until tapped, and closes them from the heading", async () => {
     await renderApp('?demo');
-    fireEvent.click(screen.getByText('See your full week'));
+    fireEvent.click(screen.getByText('See your week'));
     fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
     expect(document.querySelector('.ot-list')).toBeNull();
     fireEvent.click(screen.getByText('Orca Thinks…'));
@@ -184,7 +207,7 @@ describe('App', () => {
 
   it('has a Logbook tab: this month first, one activity if you like, Orca the analyst, and what was finished', async () => {
     await renderApp('?demo');
-    fireEvent.click(screen.getByText('See your full week'));
+    fireEvent.click(screen.getByText('See your week'));
     expect(screen.queryByRole('tab', { name: 'Month' })).toBeNull();
     fireEvent.click(screen.getByText('Logbook'));
     const month = new Date().toLocaleDateString(undefined, { month: 'long' });
@@ -222,7 +245,7 @@ describe('App', () => {
 
   it('orcanizes the week once, then shows the report straight away', async () => {
     await renderApp('?demo');
-    fireEvent.click(screen.getByText('See your full week'));
+    fireEvent.click(screen.getByText('See your week'));
     expect(screen.getByText('Orcanizing your week…')).toBeTruthy();
     await act(async () => { await new Promise(r => setTimeout(r, 2800)); });
     expect(screen.queryByText('Orcanizing your week…')).toBeNull();

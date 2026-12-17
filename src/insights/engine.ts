@@ -1,3 +1,4 @@
+import { addDays } from '../lib/dates';
 /**
  * The seam between the app and its "intelligence".
  *
@@ -12,9 +13,10 @@ import { weekReview, type WeekReview } from './week';
 
 export interface InsightEngine {
   predict(samples: Sample[], title: string, guess: number | null): Prediction;
-  weekReview(state: AppState): WeekReview;
+  /** A Monday–Sunday week (or this week so far): from `monday` up to and including `last`. */
+  weekReview(state: AppState, monday?: string, last?: string): WeekReview;
 }
 
-export const ruleBasedEngine: InsightEngine = { predict, weekReview: s => weekReview(s) };
+export const ruleBasedEngine: InsightEngine = { predict, weekReview: (s, monday, last) => (monday && last ? weekReview(s, addDays(last, 1), monday) : weekReview(s)) };
 
 export const engine: InsightEngine = ruleBasedEngine;

@@ -104,7 +104,7 @@ export function makeActions(update: Update) {
     /** Forget everything on this device and start again from the welcome screen. */
     startFresh: () => update(s => {
       for (const k of Object.keys(s)) delete (s as unknown as Record<string, unknown>)[k];
-      Object.assign(s, emptyState(), { orcaCounted: true });   // nothing old to repair: never re-add Orca-mode time
+      Object.assign(s, emptyState(), { orcaCounted: true, weeksByMonday: true });   // nothing old to repair
     }),
 
     /** Keep the stored time zone current (e.g. after travelling). */
@@ -256,10 +256,10 @@ export function makeActions(update: Update) {
       s.tasks = s.tasks.filter(x => x.id !== id);
     }),
 
-    celebrateWeek: (week: number) => update(s => { s.revealSeen = true; s.celebratedWeek = week; }),
+    celebrateWeek: (monday: string) => update(s => { s.revealSeen = true; s.celebratedMonday = monday; }),
     markGoalsSeen: () => update(s => { s.goalsSeen = true; }),
     seeOrcaTip: () => update(s => { s.orcaTipSeen = true; }),
-    markOrcanized: (week: number) => update(s => { s.orcanizedWeek = week; }),
+    markOrcanized: (monday: string) => update(s => { s.orcanizedMonday = monday; }),
     markMonthOrcanized: (month: string) => update(s => { s.orcanizedMonth = month; }),
 
     addFeedback: (reaction: FeedbackNote['reaction'] | null, text: string) => update(s => {
@@ -267,8 +267,8 @@ export function makeActions(update: Update) {
       (s.feedback ??= []).push({ id: uid(), ts: Date.now(), ...(reaction ? { reaction } : {}), ...(text.trim() ? { text: text.trim() } : {}) });
     }),
 
-    setWeekFeel: (week: number, mood: number) => update(s => {
-      const w = s.weeks[week] ?? (s.weeks[week] = {});
+    setWeekFeel: (monday: string, mood: number) => update(s => {
+      const w = s.weeks[monday] ?? (s.weeks[monday] = {});
       w.mood = w.mood === mood ? null : mood;
     }),
 

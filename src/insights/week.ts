@@ -58,8 +58,8 @@ export interface WeekReview {
 }
 
 /** Summarise the last 7 completed days. */
-export function weekReview(s: AppState, todayKey = today()): WeekReview {
-  const weekStart = daysAgo(7, new Date(`${todayKey}T12:00`));
+/** A week's review: the days from `weekStart` up to (not including) `todayKey`. By default the last 7 days. */
+export function weekReview(s: AppState, todayKey = today(), weekStart = daysAgo(7, new Date(`${todayKey}T12:00`))): WeekReview {
   const week = Object.entries(s.days).filter(([d]) => d < todayKey && d >= weekStart).sort(([a], [b]) => (a < b ? -1 : 1));   // the last 7 calendar days, like the chart
   const from = week.length ? week[0][0] : todayKey;
   const done = sum(week, ([, v]) => v.done), added = sum(week, ([, v]) => v.added);

@@ -230,9 +230,9 @@ export const copy = {
   },
 
   popup: {
-    title: (name: string, first: boolean) => (first ? `Well done, ${name}!` : `Another week, ${name}!`),
-    body: (first: boolean) => (first ? "You finished your discovery week 🎉 Here's a quick look." : "Here's a quick look at your week 🎉"),
-    cta: 'See your full week',
+    title: (name: string, first: boolean) => (first ? `Your first week done, ${name}!` : `Another week done, ${name}!`),
+    body: 'Take a look at how it went 🎉',
+    cta: 'See your week',
   },
 
   week: {
@@ -240,6 +240,11 @@ export const copy = {
     discoveryLead: 'Your week so far. Your first insights arrive on day 8.',
     timerTip: 'Tip: tap ▶ when you start something, and your time estimates will fit you better and better.',
     reviewLead: "Here's your week, orcanized.",
+    soFarLead: 'Your week so far, Monday to today.',
+    thisWeek: 'This week',
+    lastWeek: 'Last week',
+    prevWeek: 'Week before',
+    nextWeek: 'Week after',
     goalsOpen: <>🎯 <b>Goals are open now.</b> Every adventure starts with one small step →</>,
     chartCaption: 'What you finished, day by day. Tap a day to add how it felt.',
     chartEmpty: 'Your days will fill in here',

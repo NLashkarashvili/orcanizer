@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Orca, Sparkle } from './Orca';
 import { Orca3D } from './orca3d/Orca3D';
 import { REVEAL_CANVAS, revealScript } from './orca3d/reveal';
@@ -158,17 +158,14 @@ function StarReveal() {
 }
 
 /** Orca's celebration at the end of every week, with a quick summary. */
-export function WeekPopup({ name, first, stats, onShow }: { name: string; first: boolean; stats: [ReactNode, string][]; onShow: () => void }) {
+export function WeekPopup({ name, first, onShow }: { name: string; first: boolean; onShow: () => void }) {
   return (
     <div id="sheet" className="show">
       <div className="scrim" />
       <div className="panel center">
         <StarReveal />
         <h3>{copy.popup.title(name, first)}</h3>
-        <p>{copy.popup.body(first)}</p>
-        <div className="popstats">
-          {stats.map(([value, label]) => <div key={label}><b>{value}</b><span>{label}</span></div>)}
-        </div>
+        <p>{copy.popup.body}</p>
         <button className="cta" onClick={onShow}>{copy.popup.cta}</button>
       </div>
     </div>

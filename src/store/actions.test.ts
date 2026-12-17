@@ -388,7 +388,24 @@ describe('You: name and data', () => {
     const { s, actions } = setup();
     actions.addTask('Read', 30);
     actions.startFresh();
-    expect(s).toEqual({ ...emptyState(), orcaCounted: true });   // so old-data repairs never run on new data
+    expect(s).toEqual({ ...emptyState(), orcaCounted: true, weeksByMonday: true });   // so old-data repairs never run on new data
+  });
+});
+
+describe('weeks run Monday to Sunday (moving older data over)', () => {
+  it('keeps week feelings, now under each week\'s Monday, and never celebrates a week twice after the update', async () => {
+    const { addDays, mondayOf } = await import('../lib/dates');
+    const start = '2026-11-25';   // a Wednesday: old week 0 = 25 Nov – 1 Dec, week 1 = 2–8 Dec
+    const saved = JSON.stringify({ ...emptyState(), profile: { name: 'N' }, startDate: start, revealSeen: true, celebratedWeek: 1,
+      weeks: { 0: { mood: 4 }, 1: { mood: 2 } } });
+    vi.stubGlobal('localStorage', { getItem: () => saved, setItem: () => {} });
+    const { load, weekToCelebrate } = await import('./state');
+    const s = load();
+    vi.unstubAllGlobals();
+    expect(s.weeks['2026-11-30']?.mood).toBe(4);   // old week 0 ended Tue 1 Dec: the week of Mon 30 Nov
+    expect(s.weeks['2026-12-07']?.mood).toBe(2);   // old week 1 ended Tue 8 Dec
+    expect(s.celebratedMonday).toBe(addDays(mondayOf(today()), -7));
+    expect(weekToCelebrate(s)).toBeNull();          // no second popup right after updating
   });
 });
 
