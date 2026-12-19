@@ -16,3 +16,8 @@ if (import.meta.env.DEV && new URLSearchParams(location.search).has('orca3d')) {
     </StrictMode>,
   );
 }
+
+// Installable and offline: the built app keeps its files on the device (see sw.js, written at build time).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => { /* still works online */ }); });
+}
