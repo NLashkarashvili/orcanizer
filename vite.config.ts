@@ -25,7 +25,9 @@ const CACHE = 'orcanizer-${version}';
 const FILES = ${JSON.stringify(files)};
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // No skipWaiting: a new version takes over once the app is closed and opened again, so a page still open
+  // never loses the files it loads later (the 3D Orca).
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
 });
 
 self.addEventListener('activate', e => {
@@ -37,15 +39,22 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
+  /** Keep a copy for offline; if the device can't store it, the app still gets its answer. */
+  const keep = res => {
+    if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {})); }
+    return res;
+  };
   // App files have their version in the name, so a saved copy is always right.
   if (url.pathname.startsWith('/assets/')) {
-    e.respondWith(caches.match(req, { cacheName: CACHE }).then(hit => hit || fetch(req)));
+    e.respondWith(caches.match(req, { cacheName: CACHE }).then(hit => hit || fetch(req).then(keep)));
     return;
   }
-  // Everything else (the page, the privacy page, icons): the newest when online, kept for offline; the saved one when not.
+  // The app itself: the newest when online; offline, the one saved with this version's files (never a newer one without them).
+  // Everything else (the privacy page, icons): the newest when online, kept for offline; the saved one when not.
+  const shell = req.mode === 'navigate' && (url.pathname === '/' || url.pathname === '/index.html');
   e.respondWith(fetch(req)
-    .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; })
-    .catch(() => caches.match(req, { cacheName: CACHE })
+    .then(res => (shell ? res : keep(res)))
+    .catch(() => caches.match(shell ? '/' : req, { cacheName: CACHE })
       .then(hit => hit || (req.mode === 'navigate' ? caches.match('/', { cacheName: CACHE }) : undefined))
       .then(hit => hit || Response.error())));
 });
