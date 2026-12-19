@@ -37,3 +37,12 @@ src/
 - The plan adapts to the person, not the other way round.
 - Never negative: no overdue lists, no streaks to lose, no "you failed".
 - Talk about what the user gets, never about what the app observes.
+
+## License
+
+© 2026 Nineli Lashkarashvili.
+
+Orcanizer is free software: you can redistribute it and/or modify it under the terms of the
+[GNU Affero General Public License](LICENSE), version 3 or (at your option) any later version.
+In short: you may use, study and change it, but if you share or host a changed version,
+you must publish its source code under the same license.
