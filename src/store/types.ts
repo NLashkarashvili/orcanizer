@@ -54,6 +54,12 @@ export interface Task {
   overlap?: number;
   /** Orca mode: minutes on this task that weren't added to the day because something else already covered them. */
   uncounted?: number;
+  /** Orca mode: stretches of the current session (from, to) another timer already counted. Overlapping stretches count once. */
+  covered?: [number, number][];
+  /** Minutes this task added to each day (by date), so a correction or a delete takes off exactly those. */
+  credit?: Record<string, number>;
+  /** The part of `credit` that finishing (or logging) added, by date, so undo takes off exactly that. */
+  finishCredit?: Record<string, number>;
 }
 
 export interface DayStats {

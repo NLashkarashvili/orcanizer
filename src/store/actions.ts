@@ -20,13 +20,55 @@ function isRegular(s: AppState, title: string) {
   return isEveryday(title) || !!shapeOf(s.profile)?.routines.some(r => r.name.trim().toLowerCase() === k);
 }
 
-function addWork(s: AppState, t: Task, minutes: number, key?: string) {
-  if (t.parentId) return;   // inside a block: the block's own time already covers it
-  const d = dayOf(s, key);
+/** Returns the minutes really added (a day never goes below 0), and notes them on the task by date. */
+function addWork(s: AppState, t: Task, minutes: number, key = today()): number {
+  if (t.parentId) return 0;   // inside a block: the block's own time already covers it
+  const d = dayOf(s, key), before = d.worked;
   d.worked = Math.max(0, d.worked + minutes);
-  if (t.fixed) d.fixed = Math.max(0, (d.fixed ?? 0) + minutes);
-  else if (choresOf(shapeOf(s.profile)) > 0 && isChoreFor(t.title, s.groups)) d.chores = Math.max(0, (d.chores ?? 0) + minutes);
+  const applied = d.worked - before;
+  if (applied) {
+    const c = (t.credit ??= {});
+    c[key] = (c[key] ?? 0) + applied;
+    if (Math.abs(c[key]) < 1e-9) delete c[key];
+  }
+  if (t.fixed) d.fixed = Math.max(0, (d.fixed ?? 0) + applied);
+  else if (choresOf(shapeOf(s.profile)) > 0 && isChoreFor(t.title, s.groups)) d.chores = Math.max(0, (d.chores ?? 0) + applied);
+  return applied;
 }
+
+/** The part of a task's time that is its own on the day: not already counted by its block or by another timer (Orca mode). */
+const owned = (t: Task, actual = t.actual) => Math.max(0, actual - (t.uncounted ?? 0) - (t.inBlock ?? 0));
+
+/** Change what a task counts on the days by `change` minutes: more goes on `day`; less comes off the days
+ *  that counted it, latest first. Returns what was applied, by date. */
+function recount(s: AppState, t: Task, change: number, day = today()): Record<string, number> {
+  const out: Record<string, number> = {};
+  const put = (m: number, k: string) => { const a = addWork(s, t, m, k); if (a) out[k] = (out[k] ?? 0) + a; };
+  if (change > 0) put(change, day);
+  else if (change < 0) {
+    for (const k of Object.keys(t.credit ?? {}).sort().reverse()) {
+      const take = Math.max(change, -Math.max(0, t.credit![k] ?? 0));
+      if (take < 0) { put(take, k); change -= take; }
+      if (change >= 0) break;
+    }
+    if (change < 0) put(change, day);   // saved before tasks noted their days
+  }
+  return out;
+}
+
+/** Total minutes in stretches of time, overlapping stretches counted once. */
+function spanMinutes(spans: [number, number][]) {
+  let total = 0, end = -Infinity;
+  for (const [a, b] of [...spans].sort((x, y) => x[0] - y[0])) {
+    if (b > end) { total += b - Math.max(a, end); end = b; }
+  }
+  return total / 60000;
+}
+
+/** Whether `x`'s running time counts over Orca-mode task `y`'s: any timer that counts on its own (not one inside a block),
+ *  and between two Orca-mode timers, the one started first. */
+const covers = (x: Task, y: Task) => !!x.startedAt && x.id !== y.id && !x.parentId &&
+  (!x.orca || x.startedAt < y.startedAt! || (x.startedAt === y.startedAt && x.id < y.id));
 
 /** Stop the timer and count the session: its real length, or `minutes` when the person corrected it. */
 function stopTimer(s: AppState, t: Task, minutes = sessionMinutes(t)) {
@@ -38,18 +80,17 @@ function stopTimer(s: AppState, t: Task, minutes = sessionMinutes(t)) {
     t.workedHour = new Date(t.startedAt + (minutes * 60_000) / 2).getHours();
   }
   // Orca mode: only the time that ran alongside another timer is left out (that one counts it). On its own, it counts.
-  const now = Date.now(), together = (a: number, b: number) => Math.max(0, now - Math.max(a, b)) / 60000;
+  const now = Date.now();
   let counted = minutes;
   if (t.orca) {
-    const others = s.tasks.filter(x => x.startedAt && x.id !== t.id && !x.orca).map(x => together(x.startedAt!, t.startedAt!));
-    const overlap = Math.min(minutes, (t.overlap ?? 0) + Math.max(0, ...others));
+    const spans: [number, number][] = [...(t.covered ?? []), ...s.tasks.filter(x => covers(x, t)).map(x => [Math.max(x.startedAt!, t.startedAt!), now] as [number, number])];
+    const overlap = Math.min(minutes, (t.overlap ?? 0) + spanMinutes(spans));   // `overlap`: saved by an older version
     counted = minutes - overlap;
     if (overlap > 0) t.uncounted = (t.uncounted ?? 0) + overlap;
-    delete t.overlap;
-  } else {
-    // Stopping this while an Orca-mode task runs: the time they ran together belongs to this one.
-    s.tasks.forEach(o => { if (o.orca && o.startedAt && o.id !== t.id) o.overlap = (o.overlap ?? 0) + together(o.startedAt, t.startedAt!); });
+    delete t.overlap; delete t.covered;
   }
+  // Orca-mode timers still running: the time they ran alongside this one was counted here.
+  s.tasks.forEach(o => { if (o.orca && o.startedAt && covers(t, o)) (o.covered ??= []).push([Math.max(o.startedAt, t.startedAt!), now]); });
   t.actual += minutes;
   addWork(s, t, counted, dateKey(new Date(t.startedAt)));   // on the day it ran: a timer left on overnight is yesterday's time
   t.startedAt = null;
@@ -59,6 +100,13 @@ function stopTimer(s: AppState, t: Task, minutes = sessionMinutes(t)) {
 function reverse(s: AppState, t: Task) {
   const d = dayOf(s, t.doneDate);
   d.done = Math.max(0, d.done - 1);
+  if (t.finishCredit) {
+    // Take off exactly what finishing added, on the days it added it.
+    for (const [k, m] of Object.entries(t.finishCredit)) addWork(s, t, -m, k);
+    delete t.finishCredit;
+    if (t.answered) t.actual = Math.max(0, t.actual - t.answered);
+    t.answered = 0; t.assumed = 0;
+  }
   if (t.answered) {
     t.actual = Math.max(0, t.actual - t.answered);
     addWork(s, t, -t.answered, t.doneDate);
@@ -141,7 +189,8 @@ export function makeActions(update: Update) {
       s.tasks.push(t);
       const d = dayOf(s, key);
       d.added++; d.done++;
-      addWork(s, t, minutes, key);
+      const added = addWork(s, t, minutes, key);
+      if (added) t.finishCredit = { [key]: added };
       if (minutes >= 2 && !t.fixed) s.samples = [...s.samples, { id: t.id, title, guess: null, actual: Math.round(minutes), hour: t.doneHour }];
     }),
 
@@ -172,9 +221,10 @@ export function makeActions(update: Update) {
     setTime: (id: string, total: number) => update(s => {
       const t = task(s, id);
       if (!t || t.done || t.startedAt || total < 0) return;
-      const add = total - t.actual;
+      // Only the task's own counted time changes (not time its block or another timer already counted).
+      const change = owned(t, total) - owned(t);
       t.actual = total;
-      addWork(s, t, add);
+      recount(s, t, change);
     }),
 
     setFocusOpen: (open: boolean) => update(s => { s.focusOpen = open; }),
@@ -182,7 +232,7 @@ export function makeActions(update: Update) {
     /** Orca mode on or off: do this alongside something else. */
     toggleOrca: (id: string) => update(s => {
       const t = task(s, id);
-      if (!t || t.done) return;
+      if (!t || t.done || t.startedAt) return;   // not mid-session: what the running timer counts was settled when it started
       if (t.orca) { delete t.orca; delete t.alsoCat; } else t.orca = true;
     }),
 
@@ -202,11 +252,16 @@ export function makeActions(update: Update) {
       stopTimer(s, t);
       s.focusOpen = false;
       t.estimate = estimate(s.samples, t).min;
-      if (addMinutes) { t.actual += addMinutes; t.answered = addMinutes; addWork(s, t, addMinutes, day); }
-      else if (t.actual < 2) {
+      if (addMinutes) {
+        // The answer corrects the time; the days change by the task's own counted part only.
+        // Less time comes off the days the timer counted it on; more goes on the day it was done.
+        const change = owned(t, t.actual + addMinutes) - owned(t);
+        t.actual += addMinutes; t.answered = addMinutes;
+        t.finishCredit = recount(s, t, change, day);
+      } else if (t.actual < 2) {
         // Skipped "how long did it take?": assume Orca's estimate was spent, so the time budget stays honest.
         t.assumed = estimate(s.samples, t).min;
-        addWork(s, t, t.assumed, day);
+        t.finishCredit = recount(s, t, t.assumed, day);
       }
       t.done = true; t.doneDate = day; t.doneHour = day === today() ? new Date().getHours() : t.workedHour;
       if (t.block) s.tasks.forEach(c => {
@@ -252,7 +307,10 @@ export function makeActions(update: Update) {
       if (!t?.done) return;
       const key = t.doneDate;
       reverse(s, t);
-      addWork(s, t, -(t.actual - (t.uncounted ?? 0)), key);   // timer time it had, too
+      // Timer time it had, too: exactly what it added, on the days it added it.
+      if (t.credit) for (const [k, m] of Object.entries(t.credit)) addWork(s, t, -m, k);
+      else addWork(s, t, -owned(t), key);   // saved before tasks noted their days
+      s.tasks.forEach(c => { if (c.parentId === id) delete c.parentId; });   // a removed Work's tasks stay, on the list
       s.tasks = s.tasks.filter(x => x.id !== id);
     }),
 

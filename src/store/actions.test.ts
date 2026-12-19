@@ -639,3 +639,117 @@ describe("Your Orca's tank", () => {
     expect(timeBreakdown(s, today(), today()).freeUsed).toBe(60);
   });
 });
+
+describe('CodeRabbit review fixes', () => {
+  const at = (h: number, m = 0, d = 3) => vi.setSystemTime(new Date(2026, 11, d, h, m));
+
+  it('removing a logged task takes its timer time off the days it ran, not the day it was finished', () => {
+    vi.useFakeTimers(); at(21, 0, 8);
+    const { s, actions } = setup();
+    actions.addTask('Essay', 60);
+    const t = s.tasks[0];
+    actions.play(t.id); at(22, 0, 8); actions.pause(t.id);     // an hour yesterday
+    at(9, 0, 9);
+    actions.logDone('Gym', 45);                                // something else today
+    actions.play(t.id); at(9, 30, 9); actions.finish(t.id);    // half an hour more today, finished today
+    expect(s.days['2026-12-08'].worked).toBe(60);
+    expect(s.days['2026-12-09'].worked).toBe(75);
+    actions.removeLogged(t.id);
+    expect(s.days['2026-12-08'].worked).toBe(0);
+    expect(s.days['2026-12-09'].worked).toBe(45);              // the gym stays
+  });
+
+  it('removing a task that left Work keeps the minutes Work counted', () => {
+    const { s, actions } = setup();
+    actions.addTask('Work', 240, true, { block: true });
+    actions.addTask('Report', 90, false, { work: true });
+    const [work, report] = s.tasks;
+    report.actual = 60;                       // an hour on it inside Work (Work's time)
+    actions.finish(work.id, 240);
+    actions.finish(report.id, 30);            // 30m more on its own
+    expect(s.days[today()].worked).toBe(270);
+    actions.removeLogged(report.id);
+    expect(s.days[today()].worked).toBe(240); // Work's 4h stay
+  });
+
+  it("removing a ticked-off Work leaves no task pointing at it, and their time counts again", () => {
+    const { s, actions } = setup();
+    actions.addTask('Work', 240, true, { block: true });
+    actions.addTask('Report', 90, false, { work: true });
+    const [work, report] = s.tasks;
+    report.actual = 20;
+    actions.finish(work.id, 240);
+    actions.removeLogged(work.id);
+    expect(report.parentId).toBeUndefined();
+    expect(layout(s).open.map(t => t.id)).toContain(report.id);
+    actions.finish(report.id, 10);
+    expect(s.days[today()].worked).toBeGreaterThan(0);
+  });
+
+  it('saying a timed task took less takes it off the day the timer counted, and undo puts back exactly that', () => {
+    vi.useFakeTimers(); at(21, 0, 8);
+    const { s, actions } = setup();
+    actions.addTask('Reading', 30);
+    const t = s.tasks[0];
+    actions.play(t.id); at(22, 0, 8); actions.pause(t.id);     // 60m yesterday
+    at(9, 0, 9);
+    actions.finish(t.id, 20 - 60);                             // "it really took 20m"
+    expect(s.days['2026-12-08'].worked).toBe(20);
+    expect(s.days['2026-12-09']?.worked ?? 0).toBe(0);
+    actions.undo(t.id);
+    expect(s.days['2026-12-08'].worked).toBe(60);
+    expect(s.days['2026-12-09']?.worked ?? 0).toBe(0);         // nothing made up on today
+    expect(t.actual).toBe(60);
+  });
+
+  it("correcting an Orca-mode task's time only changes what it counted itself", () => {
+    vi.useFakeTimers(); at(9);
+    const { s, actions } = setup();
+    actions.addTask('Gym', 60); actions.addTask('Podcast', 60);
+    const [gym, pod] = s.tasks;
+    actions.toggleOrca(pod.id);
+    actions.play(pod.id); at(9, 30);                           // 30m on its own
+    actions.play(gym.id); at(10, 0);                           // 30m alongside the gym
+    actions.pause(gym.id); actions.pause(pod.id);
+    expect(pod.actual).toBe(60); expect(pod.uncounted).toBe(30);
+    expect(s.days[today()].worked).toBe(60);
+    actions.setTime(pod.id, 20);
+    expect(s.days[today()].worked).toBe(30);                   // the gym's 30m stay
+  });
+
+  it('two Orca-mode timers running together count the shared time once', () => {
+    vi.useFakeTimers(); at(9);
+    const { s, actions } = setup();
+    actions.addTask('Shower', 20); actions.addTask('Podcast', 30);
+    const [shower, pod] = s.tasks;
+    actions.toggleOrca(shower.id); actions.toggleOrca(pod.id);
+    actions.play(shower.id); actions.play(pod.id); at(9, 20);
+    actions.pause(shower.id); at(9, 30); actions.pause(pod.id);
+    expect(s.days[today()].worked).toBe(30);
+  });
+
+  it('a meeting inside Work does not make an Orca-mode timer lose its own time', () => {
+    vi.useFakeTimers(); at(9);
+    const { s, actions } = setup();
+    actions.addTask('Work', 300, true, { block: true });
+    actions.addTask('Meeting', 60, false, { work: true });
+    actions.addTask('Music', 60);
+    const [work, meeting, music] = s.tasks;
+    actions.toggleOrca(music.id);
+    actions.play(music.id);                                    // 9:00, alone
+    at(10); actions.play(work.id);
+    at(10, 30); actions.play(meeting.id);
+    at(11); actions.pause(work.id);                            // stops the meeting too
+    at(11, 30); actions.pause(music.id);
+    expect(music.uncounted).toBe(60);                          // only Work's hour, the meeting inside it not again
+    expect(s.days[today()].worked).toBe(150);                  // 9:00–11:30, once
+  });
+
+  it("Orca mode can't be switched while its timer runs", () => {
+    const { s, actions } = setup();
+    actions.addTask('Podcast', 30);
+    actions.play(s.tasks[0].id);
+    actions.toggleOrca(s.tasks[0].id);
+    expect(s.tasks[0].orca).toBeUndefined();
+  });
+});

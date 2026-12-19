@@ -45,10 +45,10 @@ P.fulltime = P.work; P.uni = P.study;
 
 /** An icon for a regular thing by its name (Gym, Music…); your own ones get their activity's icon (Pilates → Body). */
 const ROUTINE: Record<string, string> = { gym: 'body', sport: 'sport', yoga: 'selfcare', music: 'music', language: 'language', volunteer: 'volunteer', clubs: 'clubs', 'school run': 'walk' };
-export const routineIcon = (name: string) => ROUTINE[name.trim().toLowerCase()] ?? categorize(name).id;   // the add bar's "Self-care" group is the same thing as the Self-care category
+export const routineIcon = (name: string) => { const k = name.trim().toLowerCase(); return Object.hasOwn(ROUTINE, k) ? ROUTINE[k] : categorize(name).id; };   // the add bar's "Self-care" group is the same thing as the Self-care category
 
 export function CatIcon({ id, size = 18 }: { id: string; size?: number }) {
-  const path = P[id] ?? P.folder;
+  const path = Object.hasOwn(P, id) ? P[id] : P.folder;   // only its own icons, never a name every object has (constructor…)
   return (
     <svg className="cat-i" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{path}</svg>
   );

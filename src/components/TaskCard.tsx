@@ -58,7 +58,7 @@ export function TaskCard({ task, later, samples, goal, now, expanded, onToggleEx
   return (
     <div ref={ref} className={`task ${later ? 'later' : ''} ${inBlock ? 'inblock' : ''} ${task.block ? 'isblock' : ''} ${task.orca ? 'orca-on' : ''}`}>
       {onOrca && !task.block && (
-        <button type="button" className={`orcatog ${task.orca ? 'on' : ''}`} aria-pressed={!!task.orca} aria-label={copy.today.orcaLabel}
+        <button type="button" className={`orcatog ${task.orca ? 'on' : ''}`} aria-pressed={!!task.orca} aria-label={copy.today.orcaLabel} disabled={run}
           data-tip={task.orca ? copy.today.orcaOn : copy.today.orcaTip} onClick={onOrca}>🐋</button>
       )}
       {/* Delete: a small × in the top-left corner opens a clear question on the card */}

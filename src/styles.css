@@ -1059,6 +1059,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
   font-size: 15px; line-height: 24px; text-align: center; cursor: pointer; opacity: .3; background: var(--card); box-shadow: var(--shadow); filter: grayscale(1); transition: opacity .15s; z-index: 2; }
 .task:hover .orcatog, .orcatog:focus-visible { opacity: .75; }
 .orcatog.on { opacity: 1; filter: none; background: var(--mint-soft); }
+.orcatog:disabled { cursor: default; }   /* not while its timer runs: pause first */
 .orcatog[data-tip]:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 4px); right: 0; padding: 5px 8px; border-radius: 8px;
   background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 700; white-space: nowrap; pointer-events: none; z-index: 20; }
 /* Orca mode on: the card gets a soft mint glow */
