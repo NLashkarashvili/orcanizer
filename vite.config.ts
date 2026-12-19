@@ -10,10 +10,15 @@ function offline(): Plugin {
   return {
     name: 'orcanizer-offline',
     apply: 'build',
+    enforce: 'post',   // after the page itself (index.html) is written, so it can be part of the version
     generateBundle(_, bundle) {
-      const files = ['/', ...PUBLIC, ...Object.keys(bundle).map(f => `/${f}`)].filter(f => !f.endsWith('.map'));
-      let h = 5381;   // a fingerprint of the file names: app files are renamed whenever their contents change
-      for (const ch of files.join()) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
+      const files = ['/', ...PUBLIC, ...Object.keys(bundle).filter(f => f !== 'index.html').map(f => `/${f}`)].filter(f => !f.endsWith('.map'));
+      const page = bundle['index.html'];
+      const html = page?.type === 'asset' ? String(page.source) : '';
+      // A fingerprint of the file names (app files are renamed whenever their contents change) and of the page,
+      // so a release that only changes the page is a new version too.
+      let h = 5381;
+      for (const ch of files.join() + html) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
       const version = h.toString(36);
       this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw(version, files) });
     },
