@@ -5,14 +5,14 @@ import react from '@vitejs/plugin-react';
 const PUBLIC = ['/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/privacy.html'];
 
 /** Writes sw.js at build time, listing every file the app needs, so it opens without internet after the first visit.
- *  Its version changes whenever a file does, so phones pick up a new version on their next visit online. */
+ *  App files are cached for good (their names change with their contents); the rest is refreshed on every visit online. */
 function offline(): Plugin {
   return {
     name: 'orcanizer-offline',
     apply: 'build',
     generateBundle(_, bundle) {
       const files = ['/', ...PUBLIC, ...Object.keys(bundle).map(f => `/${f}`)].filter(f => !f.endsWith('.map'));
-      let h = 5381;   // a short fingerprint of the file names (they change whenever the files do)
+      let h = 5381;   // a fingerprint of the file names: app files are renamed whenever their contents change
       for (const ch of files.join()) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
       const version = h.toString(36);
       this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw(version, files) });
@@ -35,15 +35,19 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  if (req.mode === 'navigate') {
-    // The page: the newest one when online, the saved one when not.
-    e.respondWith(fetch(req).catch(() => caches.match('/', { cacheName: CACHE })));
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  // App files have their version in the name, so a saved copy is always right.
+  if (url.pathname.startsWith('/assets/')) {
+    e.respondWith(caches.match(req, { cacheName: CACHE }).then(hit => hit || fetch(req)));
     return;
   }
-  // App files have their version in the name, so a saved copy is always right.
-  e.respondWith(caches.match(req, { cacheName: CACHE }).then(hit => hit || fetch(req)));
+  // Everything else (the page, the privacy page, icons): the newest when online, kept for offline; the saved one when not.
+  e.respondWith(fetch(req)
+    .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; })
+    .catch(() => caches.match(req, { cacheName: CACHE })
+      .then(hit => hit || (req.mode === 'navigate' ? caches.match('/', { cacheName: CACHE }) : undefined))
+      .then(hit => hit || Response.error())));
 });
 `;
 
