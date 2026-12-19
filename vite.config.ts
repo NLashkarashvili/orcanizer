@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
 /** The files in public/ the app needs offline. */
-const PUBLIC = ['/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
+const PUBLIC = ['/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/privacy.html'];
 
 /** Writes sw.js at build time, listing every file the app needs, so it opens without internet after the first visit.
  *  Its version changes whenever a file does, so phones pick up a new version on their next visit online. */
