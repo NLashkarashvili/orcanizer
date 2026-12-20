@@ -9,12 +9,21 @@ No account, no ads, no tracking. See the [privacy page](public/privacy.html).
 
 <table>
 <tr>
-<td width="33%" valign="top"><b>Plan your day</b><br>Orca shows how long each thing usually takes you, and whether it all fits. Tap ▶ to time it.<br><br>
-<img src="docs/snap-plan.png" alt="Today: about 5h 20m to go, looks doable, and a task with its time estimate and a play button"></td>
-<td width="33%" valign="top"><b>See where your time went</b><br>Every activity gets a bar, for any week, month or stretch of days, with Orca's take on it.<br><br>
-<img src="docs/snap-time.png" alt="Where your time went: a bar for each activity"></td>
-<td width="33%" valign="top"><b>Time left for your plans</b><br>Orca's tank fills with the time you have left for your plans, today or this week.<br><br>
-<img src="docs/snap-tank.png" alt="Your Orca: a tank of water showing time left"></td>
+<td width="33%" align="center" valign="top">
+<h3>Plan your day</h3>
+<sub>See what fits today. Tap ▶ to time it.</sub><br><br>
+<img src="docs/snap-plan.png" width="100%" alt="Today: about 5h 20m to go, looks doable, and a task with its time estimate and a play button">
+</td>
+<td width="33%" align="center" valign="top">
+<h3>Where your time went</h3>
+<sub>Every activity as a bar, with Orca's take on it.</sub><br><br>
+<img src="docs/snap-time.png" width="100%" alt="Where your time went: a bar for each activity">
+</td>
+<td width="33%" align="center" valign="top">
+<h3>Time for your plans</h3>
+<sub>Orca's tank shows the time you have left.</sub><br><br>
+<img src="docs/snap-tank.png" width="100%" alt="Your Orca: a tank of water showing time left">
+</td>
 </tr>
 </table>
 
