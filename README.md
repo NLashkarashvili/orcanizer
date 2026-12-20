@@ -67,9 +67,10 @@ docs/time-rules.md   how time is counted; the tests check these rules
 
 ## License
 
-© 2026 Nineli Lashkarashvili. All rights reserved, except as the license allows.
+© 2026 Nineli Lashkarashvili.
 
-Orcanizer's source is available under the [PolyForm Noncommercial License 1.0.0](LICENSE).
-In short: you may read, use, study and change it for any noncommercial purpose (personal use, learning,
-hobby projects, schools, charities, research). Using it to make money, including selling it or a changed
-version, needs the author's permission. Questions: orcanizer.app@proton.me
+Orcanizer is free software: you can redistribute it and/or modify it under the terms of the
+[GNU Affero General Public License](LICENSE), version 3 or (at your option) any later version.
+In short: you may use, study and change it. If you give copies to others, you must also give them
+the source code (or a way to get it), under the same license. If you run a changed version that people use over a network,
+you must offer those users its source code too. Running it just for yourself requires nothing.
