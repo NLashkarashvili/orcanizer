@@ -745,6 +745,19 @@ describe('CodeRabbit review fixes', () => {
     expect(s.days[today()].worked).toBe(150);                  // 9:00–11:30, once
   });
 
+  it('an ordinary timer and two Orca-mode timers together: the shared hour counts once', () => {
+    vi.useFakeTimers(); at(9);
+    const { s, actions } = setup();
+    actions.addTask('Cooking', 60); actions.addTask('Podcast', 60); actions.addTask('Call mum', 60);
+    const [cook, pod, call] = s.tasks;
+    actions.toggleOrca(pod.id); actions.toggleOrca(call.id);
+    actions.play(pod.id); actions.play(call.id); actions.play(cook.id);
+    at(10);
+    actions.pause(pod.id); actions.pause(call.id); actions.pause(cook.id);
+    expect(s.days[today()].worked).toBe(60);
+    expect(cook.uncounted ?? 0).toBe(0);   // the ordinary timer counts it
+  });
+
   it("Orca mode can't be switched while its timer runs", () => {
     const { s, actions } = setup();
     actions.addTask('Podcast', 30);

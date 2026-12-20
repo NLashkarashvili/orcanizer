@@ -21,9 +21,12 @@ The rules every screen follows. Tests check these; the reviewer agent reviews ag
 
 ## 3. Orca mode (two things at once)
 
-- A task in Orca mode that runs alongside an ordinary timer takes no time of its own: the other timer counts it. When both are in Orca mode, the one started first counts the shared time.
-- On its own, it counts like any task.
-- Time it shares with several timers counts once, however the timers overlap. Two Orca-mode timers together: the one started first counts the shared time. A meeting inside Work isn't counted again on top of Work.
+- Time that several timers share counts once. Who counts it:
+  1. An ordinary timer always counts its own time.
+  2. An Orca-mode timer counts only the time when no ordinary timer, and no Orca-mode timer started before it, was running.
+  So with an ordinary timer and two Orca-mode timers all running, the ordinary one counts the shared time; with only Orca-mode timers, the one started first does.
+- On its own, an Orca-mode task counts like any task.
+- A meeting inside Work isn't counted again on top of Work, and isn't counted against an Orca-mode timer either.
 - Orca mode can't be switched on or off while its timer runs (pause first).
 - The "other thing" (a podcast in the shower) shows under its own activity as "🐋 Alongside Shower", but the total counts the time once.
 
