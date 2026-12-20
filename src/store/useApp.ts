@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { makeActions } from './actions';
-import { load, save } from './state';
+import { KEY, load, save } from './state';
 import type { AppState } from './types';
 
 export function useApp() {
@@ -17,7 +17,21 @@ export function useApp() {
 
   const actions = useMemo(() => makeActions(update), [update]);
 
-  useEffect(() => { save(state); }, [state]);
+  // Only this tab's own changes are saved: the exact data taken from another tab is already saved there.
+  // (Any change made here after taking it is a new object, so it's saved as usual.)
+  const fromOtherTab = useRef<AppState | null>(null);
+  useEffect(() => {
+    if (state === fromOtherTab.current) return;
+    save(state);
+  }, [state]);
+
+  // Open in another tab too: when that tab changes the data (or resets it), take its version,
+  // so this tab never writes its older copy back over it.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => { if (e.key === KEY || e.key === null) { const theirs = load(); fromOtherTab.current = theirs; setState(theirs); } };
+    addEventListener('storage', onStorage);
+    return () => removeEventListener('storage', onStorage);
+  }, []);
 
   // On open: keep the time zone current. A timer left running keeps running; Orca asks about long ones when they stop.
   useEffect(() => { actions.syncTimeZone(); }, [actions]);

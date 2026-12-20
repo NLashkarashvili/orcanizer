@@ -745,11 +745,50 @@ describe('CodeRabbit review fixes', () => {
     expect(s.days[today()].worked).toBe(150);                  // 9:00–11:30, once
   });
 
+  it('an ordinary timer and two Orca-mode timers together: the shared hour counts once', () => {
+    vi.useFakeTimers(); at(9);
+    const { s, actions } = setup();
+    actions.addTask('Cooking', 60); actions.addTask('Podcast', 60); actions.addTask('Call mum', 60);
+    const [cook, pod, call] = s.tasks;
+    actions.toggleOrca(pod.id); actions.toggleOrca(call.id);
+    actions.play(pod.id); actions.play(call.id); actions.play(cook.id);
+    at(10);
+    actions.pause(pod.id); actions.pause(call.id); actions.pause(cook.id);
+    expect(s.days[today()].worked).toBe(60);
+    expect(cook.uncounted ?? 0).toBe(0);   // the ordinary timer counts it
+  });
+
   it("Orca mode can't be switched while its timer runs", () => {
     const { s, actions } = setup();
     actions.addTask('Podcast', 30);
     actions.play(s.tasks[0].id);
     actions.toggleOrca(s.tasks[0].id);
     expect(s.tasks[0].orca).toBeUndefined();
+  });
+});
+
+describe('reset', () => {
+  it('erases your data and the demo week (which has your name in it), and only Orcanizer\'s own entries', async () => {
+    const mem = new Map<string, string>([['orcanizer-demo', '{"profile":{"name":"Sam"}}'], ['orcanizer-v2', '{"profile":{"name":"Sam"}}']]);
+    const local = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => mem.set(k, v), removeItem: (k: string) => mem.delete(k) };
+    const session = new Map([['orcanizer-tank-last', '1'], ['another-app', 'keep me']]);
+    vi.stubGlobal('localStorage', local);
+    vi.stubGlobal('sessionStorage', { removeItem: (k: string) => session.delete(k) });
+    const { forgetStored } = await import('./state');
+    expect(forgetStored()).toBe(true);
+    vi.unstubAllGlobals();
+    expect(mem.size).toBe(0);
+    expect(session.has('orcanizer-tank-last')).toBe(false);
+    expect(session.get('another-app')).toBe('keep me');
+  });
+
+  it('says so when the device refuses, instead of looking done', async () => {
+    vi.stubGlobal('localStorage', { getItem: () => '{"profile":{"name":"Sam"}}', removeItem: () => { throw new Error('denied'); } });
+    vi.stubGlobal('sessionStorage', { removeItem: () => { throw new Error('denied'); } });
+    const { forgetStored } = await import('./state');
+    expect(forgetStored()).toBe(false);
+    vi.stubGlobal('localStorage', { getItem: () => 'still here', removeItem: () => {} });   // "removed" but still there
+    expect(forgetStored()).toBe(false);
+    vi.unstubAllGlobals();
   });
 });

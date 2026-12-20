@@ -2,14 +2,15 @@ import { addDays, daysBetween, mondayOf, today } from '../lib/dates';
 import type { AppState, DayStats, Task } from './types';
 import { seedDemo } from './demo';
 
-import { DEMO_KEY, REAL_KEY } from './keys';
+import { DEMO_KEY, REAL_KEY, TANK_KEY } from './keys';
 import { copy } from '../copy/en';
 
 /** index.html?demo shows a sample finished week in separate storage. */
 export const DEMO = typeof location !== 'undefined' && new URLSearchParams(location.search).has('demo');
 /** Goals is resting while we rethink it: hidden everywhere, data kept. `?goals` shows it while working on it. */
 export const GOALS_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).has('goals');
-const KEY = DEMO ? DEMO_KEY : REAL_KEY;
+/** Where this copy of the app keeps its data (the demo has its own place). */
+export const KEY = DEMO ? DEMO_KEY : REAL_KEY;
 
 export function emptyState(): AppState {
   return { profile: null, startDate: null, tasks: [], days: {}, weeks: {}, goals: [], samples: [], focusOpen: false, revealSeen: false };
@@ -65,8 +66,24 @@ function withBlocks(s: AppState): AppState {
   return s;
 }
 
+/** Reset: erase what Orcanizer keeps on this device (your data, the demo week, which has your name in it, and screen-only memory).
+ *  Returns false if the device's storage refused, so the person can be told instead of it looking done. Only Orcanizer's own entries. */
+export function forgetStored(): boolean {
+  let ok = true;
+  try {
+    localStorage.removeItem(REAL_KEY); localStorage.removeItem(DEMO_KEY);
+    ok = localStorage.getItem(REAL_KEY) === null && localStorage.getItem(DEMO_KEY) === null;
+  } catch { ok = false; }
+  try { sessionStorage.removeItem(TANK_KEY); } catch { /* screen-only memory: gone when the app closes anyway */ }
+  return ok;
+}
+
 export function save(s: AppState) {
-  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage unavailable: keep working in memory */ }
+  try {
+    const json = JSON.stringify(s);
+    // Unchanged: don't write, so another open tab isn't told to reload for nothing (and two tabs never ping-pong).
+    if (localStorage.getItem(KEY) !== json) localStorage.setItem(KEY, json);
+  } catch { /* storage unavailable: keep working in memory */ }
 }
 
 const EMPTY_DAY: DayStats = { added: 0, done: 0, worked: 0, star: false };

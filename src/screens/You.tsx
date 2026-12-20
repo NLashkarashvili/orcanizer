@@ -8,7 +8,7 @@ import { fmt } from '../lib/format';
 import { copy } from '../copy/en';
 import { today } from '../lib/dates';
 import type { Actions } from '../store/actions';
-import { DEMO, fromBackup } from '../store/state';
+import { DEMO, forgetStored, fromBackup } from '../store/state';
 import type { AppState } from '../store/types';
 
 /** One row in a settings group: icon, title (and a quiet line under it), and what's on the right. */
@@ -118,7 +118,7 @@ export function You({ state, actions, onSetupDay, onNote }: { state: AppState; a
           <p>{c.resetBody}</p>
           <div className="yo-btns">
             <button className="yo-cancel" onClick={() => setSure(false)}>{c.cancel}</button>
-            <button className="yo-danger" onClick={() => actions.startFresh()}>{c.resetYes}</button>
+            <button className="yo-danger" onClick={() => { const ok = forgetStored(); actions.startFresh(); if (!ok) alert(c.resetIncomplete); }}>{c.resetYes}</button>
           </div>
         </div>
       ) : (
