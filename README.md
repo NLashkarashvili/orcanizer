@@ -12,7 +12,7 @@ No account, no ads, no tracking. See the [privacy page](public/privacy.html).
 **Little extras**
 
 - **Work and Study**: keep meetings, emails and the rest of your workday together in one place.
-- **Orca mode 🐋**: for doing two things at once, like a podcast in the shower.
+- **Orca mode 🐋**: for doing two things at once, like listening to a podcast while cooking.
 
 ## Install it
 
