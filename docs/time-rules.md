@@ -21,7 +21,7 @@ The rules every screen follows. Tests check these; the reviewer agent reviews ag
 
 ## 3. Orca mode (two things at once)
 
-- A task in Orca mode that runs alongside another timer takes no time of its own: the other timer counts it.
+- A task in Orca mode that runs alongside an ordinary timer takes no time of its own: the other timer counts it. When both are in Orca mode, the one started first counts the shared time.
 - On its own, it counts like any task.
 - Time it shares with several timers counts once, however the timers overlap. Two Orca-mode timers together: the one started first counts the shared time. A meeting inside Work isn't counted again on top of Work.
 - Orca mode can't be switched on or off while its timer runs (pause first).

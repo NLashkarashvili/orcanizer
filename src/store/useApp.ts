@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { makeActions } from './actions';
 import { KEY, load, save } from './state';
 import type { AppState } from './types';
@@ -17,12 +17,17 @@ export function useApp() {
 
   const actions = useMemo(() => makeActions(update), [update]);
 
-  useEffect(() => { save(state); }, [state]);
+  // Only this tab's own changes are saved; data taken from another tab is already saved there.
+  const fromOtherTab = useRef(false);
+  useEffect(() => {
+    if (fromOtherTab.current) { fromOtherTab.current = false; return; }
+    save(state);
+  }, [state]);
 
   // Open in another tab too: when that tab changes the data (or resets it), take its version,
   // so this tab never writes its older copy back over it.
   useEffect(() => {
-    const onStorage = (e: StorageEvent) => { if (e.key === KEY || e.key === null) setState(load()); };
+    const onStorage = (e: StorageEvent) => { if (e.key === KEY || e.key === null) { fromOtherTab.current = true; setState(load()); } };
     addEventListener('storage', onStorage);
     return () => removeEventListener('storage', onStorage);
   }, []);

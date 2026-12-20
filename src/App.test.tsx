@@ -52,7 +52,7 @@ describe('App', () => {
     localStorage.removeItem('orcanizer-v2');   // the other tab resets…
     await act(async () => { window.dispatchEvent(new StorageEvent('storage', { key: 'orcanizer-v2' })); });
     expect(screen.getByText("Let's Get You Orcanized")).toBeTruthy();   // …this tab starts fresh too
-    expect(localStorage.getItem('orcanizer-v2') ?? '').not.toContain('Essay');   // and its old copy isn't saved back
+    expect(localStorage.getItem('orcanizer-v2')).toBeNull();   // and it writes nothing back: the other tab's data stands as it is
   });
 
   it('shows Work as a block with the meeting inside it', async () => {
