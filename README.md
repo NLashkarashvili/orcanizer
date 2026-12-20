@@ -16,7 +16,7 @@ No account, no ads, no tracking. See the [privacy page](public/privacy.html).
 </td>
 <td width="33%" align="center" valign="top">
 <h3>Where your time went</h3>
-<sub>Every activity as a bar, with Orca's take on it.</sub><br><br>
+<sub>Each activity as a bar, with Orca's take.</sub><br><br>
 <img src="docs/snap-time.png" width="100%" alt="Where your time went: a bar for each activity">
 </td>
 <td width="33%" align="center" valign="top">
