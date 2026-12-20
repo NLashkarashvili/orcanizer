@@ -32,7 +32,9 @@ const FILES = ${JSON.stringify(files)};
 self.addEventListener('install', e => {
   // No skipWaiting: a new version takes over once the app is closed and opened again, so a page still open
   // never loses the files it loads later (the 3D Orca).
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
+  // Straight from the server, never the browser's own cache: a page from the last release must not be saved with this one's files.
+  // (App files have their version in the name, so any copy of them is right.)
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => (f.startsWith('/assets/') ? f : new Request(f, { cache: 'reload' }))))));
 });
 
 self.addEventListener('activate', e => {

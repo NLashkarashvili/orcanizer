@@ -758,13 +758,16 @@ describe('reset', () => {
   it('also forgets the demo week (which has your name in it) and screen-only memory', async () => {
     const mem = new Map<string, string>([['orcanizer-demo', '{"profile":{"name":"Sam"}}'], ['orcanizer-v2', '{}']]);
     const local = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => mem.set(k, v), removeItem: (k: string) => mem.delete(k) };
-    let sessionCleared = false;
-    vi.stubGlobal('localStorage', local);
-    vi.stubGlobal('sessionStorage', { clear: () => { sessionCleared = true; } });
+    const session = new Map([['orcanizer-tank-last', '1'], ['another-app', 'keep me']]);
+    vi.stubGlobal('localStorage', { ...local, removeItem: () => { throw new Error('denied'); } });
+    vi.stubGlobal('sessionStorage', { removeItem: (k: string) => session.delete(k) });
     const { forgetExtras } = await import('./state');
+    forgetExtras();                                    // local storage refuses: the rest still happens
+    expect(session.has('orcanizer-tank-last')).toBe(false);
+    expect(session.get('another-app')).toBe('keep me');   // only Orcanizer's own entries
+    vi.stubGlobal('localStorage', local);
     forgetExtras();
     vi.unstubAllGlobals();
     expect(mem.has('orcanizer-demo')).toBe(false);
-    expect(sessionCleared).toBe(true);
   });
 });

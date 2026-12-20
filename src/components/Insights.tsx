@@ -1,4 +1,5 @@
 import { CatIcon } from './CatIcon';
+import { TANK_KEY } from '../store/keys';
 import { copy, MOODS, PEAK_EMOJI } from '../copy/en';
 import { dateKey, today } from '../lib/dates';
 import { fmt } from '../lib/format';
@@ -33,7 +34,7 @@ export function DayParts({ parts, peak }: { parts: Record<PartOfDay, number>; pe
 }
 
 /** The tank's last state, kept for this browser session only (no app data involved). */
-const TANK_MEMORY = 'orcanizer-tank-last';
+const TANK_MEMORY = TANK_KEY;
 function readTankMemory(): { left: number; level: number } | null {
   try { return JSON.parse(sessionStorage.getItem(TANK_MEMORY) ?? 'null'); } catch { return null; }
 }

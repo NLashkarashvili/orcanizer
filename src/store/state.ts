@@ -2,7 +2,7 @@ import { addDays, daysBetween, mondayOf, today } from '../lib/dates';
 import type { AppState, DayStats, Task } from './types';
 import { seedDemo } from './demo';
 
-import { DEMO_KEY, REAL_KEY } from './keys';
+import { DEMO_KEY, REAL_KEY, TANK_KEY } from './keys';
 import { copy } from '../copy/en';
 
 /** index.html?demo shows a sample finished week in separate storage. */
@@ -67,7 +67,9 @@ function withBlocks(s: AppState): AppState {
 
 /** Reset: also forget what Orcanizer keeps beside your data (the demo week, which has your name in it, and screen-only memory). */
 export function forgetExtras() {
-  try { localStorage.removeItem(DEMO_KEY); sessionStorage.clear(); } catch { /* storage unavailable: nothing kept */ }
+  // Each on its own, so one store being unavailable never stops the other; only Orcanizer's own entries.
+  try { localStorage.removeItem(DEMO_KEY); } catch { /* storage unavailable: nothing kept there */ }
+  try { sessionStorage.removeItem(TANK_KEY); } catch { /* storage unavailable: nothing kept there */ }
 }
 
 export function save(s: AppState) {

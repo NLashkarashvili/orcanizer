@@ -44,5 +44,6 @@ src/
 
 Orcanizer is free software: you can redistribute it and/or modify it under the terms of the
 [GNU Affero General Public License](LICENSE), version 3 or (at your option) any later version.
-In short: you may use, study and change it, but if you share or host a changed version,
-you must publish its source code under the same license.
+In short: you may use, study and change it. If you give copies to others, you must also give them
+the source code (or a way to get it), under the same license. If you run a changed version that people use over a network,
+you must offer those users its source code too. Running it just for yourself requires nothing.
