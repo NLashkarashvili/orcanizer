@@ -1,21 +1,27 @@
 # Orcanizer 🐋
 
-Orcanizer is a free, privacy-first app that takes care of your time. Add what you'd like to do and see what fits
-in your day, time things with one tap, and see where your time went, day by day and week by week.
+Orcanizer is a free, privacy-first app that takes care of your time.
+Plan your day, time what you do, and see where your time went.
 
 No account, no ads, no tracking. See the [privacy page](public/privacy.html).
 
 ## What's inside
 
-<img src="docs/whats-inside.png" alt="Plan your day: see what fits today, tap play to time it. Where your time went: each activity as a bar, with Orca's take. Time for your plans: Orca's tank shows the time you have left.">
+<img src="docs/whats-inside.png" alt="Plan your day: see what fits today, tap play to time it. Where your time went: each activity as a bar, with Orca's insights. Time for your plans: Orca's tank shows the time you have left.">
 
-Little extras: **Work** and **Study** keep meetings and emails together in one place, and **Orca mode 🐋** is for doing two things at once,
-like a podcast in the shower.
+**Little extras**
+
+- **Work and Study**: keep meetings, emails and the rest of your workday together in one place.
+- **Orca mode 🐋**: for doing two things at once, like a podcast in the shower.
 
 ## Install it
 
-Open Orcanizer's link in your phone's browser, then choose **Add to Home screen** (Android) or
-**Share → Add to Home Screen** (iPhone). It opens like an app and works offline after the first visit.
+No app store needed: Orcanizer installs straight from its link.
+
+- **Android:** open the link in Chrome, tap **⋮**, then **Install app** (or **Add to Home screen**).
+- **iPhone:** open the link in Safari, tap **Share**, then **Add to Home Screen**.
+
+It opens like any other app, works offline after the first visit, and updates by itself.
 
 ## Run it yourself
 
