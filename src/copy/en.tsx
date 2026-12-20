@@ -75,6 +75,7 @@ export const copy = {
     resetBody: 'Your tasks, weeks and goals will be cleared. Save a copy first if you might want them back.',
     cancel: 'Cancel',
     resetYes: 'Reset',
+    resetIncomplete: "This device wouldn't let Orcanizer erase everything it saved. To be sure, clear this site's data in your browser's settings.",
   },
 
   life: {

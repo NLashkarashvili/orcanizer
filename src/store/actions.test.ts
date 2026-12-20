@@ -755,19 +755,27 @@ describe('CodeRabbit review fixes', () => {
 });
 
 describe('reset', () => {
-  it('also forgets the demo week (which has your name in it) and screen-only memory', async () => {
-    const mem = new Map<string, string>([['orcanizer-demo', '{"profile":{"name":"Sam"}}'], ['orcanizer-v2', '{}']]);
+  it('erases your data and the demo week (which has your name in it), and only Orcanizer\'s own entries', async () => {
+    const mem = new Map<string, string>([['orcanizer-demo', '{"profile":{"name":"Sam"}}'], ['orcanizer-v2', '{"profile":{"name":"Sam"}}']]);
     const local = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => mem.set(k, v), removeItem: (k: string) => mem.delete(k) };
     const session = new Map([['orcanizer-tank-last', '1'], ['another-app', 'keep me']]);
-    vi.stubGlobal('localStorage', { ...local, removeItem: () => { throw new Error('denied'); } });
-    vi.stubGlobal('sessionStorage', { removeItem: (k: string) => session.delete(k) });
-    const { forgetExtras } = await import('./state');
-    forgetExtras();                                    // local storage refuses: the rest still happens
-    expect(session.has('orcanizer-tank-last')).toBe(false);
-    expect(session.get('another-app')).toBe('keep me');   // only Orcanizer's own entries
     vi.stubGlobal('localStorage', local);
-    forgetExtras();
+    vi.stubGlobal('sessionStorage', { removeItem: (k: string) => session.delete(k) });
+    const { forgetStored } = await import('./state');
+    expect(forgetStored()).toBe(true);
     vi.unstubAllGlobals();
-    expect(mem.has('orcanizer-demo')).toBe(false);
+    expect(mem.size).toBe(0);
+    expect(session.has('orcanizer-tank-last')).toBe(false);
+    expect(session.get('another-app')).toBe('keep me');
+  });
+
+  it('says so when the device refuses, instead of looking done', async () => {
+    vi.stubGlobal('localStorage', { getItem: () => '{"profile":{"name":"Sam"}}', removeItem: () => { throw new Error('denied'); } });
+    vi.stubGlobal('sessionStorage', { removeItem: () => { throw new Error('denied'); } });
+    const { forgetStored } = await import('./state');
+    expect(forgetStored()).toBe(false);
+    vi.stubGlobal('localStorage', { getItem: () => 'still here', removeItem: () => {} });   // "removed" but still there
+    expect(forgetStored()).toBe(false);
+    vi.unstubAllGlobals();
   });
 });

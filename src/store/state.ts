@@ -65,11 +65,16 @@ function withBlocks(s: AppState): AppState {
   return s;
 }
 
-/** Reset: also forget what Orcanizer keeps beside your data (the demo week, which has your name in it, and screen-only memory). */
-export function forgetExtras() {
-  // Each on its own, so one store being unavailable never stops the other; only Orcanizer's own entries.
-  try { localStorage.removeItem(DEMO_KEY); } catch { /* storage unavailable: nothing kept there */ }
-  try { sessionStorage.removeItem(TANK_KEY); } catch { /* storage unavailable: nothing kept there */ }
+/** Reset: erase what Orcanizer keeps on this device (your data, the demo week, which has your name in it, and screen-only memory).
+ *  Returns false if the device's storage refused, so the person can be told instead of it looking done. Only Orcanizer's own entries. */
+export function forgetStored(): boolean {
+  let ok = true;
+  try {
+    localStorage.removeItem(REAL_KEY); localStorage.removeItem(DEMO_KEY);
+    ok = localStorage.getItem(REAL_KEY) === null && localStorage.getItem(DEMO_KEY) === null;
+  } catch { ok = false; }
+  try { sessionStorage.removeItem(TANK_KEY); } catch { /* screen-only memory: gone when the app closes anyway */ }
+  return ok;
 }
 
 export function save(s: AppState) {
