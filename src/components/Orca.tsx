@@ -1,0 +1,161 @@
+import { useId } from 'react';
+
+/**
+ * Orca, the assistant inside Orcanizer. Drawn as an SVG so it's ours (there is no orca emoji)
+ * and adapts to light/dark mode through CSS variables (--orca, --orca-belly, --orca-saddle).
+ *
+ * The drawing keeps what makes an orca an orca: a long sleek body, a tall dorsal fin,
+ * the white eye patch above and behind the eye, the white flank patch sweeping towards the tail,
+ * big paddle flippers and horizontal flukes.
+ *
+ * It has a simple "skeleton": the body is split into three segments that bend at two joints,
+ * so the tail can curl and beat up and down like a real orca instead of the whole drawing tilting.
+ *
+ * Looks:  plain · star (with the silver star floating above its nose)
+ * Poses:  rest (gently curled, slow beat) · swim (faster beat) · stand (upright on its tail, curled)
+ */
+export type OrcaLook = 'plain' | 'star';
+export type OrcaPose = 'still' | 'rest' | 'swim' | 'stand';
+
+// Joints in drawing coordinates: where the rear body meets the torso, and where the flukes meet the tail stock.
+const HIP: [number, number] = [80, 47];
+const ANKLE: [number, number] = [32, 48];
+
+// Base curl (degrees, positive = tail curls down/forward), beat amplitude, and beat duration (s) for each pose.
+const POSES: Record<OrcaPose, { hip: number; ankle: number; amp: number; dur: number }> = {
+  still: { hip: -4, ankle: -8, amp: 0, dur: 0 },
+  rest: { hip: -5, ankle: -10, amp: 4, dur: 3.2 },
+  swim: { hip: 0, ankle: 0, amp: 10, dur: 1.15 },
+  stand: { hip: 16, ankle: 26, amp: 7, dur: 1.6 },
+};
+
+const BODY = 'M151 47 C 151 39, 141 32, 125 30.5 C 105 29, 82 29, 63 33 C 47 37, 34 43, 24 46 L 24 50 C 36 54, 54 60, 82 62 C 106 64, 130 62, 143 56.5 C 149 54, 151 51, 151 47 Z';
+const FLUKES = 'M26 47 C 18 46, 11 42, 4 36 C 2 41, 3 45, 9 48.5 C 3 52, 2 56, 4 61 C 11 55, 18 51, 26 50 Z';
+const FLANK = 'M80 59.5 C 67 58, 55 54, 46 47.5 C 55 48.5, 65 51, 74 54.5 C 77.5 56, 79.5 57.8, 80 59.5 Z';
+const SADDLE = 'M78 32.5 C 72 35.5, 62 36.5, 52 36 C 60 33, 70 31.5, 78 32.5 Z';
+
+const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** A smooth back-and-forth rotation around a joint, optionally started part-way through (phase lag). */
+function Beat({ base, amp, dur, at, lag = 0 }: { base: number; amp: number; dur: number; at: [number, number]; lag?: number }) {
+  if (!amp || reduceMotion()) return null;
+  const v = (a: number) => `${a} ${at[0]} ${at[1]}`;
+  return (
+    <animateTransform attributeName="transform" type="rotate" dur={`${dur}s`} begin={`${-lag * dur}s`} repeatCount="indefinite"
+      values={`${v(base - amp)}; ${v(base + amp)}; ${v(base - amp)}`} keyTimes="0; 0.5; 1"
+      calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1" />
+  );
+}
+
+export function Orca({ size = 48, look = 'plain', pose = 'still', sleepy = false, className = '' }: {
+  size?: number; look?: OrcaLook; pose?: OrcaPose; sleepy?: boolean; className?: string;
+}) {
+  const id = useId().replace(/:/g, '');
+  const p = POSES[pose];
+  return (
+    <svg className={`orca-svg pose-${pose} ${className}`} width={size} height={(size * 90) / 160} viewBox="0 0 160 90" aria-hidden="true">
+      <defs>
+        <clipPath id={`${id}-front`}><rect x="70" y="-60" width="120" height="200" /></clipPath>
+        <clipPath id={`${id}-mid`}><rect x="22" y="-60" width="62" height="200" /></clipPath>
+        <clipPath id={`${id}-tail`}><rect x="-20" y="-60" width="56" height="200" /></clipPath>
+      </defs>
+
+
+      {/* rear body, bending at the hip */}
+      <g className="orca-rear"><g transform={`rotate(${p.hip} ${HIP[0]} ${HIP[1]})`}>
+        <Beat base={p.hip} amp={p.amp} dur={p.dur} at={HIP} />
+        {/* flukes, bending at the ankle and trailing the body slightly */}
+        <g transform={`rotate(${p.ankle} ${ANKLE[0]} ${ANKLE[1]})`}>
+          <Beat base={p.ankle} amp={p.amp * 1.8} dur={p.dur} at={ANKLE} lag={0.18} />
+          <path fill="var(--orca)" d={FLUKES} />
+          <path fill="var(--orca)" d={BODY} clipPath={`url(#${id}-tail)`} />
+        </g>
+        <path fill="var(--orca)" d={BODY} clipPath={`url(#${id}-mid)`} />
+        {/* rounded joint so the tail stock bends smoothly */}
+        <ellipse fill="var(--orca)" cx={ANKLE[0]} cy={ANKLE[1]} rx="4.6" ry="4.4" />
+        <path fill="var(--orca-belly)" d={FLANK} />
+        <path fill="var(--orca-saddle)" d={SADDLE} />
+      </g></g>
+
+      {/* rounded hip joint: fills the bend between rear body and torso, like muscle under the skin */}
+      <ellipse fill="var(--orca)" cx={HIP[0]} cy="46" rx="15.5" ry="15.6" />
+
+      {/* head and torso: one group, so Orca can twist to look back */}
+      <g className="orca-front">
+      {/* head and torso */}
+      <g clipPath={`url(#${id}-front)`}>
+        <path fill="var(--orca)" d={BODY} />
+        <path fill="var(--orca-belly)" d="M150.5 49 C 147 52.5, 140 54.5, 128 55.5 C 112 57, 94 56.5, 78 55 C 90 61, 112 64, 132 61 C 143 59, 149.5 54.5, 150.5 49 Z" />
+      </g>
+      <path fill="var(--orca)" d="M80 32 C 84 22, 84 12, 81 3 C 90 11, 99 21, 104 31 Z" />
+      <ellipse fill="var(--orca-belly)" cx="121" cy="38.5" rx="10" ry="3.6" transform="rotate(-10 121 38.5)" />
+      {sleepy
+        ? <path d="M129.8 43 Q 132.8 46.2 135.8 43" stroke="var(--orca-belly)" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+        : <>
+          <g className="orca-eye"><circle fill="var(--orca-belly)" cx="132.5" cy="43" r="2.5" />
+          <circle fill="var(--orca)" cx="133" cy="43.2" r="1.6" />
+          <circle fill="var(--orca-belly)" cx="133.6" cy="42.6" r=".5" /></g>
+        </>}
+      <path d="M137 53.5 Q 143 56.5 149 51.5" stroke="var(--orca)" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+      <ellipse fill="#FF8A73" opacity=".65" cx="136" cy="49.5" rx="3" ry="1.5" />
+      {look === 'star' && (
+        <g className="orca-star" transform="translate(147 27)">
+          <circle cx="12" cy="12" r="9" fill="var(--silver-glow)" opacity=".5" />
+          <path d={STAR_PATH} fill="var(--star)" stroke="var(--star-edge)" strokeWidth=".8" strokeLinejoin="round" />
+          <circle cx="12" cy="12" r="1.9" fill="var(--star-heart)" />
+        </g>
+      )}
+      {/* flipper, with a small paddle in rhythm with the tail */}
+      <g>
+        {p.amp > 0 && !reduceMotion() && (
+          <animateTransform attributeName="transform" type="rotate" dur={`${p.dur}s`} repeatCount="indefinite"
+            values="-6 106 60; 8 106 60; -6 106 60" keyTimes="0; 0.5; 1" calcMode="spline" keySplines="0.45 0 0.55 1; 0.45 0 0.55 1" />
+        )}
+        <path fill="var(--orca)" d="M113 59 C 114.5 67, 110 76, 100.5 78.5 C 97 79, 96.5 75, 99 71 C 102 66, 104 62, 105 59 Z" />
+      </g>
+      </g>
+    </svg>
+  );
+}
+
+/** The silver star that marks today's one thing: a little starburst of starlight, with a bright heart.
+ * Outline when off, silver when on. */
+const STAR_PATH = 'M12 1 L12.92 9.78 L16.38 7.62 L14.22 11.08 L23 12 L14.22 12.92 L16.38 16.38 L12.92 14.22 L12 23 L11.08 14.22 L7.62 16.38 L9.78 12.92 L1 12 L9.78 11.08 L7.62 7.62 L11.08 9.78 Z';
+export function Star({ on, size = 20 }: { on: boolean; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path d={STAR_PATH} strokeLinejoin="round" strokeWidth={on ? 0.9 : 1.5}
+        fill={on ? 'var(--star)' : 'none'} stroke={on ? 'var(--star-edge)' : 'currentColor'} />
+      {on && <circle cx="12" cy="12" r="1.9" fill="var(--star-heart)" />}
+    </svg>
+  );
+}
+
+/** A four-point sparkle. */
+export function Sparkle({ size = 12, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 10 10" aria-hidden="true">
+      <path d="M5 0 C 5.6 3.6, 6.4 4.4, 10 5 C 6.4 5.6, 5.6 6.4, 5 10 C 4.4 6.4, 3.6 5.6, 0 5 C 3.6 4.4, 4.4 3.6, 5 0 Z" fill="var(--gold)" />
+    </svg>
+  );
+}
+
+/**
+ * A little phial: a slender glass bottle of light. It floats on its own just ahead of Orca
+ * (on Goals), so Orca looks like it is following the light rather than carrying it.
+ */
+export function Phial({ size = 24, className = '' }: { size?: number; className?: string }) {
+  const id = useId().replace(/:/g, '');
+  return (
+    <span className={`phial ${className}`} aria-hidden="true">
+      <svg width={size} height={size * 1.25} viewBox="136 50 34 42.5">
+        <defs><radialGradient id={`${id}-light`}><stop offset="0" stopColor="var(--phial-light)" stopOpacity=".95" /><stop offset="1" stopColor="var(--phial-light)" stopOpacity="0" /></radialGradient></defs>
+        <circle className="phial-glow" cx="153" cy="67" r="16" fill={`url(#${id}-light)`} />
+        <path d="M152 58.5 h2 v2.6 C 156.4 63, 156.6 68.5, 155.4 71.6 C 154.8 73.4, 153.9 74.6, 153 74.8 C 152.1 74.6, 151.2 73.4, 150.6 71.6 C 149.4 68.5, 149.6 63, 152 61.1 Z"
+          fill="var(--phial)" stroke="var(--phial-edge)" strokeWidth=".7" strokeLinejoin="round" />
+        <rect x="151.6" y="56.6" width="2.8" height="2.4" rx=".7" fill="var(--cork)" />
+        <path d="M151.3 64.5 C 150.9 66.5, 151 69.5, 151.7 71.5" stroke="#fff" strokeWidth=".9" strokeLinecap="round" fill="none" opacity=".9" />
+      </svg>
+    </span>
+  );
+}

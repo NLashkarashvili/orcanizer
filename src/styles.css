@@ -1,0 +1,1328 @@
+:root {
+  /* Ocean theme: deep-sea ink, sea teal, coral, gold, starlight silver */
+  --bg: #F3F7F8; --surface: #E3EFF3; --card: #FFFFFF; --ink: #0F2233; --muted: #6B7D8C; --line: #E1E9ED; --danger: #D93F3F;
+  --accent: #FF6B4A; --accent-soft: #FFE7E0;
+  --sun: #F5B83D; --sun-soft: #FFF4DA;
+  --gold: #F5B83D; --gold-edge: #D99A1E;
+  --mint: #17B3A3; --mint-soft: #DDF4F1;
+  --sky: #2F7FD8; --sky-soft: #E3EEFA;
+  --orca: #0F2233; --orca-belly: #FFFFFF; --orca-saddle: rgba(159,179,194,.5);
+  --logo-sky: #E9F6F8; --logo-sea: #BFE3EC; --logo-wave-back: #8CCFE0; --logo-wave: #2F9FC2; --logo-ring: #0F2233;
+  --sea-back: #CBE6F2; --sea-front: rgba(108,190,218,.72);
+  --sea-drop: #5DB8DA;
+  --silver: #B9C8D8; --silver-2: #DCE5EF; --silver-glow: rgba(120,150,180,.55);
+  --star: #A6BACF; --star-edge: #6B839D; --star-heart: #FFFFFF;
+  --rock: #9A8073; --rock-shade: #7E655A; --lava: #FF7A3D;
+  --phial: #DDF3FF; --phial-edge: #8FB8CF; --phial-light: #FFE08A; --cork: #8A5A35;
+  /* every Orca face shares one soft, milky blue; the expression is drawn in a deeper blue */
+  --face: #9FCBF5; --face-ink: #24538F;
+  --orca-saddle-3d: #55687A;
+  --tank-top: #8FD3E6; --tank-deep: #3BA6CB; --tank-low-top: #BFDDE0; --tank-low-deep: #8DB9BD; --tank-puddle-top: #E9D4A6; --tank-puddle-deep: #CDAF73;
+  --shadow: 0 1px 2px rgba(15,34,51,.04), 0 8px 24px rgba(15,34,51,.06);
+  --focus-bg: #0F2233; --focus-ink: #F3F7F8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0A1621; --surface: #0F2131; --card: #122231; --ink: #E8F0F4; --muted: #8BA0AF; --line: #1E3243; --danger: #FF6B6B;
+    --accent: #FF7F62; --accent-soft: #3A2420;
+    --sun: #F7C24F; --sun-soft: #33301F;
+    --gold: #F7C24F; --gold-edge: #C9951F;
+    --mint: #2FCDBB; --mint-soft: #123330;
+    --sky: #5B9CF0; --sky-soft: #16283F;
+    --orca: #2B4A63; --orca-belly: #E8F0F4; --orca-saddle: rgba(232,240,244,.25);
+    --logo-sky: #16304A; --logo-sea: #0E2232; --logo-wave-back: #1F4F6E; --logo-wave: #2E7FA3; --logo-ring: #5B9CF0;
+    --sea-back: #16304A; --sea-front: rgba(46,127,163,.72);
+    --sea-drop: #7CC6E6;
+    --silver: #FFFFFF; --silver-2: #CFDCEA; --silver-glow: rgba(220,235,255,.8);
+    --star: #E8F0FA; --star-edge: #B7C9DD; --star-heart: #FFFFFF;
+    --rock: #4E4140; --rock-shade: #3C3231; --lava: #FF8A4D;
+    --phial: #EAF8FF; --phial-edge: #9CC4DA; --phial-light: #FFF1C2; --cork: #B98256;
+    --face: #A9D2F8; --face-ink: #1F4A82;
+    --orca-saddle-3d: #6F8BA1;
+    --tank-top: #2E7FA3; --tank-deep: #174A66; --tank-low-top: #3F6F78; --tank-low-deep: #26464D; --tank-puddle-top: #8A7444; --tank-puddle-deep: #5E4E2E;
+    --shadow: 0 1px 2px rgba(0,0,0,.3);
+    --focus-bg: #06101A; --focus-ink: #E8F0F4;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { background: linear-gradient(180deg, var(--surface) 0, var(--bg) 300px) no-repeat, var(--bg); min-height: 100vh; }
+body { font: 16px/1.45 'Nunito Variable', Nunito, ui-rounded, -apple-system, "Segoe UI", sans-serif; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+input { font: inherit; color: var(--ink); }
+.app { max-width: 480px; margin: 0 auto; padding: 24px 16px 190px; }
+
+/* header */
+.top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+.date { color: var(--muted); font-weight: 700; font-size: 14px; }
+h1 { font-size: 28px; font-weight: 900; margin: 2px 0 0; letter-spacing: -.02em; }
+.orca { line-height: 0; animation: bob 4s ease-in-out infinite; }
+.orca-svg { display: block; overflow: visible; }
+@keyframes bob { 50% { transform: translateY(-3px); } }
+
+/* banners & budget */
+.banner { border-radius: 18px; padding: 14px 16px; margin-bottom: 14px; font-size: 14px; display: block; width: 100%; text-align: left; }
+.banner b { font-weight: 800; }
+.banner.sky { background: var(--sky-soft); }
+.banner.sun { background: var(--sun-soft); }
+.dots { display: flex; gap: 5px; margin-top: 8px; }
+.dots i { width: 100%; height: 6px; border-radius: 3px; background: var(--card); }
+.dots i.on { background: var(--sky); }
+.budget { display: flex; gap: 14px; align-items: center; background: var(--card); border-radius: 20px; padding: 14px 16px; box-shadow: var(--shadow); margin-bottom: 22px; }
+.budget .t1 { font-weight: 800; }
+.budget .t2 { color: var(--muted); font-size: 14px; }
+.ring { flex: none; }
+.ring .track { stroke: var(--line); }
+.ring .prog { stroke: var(--mint); transition: stroke-dashoffset .6s ease; }
+.ring.over .prog { stroke: var(--sun); }
+
+/* tasks */
+.task { position: relative; display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 18px; padding: 12px 12px 12px 14px; margin-bottom: 10px; box-shadow: var(--shadow); animation: pop .25s ease; }
+.task.starred { box-shadow: inset 0 0 0 2px var(--sun), var(--shadow); }
+.task.later { opacity: .55; }
+@keyframes pop { from { transform: scale(.97); opacity: 0; } }
+.check { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2.5px solid var(--line); transition: .15s; }
+.check:hover { border-color: var(--mint); background: var(--mint-soft); }
+.body { flex: 1; min-width: 0; }
+.name { font-weight: 700; overflow-wrap: anywhere; cursor: pointer; }
+.chips { display: flex; gap: 6px; margin-top: 3px; flex-wrap: wrap; }
+.chip { font-size: 13px; color: var(--muted); font-weight: 700; }
+.chip.run { color: var(--accent); }
+.icon { flex: none; width: 36px; height: 36px; border-radius: 12px; font-size: 17px; display: grid; place-items: center; color: var(--muted); }
+.icon.play { background: var(--accent-soft); color: var(--accent); font-size: 13px; }
+.icon.play.on { background: var(--accent); color: #fff; }
+/* drawn shapes, so play and stop look the same on every device */
+.ic-play { width: 0; height: 0; margin-left: 3px; border-style: solid; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent currentColor; }
+.ic-stop { width: 12px; height: 12px; border-radius: 3px; background: currentColor; }
+.more { font-size: 13px; color: var(--muted); margin-top: 6px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.more button { color: var(--accent); font-weight: 700; font-size: 13px; padding: 0; }
+.endline { display: flex; align-items: center; gap: 10px; margin: 18px 4px 14px; color: var(--sun); font-size: 13px; font-weight: 800; }
+.endline::before, .endline::after { content: ""; flex: 1; border-top: 2px dashed var(--sun); opacity: .5; }
+.empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+.empty .e { font-size: 40px; }
+.donehead { color: var(--muted); font-weight: 800; font-size: 14px; margin: 18px 4px 8px; }
+.doneitem { display: flex; gap: 10px; align-items: center; padding: 6px 4px; color: var(--muted); cursor: pointer; }
+.doneitem .dt { text-decoration: line-through; }
+.doneitem .undo { margin-left: auto; padding: 4px 12px; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 800; }
+.doneitem .tick { width: 22px; height: 22px; border-radius: 50%; background: var(--mint); color: #fff; display: grid; place-items: center; font-size: 12px; text-decoration: none; flex: none; }
+
+/* blocks: Work with its tasks inside */
+.blockwrap { background: var(--surface); border-radius: 22px; padding: 6px; margin-bottom: 12px; border: 2px solid transparent; transition: border-color .2s; }
+.blockwrap.on { border-color: var(--accent); }
+.blockwrap > .task { margin-bottom: 6px; }
+.task.isblock .name { font-size: 17px; }
+.kids { margin-left: 18px; padding-left: 10px; border-left: 2px dashed var(--line); }
+.kids .task { margin-bottom: 6px; padding-top: 8px; padding-bottom: 8px; }
+.kids .task:last-child { margin-bottom: 2px; }
+.kids-empty { font-size: 12px; font-weight: 700; color: var(--muted); padding: 6px 4px 8px; }
+
+/* add bar */
+.add { position: fixed; left: 0; right: 0; bottom: 74px; padding: 0 16px; }
+.add form { max-width: 448px; margin: 0 auto; background: var(--card); border-radius: 22px; box-shadow: 0 8px 30px rgba(31,29,43,.12); padding: 8px 8px 8px 16px; }
+.add .row { display: flex; gap: 8px; align-items: center; }
+.add input { border: 0; outline: 0; background: none; min-width: 0; }
+.add #nt { flex: 1; font-weight: 700; padding: 8px 0; }
+.add #ng { width: 58px; text-align: center; background: var(--bg); border-radius: 12px; padding: 8px 4px; font-size: 14px; }
+.logtog { position: relative; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); color: var(--muted); font-size: 14px; font-weight: 800; flex: none; display: grid; place-items: center; transition: background .15s, color .15s, border-color .15s; }
+.logtog.on { background: var(--mint); border-color: var(--mint); color: #fff; }
+.logtog[data-tip]:hover::after, .logtog[data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); right: -40px; width: 190px; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 800; line-height: 1.35; padding: 7px 10px; border-radius: 10px; pointer-events: none; z-index: 10; animation: fade .12s; }
+.plus.log { background: var(--mint); font-size: 20px; }
+.plus { width: 42px; height: 42px; border-radius: 15px; background: var(--accent); color: #fff; font-size: 24px; font-weight: 800; flex: none; }
+.pv { font-size: 13px; color: var(--muted); padding: 0 0 4px; min-height: 0; }
+.pv:empty { display: none; }
+.pv b { color: var(--accent); }
+
+/* tab bar */
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); }
+.tabs div { max-width: 448px; margin: 0 auto; display: flex; }
+.tabs button { flex: 1; font-size: 12px; font-weight: 800; color: var(--muted); padding: 4px 0; display: grid; gap: 1px; }
+.tabs button span { font-size: 20px; filter: grayscale(1); opacity: .6; }
+.tabs button.on { color: var(--ink); }
+.tabs button.on span { filter: none; opacity: 1; }
+
+/* your week */
+h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em; }
+.lead { color: var(--muted); margin: 0 0 20px; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.tile { background: var(--card); border-radius: 18px; padding: 12px 10px; box-shadow: var(--shadow); min-width: 0; animation: pop .35s ease backwards; }
+.tile b { display: block; font-size: 20px; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
+.tile span { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; line-height: 1.25; color: var(--muted); }
+.mood.inset { box-shadow: none; background: var(--bg); margin-top: 12px; }
+.popstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: -4px 0 18px; }
+.popstats div { background: var(--bg); border-radius: 16px; padding: 12px 6px; }
+.popstats b { display: block; font-size: 20px; font-weight: 900; }
+.popstats span { font-size: 12px; font-weight: 700; color: var(--muted); }
+.section { font-weight: 900; margin: 24px 0 10px; font-size: 18px; }
+
+/* onboarding */
+.ob { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: 24px 0; }
+.ob { animation: ob-in .28s cubic-bezier(.2,.8,.3,1); }
+@keyframes ob-in { from { opacity: 0; transform: translateX(24px); } }
+.ob .big { font-size: 64px; animation: bob 4s ease-in-out infinite, swim-in .7s cubic-bezier(.2,.8,.3,1); }
+@keyframes swim-in { from { opacity: 0; transform: translateX(-60px) rotate(-6deg); } }
+.ob h1 { font-size: 32px; margin: 12px 0 8px; }
+.ob p { color: var(--muted); font-size: 17px; margin: 0 0 24px; }
+.ob > input { width: 100%; font-size: 22px; font-weight: 800; padding: 16px 18px; border-radius: 18px; border: 2px solid var(--line); background: var(--card); outline: 0; margin-bottom: 18px; }
+.ob > input:focus { border-color: var(--accent); }
+.cta { width: 100%; background: var(--accent); color: #fff; font-weight: 900; font-size: 18px; padding: 16px; border-radius: 18px; }
+.cta:disabled { opacity: .35; }
+.cta.fit { width: auto; align-self: flex-start; padding: 16px 36px; }
+.ob-top { display: flex; align-items: center; gap: 14px; min-height: 36px; margin-bottom: 28px; }
+.ob-back { color: var(--muted); font-weight: 800; font-size: 16px; padding: 6px 10px 6px 0; }
+.stepdots { display: flex; gap: 6px; }
+.stepdots i { width: 8px; height: 8px; border-radius: 4px; background: var(--line); transition: .2s; }
+.stepdots i.on { width: 22px; background: var(--accent); }
+.li { display: flex; gap: 12px; margin-bottom: 14px; font-size: 17px; }
+.li .e { font-size: 22px; }
+.ob-points { display: grid; gap: 4px; margin: 4px 0 24px; padding: 8px 14px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+.ob-point { display: flex; align-items: center; gap: 14px; padding: 10px 0; font-size: 16px; font-weight: 600; line-height: 1.35; text-align: left; }
+.ob-point + .ob-point { border-top: 1px solid var(--line); }
+.ob-icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--mint-soft); }
+.ob-icon svg { width: 22px; height: 22px; fill: none; stroke: var(--mint); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ob-icon svg .fill { fill: var(--mint); }
+
+/* focus mode */
+#overlay { position: fixed; inset: 0; background: var(--focus-bg); color: var(--focus-ink); display: none; z-index: 10; }
+#overlay.show { display: grid; place-items: center; animation: fade .3s ease; }
+@keyframes fade { from { opacity: 0; } }
+.focus { text-align: center; padding: 24px; width: 100%; max-width: 420px; }
+.flabel { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; opacity: .55; font-weight: 800; }
+.fname { font-size: 24px; font-weight: 900; margin: 6px 0 26px; }
+.ringwrap { position: relative; width: 250px; height: 250px; margin: 0 auto 30px; }
+.ringwrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ringwrap .track { stroke: rgba(255,255,255,.08); }
+.ringwrap .prog { stroke: var(--accent); transition: stroke-dashoffset 1s linear; }
+.ringwrap.over .prog { stroke: var(--sun); }
+.ftime { position: absolute; inset: 0; display: grid; place-content: center; }
+.ftime b { font-size: 54px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.ftime span { opacity: .55; font-size: 14px; font-weight: 700; }
+.fbtns { display: flex; gap: 10px; }
+.fbtns button { flex: 1; padding: 16px; border-radius: 18px; font-weight: 900; font-size: 17px; background: rgba(255,255,255,.08); color: var(--focus-ink); }
+.fbtns button.go { background: var(--mint); color: #fff; }
+
+/* goals */
+.seasonbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--sky-soft); color: var(--ink); border-radius: 18px; padding: 14px 16px; margin-bottom: 14px; font-size: 14px; }
+.seasonbar span { color: var(--sky); font-weight: 800; }
+.seasonbar b { font-weight: 900; }
+.goal { background: var(--card); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px; animation: pop .25s ease; }
+.goal.complete { box-shadow: inset 0 0 0 2px var(--mint), var(--shadow); }
+.ghead { display: flex; gap: 8px; align-items: center; cursor: pointer; padding: 2px 2px 6px; }
+.gemoji { cursor: pointer; transition: transform .15s; font-size: 28px; width: 50px; height: 50px; border-radius: 16px; background: var(--bg); display: grid; place-items: center; flex: none; }
+.gt { font-weight: 900; font-size: 17px; display: flex; align-items: center; gap: 6px; }
+.gt svg { flex: none; }
+.gsub { font-weight: 700; font-size: 13px; color: var(--muted); }
+.gbar { height: 6px; background: var(--line); border-radius: 3px; margin: 14px 0 6px; overflow: hidden; }
+.gbar i { display: block; height: 100%; background: var(--mint); border-radius: 3px; transition: width .5s ease; }
+.step { display: flex; gap: 10px; align-items: center; padding: 7px 0; }
+.scheck { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); flex: none; font-size: 12px; color: #fff; display: grid; place-items: center; }
+.step.done .scheck { background: var(--mint); border-color: var(--mint); }
+.st { flex: 1; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.step.done .st { color: var(--muted); text-decoration: line-through; }
+.totoday { font-size: 13px; font-weight: 800; color: var(--accent); background: var(--accent-soft); padding: 5px 10px; border-radius: 10px; flex: none; }
+.ontoday { font-size: 12px; font-weight: 800; color: var(--muted); flex: none; }
+.addstep { display: flex; align-items: center; gap: 6px; margin: 10px 0 0 32px; padding: 6px; border-radius: 14px; background: var(--bg); }
+.addstep input { width: 100%; min-width: 0; flex: 1; border: 0; outline: 0; background: none; padding: 8px 10px; color: var(--ink); font-weight: 700; font-size: 14px; }
+.addstep .as-min { flex: none; width: 64px; padding: 8px 6px; border-radius: 10px; background: var(--card); text-align: center; font-size: 13px; }
+.as-plus { flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--mint); color: #fff; font-weight: 900; font-size: 18px; }
+.as-plus:disabled { opacity: .35; }
+.st-min { color: var(--muted); font-weight: 700; }
+.stepideas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 0 0 32px; }
+.si-h { width: 100%; font-size: 12px; font-weight: 800; color: var(--muted); }
+.si { padding: 6px 10px; border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; border: 0; cursor: pointer; text-align: left; }
+.si:hover, .si:focus-visible { background: var(--accent-soft); }
+.addstep input::placeholder { color: var(--muted); }
+.gremove { color: var(--muted); font-size: 13px; font-weight: 700; margin-top: 10px; }
+.addgoal { display: flex; gap: 8px; align-items: center; border-radius: 22px; padding: 8px; border: 2px dashed var(--line); }
+.addgoal input { flex: 1; border: 0; outline: 0; background: none; font-weight: 700; min-width: 0; }
+.gemoji:active { transform: scale(.9); }
+/* tapping fast mustn't select the emoji (the blue square) */
+.gemoji, .emo { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.gemoji:focus:not(:focus-visible), .emo:focus:not(:focus-visible) { outline: none; }
+.emo { font-size: 24px; width: 46px; height: 46px; border-radius: 14px; background: var(--card); flex: none; }
+.year { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.q { background: var(--card); border-radius: 16px; padding: 12px 6px; text-align: center; box-shadow: var(--shadow); opacity: .6; }
+.q.now { opacity: 1; box-shadow: inset 0 0 0 2px var(--sun), var(--shadow); }
+.ql { font-size: 12px; font-weight: 800; color: var(--muted); }
+.qe { font-size: 20px; margin-top: 4px; min-height: 26px; }
+.chip.goalchip { color: var(--sky); }
+
+/* bottom sheet & popup */
+#sheet { position: fixed; inset: 0; z-index: 15; display: none; }
+#sheet.show { display: block; }
+.scrim { position: absolute; inset: 0; background: rgba(15,14,20,.45); animation: fade .2s ease; }
+.panel { position: absolute; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto; background: var(--card); border-radius: 28px 28px 0 0; padding: 26px 20px calc(22px + env(safe-area-inset-bottom)); animation: up .28s cubic-bezier(.2,.8,.3,1); }
+.panel.center { bottom: auto; top: 50%; transform: translateY(-50%); border-radius: 28px; margin: 0 16px; left: 0; right: 0; text-align: center; animation: popin .35s cubic-bezier(.2,.9,.3,1.2); }
+@media (min-width: 512px) { .panel.center { margin: 0 auto; } }
+@keyframes up { from { transform: translateY(100%); } }
+@keyframes popin { from { transform: translateY(-50%) scale(.85); opacity: 0; } }
+.panel h3 { font-size: 22px; font-weight: 900; margin: 0 0 4px; }
+.panel p { color: var(--muted); margin: 0 0 18px; }
+.panel .mascot { font-size: 64px; animation: bob 4s ease-in-out infinite; }
+.same { width: 100%; background: var(--mint-soft); color: var(--ink); font-weight: 800; padding: 15px; border-radius: 16px; margin-bottom: 12px; }
+.times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.times button { background: var(--bg); padding: 13px 0; border-radius: 14px; font-weight: 800; }
+.times button:hover, .same:hover { filter: brightness(.97); }
+.skip { width: 100%; color: var(--muted); font-weight: 700; padding: 8px; }
+
+/* week strip */
+.strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 140px; position: relative; }
+.strip .fill { position: absolute; inset: 0 0 50px; pointer-events: none; display: grid; place-items: center; color: var(--muted); font-weight: 700; font-size: 14px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.barwrap { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; padding-top: 20px; }
+.bar { width: 100%; max-width: 30px; border-radius: 9px; background: var(--mint); animation: grow .5s cubic-bezier(.2,.8,.3,1) backwards; }
+.bar.zero { background: var(--line); }
+@keyframes grow { from { height: 0; } }
+/* the day's star floats just above its own bar */
+.bar { position: relative; }
+.bstar { position: absolute; left: 50%; bottom: calc(100% + 3px); transform: translateX(-50%); }
+.mood { background: var(--card); border-radius: 20px; padding: 14px 16px; box-shadow: var(--shadow); margin-top: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.mood span { font-weight: 800; font-size: 15px; }
+.mood .faces { display: flex; gap: 4px; }
+.mood .faces button { font-size: 24px; width: 40px; height: 40px; border-radius: 12px; opacity: .5; transition: .15s; }
+.mood .faces button:hover { opacity: .9; filter: none; }
+.mood .faces button.on { filter: none; opacity: 1; background: var(--sun-soft); transform: scale(1.1); }
+.col { cursor: pointer; border-radius: 12px; padding-top: 4px; }
+.col.picked { background: var(--bg); }
+.dm { font-size: 16px; line-height: 1; color: var(--muted); height: 30px; }
+.dl { font-size: 12px; font-weight: 800; color: var(--muted); }
+.col.now .dl { color: var(--ink); }
+.stripcard { background: var(--card); border-radius: 22px; padding: 14px 14px 10px; box-shadow: var(--shadow); margin-bottom: 12px; }
+.stripcard .cap { color: var(--muted); font-size: 13px; font-weight: 700; margin-top: 10px; }
+.hero { display: flex; gap: 14px; align-items: center; background: var(--sky-soft); border-radius: 22px; padding: 16px; margin-bottom: 12px; }
+.hero .mascot { font-size: 40px; animation: bob 4s ease-in-out infinite; }
+.hero .dots { margin-top: 8px; }
+.hero b { font-weight: 900; }
+.bit { position: fixed; width: 8px; height: 8px; border-radius: 2px; z-index: 30; pointer-events: none; animation: burst .9s cubic-bezier(.2,.7,.4,1) forwards; }
+@keyframes burst { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+
+/* Fairy Orca's reveal: rises from the water, waves the wand, sparkles burst */
+.reveal { position: relative; width: 220px; height: 150px; margin: -14px auto 8px; }
+.reveal .wave { position: absolute; left: 0; width: 100%; bottom: 4px; height: 22px; z-index: 1; }
+.reveal .wave path { fill: var(--sky-soft); }
+.reveal .royal { position: absolute; left: calc(50% - 64px); bottom: 12px; line-height: 0; transform-origin: 50% 100%;
+  animation: rise .9s cubic-bezier(.2,.9,.3,1.25) backwards, dance 1.2s ease-in-out .9s, hover 3s ease-in-out 2.1s infinite; }
+@keyframes dance {
+  0%, 100% { transform: none; }
+  20% { transform: translateY(-9px) rotate(-9deg); }
+  40% { transform: translateY(0) rotate(0); }
+  60% { transform: translateY(-9px) rotate(9deg); }
+  80% { transform: translateY(0) rotate(0); }
+}
+/* the stream of light from the trident */
+.reveal .beam { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
+.reveal .orca-svg.pose-stand { transform: rotate(-62deg); }
+.reveal .beam path { fill: none; stroke: url(#beam-g); stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 4px var(--silver-glow));
+  stroke-dasharray: 420; stroke-dashoffset: 420; opacity: 0; animation: cast-beam 1.7s ease-out forwards; }
+@keyframes cast-beam { 0% { opacity: 1; stroke-dashoffset: 420; } 40% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 0; } }
+.reveal .rider { position: absolute; left: 0; top: 0; line-height: 0; z-index: 3; offset-rotate: 0deg; opacity: 0;
+  animation: ride .8s ease-in backwards; }
+@keyframes ride { 0% { offset-distance: 0%; opacity: 1; } 90% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes rise { from { transform: translateY(64px) rotate(-18deg); opacity: 0; } 30% { opacity: 1; } }
+.orca-trident-spark { transform-box: fill-box; transform-origin: center; animation: spark 1.6s ease-in-out .9s infinite; }
+@keyframes spark { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6) rotate(45deg); opacity: .6; } }
+.reveal .drop { position: absolute; bottom: 14px; width: 7px; height: 7px; border-radius: 50%; background: var(--sky); opacity: 0;
+  animation: splash-up .8s ease-out .15s backwards; }
+@keyframes splash-up { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(var(--dx), -30px); } }
+.reveal .burst { position: absolute; line-height: 0; opacity: 0; animation: burst-in 1.4s ease-out backwards; }
+@keyframes burst-in { 0% { opacity: 0; transform: scale(.2) rotate(0); } 25% { opacity: 1; transform: scale(1.3) rotate(45deg); } 100% { opacity: 0; transform: scale(.8) rotate(90deg); } }
+
+/* the silver star (today's one thing) */
+.icon.star { color: var(--muted); }
+.icon.star.on { color: var(--star-edge); }
+.icon.star.on svg, .bstar svg, .md-star svg, .tile-star { filter: drop-shadow(0 0 2px var(--silver-glow)); }
+.bstar { line-height: 0; }
+
+/* the week's numbers unlock one by one after Orca's leap */
+.popstats div { position: relative; animation: unlock .5s cubic-bezier(.2,.9,.3,1.3) backwards; }
+.popstats div:nth-child(1) { animation-delay: 1.75s; }
+.popstats div:nth-child(2) { animation-delay: 1.9s; }
+.popstats div:nth-child(3) { animation-delay: 2.05s; }
+.popstats div::after { content: "✨"; position: absolute; top: -8px; right: -4px; font-size: 14px; opacity: 0; animation: twinkle 1.2s ease backwards; animation-delay: inherit; }
+@keyframes unlock { from { opacity: 0; transform: scale(.6) rotate(-6deg); filter: blur(4px); } }
+@keyframes twinkle { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(.8); } }
+
+/* Your Week: Week | Month switch */
+.viewhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.viewhead h2 { margin: 0; }
+.seg { display: flex; background: var(--card); border-radius: 14px; padding: 3px; box-shadow: var(--shadow); flex: none; }
+.seg button { padding: 6px 12px; border-radius: 11px; font-size: 13px; font-weight: 800; color: var(--muted); }
+.seg button.on { background: var(--ink); color: var(--bg); }
+.viewhead + .lead { margin-top: 6px; }
+.viewhead + :not(.lead) { margin-top: 16px; }
+
+/* when things got done */
+.dayparts { background: var(--card); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); margin-bottom: 12px; }
+/* card titles: sentence case, like the rest of the app's headings */
+.dp-title, .bc-title { font-size: 16px; font-weight: 900; color: var(--ink); margin-bottom: 10px; }
+.dp-sub { font-size: 12px; font-weight: 600; color: var(--muted); margin: -6px 0 10px; }
+.dp-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.dp { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 5px; padding: 6px 7px; border-radius: 12px; background: var(--bg); }
+.dp.peak { box-shadow: inset 0 0 0 2px var(--gold); }
+.dp-e { font-size: 15px; }
+.dp-track { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.dp-track i { display: block; height: 100%; border-radius: 3px; background: var(--mint); animation: grow-w .6s ease backwards; }
+@keyframes grow-w { from { width: 0; } }
+.dp-n { font-size: 12px; font-weight: 800; color: var(--muted); }
+/* the time frame shows on hover (or a tap, on phones) */
+.dp { position: relative; cursor: default; outline: none; }
+.dp[data-tip]:hover::after, .dp[data-tip]:focus::after { content: attr(data-tip); position: absolute; z-index: 10; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  padding: 6px 10px; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 800; white-space: nowrap; pointer-events: none; animation: fade .12s; }
+.dp-note { font-size: 13px; font-weight: 700; color: var(--muted); margin-top: 6px; min-height: 1em; }
+.dp-note:empty { display: none; }
+
+/* time budget, like a spending budget */
+.budgetcard { background: var(--card); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px; animation: pop .35s ease; }
+.bc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.bc-big { font-size: 26px; font-weight: 900; letter-spacing: -.02em; color: var(--mint); margin-top: 2px; }
+.bc-big.over { color: var(--sun); font-size: 20px; }
+.used { background: var(--mint); }
+.planned { background: var(--accent); }
+.free { background: var(--sky-soft); box-shadow: inset 0 0 0 1px var(--line); }
+.bc-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.bc-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.bc-note { margin-top: 10px; font-size: 14px; }
+.bc-days { margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
+
+/* month at a glance */
+.monthdots { background: var(--card); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); margin-bottom: 12px; }
+.md-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; justify-items: center; }
+.md-l { font-size: 11px; font-weight: 800; color: var(--muted); }
+.md-day { position: relative; width: 30px; height: 24px; display: grid; place-items: center; border-radius: 10px; }
+.md-day i { display: block; border-radius: 50%; background: var(--mint); animation: pop .4s ease backwards; }
+.md-day.future i { background: var(--line); }
+.md-day.today { box-shadow: inset 0 0 0 2px var(--accent-soft); }
+.md-star { position: absolute; top: -3px; right: 0; line-height: 0; }
+
+/* a goal as a swim: bubbles on a deeper two-layer sea, Orca diving in and out like a dolphin */
+.journey { position: relative; height: 92px; margin: 0; }
+.j-water { position: absolute; left: 0; bottom: 0; width: 100%; height: 34px; overflow: hidden; border-radius: 0 0 14px 14px; }
+.j-water svg { position: absolute; left: 0; width: 200%; height: 100%; animation: drift 7s linear infinite; }
+.j-water path { fill: var(--sea-back); }
+.j-front { position: absolute; left: 0; bottom: 0; width: 100%; height: 26px; overflow: hidden; z-index: 4; pointer-events: none; border-radius: 0 0 14px 14px; }
+.j-front svg { position: absolute; left: -100%; width: 200%; height: 100%; animation: drift-back 5s linear infinite; }
+.j-front path { fill: var(--sea-front); }
+@keyframes drift-back { to { transform: translateX(50%); } }
+.j-bubble { position: absolute; bottom: 24px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; z-index: 2;
+  background: var(--card); box-shadow: inset 0 0 0 2px var(--sky), inset 3px -3px 0 rgba(255,255,255,.6); animation: bob-b 3s ease-in-out infinite; }
+.j-bubble:nth-child(2n) { animation-delay: .8s; }
+.j-bubble.done { background: var(--mint); box-shadow: inset 0 0 0 2px var(--mint), inset 3px -3px 0 rgba(255,255,255,.45); }
+@keyframes bob-b { 50% { transform: translateY(-3px); } }
+.j-end { position: absolute; bottom: 30px; z-index: 2; margin-left: -12px; line-height: 0; }
+/* the star over the water at the end of the swim, with its shimmer on the waves below */
+.j-star { display: inline-block; line-height: 0; opacity: .8; filter: drop-shadow(0 0 3px var(--silver-glow));
+  animation: j-star 3.2s ease-in-out infinite; }
+@keyframes j-star { 0%, 100% { transform: translateY(0) scale(.95); } 50% { transform: translateY(-3px) scale(1.05); } }
+.j-glimmer { position: absolute; left: 4px; top: 30px; width: 16px; height: 3px; border-radius: 50%; background: var(--silver-2);
+  opacity: .35; filter: blur(1px); animation: j-glimmer 3.2s ease-in-out infinite; }
+@keyframes j-glimmer { 0%, 100% { transform: scaleX(.7); opacity: .25; } 50% { transform: scaleX(1.15); opacity: .5; } }
+.j-finish.lit .j-star { opacity: 1; filter: drop-shadow(0 0 3px var(--star-heart)) drop-shadow(0 0 10px var(--silver-glow));
+  animation: og-twinkle 1.8s ease-in-out infinite; }
+.j-finish.lit .j-glimmer { opacity: .7; width: 22px; left: 1px; }
+.j-orca { position: absolute; bottom: 4px; margin-left: -30px; line-height: 0; z-index: 3; transition: left .8s cubic-bezier(.3,1.3,.5,1); }
+.j-orca .orca-svg { transform-origin: 50% 60%; animation: porpoise 2.8s cubic-bezier(.45,0,.55,1) infinite; }
+/* a dolphin-style hop: the nose leads up, the body follows the arc, then dives back in */
+@keyframes porpoise {
+  /* slow glide under water (water holds you back), quick arc through the air */
+  0%, 100% { transform: translate(0, 14px) rotate(-4deg); }
+  34% { transform: translate(-2px, 12px) rotate(-12deg); }
+  46% { transform: translate(-2px, 0) rotate(-22deg); }
+  56% { transform: translate(-1px, -20px) rotate(-12deg); }
+  64% { transform: translate(0, -27px) rotate(0); }
+  72% { transform: translate(2px, -20px) rotate(14deg); }
+  80% { transform: translate(3px, -2px) rotate(24deg); }
+  88% { transform: translate(3px, 10px) rotate(14deg); }
+}
+.j-orca.arrived .orca-svg { animation: hover 3s ease-in-out infinite; }
+/* water reacting to Orca: droplets thrown up in arcs, and rings spreading on the surface, at the exit (46%) and entry (80%) */
+.j-drop { position: absolute; bottom: 22px; left: 40px; width: 4px; height: 5px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: var(--sea-drop); z-index: 5; opacity: 0;
+  animation: var(--anim) 2.8s linear infinite; }
+@keyframes drop-entry { 0%, 79.9% { opacity: 0; transform: translate(0, 0); } 80% { opacity: 1; transform: translate(0, 0); }
+  86% { opacity: 1; transform: translate(calc(var(--dx) * .6), var(--h)); } 93% { opacity: .9; transform: translate(var(--dx), 2px); } 94%, 100% { opacity: 0; transform: translate(var(--dx), 6px); } }
+@keyframes drop-exit { 0%, 45.9% { opacity: 0; transform: translate(0, 0); } 46% { opacity: 1; transform: translate(0, 0); }
+  52% { opacity: 1; transform: translate(calc(var(--dx) * .6), var(--h)); } 59% { opacity: .9; transform: translate(var(--dx), 2px); } 60%, 100% { opacity: 0; transform: translate(var(--dx), 6px); } }
+.j-ring { position: absolute; bottom: 19px; left: 26px; width: 30px; height: 7px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--sea-drop); z-index: 5; opacity: 0;
+  animation: var(--anim) 2.8s ease-out infinite; }
+@keyframes ring-entry { 0%, 79.9% { opacity: 0; transform: scale(.2); } 80% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(2.2); } }
+@keyframes ring-exit { 0%, 45.9% { opacity: 0; transform: scale(.2); } 46% { opacity: .9; transform: scale(.3); } 70% { opacity: 0; transform: scale(2); } 100% { opacity: 0; } }
+
+/* compact feeling card */
+.mood { padding: 12px 14px; }
+.mood .faces button { width: 50px; height: 50px; font-size: 22px; border-radius: 16px; }
+
+/* Orca's daily line and the tap-Orca sheet */
+button.orca { padding: 0; flex: none; }
+.orcasheet .os-head { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
+.orcasheet .os-head p { margin: 2px 0 0; }
+.os-reactions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.os-reactions button { background: var(--bg); border-radius: 16px; padding: 10px 4px; font-weight: 800; font-size: 13px; display: grid; justify-items: center; gap: 4px; border: 2px solid transparent; }
+.os-reactions button span { font-size: 24px; }
+.os-reactions button.on { border-color: var(--accent); background: var(--accent-soft); }
+.orcasheet textarea { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); resize: none; outline: 0; margin-bottom: 10px; }
+.orcasheet textarea:focus { border-color: var(--accent); }
+.os-privacy { font-size: 12px; text-align: center; margin: 10px 0 4px !important; }
+.os-links { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; font-size: 13px; font-weight: 800; }
+.os-links a, .os-links button { color: var(--muted); text-decoration: none; }
+.os-notes { margin-top: 10px; max-height: 160px; overflow: auto; font-size: 14px; border-top: 1px solid var(--line); padding-top: 8px; }
+.os-notes div { padding: 4px 0; display: flex; gap: 8px; }
+.os-notes div span { margin-left: auto; color: var(--muted); font-size: 12px; flex: none; }
+.os-notes button { color: var(--accent); font-weight: 800; font-size: 13px; margin-top: 6px; }
+
+/* the swim: bubbles rising and Orca's little cheer */
+.j-rise { position: absolute; bottom: 2px; z-index: 3; width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--sky); opacity: 0;
+  animation: rise-bubble 3s ease-in infinite; }
+.j-rise.r1 { left: 8px; } .j-rise.r2 { left: 40px; width: 4px; height: 4px; animation-delay: 1s; } .j-rise.r3 { left: 22px; animation-delay: 2s; }
+@keyframes rise-bubble { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -30px); } }
+.j-say { position: absolute; left: calc(100% - 2px); bottom: 36px; white-space: nowrap; background: var(--card); color: var(--ink);
+  font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 12px; box-shadow: var(--shadow), 0 0 0 1px var(--line);
+  line-height: 1.2; opacity: 0; animation: say 7s ease-in-out 1s infinite; pointer-events: none; z-index: 2; }
+.j-say::after { content: ""; position: absolute; left: -5px; bottom: 7px; border: 5px solid transparent; border-right-color: var(--card); border-left: 0; }
+.say-left .j-say { left: auto; right: calc(100% - 2px); }
+.say-left .j-say::after { left: auto; right: -5px; border-right: 0; border-left: 5px solid var(--card); }
+@keyframes say { 0%, 72%, 100% { opacity: 0; transform: scale(.85); } 8%, 60% { opacity: 1; transform: scale(1); } }
+.j-orca.arrived .j-say { animation: none; opacity: 1; }
+
+/* With reduced motion, keep the cheer readable without its fade-in animation */
+@media (prefers-reduced-motion: reduce) {
+  .j-say { opacity: 1 !important; transform: none !important; }
+}
+
+/* header logo and the little adventurer Orca with the daily line */
+.logo { display: block; filter: drop-shadow(0 4px 10px rgba(15,34,51,.15)); animation: bob 4s ease-in-out infinite; }
+/* "Orcanizing your week…" */
+.orcanizing { position: fixed; inset: 0; z-index: 12; background: var(--bg); display: grid; place-content: center; justify-items: center; gap: 14px;
+  animation: og-out .35s ease 2.3s forwards; }
+@keyframes og-out { to { opacity: 0; visibility: hidden; } }
+.og-stage { position: relative; width: 190px; height: 190px; }
+/* Orca swims circles: the ring turns, Orca rides on its rim facing along the circle */
+.og-loop { position: absolute; inset: 0; animation: og-circle 2s linear infinite; }
+.og-orca { position: absolute; left: 50%; top: 6px; margin-left: -37px; line-height: 0; transform: scaleX(-1); }
+@keyframes og-circle { to { transform: rotate(-360deg); } }
+/* the silver star in the middle twinkles; the 3D Orca's canvas is centred on the stage */
+.og-star { position: absolute; left: 50%; top: 50%; margin: -23px 0 0 -23px; line-height: 0; z-index: 1;
+  filter: drop-shadow(0 0 3px var(--star-heart)) drop-shadow(0 0 10px var(--silver-glow)); animation: og-twinkle 1.6s ease-in-out infinite; }
+@keyframes og-twinkle { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.15) rotate(22.5deg); } }
+.og-3d { position: absolute; left: 50%; top: 50%; margin: -110px 0 0 -120px; z-index: 2; pointer-events: none; }
+.og-glint { box-shadow: none; line-height: 0; }
+.og-rise { position: absolute; bottom: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--sky); opacity: 0;
+  animation: og-rise 1.8s ease-out infinite; }
+@keyframes og-rise { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: .8; } 50% { transform: translate(4px, -60px); }
+  100% { opacity: 0; transform: translate(-2px, -130px); } }
+
+/* the time tank: free time as water, Orca swimming in it */
+.tank { position: relative; height: 128px; margin: 12px 0 10px; border-radius: 18px; overflow: hidden;
+  background: linear-gradient(180deg, var(--bg), var(--card)); box-shadow: inset 0 0 0 2px var(--line), inset 0 6px 14px rgba(15,34,51,.05); }
+.tank-water { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, var(--tank-top), var(--tank-deep));
+  transition: height 1.2s cubic-bezier(.2,.8,.3,1); animation: fill-up 1.4s cubic-bezier(.2,.8,.3,1) .2s backwards; }
+@keyframes fill-up { from { height: 0; } }
+.tank-surface { position: absolute; left: 0; top: -10px; width: 200%; height: 12px; animation: drift 6s linear infinite; }
+.tank-surface path { fill: var(--tank-top); }
+.tank.tired .tank-water { --tank-top: var(--tank-low-top); --tank-deep: var(--tank-low-deep); }
+.tank.puddle .tank-water { --tank-top: var(--tank-puddle-top); --tank-deep: var(--tank-puddle-deep); }
+.tank-orca { position: absolute; bottom: max(2px, calc(var(--free) / 2 - 24px)); left: 0; line-height: 0; animation: patrol 11s ease-in-out infinite; }
+.tank.puddle .tank-orca { bottom: 0; }
+.tank-flip { display: block; animation: turn 11s steps(1) infinite; }
+@keyframes patrol { 0%, 100% { left: 6px; } 46%, 50% { left: calc(100% - 62px); } }
+@keyframes turn { 0% { transform: none; } 48% { transform: scaleX(-1); } 98% { transform: none; } }
+.tank-bubble { position: absolute; bottom: 4px; width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.7); opacity: 0; animation: rise-bubble-tank 4s ease-in infinite; }
+.tank-bubble.t1 { left: 18%; } .tank-bubble.t2 { left: 52%; animation-delay: 1.3s; width: 4px; height: 4px; } .tank-bubble.t3 { left: 81%; animation-delay: 2.6s; }
+@keyframes rise-bubble-tank { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-70px); } }
+
+
+.tank.puddle .tank-bubble { display: none; }
+
+/* Orca's mood in the tank */
+.tank.sleepy .tank-orca, .tank.sleepy .tank-flip { animation-duration: 26s; }
+.tank.tired .tank-orca, .tank.tired .tank-flip { animation-duration: 17s; }
+.tank.sleepy .tank-orca .orca-svg { animation: doze 4s ease-in-out infinite; }
+@keyframes doze { 50% { transform: translateY(4px) rotate(3deg); } }
+.zzz { position: absolute; left: 34px; top: -8px; pointer-events: none; }
+.zzz i { position: absolute; font-style: normal; font-weight: 900; color: var(--muted); opacity: 0; animation: zzz 3s ease-out infinite; }
+.zzz i:nth-child(1) { font-size: 10px; } .zzz i:nth-child(2) { font-size: 13px; animation-delay: 1s; } .zzz i:nth-child(3) { font-size: 16px; animation-delay: 2s; }
+@keyframes zzz { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: .9; } 100% { opacity: 0; transform: translate(14px, -30px); } }
+.tank.happy .tank-flip .orca-svg { transform-origin: 50% 70%; animation: happy-hop 3.6s cubic-bezier(.45,0,.55,1) infinite; }
+@keyframes happy-hop {
+  0%, 62%, 100% { transform: translate(0, 0) rotate(0); }
+  70% { transform: translate(0, -18px) rotate(-16deg); }
+  78% { transform: translate(0, -24px) rotate(0); }
+  86% { transform: translate(0, -12px) rotate(16deg); }
+  94% { transform: translate(0, 2px) rotate(4deg); }
+}
+.joy { position: absolute; left: 38px; top: -14px; line-height: 0; opacity: 0; animation: joy 3.6s ease-out infinite; }
+@keyframes joy { 0%, 74% { opacity: 0; transform: scale(.3); } 80% { opacity: 1; transform: scale(1.3) rotate(30deg); } 100% { opacity: 0; transform: translateY(-14px) scale(.8) rotate(80deg); } }
+.sweat { position: absolute; left: 38px; top: -2px; width: 5px; height: 7px; background: var(--sky); border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  opacity: 0; animation: sweat 2.6s ease-in infinite; }
+@keyframes sweat { 0%, 30% { opacity: 0; transform: translateY(0); } 40% { opacity: .9; } 100% { opacity: 0; transform: translateY(10px); } }
+
+/* where your time went */
+.breakdown { background: var(--card); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); margin-bottom: 12px; }
+.bd-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 5px 0; }
+.bd-label { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-label em { font-style: normal; color: var(--muted); font-size: 12px; }
+.bd-time { font-size: 13px; font-weight: 800; color: var(--muted); }
+.bd-track { grid-column: 1 / -1; display: flex; height: 18px; border-radius: 8px; background: var(--bg); overflow: hidden; }
+.bd-track i { display: block; height: 100%; animation: grow-w .7s ease backwards; position: relative; min-width: 0; }
+.bd-track i.est { background: var(--mint); border-radius: 8px 0 0 8px; }
+.bd-fill { display: flex; height: 100%; min-width: 0; animation: grow-w .7s ease backwards; }
+.bd-fill i { animation: none; }
+.bd-fill i.est { flex: 1 1 auto; }
+.bd-fill i.extra, .bd-fill i.saved { flex-grow: 0; flex-shrink: 0; }
+.bd-track i.extra { background: var(--accent); border-radius: 0 8px 8px 0; animation-delay: .35s; }
+.bd-track i.saved { border-radius: 0 8px 8px 0; box-shadow: inset 0 0 0 1.5px var(--mint); background: repeating-linear-gradient(90deg, rgba(47,190,175,.28) 0 4px, transparent 4px 7px); animation-delay: .35s; }
+.bd-track i b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 10px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; }
+.bd-track i.saved b { color: var(--mint); }
+.bd-other { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px; }
+
+/* thinking Orca: floating, with a thought cloud */
+.thinking { position: relative; display: inline-block; width: var(--s); height: calc(var(--s) * .56 + var(--s) * .55); }
+.th-orca { position: absolute; left: 0; bottom: 0; line-height: 0; animation: bob 3.2s ease-in-out infinite; }
+.th-trail i { position: absolute; border-radius: 50%; background: var(--card); box-shadow: 0 0 0 1.5px var(--line); animation: th-pop 2.4s ease-in-out infinite; }
+.th-trail i:nth-child(1) { left: 76%; bottom: calc(var(--s) * .5); width: calc(var(--s) * .06); height: calc(var(--s) * .06); }
+.th-trail i:nth-child(2) { left: 82%; bottom: calc(var(--s) * .62); width: calc(var(--s) * .09); height: calc(var(--s) * .09); animation-delay: .2s; }
+.th-trail i:nth-child(3) { left: 88%; bottom: calc(var(--s) * .78); width: calc(var(--s) * .12); height: calc(var(--s) * .12); animation-delay: .4s; }
+@keyframes th-pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+.th-cloud { position: absolute; left: 58%; bottom: calc(var(--s) * .92); min-width: calc(var(--s) * .62); padding: calc(var(--s) * .07) calc(var(--s) * .11);
+  border-radius: 999px; background: var(--card); box-shadow: 0 0 0 1.5px var(--line), var(--shadow); display: grid; place-items: center;
+  animation: bob 3.2s ease-in-out .4s infinite; }
+.th-dots { display: flex; gap: 3px; }
+.th-dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--muted); animation: dot 1.2s ease-in-out infinite; }
+.th-dots i:nth-child(2) { animation-delay: .2s; } .th-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes dot { 0%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
+
+/* Orcanizing: icons in the thought cloud and captions take turns */
+.og-icons { position: relative; width: 26px; height: 26px; }
+.og-icons span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; opacity: 0; animation: og-turn 2.4s ease-in-out infinite; }
+.og-icons span:nth-child(2) { animation-delay: .6s; } .og-icons span:nth-child(3) { animation-delay: 1.2s; } .og-icons span:nth-child(4) { animation-delay: 1.8s; }
+@keyframes og-turn { 0% { opacity: 0; transform: scale(.6); } 8%, 22% { opacity: 1; transform: scale(1); } 30%, 100% { opacity: 0; transform: scale(.6); } }
+.og-captions { position: relative; height: 26px; width: 280px; text-align: center; font-size: 18px; font-weight: 900; }
+.og-captions span { position: absolute; inset: 0; opacity: 0; animation: og-cap .8s ease both; }
+.og-captions span:nth-child(1) { animation-name: og-cap-mid; animation-duration: .8s; }
+.og-captions span:nth-child(2) { animation-name: og-cap-mid; animation-delay: .8s; }
+.og-captions span:nth-child(3) { animation-delay: 1.6s; }
+@keyframes og-cap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes og-cap-mid { 0% { opacity: 0; transform: translateY(6px); } 20%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
+
+/* tiny thinking Orca next to the estimate while typing */
+.pv { display: flex; align-items: center; gap: 6px; }
+.thinking.mini .th-cloud { display: none; }
+.thinking.mini { height: 26px; }
+.thinking.mini .th-trail i { box-shadow: 0 0 0 1px var(--muted); background: none; }
+
+/* tiny bubbles rising from the logo now and then */
+button.orca { position: relative; }
+.logo-bubbles i { position: absolute; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--sky); opacity: 0; animation: logo-bubble 7s ease-out infinite; }
+.logo-bubbles i:nth-child(1) { right: 10px; top: 6px; width: 6px; height: 6px; }
+.logo-bubbles i:nth-child(2) { right: 4px; top: 12px; width: 4px; height: 4px; animation-delay: .5s; }
+.logo-bubbles i:nth-child(3) { right: 14px; top: 2px; width: 5px; height: 5px; animation-delay: 3.6s; }
+@keyframes logo-bubble { 0% { opacity: 0; transform: translate(0, 0); } 6% { opacity: .9; } 22% { opacity: 0; transform: translate(4px, -22px); } 100% { opacity: 0; } }
+.bc-sub { font-size: 14px; font-weight: 800; color: var(--muted); margin-top: 2px; }
+.bc-sub.over { color: var(--sun); }
+.bal { margin-left: 6px; font-size: 11px; font-weight: 900; padding: 1px 6px; border-radius: 8px; }
+.bal.over { color: var(--accent); background: var(--accent-soft); }
+.bal.under { color: var(--mint); background: var(--mint-soft); }
+.bal.ok { color: var(--muted); background: var(--bg); }
+.orca-face { display: inline-block; vertical-align: -4px; }
+.mood .faces button { display: grid; place-items: center; }
+.dm { display: grid; place-items: center; }
+.tile b svg, .popstats b svg { vertical-align: -2px; }
+.bd-track i.est:last-child { border-radius: 8px; }
+.times button small { display: block; font-size: 10px; font-weight: 700; color: var(--muted); margin-top: -2px; }
+.mood .faces { gap: 2px; flex-wrap: wrap; }
+
+/* planned work: the top layer of the water, already spoken for. Finishing it drains this layer first. */
+.tank-planned { position: absolute; left: 0; right: 0; top: 0; min-height: 22px; max-height: 100%; z-index: 1;
+  background: repeating-linear-gradient(135deg, rgba(255,255,255,.26) 0 6px, rgba(255,255,255,.1) 6px 12px);
+  border-bottom: 2px dashed rgba(255,255,255,.55); transition: height 1s ease; }
+/* labels inside the tank, so it explains itself */
+.tank-lbl { position: absolute; right: 12px; z-index: 2; font-size: 12px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+.tank-lbl b { font-weight: 900; }
+.tank-lbl.tl-used { top: 8px; color: var(--muted); }
+.tank-lbl.tl-planned { top: 50%; transform: translateY(-50%); color: #fff; text-shadow: 0 1px 2px rgba(10,30,60,.35); }
+.tank-lbl.tl-free { bottom: 8px; color: #fff; text-shadow: 0 1px 2px rgba(10,30,60,.35); }
+/* after doing things: the water sinks from where it was, and the time spent floats up */
+.tank-water.sinking { animation: sink 1.6s cubic-bezier(.3,.7,.3,1) .3s backwards; }
+@keyframes sink { from { height: var(--from); } }
+.tank-spent { position: absolute; left: 50%; top: -8px; transform: translateX(-50%); z-index: 3; font-size: 13px; font-weight: 900; color: #fff;
+  background: var(--accent); padding: 3px 10px; border-radius: 12px; box-shadow: var(--shadow); white-space: nowrap; animation: spent 3.2s ease .4s both; }
+@keyframes spent { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.8); } 15%, 70% { opacity: 1; transform: translate(-50%, -6px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -26px); } }
+
+/* grouping tasks into the user's own projects, right from 'Where your time went' */
+.bd-item { border-radius: 12px; }
+.bd-item.open { background: var(--bg); margin: 2px -8px; padding: 0 8px 8px; }
+button.bd-row { width: 100%; text-align: left; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.bd-folder { font-size: 12px; }
+.bd-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 4px; animation: pop .25s ease; }
+.bd-pick-l { font-size: 12px; font-weight: 800; color: var(--muted); margin-right: 2px; }
+.gchip b { margin-left: 4px; color: var(--muted); }
+.bd-new { display: flex; gap: 6px; }
+.bd-new input { width: 120px; font: inherit; font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 14px; border: 1.5px dashed var(--line); background: var(--card); color: var(--ink); }
+/* a tiny ? that shows how to use the list, for anyone curious */
+.bd-hint { padding: 4px 0 2px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.bd-chev { display: inline-block; margin-left: 6px; font-size: 16px; line-height: 0; color: var(--muted); transition: transform .2s; }
+.bd-item.open .bd-chev { transform: rotate(90deg); }
+/* the summary: two soft blocks like the parts of the day */
+.bd-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.bd-block { display: flex; flex-direction: column; gap: 1px; padding: 9px 11px; border-radius: 12px; background: var(--bg); min-width: 0; }
+.bd-block b { font-size: 18px; font-weight: 900; line-height: 1.2; color: var(--ink); }
+.bd-k { font-size: 12px; font-weight: 800; color: var(--muted); }
+.bd-s { font-size: 12px; font-weight: 700; color: var(--muted); }
+.bd-bal.over { color: var(--accent); } .bd-bal.under { color: var(--mint); }
+.bd-used-track { display: flex; height: 6px; margin-top: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bd-used-track i { display: block; height: 100%; }
+.bd-used-track i.est { background: var(--mint); border-radius: 3px 0 0 3px; }
+.bd-used-track i.est:last-child { border-radius: 3px; }
+.bd-used-track i.extra { background: var(--accent); border-radius: 0 3px 3px 0; }
+.gchip { font: inherit; font-size: 13px; font-weight: 800; padding: 6px 12px; border-radius: 14px; border: 0; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; }
+.gchip.on { background: var(--mint); color: #fff; box-shadow: none; }
+
+/* what fills your weekdays: big friendly chips, any mix */
+.lifepick { display: grid; gap: 8px; margin: 10px 0 14px; width: 100%; }
+.lp-row { display: grid; grid-template-columns: 52px 1fr 1fr; gap: 8px; align-items: center; }
+.lp-kind { font-size: 13px; font-weight: 800; color: var(--muted); text-align: left; }
+.lp-row button { display: grid; justify-items: center; gap: 4px; padding: 14px 6px; border-radius: 16px; border: 2px solid transparent;
+  background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; box-shadow: var(--shadow); cursor: pointer; transition: .15s; }
+.lp-row button .e { display: grid; place-items: center; color: var(--mint); }
+.rt-chips button .cat-i, .rt-name .cat-i { vertical-align: -3px; }
+.lp-row button.on { border-color: var(--mint); background: var(--mint-soft, var(--surface)); transform: scale(1.03); }
+.budgetcard .lp-row button { background: var(--bg); box-shadow: none; padding: 10px 6px; }
+.bc-room { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.bc-change { margin-left: 6px; font: inherit; font-size: 13px; font-weight: 900; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Orca's guess of a weekday, as a 16-hour bar */
+.daybar { margin: 6px 0 22px; padding: 12px 14px 14px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); text-align: left; }
+.db-head { font-size: 14px; font-weight: 800; color: var(--ink); }
+.db-guess { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 12px; }
+.db-guess div { display: grid; }
+.db-guess b { font-size: 24px; font-weight: 900; letter-spacing: -.01em; color: var(--mint); line-height: 1.15; }
+.db-guess span { font-size: 12px; font-weight: 700; color: var(--muted); }
+.db-track { display: flex; height: 16px; border-radius: 8px; overflow: hidden; gap: 2px; }
+.db-track i { display: block; flex-basis: 0; transition: flex-grow .5s cubic-bezier(.2,.8,.3,1); }
+.db-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px; margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.db-legend > span { display: flex; align-items: center; gap: 6px; }
+.db-legend b { margin-left: auto; color: var(--ink); font-weight: 800; }
+.db-legend i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+/* one family of sea blues for what's fixed, fading lighter; mint for your list, pale mint for rest & fun */
+.db-work, .db-study { background: color-mix(in srgb, var(--muted) 85%, var(--bg)); }
+.db-travel { background: color-mix(in srgb, var(--muted) 68%, var(--bg)); }
+.db-routines { background: color-mix(in srgb, var(--muted) 54%, var(--bg)); }
+.db-everyday { background: color-mix(in srgb, var(--muted) 40%, var(--bg)); }
+.db-chores { background: color-mix(in srgb, var(--muted) 28%, var(--bg)); }
+.db-list { background: var(--mint); }
+.db-worklist { background: color-mix(in srgb, var(--mint) 70%, var(--muted)); }
+.db-rest { background: color-mix(in srgb, var(--mint) 32%, var(--bg)); }
+.db-share { display: grid; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.db-share-l { font-size: 13px; font-weight: 800; color: var(--ink); }
+.db-share input { -webkit-appearance: none; appearance: none; width: 100%; height: 12px; border-radius: 6px; margin: 4px 0; cursor: pointer; outline: none;
+  background: linear-gradient(90deg, var(--mint) 0 var(--p), color-mix(in srgb, var(--mint) 32%, var(--bg)) var(--p) 100%); }
+.db-share input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: var(--card); border: 4px solid var(--mint); box-shadow: var(--shadow); }
+.db-share input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--card); border: 4px solid var(--mint); box-shadow: var(--shadow); }
+.db-share input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--sky); outline-offset: 2px; }
+.db-share-ends { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); }
+
+/* hours, commute and regular things: small steppers, no dropdowns */
+.lp-detail { display: grid; gap: 6px; padding: 8px 10px; border-radius: 14px; background: var(--surface); }
+.stepper { display: grid; grid-template-columns: 1fr 32px 74px 32px; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; }
+.stepper .st-l { color: var(--muted); text-align: left; }
+.stepper b { text-align: center; font-weight: 900; font-size: 13px; white-space: nowrap; }
+.stepper .st-v { width: auto; height: 32px; border-radius: 10px; background: none; box-shadow: none; font-size: 13px; font-weight: 900; white-space: nowrap; text-decoration: underline dotted var(--muted); text-underline-offset: 4px; }
+.stepper .st-in { width: 100%; height: 32px; border-radius: 10px; border: 2px solid var(--accent); background: var(--card); color: var(--ink); font: inherit; font-size: 13px; font-weight: 900; text-align: center; outline: 0; }
+.stepper button { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--card); color: var(--ink); font: inherit; font-size: 18px; font-weight: 900; box-shadow: var(--shadow); cursor: pointer; }
+.stepper button:disabled { opacity: .35; }
+.lp-yesno { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.lp-yesno span { flex: 1; text-align: left; }
+.lp-yesno button, .rt-chips button { font: inherit; font-size: 13px; font-weight: 800; padding: 7px 12px; border-radius: 14px; border: 0;
+  background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; }
+.rt-chips button { display: flex; align-items: center; justify-content: center; gap: 5px; height: 40px; padding: 0 8px; white-space: nowrap; }
+.lp-yesno button.on, .rt-chips button.on { background: var(--mint-soft); color: var(--ink); box-shadow: inset 0 0 0 2px var(--mint); }
+.help { position: relative; display: inline-flex; vertical-align: middle; margin-left: 6px; }
+.help-q { width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--surface); color: var(--muted); font: inherit; font-size: 13px; font-weight: 900; line-height: 1; cursor: pointer; text-transform: none; }
+.help-q[aria-expanded="true"] { background: var(--mint); color: #fff; }
+.help-tip { position: absolute; z-index: 20; top: calc(100% + 8px); right: -8px; width: min(260px, 80vw); padding: 10px 12px; border-radius: 14px; background: var(--card); color: var(--ink);
+  box-shadow: var(--shadow), 0 0 0 1px var(--line); font-size: 13px; font-weight: 700; line-height: 1.4; letter-spacing: 0; text-transform: none; text-align: left; animation: fade .15s; }
+.db-head { display: flex; align-items: center; justify-content: space-between; }
+.routines { display: grid; gap: 8px; margin: 8px 0 12px; width: 100%; }
+.rt-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.rt-new { grid-column: 1 / -1; }
+.rt-new input { width: 100%; height: 40px; font: inherit; font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 14px; border: 1.5px dashed var(--line); background: var(--card); color: var(--ink); }
+.rt-row { display: grid; gap: 4px; padding: 8px 10px; border-radius: 14px; background: var(--surface); }
+.rt-name { font-size: 14px; font-weight: 800; text-align: left; }
+.daysheet { max-height: 92vh; overflow-y: auto; }
+.daysheet h3 { margin: 4px 0 6px; }
+
+/* categories, like a money app: a row per category, its tasks inside */
+.bd-emoji { display: inline-flex; vertical-align: -3px; }
+.cat-i { color: var(--mint); flex: none; vertical-align: -3px; }
+.sugg-g .cat-i, .gchip .cat-i { vertical-align: -2px; }
+.bd-tasks { display: grid; gap: 2px; padding: 4px 0 2px; }
+.bd-tline { width: 100%; display: flex; justify-content: space-between; gap: 8px; padding: 7px 4px; background: none; border: 0; border-top: 1px solid var(--line);
+  color: inherit; font: inherit; font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; }
+.bd-tline:disabled { cursor: default; }
+.bd-tline em { font-style: normal; color: var(--muted); font-size: 12px; }
+.bd-tmin { color: var(--muted); white-space: nowrap; }
+.bd-tmin b.over { color: var(--accent); } .bd-tmin b.under { color: var(--mint); }
+
+/* how long did it take: one big slider instead of boxes */
+.tc-when { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 14px 0 0; }
+.tc-when > span { font-size: 12px; font-weight: 800; color: var(--muted); margin-right: 2px; }
+.tc-when button { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 800; }
+.tc-when button i { font-style: normal; }
+.tc-when button.on { background: var(--ink); color: var(--bg); }
+.tc-when button[data-tip]:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 5px 8px; border-radius: 8px; background: var(--ink); color: var(--bg); font-size: 11px; white-space: nowrap; pointer-events: none; z-index: 10; }
+.tc-or { text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); margin: 2px 0 2px; }
+.tc-box { display: flex; align-items: center; gap: 8px; margin: 4px auto 6px; max-width: 240px; padding: 6px 16px;
+  background: var(--bg); border: 2px solid var(--line); border-radius: 16px; cursor: text; }
+.tc-box:focus-within { border-color: var(--mint); }
+.tc-box span { color: var(--muted); font-size: 20px; }
+.tc-value { flex: 1; min-width: 0; text-align: center; font: inherit; font-size: 32px; font-weight: 900; letter-spacing: -.02em; color: var(--ink);
+  background: transparent; border: 0; padding: 2px 0; outline: none; }
+.tc-slider { position: relative; padding: 10px 0 18px; }
+.tc-slider input { -webkit-appearance: none; appearance: none; width: 100%; height: 14px; border-radius: 7px; margin: 0; cursor: pointer;
+  background: linear-gradient(90deg, var(--mint) 0 var(--p), var(--line) var(--p) 100%); outline: none; }
+.tc-slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; border-radius: 50%; background: var(--card);
+  border: 4px solid var(--mint); box-shadow: var(--shadow); }
+.tc-slider input::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--card); border: 4px solid var(--mint); box-shadow: var(--shadow); }
+.tc-slider input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--sky); outline-offset: 2px; }
+.tc-scale { position: relative; height: 14px; margin: 0 0 14px; font-size: 11px; font-weight: 800; color: var(--muted); }
+.tc-scale span { position: absolute; transform: translateX(-50%); }
+
+/* Quest complete: Orca wears the ring, vanishes, pops back, and flicks the ring into the volcano */
+.quest { position: relative; width: 280px; height: 180px; margin: 30px auto 6px; clip-path: inset(-200px -60px 0 0); }
+.quest .q-wave { position: absolute; left: 0; bottom: 0; width: 100%; height: 26px; z-index: 3; }
+.quest .q-wave path { fill: var(--sky-soft); }
+/* the volcano, which erupts (happily) at 5.88s */
+.q-volcano { overflow: visible; position: absolute; right: 6px; bottom: 14px; width: 130px; height: 110px; animation: q-shake .5s ease-in-out 5.88s; }
+.q-rock { fill: var(--rock); }
+.q-rock-shade { fill: var(--rock-shade); }
+.q-lava { fill: var(--lava); }
+.q-glow { fill: var(--gold); opacity: .22; transform-box: fill-box; transform-origin: center; animation: q-erupt 1.4s ease-out 5.88s; }
+@keyframes q-erupt { 0% { opacity: .22; transform: scale(1); } 15% { opacity: .75; transform: scale(1.7); } 100% { opacity: .22; transform: scale(1); } }
+.q-fountain { fill: var(--lava); transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); animation: q-fountain 1.3s cubic-bezier(.2,.9,.3,1) 5.83s; }
+@keyframes q-fountain { 0% { transform: scaleY(0); } 25% { transform: scaleY(1.15); } 60% { transform: scaleY(.8); } 100% { transform: scaleY(0); } }
+.q-face { opacity: 1; animation: q-face .5s ease-out 6.18s backwards; }
+.q-face path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; opacity: .75; }
+.q-face ellipse { fill: #FF8A73; opacity: .55; }
+@keyframes q-face { from { opacity: 0; transform: translateY(4px); } }
+.q-shock { position: absolute; left: 189px; top: 56px; width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--gold); opacity: 0;
+  animation: q-shock .8s ease-out 5.88s backwards; }
+@keyframes q-shock { 0% { opacity: 0; transform: scale(.2); } 10% { opacity: 1; } 100% { opacity: 0; transform: scale(4.2); } }
+@keyframes q-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-2px); } 40% { transform: translateX(2px); } 60% { transform: translateX(-1.5px); } 80% { transform: translateX(1px); } }
+.q-spark { position: absolute; left: 207px; top: 70px; width: 4px; height: 12px; border-radius: 50% 50% 45% 45%; background: linear-gradient(#FFF1B0, #FFB13D 45%, var(--lava)); box-shadow: 0 0 6px rgba(255,150,60,.8); opacity: 0; z-index: 1;
+  animation: q-spark 1.2s cubic-bezier(.15,.8,.35,1) backwards; }
+.q-spark.q-star { --a: 0deg; } .q-spark.q-star { background: none; box-shadow: none; width: 14px; height: 14px; left: 202px; top: 69px; line-height: 0; filter: drop-shadow(0 0 4px rgba(255,190,70,.8)); }
+.q-star path { fill: #FFD45C; }
+@keyframes q-spark { 0% { opacity: 0; transform: rotate(var(--a, 0deg)); } 10% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--a, 0deg)) scale(.5); } }
+/* Orca swims into the ring head first and vanishes, then pops back out of it, tail at the ring */
+.q-orca { position: absolute; left: 18px; bottom: 18px; line-height: 0; z-index: 2; animation: q-dive 3.55s backwards; }
+@keyframes q-dive {
+  0% { transform: translateX(-200px); transform-origin: 97% 55%; opacity: 1; animation-timing-function: cubic-bezier(.3,.6,.5,1); }
+  33.8% { transform: translateX(-89px); transform-origin: 97% 55%; animation-timing-function: ease-in-out; }
+  38.0% { transform: translateX(-100px) rotate(-9deg); transform-origin: 97% 55%; animation-timing-function: ease-in-out; }
+  42.3% { transform: translateX(-84px) rotate(7deg); transform-origin: 97% 55%; animation-timing-function: ease-in-out; }
+  46.5% { transform: translateX(-102px) rotate(-10deg); transform-origin: 97% 55%; animation-timing-function: ease-in-out; }
+  50.7% { transform: translateX(-85px) rotate(6deg); transform-origin: 97% 55%; animation-timing-function: ease-in-out; }
+  54.9% { transform: translateX(-95px) rotate(-5deg); transform-origin: 97% 55%; animation-timing-function: ease-in-out; }
+  59.2% { transform: translateX(-89px); transform-origin: 97% 55%; opacity: 1; animation-timing-function: ease-in; }
+  67.6% { transform: translateX(-89px) scale(.04) rotate(-25deg); transform-origin: 97% 55%; opacity: 0; }
+  88.5% { transform: scale(.04) rotate(25deg); transform-origin: 12% 55%; opacity: 0; }
+  89.0% { transform: scale(.04) rotate(25deg); transform-origin: 12% 55%; opacity: 1; animation-timing-function: cubic-bezier(.2,.9,.3,1.3); }
+  100% { transform: none; transform-origin: 12% 55%; opacity: 1; }
+}
+.q-flip { display: block; transform-origin: 80% 55%; animation: q-lookback 1.6s ease-in-out 3.55s; }
+/* and a little happy dance once the volcano has it: the hop, the spin and the squash each have their own
+   smooth timing (rising slows to the top, falling speeds up, the spin turns evenly), so it flows */
+.q-dance { display: block; transform-origin: 50% 55%;
+  animation: q-hop 2.4s linear 5.95s, q-spin 2.4s linear 5.95s, q-squash 2.4s linear 5.95s; }
+@keyframes q-hop {
+  0% { translate: 0 0; animation-timing-function: cubic-bezier(.4,0,.6,1); }
+  10% { translate: 0 6px; animation-timing-function: cubic-bezier(.15,.65,.35,1); }
+  41% { translate: 0 -74px; animation-timing-function: cubic-bezier(.65,0,.85,.35); }
+  72% { translate: 0 6px; animation-timing-function: cubic-bezier(.3,.6,.5,1); }
+  84% { translate: 0 -5px; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  100% { translate: 0 0; }
+}
+@keyframes q-spin {
+  0% { rotate: 0deg; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  12% { rotate: -14deg; animation-timing-function: cubic-bezier(.4,0,.35,1); }
+  72% { rotate: 368deg; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  86% { rotate: 357deg; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  100% { rotate: 360deg; }
+}
+@keyframes q-squash {
+  0%, 30%, 64%, 100% { scale: 1; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  10% { scale: 1.06 .9; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  17% { scale: .94 1.08; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  74% { scale: 1.08 .9; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  86% { scale: .98 1.03; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+}
+.q-splash { position: absolute; left: 78px; bottom: 16px; width: 4px; height: 4px; border-radius: 50%; background: var(--silver-2); box-shadow: 0 0 3px var(--silver-glow); opacity: 0; z-index: 1;
+  animation: q-splash .8s cubic-bezier(.2,.7,.4,1) 7.65s backwards; }
+@keyframes q-splash { 0% { opacity: 0; transform: none; } 10% { opacity: 1; } 50% { opacity: 1; transform: translate(calc(var(--dx) * .6), calc(var(--h) * -1)); } 100% { opacity: 0; transform: translate(var(--dx), -4px); } }
+@keyframes q-lookback {
+  0% { transform: none; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  25%, 50% { transform: translate(4px, -2px); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  62% { transform: rotate(-8deg); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  82% { transform: rotate(18deg); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  93% { transform: rotate(-4deg); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  100% { transform: none; }
+}
+/* the twist: Orca's head and front turn back over its shoulder towards the ring, the tail curls up a little */
+.quest .orca-front, .quest .orca-rear { transform-box: view-box; transform-origin: 80px 46px; }
+.quest .orca-front { animation: q-twist-front 1.6s ease-in-out 3.55s; }
+.quest .orca-rear { animation: q-twist-rear 1.6s ease-in-out 3.55s; }
+@keyframes q-twist-front {
+  0%, 100% { transform: none; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  12% { transform: rotate(-6deg); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  30% { transform: rotate(14deg) scale(-.58, 1.1); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  50% { transform: rotate(17deg) scale(-.57, 1.1); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  64% { transform: rotate(-4deg) scale(.85, 1.02); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  76% { transform: none; }
+}
+@keyframes q-twist-rear {
+  0%, 100% { transform: none; animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  30% { transform: rotate(15deg); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  52% { transform: rotate(19deg); animation-timing-function: cubic-bezier(.45,0,.55,1); }
+  76% { transform: none; }
+}
+.quest .orca-eye { transform-box: fill-box; transform-origin: center; animation: q-blink .25s ease-in-out 4.2s; }
+@keyframes q-blink { 50% { transform: scaleY(.1); } }
+/* the ring: appears, glows while Orca is inside it, then flies into the fire */
+.q-ring { position: absolute; left: 15px; top: 113px; width: 30px; height: 30px; line-height: 0; z-index: 4; opacity: 0; animation: q-ring-life 5.93s linear both; }
+@keyframes q-ring-life { 0%, 3% { opacity: 0; } 8%, 97% { opacity: 1; } 100% { opacity: 0; } }
+.q-ring span { display: block; }
+.q-ringpop { animation: q-ringpop .5s cubic-bezier(.2,.9,.3,1.4) .15s backwards, q-ringgrow 2.3s ease-in-out .8s; }
+@keyframes q-ringgrow { 0%, 100% { transform: none; } 25%, 70% { transform: scale(1.45); } 82% { transform: scale(1.6); } }
+@keyframes q-ringpop { from { transform: scale(0) rotate(-90deg); } }
+.q-ringx { animation: q-ringx .95s linear 4.90s both; }
+@keyframes q-ringx { from { transform: none; } to { transform: translateX(179px); } }
+.q-ringy { animation: q-ringy .95s 4.90s both; }
+@keyframes q-ringy {
+  0% { transform: none; animation-timing-function: cubic-bezier(.2,.6,.4,1); }
+  45% { transform: translateY(-112px); animation-timing-function: cubic-bezier(.6,0,.8,.4); }
+  100% { transform: translateY(-52px) scale(.5); }
+}
+.q-ring svg { overflow: visible; filter: drop-shadow(0 0 2px var(--gold)); animation: q-ringshake .9s ease-in-out 1.2s, q-ringglow 1s ease-in-out 2.4s, q-tumble .95s linear 4.90s; }
+@keyframes q-ringglow { 0%, 100% { transform: none; } 30% { filter: drop-shadow(0 0 4px var(--gold)); transform: scale(1.25); } 60% { filter: drop-shadow(0 0 3px var(--gold)); transform: scale(.95) rotate(8deg); } }
+.q-ring.q-echo { opacity: 0; animation: q-echo-life .95s linear calc(4.90s + var(--lag)) both; z-index: 3; }
+.q-echo .q-ringpop { animation: none; }
+.q-echo .q-ringx, .q-echo .q-ringy { animation-delay: calc(4.90s + var(--lag)); }
+.q-echo svg { animation: q-tumble .95s linear calc(4.90s + var(--lag)); filter: blur(.6px) drop-shadow(0 0 4px var(--gold)); }
+@keyframes q-echo-life { 0% { opacity: 0; } 10%, 85% { opacity: var(--o); } 100% { opacity: 0; } }
+.q-eye { position: absolute; left: 20px; top: 122px; width: 20px; height: 12px; line-height: 0; z-index: 5; opacity: 0;
+  filter: drop-shadow(0 0 3px #FF8A3D); animation: q-eye 1.9s ease-in-out .8s backwards; }
+@keyframes q-eye {
+  0% { opacity: 0; transform: scaleY(0); }
+  16% { opacity: 1; transform: scale(1.4); }
+  24% { transform: scale(1.4, .15); } 30% { transform: scale(1.4); }
+  70% { opacity: 1; transform: scale(1.6); }
+  86% { opacity: 1; transform: scale(1.7, .1); }
+  100% { opacity: 0; transform: scaleY(0); }
+}
+.q-pupil { transform-box: fill-box; transform-origin: center; animation: q-pupil 1.5s ease-in-out 1s; }
+@keyframes q-pupil { 0%, 100% { transform: none; } 20%, 70% { transform: translateX(-4px) scaleX(.8); } 85% { transform: scaleX(2.2); } }
+.q-ripple { position: absolute; left: 14px; top: 112px; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--gold); opacity: 0; z-index: 4;
+  box-shadow: 0 0 8px var(--gold); animation: q-ripple .7s ease-out backwards; }
+.q-ripple.r-in { animation-delay: 2.4s; } .q-ripple.r-out { animation-delay: 3.15s; }
+@keyframes q-ripple { 0% { opacity: 0; transform: scale(.5); } 15% { opacity: .9; } 100% { opacity: 0; transform: scale(2.6); } }
+@keyframes q-ringshake { 0%, 100% { transform: none; } 15%, 45%, 75% { transform: translateX(-2px) rotate(-12deg); } 30%, 60%, 90% { transform: translateX(2px) rotate(12deg); } }
+@keyframes q-tumble { 25%, 75% { transform: scaleX(.3); } 50% { transform: none; } }
+
+/* Goals: Orca and its phial of light next to the tagline */
+.goal-lead { margin: 4px 0 14px; padding: 14px 16px 12px 12px; border-radius: 20px;
+  background: linear-gradient(135deg, var(--sky-soft), color-mix(in srgb, var(--sky) 22%, var(--bg))); }
+.gl-text { font-size: 17px; font-weight: 800; line-height: 1.4; text-wrap: balance; color: var(--ink); }
+.gl-text em { font-style: normal; color: var(--sky); }
+.gl-top { display: flex; align-items: center; gap: 12px; }
+.gl-text { margin: 0; }
+.gl-season { display: flex; justify-content: space-between; gap: 10px; padding: 0 0 6px 4px; font-size: 13px; }
+.gl-season b { font-weight: 900; } .gl-season span { color: var(--sky); font-weight: 800; }
+.gl-art { position: relative; flex: none; line-height: 0; padding: 8px 18px 0 0; }
+.gl-phial { position: absolute; right: 0; top: -4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* the phial floats on its own, ahead of Orca: its own gentle drift, not Orca's swim */
+.phial { display: inline-block; line-height: 0; animation: phial-drift 3.4s ease-in-out infinite; }
+.phial svg { overflow: visible; }
+.phial-glow { transform-box: fill-box; transform-origin: center; animation: phial-glow 2.4s ease-in-out infinite; }
+@keyframes phial-glow { 0%, 100% { transform: scale(.85); opacity: .75; } 50% { transform: scale(1.2); opacity: 1; } }
+@keyframes phial-drift { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-5px) rotate(4deg); } }
+.j-phial { position: absolute; left: calc(100% + 6px); bottom: 4px; animation-delay: -1.2s; }
+.q-phial { position: absolute; left: 136px; top: 70px; z-index: 2; }
+.starbit { position: fixed; z-index: 30; pointer-events: none; line-height: 0; filter: drop-shadow(0 0 3px var(--silver-glow));
+  animation: starbit 1.7s cubic-bezier(.25,.6,.35,1) backwards; }
+@keyframes starbit { 0% { opacity: 0; transform: scale(.4); } 20% { opacity: 1; transform: scale(1); } 60% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(.7); } }
+/* the 3D Orca's canvas lies over the whole quest scene (and above it, for the leap) */
+.q-orca3d { position: absolute; left: 0; z-index: 2; pointer-events: none; }
+/* Orca comes in front of the ring for the tail strike (it was behind it, going in and out of the ring) */
+.q-orca3d { animation: q-to-front .01s linear 3.9s forwards; }
+@keyframes q-to-front { to { z-index: 5; } }
+/* a little burst where the tail hits the ring */
+.q-hit { position: absolute; left: 12px; top: 116px; width: 36px; height: 36px; border-radius: 50%; opacity: 0; z-index: 6; pointer-events: none;
+  background: radial-gradient(circle, #FFF6D0 0 20%, color-mix(in srgb, var(--gold) 70%, transparent) 38%, transparent 70%);
+  animation: q-hit .45s ease-out 4.88s backwards; }
+@keyframes q-hit { 0% { opacity: 0; transform: scale(.3); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.9); } }
+/* the end-of-week reveal: the 3D Orca's canvas, its bottom edge at the waterline (so the rest of Orca is under the sea) */
+.reveal-3d { position: absolute; left: 0; z-index: 0; pointer-events: none; }
+/* silver, not gold: the star on Orca's nose, its sparkles and the stream of light */
+.silver path { fill: var(--silver); }
+.silver { filter: drop-shadow(0 0 3px var(--silver-glow)); }
+
+/* the stars over the week's bars shine a little brighter, with a soft glow of starlight */
+.bstar svg { filter: drop-shadow(0 0 1.5px var(--star-heart)) drop-shadow(0 0 5px var(--silver-glow)); }
+
+/* Your Orca: grouped settings rows */
+.yo h2 { margin: 0; }
+.yo-hero { display: flex; align-items: center; gap: 14px; margin: 4px 0 22px; }
+.yo-hero p { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+.yo-head { font-size: 14px; font-weight: 800; color: var(--muted); margin: 0 0 8px 6px; }
+.yo-group { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; margin-bottom: 18px; }
+.yo-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 10px 16px; text-align: left; color: var(--ink); text-decoration: none; background: none; font: inherit; }
+.yo-row + .yo-row { border-top: 1px solid var(--line); }
+.yo-row:active { background: var(--surface); }
+.yo-ic { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--mint-soft); color: var(--mint); }
+.yo-ic .cat-i { color: var(--mint); vertical-align: 0; }
+.yo-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.yo-txt b { font-size: 16px; font-weight: 800; }
+.yo-txt small { font-size: 13px; color: var(--muted); font-weight: 600; }
+.yo-right { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.yo-val { font-size: 15px; font-weight: 700; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yo-chev { font-style: normal; font-size: 22px; line-height: 1; opacity: .6; }
+.yo-row.edit input { flex: 1; min-width: 0; font: inherit; font-size: 16px; font-weight: 800; color: var(--ink); background: var(--surface); border: 0; border-radius: 10px; padding: 9px 12px; outline: 2px solid var(--accent); }
+.yo-done { font-weight: 900; color: var(--accent); padding: 8px 4px; }
+.yo-reset { justify-content: center; color: var(--muted); font-weight: 800; font-size: 15px; }
+.yo-sure { padding: 16px; }
+.yo-sure b { display: block; font-size: 17px; font-weight: 900; color: var(--danger); }
+.yo-sure p { margin: 6px 0 14px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.yo-btns { display: flex; gap: 10px; }
+.yo-btns button { flex: 1; padding: 13px; border-radius: 14px; font-size: 16px; font-weight: 900; }
+.yo-cancel { background: var(--surface); color: var(--ink); }
+.yo-danger { background: var(--danger); color: #fff; }
+.yo-foot { color: var(--muted); font-size: 13px; line-height: 1.45; margin: -8px 6px 18px; }
+.yo-foot.center { text-align: center; margin: 4px 0 8px; }
+.tabs button span .logo { display: block; margin: 0 auto; }
+
+/* a paused task: started, not finished, carries on with ▶ */
+.chip.paused { color: var(--muted); }
+.chip.paused { border: 0; background: none; font: inherit; font-size: inherit; padding: 0; cursor: pointer; }
+.chip.paused u { text-decoration: underline dotted; text-underline-offset: 3px; }
+.chip-in { width: 110px; height: 28px; border-radius: 10px; border: 2px solid var(--accent); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; text-align: center; outline: 0; }
+.lr-in { width: 100%; height: 48px; margin: 8px 0 12px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 18px; font-weight: 800; text-align: center; outline: 0; }
+.lr-in:focus { border-color: var(--accent); }
+
+/* suggestions in the add bar: they show while you type, and one tap adds them */
+.sugg { display: grid; padding: 2px 0 6px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.sugg-h { font-size: 12px; font-weight: 800; color: var(--muted); padding: 4px 0 2px; }
+.sugg-i { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 8px 4px 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; border-radius: 10px; }
+.sugg-i:hover, .sugg-i:focus-visible { background: var(--surface); }
+.sugg-e { width: 22px; text-align: center; color: var(--muted); }
+.sugg-t { flex: 1; }
+.sugg-i small { font-size: 13px; font-weight: 700; color: var(--muted); }
+.sugg-i b { color: var(--accent); font-size: 18px; width: 18px; text-align: center; }
+.sugg-groups { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 2px; }
+.sugg-g { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 18px; border: 0; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.sugg-g:hover, .sugg-g:focus-visible { background: var(--accent-soft); }
+.sugg-back { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-weight: 800; cursor: pointer; }
+
+/* Discovery week: a slim title with the seven days as a quiet track */
+.disc { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; padding: 14px 18px; border-radius: 18px;
+  background: linear-gradient(120deg, var(--sky-soft), color-mix(in srgb, var(--sky-soft) 40%, var(--card))); }
+.disc-t { display: grid; gap: 2px; }
+.disc-t b { font-size: 17px; font-weight: 900; letter-spacing: -.01em; }
+.disc-t span { font-size: 13px; font-weight: 700; color: var(--muted); }
+.disc-days { display: flex; gap: 5px; }
+.disc-days i { width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--sky) 22%, transparent); }
+.disc-days i.past { background: var(--sky); }
+.disc-days i.now { width: 22px; border-radius: 5px; background: var(--sky); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sky) 25%, transparent); }
+
+/* Year: pick a time frame, and see it month by month */
+.frames { display: flex; gap: 6px; margin: 4px 0 12px; }
+.frames button { flex: 1; height: 38px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); font-size: 14px; font-weight: 800; color: var(--muted); }
+.frames button.on { background: var(--ink); color: var(--bg); }
+.frame-dates { display: flex; gap: 8px; margin-bottom: 12px; }
+.frame-dates label { flex: 1; display: grid; gap: 4px; font-size: 12px; font-weight: 800; color: var(--muted); }
+.frame-dates input { height: 40px; padding: 0 10px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; color-scheme: light dark; }
+
+/* the quiet way into looking back, under the week and the month */
+.lookback { display: flex; align-items: center; gap: 12px; width: 100%; margin: 22px 0 8px; padding: 14px 16px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); text-align: left; font-size: 15px; font-weight: 800; color: var(--ink); }
+.lookback span:nth-child(2) { flex: 1; }
+.lookback i { font-style: normal; font-size: 20px; color: var(--muted); }
+.lookback-back { color: var(--muted); font-weight: 800; font-size: 15px; padding: 4px 0; margin-bottom: 4px; }
+.lookback-h { margin: 0 0 2px; }
+
+/* Your Day: step through days */
+.daynav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 4px; }
+.daynav span { font-weight: 800; font-size: 15px; }
+.daynav button { width: 36px; height: 36px; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); color: var(--ink); font-size: 20px; font-weight: 900; line-height: 1; }
+.daynav button:disabled { opacity: .3; box-shadow: none; }
+.seeday { margin-left: auto; font-size: 13px; font-weight: 800; color: var(--accent); }
+
+/* Orca mode: a small 🐋 tucked into the card's top-right corner (inside the edge, clear of ▶); faint until hovered, lit when on */
+.orcatog { position: absolute; top: -10px; right: -8px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%;
+  font-size: 15px; line-height: 24px; text-align: center; cursor: pointer; opacity: .3; background: var(--card); box-shadow: var(--shadow); filter: grayscale(1); transition: opacity .15s; z-index: 2; }
+.task:hover .orcatog, .orcatog:focus-visible { opacity: .75; }
+.orcatog.on { opacity: 1; filter: none; background: var(--mint-soft); }
+.orcatog:disabled { cursor: default; }   /* not while its timer runs: pause first */
+.orcatog[data-tip]:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 4px); right: 0; padding: 5px 8px; border-radius: 8px;
+  background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 700; white-space: nowrap; pointer-events: none; z-index: 20; }
+/* Orca mode on: the card gets a soft mint glow */
+.task.orca-on { box-shadow: var(--shadow), inset 0 0 0 2px var(--mint-soft); }
+.orcaintro { display: flex; align-items: center; gap: 12px; }
+.orcaintro span { flex: 1; }
+.orcaintro button { flex: none; padding: 6px 12px; border-radius: 12px; background: var(--ink); color: var(--bg); font-weight: 800; font-size: 13px; }
+
+/* Your Day: fill in something done (the last week) — a full card on an empty day, one slim row otherwise */
+.backfill { margin: 14px 0; padding: 14px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+.backfill.slim { padding: 8px; border-radius: 16px; }
+.bf-h { font-weight: 800; margin-bottom: 10px; }
+.bf-row { display: flex; gap: 8px; align-items: center; }
+.bf-row input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); outline: 0; }
+.backfill.slim .bf-row input { padding: 7px 10px; border-color: transparent; }
+.bf-row input:focus { border-color: var(--mint); }
+.bf-row .bf-took { flex: none; width: 80px; }
+.bf-add { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--mint); color: #fff; font-size: 20px; font-weight: 900; }
+.backfill.slim .bf-add { width: 34px; height: 34px; }
+.bf-add:disabled { opacity: .35; }
+.bf-when { display: flex; align-items: center; gap: 4px; margin-top: 10px; }
+.backfill.slim .bf-when { margin: 6px 4px 0; }
+.bf-when span { font-size: 12px; font-weight: 800; color: var(--muted); margin-right: 4px; }
+.bf-when button { width: 34px; height: 30px; border-radius: 10px; background: var(--surface); font-size: 15px; }
+.bf-when button.on { background: var(--ink); }
+.bf-note { font-size: 13px; color: var(--muted); margin: 12px 0; }
+.dayfinished { margin-top: 14px; }
+.dayfinished .doneitem small { color: var(--muted); font-weight: 700; }
+.orcaintro button.ghost { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+
+/* The week in one card: the chart on top, where the time went below; a row picks what the chart shows */
+.sc-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.sc-head b { font-size: 16px; }
+.sc-head span { font-weight: 800; color: var(--muted); font-size: 14px; }
+.weekcard .strip { height: 190px; }
+.weekcard .barwrap { padding-top: 6px; }
+.strip .bv { font-size: 12px; font-weight: 800; color: var(--muted); text-align: center; white-space: nowrap; min-height: 14px; }
+.wc-daytime { color: var(--muted); font-weight: 800; margin-left: 4px; }
+.wc-daytime .over { color: var(--accent); }
+.bar .bover { position: absolute; left: 0; right: 0; top: 0; background: var(--accent); border-radius: 9px 9px 0 0; }
+.bar { overflow: visible; }
+.bd-more { display: block; width: 100%; padding: 8px; margin-top: 4px; border-radius: 12px; color: var(--muted); font-weight: 800; font-size: 13px; }
+.breakdown.inweek { background: none; box-shadow: none; padding: 0; margin: 12px 0 0; border-top: 1px solid var(--line); padding-top: 10px; border-radius: 0; }
+.bd-all { display: flex; justify-content: space-between; width: 100%; padding: 8px 6px; border-radius: 12px; font-weight: 800; font-size: 14px; color: var(--muted); }
+.bd-all i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--muted); margin-right: 8px; vertical-align: 1px; }
+.bd-all.sel { color: var(--ink); }
+.bd-all.sel i { background: var(--mint); border-color: var(--mint); }
+.breakdown .bd-item.sel { background: var(--bg); border-radius: 14px; }
+
+/* The week in short: numbers on one line, then how it felt, in one calm card */
+.weeksum { margin: 14px 0; padding: 14px 16px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+.ws-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; color: var(--muted); font-weight: 700; margin: 6px 0 10px; }
+.ws-stats b { color: var(--ink); font-weight: 900; }
+.ws-stats b svg { vertical-align: -3px; }
+.weeksum .mood { background: none; box-shadow: none; padding: 10px 0 0; border-top: 1px solid var(--line); border-radius: 0; }
+.weeksum .mood span { font-size: 14px; }
+.weeksum .mood .faces button { width: 38px; height: 38px; font-size: 20px; }
+
+/* Your Day: a small ＋ under where the time went, which opens the add row */
+.bf-plus { display: flex; justify-content: center; margin: -4px 0 10px; }
+.bf-plus button { width: 36px; height: 36px; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); color: var(--mint); font-size: 20px; font-weight: 900; line-height: 1; }
+.bf-plus button:hover { background: var(--mint-soft); }
+
+/* Goals header: steps toward your stars first, the quote small and quiet */
+.goal-lead .gl-text { font-size: 18px; }
+.gl-quote { margin: 10px 0 0 4px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--sky) 22%, transparent); font-size: 13px; font-weight: 700; color: var(--muted); }
+.gl-quote em { font-style: normal; color: var(--sky); }
+.si-open { display: inline-block; margin: 8px 0 0 32px; padding: 5px 10px; border-radius: 12px; background: none; color: var(--muted); font-size: 13px; font-weight: 800; }
+.si-open:hover { background: var(--surface); color: var(--ink); }
+.ag-star { flex: none; width: 36px; display: grid; place-items: center; opacity: .6; }
+.qe { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; }
+
+/* Orca thinks: suggestions behind a small button */
+.ot-open { display: flex; align-items: center; gap: 10px; width: 100%; margin: 4px 0 12px; padding: 10px 14px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); color: var(--ink); font-weight: 800; font-size: 14px; text-align: left; }
+.ot-open i { margin-left: auto; font-style: normal; color: var(--muted); }
+.orcathinks { margin: 4px 0 12px; padding: 12px 14px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+.ot-head { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 4px; padding: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+.ot-head i { font-style: normal; color: var(--muted); font-weight: 900; }
+.ot-head b { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.orcathinks p { margin: 8px 0 0; font-size: 14px; line-height: 1.45; }
+.orcathinks p + p { padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+
+/* Sherlock Orca: the loupe sweeps over the week, looking for patterns */
+.sleuth { position: relative; display: inline-block; width: calc(var(--s) * 1.15); height: calc(var(--s) * .7); line-height: 0; flex: none; }
+.sleuth > svg:first-child { position: absolute; left: 0; bottom: 0; }
+.sleuth .loupe { position: absolute; right: -2px; top: -4px; transform-origin: 30% 30%; animation: sleuth 2.6s ease-in-out infinite; }
+@keyframes sleuth { 0%, 100% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-6px, 2px) rotate(-8deg); } 50% { transform: translate(-2px, 4px) rotate(4deg); } 75% { transform: translate(2px, 1px) rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .sleuth .loupe { animation: none; } }
+
+/* Orca Found: a small 'more coming' bar with Orca pondering */
+.ot-soon { display: flex; align-items: flex-end; gap: 10px; margin-top: 10px; padding: 8px 10px; border-radius: 12px; background: var(--surface); font-size: 12px; font-weight: 800; color: var(--muted); }
+.ot-soon .thinking { flex: none; }
+.ot-q { font-size: 9px; font-weight: 900; color: var(--muted); line-height: 1; }
+.bf-x { flex: none; width: 30px; height: 30px; border-radius: 10px; color: var(--muted); font-size: 18px; font-weight: 900; }
+.bf-x:hover { background: var(--surface); color: var(--ink); }
+.doneitem .undo + .undo { margin-left: 6px; }
+.doneitem .undo.ghost { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+
+/* Delete a task: a small × tucked into the card's top-left corner; it asks once before removing */
+.deltog { position: absolute; top: -8px; left: -6px; min-width: 22px; height: 22px; padding: 0 6px; border: 0; border-radius: 11px; background: var(--card); box-shadow: var(--shadow);
+  color: var(--muted); font-size: 14px; font-weight: 900; line-height: 22px; cursor: pointer; opacity: 0; transition: opacity .15s; z-index: 2; }
+.task:hover .deltog, .deltog:focus-visible, .deltog.ask { opacity: 1; }
+.deltog.ask { background: var(--accent); color: #fff; font-size: 11px; padding: 0 9px; }
+@media (hover: none) { .deltog { opacity: .45; } }
+
+/* Logbook: filters on one line, then the list of what was finished */
+.lb-filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.lb-filters .frames { margin: 0; }
+.lb-act { font: inherit; font-size: 13px; font-weight: 800; color: var(--ink); background: var(--card); border: 0; border-radius: 12px; padding: 8px 30px 8px 12px; box-shadow: var(--shadow);
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: right 14px center, right 9px center; background-size: 5px 5px; background-repeat: no-repeat; }
+.lb-list { margin: 14px 0; padding: 14px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); }
+.lb-item { display: flex; align-items: center; gap: 10px; padding: 6px 2px; }
+.lb-item .tick { width: 20px; height: 20px; border-radius: 50%; background: var(--mint); color: #fff; display: grid; place-items: center; font-size: 11px; flex: none; }
+.lb-t { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-item small { color: var(--muted); font-weight: 700; white-space: nowrap; }
+.os-you { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px auto 2px; padding: 6px 16px 6px 8px; border-radius: 999px; background: var(--sky-soft); color: var(--sky); font-weight: 800; font-size: 14px; }
+.os-you i { font-style: normal; font-weight: 900; }
+.os-swim { display: inline-block; line-height: 0; animation: os-bob 2.4s ease-in-out infinite; }
+@keyframes os-bob { 0%, 100% { transform: translate(-2px, 1px) rotate(-3deg); } 50% { transform: translate(2px, -2px) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .os-swim { animation: none; } }
+
+/* Logbook, calmer: one line of controls, thin bars, the extra time as text */
+.lb-month { display: flex; align-items: center; gap: 2px; height: 38px; padding: 0 4px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); font-size: 14px; font-weight: 800; color: var(--ink); }
+.lb-month span { min-width: 92px; text-align: center; }
+.lb-month button { width: 30px; height: 30px; border-radius: 9px; font-size: 18px; font-weight: 900; color: var(--muted); }
+.lb-month button:disabled { opacity: .3; }
+.lb-back { padding: 0 12px; color: var(--muted); }
+.lb-cal { height: 38px; padding: 0 12px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow); color: var(--muted); display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; }
+.lb-filters .lb-act { margin-left: auto; height: 38px; }
+.breakdown.slim .bd-row { padding: 6px 0 8px; }
+.breakdown.slim .bd-track { height: 6px; border-radius: 4px; margin-top: 4px; }
+.breakdown.slim .bd-track i.est { border-radius: 4px 0 0 4px; }
+.breakdown.slim .bd-track i.est:last-child { border-radius: 4px; }
+.breakdown.slim .bd-track i.extra, .breakdown.slim .bd-track i.saved { border-radius: 0 4px 4px 0; }
+.breakdown.slim .bd-track i b { display: none; }
+.bd-time b.over { color: var(--accent); font-weight: 800; }
+.breakdown.slim .bd-item.sel { margin: 0 -6px; padding: 0 6px; }
+
+/* Orca Thinks: one card; closed it peeks at the first finding, open it lists each as a soft note */
+.orcathinks { margin: 4px 0 12px; padding: 10px 12px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
+.orcathinks .ot-head { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0; padding: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+.ot-title { flex: 1; font-size: 15px; }
+.ot-n { flex: none; min-width: 22px; padding: 2px 8px; border-radius: 999px; background: var(--bg); font-size: 12px; font-weight: 800; color: var(--muted); text-align: center; }
+.orcathinks .ot-head i { flex: none; font-style: normal; color: var(--muted); font-weight: 900; }
+.ot-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.ot-list li { padding: 9px 12px; border-radius: 12px; background: var(--bg); font-size: 14px; line-height: 1.45; }
+.orcathinks .ot-soon { background: none; padding: 8px 2px 0; margin-top: 4px; align-items: center; }
+/* the little calendar */
+.lb-cal.on { background: var(--ink); color: var(--bg); }
+.lb-range { padding: 0 2px 0 10px; }
+.lb-rtext { width: auto !important; padding: 0 4px; font-size: 14px !important; color: var(--ink) !important; font-weight: 800 !important; }
+.rp { margin: 0 0 12px; padding: 10px 12px 12px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
+.rp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.rp-head b { font-size: 14px; }
+.rp-head button { width: 32px; height: 32px; border-radius: 10px; font-size: 18px; font-weight: 900; color: var(--muted); }
+.rp-head button:disabled { opacity: .3; }
+.rp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px 0; }
+.rp-wd { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); padding: 4px 0; }
+.rp-grid button { height: 36px; font-size: 14px; font-weight: 700; color: var(--ink); border-radius: 0; }
+.rp-grid button:disabled { opacity: .25; }
+.rp-grid button.now { text-decoration: underline; text-underline-offset: 3px; }
+.rp-grid button.in { background: color-mix(in srgb, var(--mint) 22%, transparent); }
+.rp-grid button.end { background: var(--mint); color: #fff; border-radius: 10px; font-weight: 900; }
+.rp-hint { margin-top: 8px; text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); }
+
+.rp-boxes { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.rp-box { flex: 1; display: grid; gap: 1px; padding: 6px 12px; border-radius: 12px; background: var(--bg); border: 2px solid transparent; text-align: left; color: var(--ink); }
+.rp-box small { font-size: 11px; font-weight: 800; color: var(--muted); }
+.rp-box input { all: unset; font-size: 15px; font-weight: 800; color: var(--ink); color-scheme: light dark; cursor: text; min-width: 0; }
+.rp-box input::-webkit-calendar-picker-indicator { opacity: .5; cursor: pointer; }
+.rp-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.rp-quick button { padding: 6px 12px; border-radius: 999px; background: var(--bg); font-size: 13px; font-weight: 800; color: var(--muted); }
+.rp-quick button.on { background: var(--mint-soft); color: var(--mint); }
+.rp-box.on { border-color: var(--mint); }
+.rp .rp-hint { margin: 8px 0 4px; }
+.rp-go { width: 100%; margin-top: 10px; }
+
+/* Tab icons in the app's colours: grey, and mint on a soft pill when picked */
+.tabs button > span { display: grid; place-items: center; height: 30px; width: 52px; margin: 0 auto; border-radius: 999px; filter: none; opacity: 1; color: var(--muted); transition: background .2s, color .2s; }
+.tabs button.on > span { background: var(--mint-soft); color: var(--mint); }
+.tabs button.on { color: var(--ink); }
+
+/* Orca mode: the other thing, optional; one row of icons */
+.alsopick { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; margin-top: 6px; }
+.alsopick button { position: relative; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); flex: none; }
+.alsopick button.on { box-shadow: inset 0 0 0 2px var(--mint); }
+.alsopick button[data-tip]:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 4px 8px; border-radius: 8px; background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 800; white-space: nowrap; pointer-events: none; z-index: 10; }
+.alsopick .ap-x { background: none; color: var(--muted); font-size: 16px; font-weight: 800; }
+.chip.alsochip { border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--mint); cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
+
+/* Sheets: a small handle on top so they read as a card that slides up; never taller than the screen */
+.panel { max-height: calc(100dvh - 24px); overflow-y: auto; }
+.panel::before { content: ''; display: block; width: 38px; height: 4px; border-radius: 2px; background: var(--line); margin: -14px auto 14px; }
+.panel.center::before { display: none; }
+/* On a wider screen (a laptop, or the app's window), the sheet floats as a whole card, with a closed bottom */
+@media (min-width: 520px) {
+  .panel { bottom: 8px; border-radius: 28px; padding-bottom: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.35); max-height: calc(100dvh - 48px); }
+}
+
+/* Today's little tank, in place of the ring */
+.tank.mini { flex: none; width: 92px; height: 60px; margin: 0; border-radius: 14px; }
+.tank.mini .tank-orca { bottom: 2px; animation-name: patrol-mini; }
+.tank.mini.puddle .tank-orca { bottom: -4px; }
+@keyframes patrol-mini { 0%, 100% { left: 3px; } 46%, 50% { left: calc(100% - 34px); } }
+.tank.mini .tank-surface { top: -6px; height: 8px; }
+.tank.mini .joy { position: absolute; left: 22px; top: -4px; }
+
+/* Today's greeting: your name opens Your Orca */
+h1 .hello { all: unset; cursor: pointer; }
+h1 .hello i { font-style: normal; font-size: 20px; color: var(--muted); vertical-align: 3px; }
+/* How's your Orca doing? */
+.yo-tank { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 12px 14px 14px; margin-bottom: 18px; }
+.yt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.yo-tank .tank.mini { width: 100%; height: 110px; border-radius: 16px; }
+.yo-tank .tank.mini .tank-orca { bottom: 6px; }
+.yo-tank .tank.mini .tank-surface { top: -8px; height: 10px; }
+@keyframes patrol-mini { 0%, 100% { left: 6px; } 46%, 50% { left: calc(100% - 40px); } }
+.yt-note { margin: 10px 2px 0; font-size: 14px; font-weight: 700; color: var(--muted); }
+.lp-note { margin: 2px 0 0; font-size: 12px; font-weight: 700; color: var(--muted); text-align: left; }
+.yo-pill { display: flex; align-items: center; gap: 8px; margin: -6px 0 14px; padding: 4px 14px 4px 8px; border-radius: 999px; background: var(--sky-soft); color: var(--sky); font-weight: 800; font-size: 14px; width: fit-content; }
+.yo-pill i { font-style: normal; font-weight: 900; }
+.daybar.compact { padding: 12px 14px; }
+.db-line { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--muted); line-height: 1.45; }
+.db-line b { color: var(--mint); font-weight: 900; }
+.db-two { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 10px; margin-top: 6px; font-size: 13px; font-weight: 800; color: var(--muted); }
+.db-two b { color: var(--mint); font-weight: 900; font-size: 15px; min-width: 52px; text-align: right; }
+.db-two .db-track { height: 12px; }
+.db-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.db-tiles div { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--bg); }
+.db-tiles b { font-size: 22px; font-weight: 900; color: var(--mint); }
+.db-tiles span { font-size: 12px; font-weight: 700; color: var(--muted); }
+button.db-tiles { all: unset; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; cursor: pointer; }
+.db-adjust { display: block; margin: 8px 0 0 auto; font-size: 13px; font-weight: 800; color: var(--sky); }
+.db-barl { margin: 2px 0 6px; font-size: 12px; font-weight: 800; color: var(--muted); }
+.db-fold { display: block; margin: 12px auto 0; padding: 6px 18px; border-radius: 999px; background: var(--bg); font-size: 13px; font-weight: 800; color: var(--ink); }
+.db-tiles { margin-top: 8px; }
+.db-tiles button { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--bg); text-align: left; }
+.db-tiles button b { font-size: 22px; font-weight: 900; color: var(--mint); }
+.db-tiles button span { font-size: 12px; font-weight: 700; color: var(--muted); }
+.db-back { font-size: 14px; font-weight: 800; color: var(--ink); padding: 0; margin-bottom: 8px; }
+.db-one { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+.db-one b { font-size: 24px; font-weight: 900; color: var(--mint); }
+.db-one span { font-size: 13px; font-weight: 700; color: var(--muted); }
+.db-taken { background: color-mix(in srgb, var(--muted) 45%, var(--bg)); }
+.db-rows { display: grid; gap: 8px; margin-top: 12px; }
+.db-r { display: grid; grid-template-columns: 12px 1fr auto; align-items: start; gap: 10px; font-size: 14px; font-weight: 800; color: var(--ink); }
+.db-r i { width: 12px; height: 12px; border-radius: 4px; margin-top: 3px; }
+.db-r b { font-weight: 900; }
+.db-r.taken { color: var(--muted); }
+.db-r small { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--muted); line-height: 1.4; }
+.db-r.plans b, .db-r.plans span { color: var(--mint); }
+.db-rows { padding-top: 10px; border-top: 1px solid var(--line); }
+.db-r.taken b { color: var(--muted); }
+
+/* Your Days: how much time a day keeps for chores (None → you plan them yourself) */
+.db-chores { display: grid; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.db-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.db-chips button { flex: 1 1 auto; min-width: 44px; padding: 8px 10px; border-radius: 12px; font-size: 13px; font-weight: 800; color: var(--muted); background: var(--card-2, rgba(255,255,255,.04)); border: 1px solid var(--line); }
+.db-chips button.on { color: var(--ink); border-color: var(--mint, var(--accent)); box-shadow: inset 0 0 0 1px var(--mint, var(--accent)); }
+
+.tabs .tab-orca { display: block; margin: -3px auto; }   /* bigger orca, same tab height */
+
+/* Your Week: days of this week still to come */
+.strip .col.later { opacity: .35; cursor: default; }

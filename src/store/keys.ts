@@ -1,0 +1,4 @@
+/** localStorage key for the user's real data. */
+export const REAL_KEY = 'orcanizer-v2';
+/** localStorage key for the throwaway demo week. */
+export const DEMO_KEY = 'orcanizer-demo';
