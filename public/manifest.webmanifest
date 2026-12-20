@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Orcanizer",
   "short_name": "Orcanizer",
-  "description": "A calm, free app that takes care of your time.",
+  "description": "A free app that takes care of your time.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

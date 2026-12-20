@@ -1,19 +1,21 @@
 # Orcanizer 🐋
 
-Orcanizer is a calm, free app that takes care of your time.
-See how each day went, and where your time went.
+Orcanizer is a free app that takes care of your time. Add what you'd like to do and see what fits in your day,
+time things with one tap, and see where your time went, day by day and week by week.
+
+![Orcanizer: Today, Your Week, Logbook and Your Orca](docs/screens.png)
 
 Everything stays on your phone: no account, no server, no tracking. See the [privacy page](public/privacy.html).
 
 ## What's inside
 
-- **Today**: your list, with a line where the day realistically ends. Press ▶ to time something, or say how long it
-  took when you tick it off. **Work** and **Study** hold the smaller things that happen inside them (a meeting, emails),
-  counted once. **Orca mode 🐋** is for things you do alongside something else, like a podcast in the shower.
-- **Your Week**: Monday to Sunday at a glance: where your time went, day by day, and how the week felt.
-- **Logbook**: any month or stretch of days, by activity, with Orca's thoughts on it ("Orca Thinks…").
-- **Your Orca**: how much time is left for your plans (the tank), the shape of your days, your name, backups,
-  and notes to Orca.
+- **Today**: what you'd like to do, how long each thing usually takes you, and whether it all fits. Tap ▶ to time anything.
+- **Your Week**: where your week went, day by day, and how it felt.
+- **Logbook**: look back at any month or stretch of days, with Orca's take on it.
+- **Your Orca**: how much time you have left for your plans, and your settings.
+
+Little extras: **Work** and **Study** keep meetings and emails together in one place, and **Orca mode 🐋** is for doing two things at once,
+like a podcast in the shower.
 
 ## Install it
 
