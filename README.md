@@ -1,10 +1,7 @@
 # Orcanizer 🐋
 
-**Orca takes care of your time, so you don't have to.**
-
-Orcanizer is a calm, free app for your days. Add what you'd like to do, and Orca shows what fits today,
-how long things really take for you, and where your time went, a bit like a banking app, but for time.
-No overdue lists, no streaks to lose, no guilt.
+Orcanizer is a calm, free app that takes care of your time.
+See how each day went, and where your time went.
 
 Everything stays on your phone: no account, no server, no tracking. See the [privacy page](public/privacy.html).
 
