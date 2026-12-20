@@ -65,6 +65,11 @@ function withBlocks(s: AppState): AppState {
   return s;
 }
 
+/** Reset: also forget what Orcanizer keeps beside your data (the demo week, which has your name in it, and screen-only memory). */
+export function forgetExtras() {
+  try { localStorage.removeItem(DEMO_KEY); sessionStorage.clear(); } catch { /* storage unavailable: nothing kept */ }
+}
+
 export function save(s: AppState) {
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage unavailable: keep working in memory */ }
 }

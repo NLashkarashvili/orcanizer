@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react';
 const PUBLIC = ['/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/privacy.html'];
 
 /** Writes sw.js at build time, listing every file the app needs, so it opens without internet after the first visit.
- *  App files are cached for good (their names change with their contents); the rest is refreshed on every visit online. */
+ *  The app and its files come from the installed version; the rest (privacy page, icons) is refreshed on every visit online. */
 function offline(): Plugin {
   return {
     name: 'orcanizer-offline',
@@ -54,12 +54,16 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.match(req, { cacheName: CACHE }).then(hit => hit || fetch(req).then(keep)));
     return;
   }
-  // The app itself: the newest when online; offline, the one saved with this version's files (never a newer one without them).
+  // The app itself: always the page saved with this version's files, online or not, so the page and its files match.
+  // A new version brings its own page and takes over on the next launch.
+  if (req.mode === 'navigate' && (url.pathname === '/' || url.pathname === '/index.html')) {
+    e.respondWith(caches.match('/', { cacheName: CACHE }).then(hit => hit || fetch(req)));
+    return;
+  }
   // Everything else (the privacy page, icons): the newest when online, kept for offline; the saved one when not.
-  const shell = req.mode === 'navigate' && (url.pathname === '/' || url.pathname === '/index.html');
   e.respondWith(fetch(req)
-    .then(res => (shell ? res : keep(res)))
-    .catch(() => caches.match(shell ? '/' : req, { cacheName: CACHE })
+    .then(keep)
+    .catch(() => caches.match(req, { cacheName: CACHE })
       .then(hit => hit || (req.mode === 'navigate' ? caches.match('/', { cacheName: CACHE }) : undefined))
       .then(hit => hit || Response.error())));
 });
