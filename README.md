@@ -1,49 +1,75 @@
-# Orcanizer
+# Orcanizer 🐋
 
-A planner for people who plan more than a day can hold. Orca 🐋, the assistant inside,
-helps you plan days that actually fit you: it estimates how long things really take,
-shows where your day realistically ends, and celebrates progress without guilt.
+**Orca takes care of your time, so you don't have to.**
 
-## Run it
+Orcanizer is a calm, free app for your days. Add what you'd like to do, and Orca shows what fits today,
+how long things really take for you, and where your time went, a bit like a banking app, but for time.
+No overdue lists, no streaks to lose, no guilt.
+
+Everything stays on your phone: no account, no server, no tracking. See the [privacy page](public/privacy.html).
+
+## What's inside
+
+- **Today**: your list, with a line where the day realistically ends. Press ▶ to time something, or say how long it
+  took when you tick it off. **Work** and **Study** hold the smaller things that happen inside them (a meeting, emails),
+  counted once. **Orca mode 🐋** is for things you do alongside something else, like a podcast in the shower.
+- **Your Week**: Monday to Sunday at a glance: where your time went, day by day, and how the week felt.
+- **Logbook**: any month or stretch of days, by activity, with Orca's thoughts on it ("Orca Thinks…").
+- **Your Orca**: how much time is left for your plans (the tank), the shape of your days, your name, backups,
+  and notes to Orca.
+
+## Install it
+
+Open Orcanizer's link in your phone's browser, then choose **Add to Home screen** (Android) or
+**Share → Add to Home Screen** (iPhone). It opens like an app and works offline after the first visit.
+
+## Run it yourself
 
 ```sh
 npm install
 npm run dev          # http://localhost:5173
 ```
 
-Open `http://localhost:5173/?demo` to see a sample finished week (separate storage, your real data is untouched).
+Open `http://localhost:5173/?demo` for a sample week (separate storage; your own data is untouched).
 
 ```sh
-npm test             # unit + UI smoke tests (Vitest)
+npm test             # unit and UI tests (Vitest)
 npm run typecheck
-npm run build
+npm run lint         # oxlint
+npm run build        # the app, plus its offline service worker
 ```
 
-## Structure
+## How it's built
+
+Vite, React and TypeScript, with no backend: the app is static files, and your data lives in the browser's storage.
 
 ```
 src/
-  screens/     Today, YourWeek, Goals, Onboarding
-  components/  TaskCard, AddBar, FocusOverlay, Sheets, WeekBits, TabBar
-  insights/    the "intelligence": time prediction, day planning, weekly review
-               engine.ts is the seam where a learned model can replace the rules
-  store/       data types, saving/loading, actions, demo data
-  copy/        every sentence the user reads, in one place
+  screens/     Today, Your Week, Logbook (YourYear), Your Orca (You), Onboarding;
+               Goals is resting for now (open with ?goals)
+  components/  task cards, the add bar, sheets, the tank, icons, and Orca (drawn in 2D; 3D in orca3d/)
+  insights/    time estimates, what fits today, activities, where your time went, Orca's findings;
+               engine.ts is where a trained model can later replace the rules
+  store/       the data, saving on the device, and every action (timers, finish, undo, reset)
+  copy/        every sentence people read, in one place
   lib/         small helpers (dates, formatting, confetti)
+vite.config.ts       also writes the offline service worker (sw.js)
+docs/time-rules.md   how time is counted; the tests check these rules
 ```
 
 ## Principles
 
+- Orca takes care of you, not the other way round.
 - The plan adapts to the person, not the other way round.
 - Never negative: no overdue lists, no streaks to lose, no "you failed".
-- Talk about what the user gets, never about what the app observes.
+- Talk about what people get, never about what the app observes.
+- Private by default: nothing leaves the device unless you choose to share it.
 
 ## License
 
-© 2026 Nineli Lashkarashvili.
+© 2026 Nineli Lashkarashvili. All rights reserved, except as the license allows.
 
-Orcanizer is free software: you can redistribute it and/or modify it under the terms of the
-[GNU Affero General Public License](LICENSE), version 3 or (at your option) any later version.
-In short: you may use, study and change it. If you give copies to others, you must also give them
-the source code (or a way to get it), under the same license. If you run a changed version that people use over a network,
-you must offer those users its source code too. Running it just for yourself requires nothing.
+Orcanizer's source is available under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+In short: you may read, use, study and change it for any noncommercial purpose (personal use, learning,
+hobby projects, schools, charities, research). Using it to make money, including selling it or a changed
+version, needs the author's permission. Questions: orcanizer.app@proton.me
