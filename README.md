@@ -7,25 +7,7 @@ No account, no ads, no tracking. See the [privacy page](public/privacy.html).
 
 ## What's inside
 
-<table>
-<tr>
-<td width="33%" align="center" valign="top">
-<h3>Plan your day</h3>
-<sub>See what fits today. Tap ▶ to time it.</sub><br><br>
-<img src="docs/snap-plan.png" width="100%" alt="Today: about 5h 20m to go, looks doable, and a task with its time estimate and a play button">
-</td>
-<td width="33%" align="center" valign="top">
-<h3>Where your time went</h3>
-<sub>Each activity as a bar, with Orca's take.</sub><br><br>
-<img src="docs/snap-time.png" width="100%" alt="Where your time went: a bar for each activity">
-</td>
-<td width="33%" align="center" valign="top">
-<h3>Time for your plans</h3>
-<sub>Orca's tank shows the time you have left.</sub><br><br>
-<img src="docs/snap-tank.png" width="100%" alt="Your Orca: a tank of water showing time left">
-</td>
-</tr>
-</table>
+<img src="docs/whats-inside.png" alt="Plan your day: see what fits today, tap play to time it. Where your time went: each activity as a bar, with Orca's take. Time for your plans: Orca's tank shows the time you have left.">
 
 Little extras: **Work** and **Study** keep meetings and emails together in one place, and **Orca mode 🐋** is for doing two things at once,
 like a podcast in the shower.
