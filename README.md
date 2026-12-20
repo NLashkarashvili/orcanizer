@@ -3,20 +3,18 @@
 Orcanizer is a free, privacy-first app that takes care of your time. Add what you'd like to do and see what fits
 in your day, time things with one tap, and see where your time went, day by day and week by week.
 
-![Orcanizer: Today, Your Week, Logbook and Your Orca](docs/screens.png)
-
 No account, no ads, no tracking. See the [privacy page](public/privacy.html).
 
 ## What's inside
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="docs/snap-today.png" alt="Today: tasks with time estimates and play buttons"><br>
-<b>Plan your day</b><br>Add what you'd like to do and see how long each thing usually takes you, and whether it all fits. Tap ▶ to time it.</td>
-<td width="33%" valign="top"><img src="docs/snap-time.png" alt="Where your time went: a bar for each activity"><br>
-<b>See where your time went</b><br>Every activity gets a bar, for any week, month or stretch of days, with Orca's take on it.</td>
-<td width="33%" valign="top"><img src="docs/snap-tank.png" alt="Your Orca: a tank of water showing time left"><br>
-<b>Time left for your plans</b><br>Orca's tank fills with the time you have left for your plans, today or this week.</td>
+<td width="33%" valign="top"><b>Plan your day</b><br>Orca shows how long each thing usually takes you, and whether it all fits. Tap ▶ to time it.<br><br>
+<img src="docs/snap-plan.png" alt="Today: about 5h 20m to go, looks doable, and a task with its time estimate and a play button"></td>
+<td width="33%" valign="top"><b>See where your time went</b><br>Every activity gets a bar, for any week, month or stretch of days, with Orca's take on it.<br><br>
+<img src="docs/snap-time.png" alt="Where your time went: a bar for each activity"></td>
+<td width="33%" valign="top"><b>Time left for your plans</b><br>Orca's tank fills with the time you have left for your plans, today or this week.<br><br>
+<img src="docs/snap-tank.png" alt="Your Orca: a tank of water showing time left"></td>
 </tr>
 </table>
 
