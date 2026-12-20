@@ -34,7 +34,15 @@ self.addEventListener('install', e => {
   // never loses the files it loads later (the 3D Orca).
   // Straight from the server, never the browser's own cache: a page from the last release must not be saved with this one's files.
   // (App files have their version in the name, so any copy of them is right.)
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => (f.startsWith('/assets/') ? f : new Request(f, { cache: 'reload' }))))));
+  // If a newer release went live mid-install, the page could point to files this install doesn't have: then the
+  // install fails and the phone simply tries again on its next visit, so the saved app always matches its files.
+  e.waitUntil(caches.open(CACHE).then(async c => {
+    await c.addAll(FILES.map(f => (f.startsWith('/assets/') ? f : new Request(f, { cache: 'reload' }))));
+    const page = await c.match('/');
+    const html = page ? await page.text() : '';
+    const needs = html.split('="/assets/').slice(1).map(x => '/assets/' + x.slice(0, x.indexOf('"')));
+    if (!page || needs.some(f => !FILES.includes(f))) { await caches.delete(CACHE); throw new Error('mixed release'); }
+  }));
 });
 
 self.addEventListener('activate', e => {
