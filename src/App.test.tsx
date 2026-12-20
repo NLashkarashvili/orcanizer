@@ -43,6 +43,18 @@ describe('App', () => {
     expect(screen.getByText('Laundry').closest('.task')).toBeTruthy();   // one tap brings it into today
   });
 
+  it('a reset in another tab is taken here too, and never written back over', async () => {
+    const day = new Date().toLocaleDateString('en-CA');
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: day,
+      tasks: [{ id: 't', title: 'Essay', guess: 60, ts: 1, created: day, done: false, actual: 0, startedAt: null, starDate: null }] }));
+    await renderApp();
+    expect(screen.getByText('Essay')).toBeTruthy();
+    localStorage.removeItem('orcanizer-v2');   // the other tab resets…
+    await act(async () => { window.dispatchEvent(new StorageEvent('storage', { key: 'orcanizer-v2' })); });
+    expect(screen.getByText("Let's Get You Orcanized")).toBeTruthy();   // …this tab starts fresh too
+    expect(localStorage.getItem('orcanizer-v2') ?? '').not.toContain('Essay');   // and its old copy isn't saved back
+  });
+
   it('shows Work as a block with the meeting inside it', async () => {
     const day = new Date().toLocaleDateString('en-CA');
     const task = (id: string, title: string, guess: number, extra = {}) => ({ id, title, guess, ts: 1, created: day, done: false, actual: 0, startedAt: null, starDate: null, ...extra });

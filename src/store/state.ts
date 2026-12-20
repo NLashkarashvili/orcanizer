@@ -9,7 +9,8 @@ import { copy } from '../copy/en';
 export const DEMO = typeof location !== 'undefined' && new URLSearchParams(location.search).has('demo');
 /** Goals is resting while we rethink it: hidden everywhere, data kept. `?goals` shows it while working on it. */
 export const GOALS_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).has('goals');
-const KEY = DEMO ? DEMO_KEY : REAL_KEY;
+/** Where this copy of the app keeps its data (the demo has its own place). */
+export const KEY = DEMO ? DEMO_KEY : REAL_KEY;
 
 export function emptyState(): AppState {
   return { profile: null, startDate: null, tasks: [], days: {}, weeks: {}, goals: [], samples: [], focusOpen: false, revealSeen: false };
@@ -78,7 +79,11 @@ export function forgetStored(): boolean {
 }
 
 export function save(s: AppState) {
-  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage unavailable: keep working in memory */ }
+  try {
+    const json = JSON.stringify(s);
+    // Unchanged: don't write, so another open tab isn't told to reload for nothing (and two tabs never ping-pong).
+    if (localStorage.getItem(KEY) !== json) localStorage.setItem(KEY, json);
+  } catch { /* storage unavailable: keep working in memory */ }
 }
 
 const EMPTY_DAY: DayStats = { added: 0, done: 0, worked: 0, star: false };

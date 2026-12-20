@@ -15,10 +15,10 @@ function offline(): Plugin {
       const files = ['/', ...PUBLIC, ...Object.keys(bundle).filter(f => f !== 'index.html').map(f => `/${f}`)].filter(f => !f.endsWith('.map'));
       const page = bundle['index.html'];
       const html = page?.type === 'asset' ? String(page.source) : '';
-      // A fingerprint of the file names (app files are renamed whenever their contents change) and of the page,
-      // so a release that only changes the page is a new version too.
+      // A fingerprint of the file names (app files are renamed whenever their contents change), of the page, and of
+      // this worker's own code, so any change is a new version with its own storage, never touching the one in use.
       let h = 5381;
-      for (const ch of files.join() + html) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
+      for (const ch of files.join() + html + sw('', files)) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
       const version = h.toString(36);
       this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw(version, files) });
     },
