@@ -36,8 +36,14 @@ self.addEventListener('install', e => {
   // (App files have their version in the name, so any copy of them is right.)
   // If a newer release went live mid-install, the page could point to files this install doesn't have: then the
   // install fails and the phone simply tries again on its next visit, so the saved app always matches its files.
+  // Some hosts redirect (Cloudflare Pages sends /privacy.html to /privacy): keep the final page under the name asked for,
+  // as a plain response, because browsers won't show a saved redirect.
   e.waitUntil(caches.open(CACHE).then(async c => {
-    await c.addAll(FILES.map(f => (f.startsWith('/assets/') ? f : new Request(f, { cache: 'reload' }))));
+    await Promise.all(FILES.map(async f => {
+      const res = await fetch(f.startsWith('/assets/') ? f : new Request(f, { cache: 'reload' }));
+      if (!res.ok) throw new Error('missing ' + f);
+      await c.put(f, res.redirected ? new Response(await res.blob(), { headers: res.headers }) : res);
+    }));
     const page = await c.match('/');
     const html = page ? await page.text() : '';
     const needs = html.split('="/assets/').slice(1).map(x => '/assets/' + x.slice(0, x.indexOf('"')));
@@ -56,7 +62,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   /** Keep a copy for offline; if the device can't store it, the app still gets its answer. */
   const keep = res => {
-    if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {})); }
+    if (res.ok && !res.redirected) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {})); }
     return res;
   };
   // App files have their version in the name, so a saved copy is always right.

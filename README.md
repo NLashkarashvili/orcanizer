@@ -16,7 +16,7 @@ No account, no ads, no tracking. See the [privacy page](public/privacy.html).
 
 ## Install it
 
-No app store needed: Orcanizer installs straight from its link.
+No app store needed: Orcanizer installs straight from **[orcanizer.pages.dev](https://orcanizer.pages.dev)**.
 
 - **Android:** open the link in Chrome, tap **⋮**, then **Install app** (or **Add to Home screen**).
 - **iPhone:** open the link in Safari, tap **Share**, then **Add to Home Screen**.
