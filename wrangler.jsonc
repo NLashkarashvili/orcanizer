@@ -1,0 +1,10 @@
+// Cloudflare Workers hosting: serves the built app (dist) as plain files. No server code runs.
+{
+  "name": "orcanizer",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // A missing file answers 'not found' (404.html), never the app page, so the offline copy can't save a page under a file's name.
+    "not_found_handling": "404-page"
+  }
+}
