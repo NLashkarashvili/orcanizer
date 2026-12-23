@@ -5,3 +5,11 @@ dist
 .claude/settings.local.json
 .scratch/
 .npm-cache/
+# Android packages and signing keys (PWABuilder): never in the repo
+*.zip
+*.aab
+*.apk
+*.keystore
+*.jks
+signing-key-info.txt
+*Google Play package*/
