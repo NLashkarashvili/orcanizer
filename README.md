@@ -16,12 +16,16 @@ No account, no ads, no tracking. See the [privacy page](public/privacy.html).
 
 ## Install it
 
-No app store needed: Orcanizer installs straight from **[orcanizer.pages.dev](https://orcanizer.pages.dev)**.
+No app store needed: Orcanizer installs straight from **[orcanizer.orcanizer-app.workers.dev](https://orcanizer.orcanizer-app.workers.dev)**.
 
 - **Android:** open the link in Chrome, tap **⋮**, then **Install app** (or **Add to Home screen**).
 - **iPhone:** open the link in Safari, tap **Share**, then **Add to Home Screen**.
 
 It opens like any other app, works offline after the first visit, and updates by itself.
+
+**Installed it from orcanizer.pages.dev?** That address is retired: the app there still opens, but no longer updates.
+To move your plans, open it and go to **Your Orca → Your Data → Save a Copy**, install from the link above,
+then use **Bring Back a Copy** there. (Each address keeps its own data, so they don't move by themselves.)
 
 ## Run it yourself
 
