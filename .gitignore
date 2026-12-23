@@ -12,3 +12,4 @@ dist
 *.keystore
 *.jks
 signing-key-info.txt
+*Google Play package*/
