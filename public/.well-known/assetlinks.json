@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "malistudio.orcanizer",
+      "sha256_cert_fingerprints": [
+        "0D:28:5B:5A:3B:B5:0A:4A:08:16:5F:ED:4E:73:95:28:FA:36:43:3F:27:CB:DE:19:25:9E:77:91:F5:D0:52:DB"
+      ]
+    }
+  }
+]
