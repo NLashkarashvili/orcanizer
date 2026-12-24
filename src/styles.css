@@ -50,7 +50,11 @@ body { background: linear-gradient(180deg, var(--surface) 0, var(--bg) 300px) no
 body { font: 16px/1.45 'Nunito Variable', Nunito, ui-rounded, -apple-system, "Segoe UI", sans-serif; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
 input { font: inherit; color: var(--ink); }
-.app { max-width: 480px; margin: 0 auto; padding: 24px 16px 190px; }
+.app { max-width: 480px; margin: 0 auto; padding: 24px 16px calc(88px + env(safe-area-inset-bottom)); }
+/* Today has the add bar floating above the tab bar, so it keeps more room at the bottom */
+.app.today { padding-bottom: 190px; }
+/* the start screens fill the screen exactly by themselves, so nothing scrolls */
+.app.start { padding: 0 16px; }
 
 /* header */
 .top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }

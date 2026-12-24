@@ -30,7 +30,7 @@ export default function App() {
   const now = useTick(active ? 1000 : null);
 
   if (!state.profile) {
-    return <div className="app"><Onboarding onFinish={(name, day) => { actions.finishOnboarding(name, day); confetti(innerWidth / 2, innerHeight / 3, 30); }} /></div>;
+    return <div className="app start"><Onboarding onFinish={(name, day) => { actions.finishOnboarding(name, day); confetti(innerWidth / 2, innerHeight / 3, 30); }} /></div>;
   }
 
   const go = (v: View, week: string | null = null) => {
@@ -70,7 +70,7 @@ export default function App() {
 
   return (
     <>
-      <div className="app">
+      <div className={view === 'today' ? 'app today' : 'app'}>
         {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onPlay={play} onPause={pause} onSetupDay={() => setDayOpen(true)} />}
         {view === 'week' && <YourWeek key={weekFirst ?? 'd'} start={weekFirst ? 'week' : 'day'} week={weekFirst ?? undefined} state={state} actions={actions} onOpenGoals={() => go('goals')} />}
         {view === 'goals' && GOALS_ON && <Goals state={state} actions={actions} />}
