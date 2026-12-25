@@ -112,18 +112,22 @@ export function You({ state, actions, onSetupDay, onNote }: { state: AppState; a
       {/* Your thoughts on the app: its own little group, before Reset */}
       {onNote && <div className="yo-group"><Row icon="note" title={c.tellOrca} onClick={onNote} /></div>}
 
-      {!DEMO && (sure ? (
-        <div className="yo-group yo-sure" role="alertdialog" aria-label={c.reset}>
-          <b>{c.resetAsk}</b>
-          <p>{c.resetBody}</p>
-          <div className="yo-btns">
-            <button className="yo-cancel" onClick={() => setSure(false)}>{c.cancel}</button>
-            <button className="yo-danger" onClick={() => { const ok = forgetStored(); actions.startFresh(); if (!ok) alert(c.resetIncomplete); }}>{c.resetYes}</button>
+      {!DEMO && <div className="yo-group"><button className="yo-row yo-reset" onClick={() => setSure(true)}>{c.reset}</button></div>}
+
+      {/* Reset asks in a popup over the screen, so the question and its buttons are always in view */}
+      {sure && (
+        <div id="sheet" className="show">
+          <div className="scrim" onClick={() => setSure(false)} />
+          <div className="panel center reset-ask" role="alertdialog" aria-label={c.reset}>
+            <b>{c.resetAsk}</b>
+            <p>{c.resetBody}</p>
+            <div className="yo-btns">
+              <button className="yo-cancel" autoFocus onClick={() => setSure(false)}>{c.cancel}</button>
+              <button className="yo-danger" onClick={() => { const ok = forgetStored(); actions.startFresh(); if (!ok) alert(c.resetIncomplete); }}>{c.resetYes}</button>
+            </div>
           </div>
         </div>
-      ) : (
-        <div className="yo-group"><button className="yo-row yo-reset" onClick={() => setSure(true)}>{c.reset}</button></div>
-      ))}
+      )}
 
     </div>
   );
