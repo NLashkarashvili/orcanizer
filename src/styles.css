@@ -992,9 +992,8 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .yo-row.edit input { flex: 1; min-width: 0; font: inherit; font-size: 16px; font-weight: 800; color: var(--ink); background: var(--surface); border: 0; border-radius: 10px; padding: 9px 12px; outline: 2px solid var(--accent); }
 .yo-done { font-weight: 900; color: var(--accent); padding: 8px 4px; }
 .yo-reset { justify-content: center; color: var(--muted); font-weight: 800; font-size: 15px; }
-.yo-sure { padding: 16px; }
-.yo-sure b { display: block; font-size: 17px; font-weight: 900; color: var(--danger); }
-.yo-sure p { margin: 6px 0 14px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.reset-ask b { display: block; font-size: 19px; font-weight: 900; color: var(--danger); }
+.reset-ask p { margin: 8px 0 18px; color: var(--muted); font-size: 15px; line-height: 1.45; }
 .yo-btns { display: flex; gap: 10px; }
 .yo-btns button { flex: 1; padding: 13px; border-radius: 14px; font-size: 16px; font-weight: 900; }
 .yo-cancel { background: var(--surface); color: var(--ink); }

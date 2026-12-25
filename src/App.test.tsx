@@ -197,6 +197,20 @@ describe('App', () => {
     expect(screen.getByText(/left for your plans this week/)).toBeTruthy();
   });
 
+  it('asks before resetting, in a popup that cancels without clearing anything', async () => {
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
+    await renderApp();
+    fireEvent.click(screen.getByRole('button', { name: /Your Orca/ }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    fireEvent.click(screen.getByText('Reset Orcanizer'));
+    const ask = screen.getByRole('alertdialog');
+    expect(ask.closest('#sheet')).toBeTruthy();                                // over the screen, not inside the page
+    expect(ask.textContent).toContain('Reset everything?');
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(JSON.parse(localStorage.getItem('orcanizer-v2')!).profile.name).toBe('Nila');   // nothing cleared
+  });
+
   it('shows the week in one card: tapping an activity shows its days in the chart', async () => {
     await renderApp('?demo');
     fireEvent.click(screen.getByText('See your week'));
