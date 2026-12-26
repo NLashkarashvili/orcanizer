@@ -8,6 +8,7 @@ import { fmt } from '../lib/format';
 import { copy } from '../copy/en';
 import { today } from '../lib/dates';
 import type { Actions } from '../store/actions';
+import { useDismiss } from '../lib/useDismiss';
 import { DEMO, forgetStored, fromBackup } from '../store/state';
 import type { AppState } from '../store/types';
 
@@ -21,6 +22,25 @@ function Row({ icon, title, sub, right, onClick, href }: {
     <span className="yo-right">{right ?? <i className="yo-chev" aria-hidden="true">›</i>}</span>
   </>;
   return href ? <a className="yo-row" href={href}>{inner}</a> : <button className="yo-row" onClick={onClick}>{inner}</button>;
+}
+
+/** Reset asks in a popup over the screen, so the question and its buttons are always in view. Back, Esc or outside cancels. */
+function ResetAsk({ onCancel, onReset }: { onCancel: () => void; onReset: () => void }) {
+  const c = copy.you;
+  useDismiss(onCancel);
+  return (
+    <div id="sheet" className="show">
+      <div className="scrim" onClick={onCancel} />
+      <div className="panel center reset-ask" role="alertdialog" aria-label={c.reset}>
+        <b>{c.resetAsk}</b>
+        <p>{c.resetBody}</p>
+        <div className="yo-btns">
+          <button className="yo-cancel" autoFocus onClick={onCancel}>{c.cancel}</button>
+          <button className="yo-danger" onClick={onReset}>{c.resetYes}</button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 /** Your Orca: your name, the shape of your days, and your data, which lives only on this device. */
@@ -114,20 +134,7 @@ export function You({ state, actions, onSetupDay, onNote }: { state: AppState; a
 
       {!DEMO && <div className="yo-group"><button className="yo-row yo-reset" onClick={() => setSure(true)}>{c.reset}</button></div>}
 
-      {/* Reset asks in a popup over the screen, so the question and its buttons are always in view */}
-      {sure && (
-        <div id="sheet" className="show">
-          <div className="scrim" onClick={() => setSure(false)} />
-          <div className="panel center reset-ask" role="alertdialog" aria-label={c.reset}>
-            <b>{c.resetAsk}</b>
-            <p>{c.resetBody}</p>
-            <div className="yo-btns">
-              <button className="yo-cancel" autoFocus onClick={() => setSure(false)}>{c.cancel}</button>
-              <button className="yo-danger" onClick={() => { const ok = forgetStored(); actions.startFresh(); if (!ok) alert(c.resetIncomplete); }}>{c.resetYes}</button>
-            </div>
-          </div>
-        </div>
-      )}
+      {sure && <ResetAsk onCancel={() => setSure(false)} onReset={() => { const ok = forgetStored(); actions.startFresh(); if (!ok) alert(c.resetIncomplete); }} />}
 
     </div>
   );

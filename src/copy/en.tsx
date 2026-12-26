@@ -108,6 +108,7 @@ export const copy = {
     list_: (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0] ?? ''),
     setupBanner: <>🐋 <b>Tell me about your weekdays</b> so I can size your days better.</>,
     sheetTitle: 'Your days',
+    close: 'Close without saving',
     done: 'Done',
   },
 

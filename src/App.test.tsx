@@ -211,6 +211,25 @@ describe('App', () => {
     expect(JSON.parse(localStorage.getItem('orcanizer-v2')!).profile.name).toBe('Nila');   // nothing cleared
   });
 
+  it("leaves Your days with the phone's Back or the close button, staying on Your Orca", async () => {
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
+    await renderApp();
+    const wait = () => act(() => new Promise(r => setTimeout(r, 30)));
+    fireEvent.click(screen.getByRole('button', { name: /Your Orca/ }));
+    fireEvent.click(screen.getByText('Your Days'));
+    await wait();                                                              // the sheet adds its Back step
+    expect(screen.getByRole('dialog', { name: 'Your days' })).toBeTruthy();
+    await act(async () => { history.back(); }); await wait();
+    expect(screen.queryByRole('dialog', { name: 'Your days' })).toBeNull();
+    expect(document.querySelector('.yo')).toBeTruthy();                       // still on Your Orca
+    fireEvent.click(screen.getByText('Your Days'));
+    await wait();
+    fireEvent.click(screen.getByLabelText('Close without saving'));
+    await wait();
+    expect(screen.queryByRole('dialog', { name: 'Your days' })).toBeNull();
+    expect(history.state?.sheet).toBeUndefined();                             // its Back step is gone too
+  });
+
   it('shows the week in one card: tapping an activity shows its days in the chart', async () => {
     await renderApp('?demo');
     fireEvent.click(screen.getByText('See your week'));
