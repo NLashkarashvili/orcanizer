@@ -1,22 +1,18 @@
-import { useEffect } from 'react';
 import { copy } from '../copy/en';
 import { estimate } from '../insights/estimate';
 import { clock } from '../lib/format';
+import { useDismiss } from '../lib/useDismiss';
 import { elapsed } from '../store/state';
 import type { Sample, Task } from '../store/types';
 
 const C = 2 * Math.PI * 52;
 
-/** Full-screen, calm timer for the running task. Tap outside it (or press Esc) to hide it; the timer keeps running. */
+/** Full-screen, calm timer for the running task. Tap outside it (or press Back or Esc) to hide it; the timer keeps running. */
 export function FocusOverlay({ task, samples, now, onPause, onDone, onHide }: {
   task: Task; samples: Sample[]; now: number; onPause: () => void; onDone: () => void; onHide: () => void;
 }) {
   const e = elapsed(task, now), p = estimate(samples, task).min, over = e > p;
-  useEffect(() => {
-    const key = (ev: KeyboardEvent) => { if (ev.key === 'Escape') onHide(); };
-    addEventListener('keydown', key);
-    return () => removeEventListener('keydown', key);
-  }, [onHide]);
+  useDismiss(onHide);   // Back or Esc hides it too; the timer keeps running
   return (
     <div id="overlay" className="show" onClick={onHide}>
       <div className="focus" onClick={ev => ev.stopPropagation()}>

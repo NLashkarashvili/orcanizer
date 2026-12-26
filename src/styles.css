@@ -52,7 +52,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 input { font: inherit; color: var(--ink); }
 .app { max-width: 480px; margin: 0 auto; padding: 24px 16px calc(88px + env(safe-area-inset-bottom)); }
 /* Today has the add bar floating above the tab bar, so it keeps more room at the bottom */
-.app.today { padding-bottom: 190px; }
+.app.today { padding-bottom: 150px; }
 /* the start screens fill the screen exactly by themselves, so nothing scrolls */
 .app.start { padding: 0 16px; }
 
@@ -974,11 +974,11 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 
 /* Your Orca: grouped settings rows */
 .yo h2 { margin: 0; }
-.yo-hero { display: flex; align-items: center; gap: 14px; margin: 4px 0 22px; }
+.yo-hero { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
 .yo-hero p { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
 .yo-head { font-size: 14px; font-weight: 800; color: var(--muted); margin: 0 0 8px 6px; }
-.yo-group { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; margin-bottom: 18px; }
-.yo-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 10px 16px; text-align: left; color: var(--ink); text-decoration: none; background: none; font: inherit; }
+.yo-group { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; margin-bottom: 12px; }
+.yo-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 8px 16px; text-align: left; color: var(--ink); text-decoration: none; background: none; font: inherit; }
 .yo-row + .yo-row { border-top: 1px solid var(--line); }
 .yo-row:active { background: var(--surface); }
 .yo-ic { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--mint-soft); color: var(--mint); }
@@ -1256,7 +1256,12 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .chip.alsochip { border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--mint); cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
 
 /* Sheets: a small handle on top so they read as a card that slides up; never taller than the screen */
-.panel { max-height: calc(100dvh - 24px); overflow-y: auto; }
+.panel { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+/* While a sheet is open, the page behind it stays still */
+html:has(#sheet.show), html:has(#overlay.show) { overflow: hidden; }
+/* A plain way out of the longer sheets, top right */
+.sheet-x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; background: var(--surface); color: var(--muted); font-size: 15px; font-weight: 900; display: grid; place-items: center; z-index: 1; }
+.daysheet h3:first-of-type { padding-right: 44px; }
 .panel::before { content: ''; display: block; width: 38px; height: 4px; border-radius: 2px; background: var(--line); margin: -14px auto 14px; }
 .panel.center::before { display: none; }
 /* On a wider screen (a laptop, or the app's window), the sheet floats as a whole card, with a closed bottom */
@@ -1276,9 +1281,9 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 h1 .hello { all: unset; cursor: pointer; }
 h1 .hello i { font-style: normal; font-size: 20px; color: var(--muted); vertical-align: 3px; }
 /* How's your Orca doing? */
-.yo-tank { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 12px 14px 14px; margin-bottom: 18px; }
+.yo-tank { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 12px 14px 12px; margin-bottom: 12px; }
 .yt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-.yo-tank .tank.mini { width: 100%; height: 110px; border-radius: 16px; }
+.yo-tank .tank.mini { width: 100%; height: 92px; border-radius: 16px; }
 .yo-tank .tank.mini .tank-orca { bottom: 6px; }
 .yo-tank .tank.mini .tank-surface { top: -8px; height: 10px; }
 @keyframes patrol-mini { 0%, 100% { left: 6px; } 46%, 50% { left: calc(100% - 40px); } }
