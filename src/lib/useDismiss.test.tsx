@@ -81,4 +81,17 @@ describe('useDismiss', () => {
     touch(el, 'touchend', 200, 0, [{ identifier: 1, clientY: 15 }]);
     expect(closed).toBe(1);
   });
+
+  it('a finger coming down outside the sheet cancels the swipe', () => {
+    let closed = 0;
+    render(<Swipeable onClose={() => closed++} />);
+    const el = screen.getByRole('dialog');
+    touch(el, 'touchstart', 10, 0);
+    touch(document.body, 'touchstart', 400, 1, [{ identifier: 0, clientY: 10 }]);   // on the dimmed screen
+    touch(document.body, 'touchend', 400, 1, [{ identifier: 0, clientY: 10 }]);
+    touch(el, 'touchend', 200, 0);
+    expect(closed).toBe(0);
+    touch(el, 'touchstart', 10, 0); touch(el, 'touchend', 120, 0);           // one finger alone still closes
+    expect(closed).toBe(1);
+  });
 });

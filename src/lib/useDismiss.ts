@@ -60,6 +60,7 @@ export function useDismiss(onClose: () => void, panel?: RefObject<HTMLElement | 
     const move = (e: TouchEvent) => {
       const t = y0 == null ? undefined : mine(e.touches);
       if (!t || y0 == null) return;
+      if (e.touches.length > 1) { cancel(); return; }   // another finger is down somewhere: not a swipe
       dy = Math.max(0, t.clientY - y0);
       el.style.transform = dy ? `translateY(${dy}px)` : '';
     };
@@ -67,14 +68,18 @@ export function useDismiss(onClose: () => void, panel?: RefObject<HTMLElement | 
       // where the finger lifted, which can be past the last move on a quick flick
       const up = y0 == null ? undefined : mine(e.changedTouches);
       if (!up || y0 == null) return;
-      const far = up.clientY - y0 > 70;
+      const far = up.clientY - y0 > 70 && e.touches.length === 0;   // and no other finger still down
       cancel();
       if (far) close.current();
     };
+    // A finger coming down outside the sheet (on the dimmed screen, say) during a swipe cancels it too.
+    const elsewhere = (e: TouchEvent) => { if (y0 != null && !el.contains(e.target as Node)) cancel(); };
     el.addEventListener('touchstart', start, { passive: true });
     el.addEventListener('touchmove', move, { passive: true });
     el.addEventListener('touchend', end); el.addEventListener('touchcancel', cancel);
+    document.addEventListener('touchstart', elsewhere, { passive: true, capture: true });
     return () => {
+      document.removeEventListener('touchstart', elsewhere, { capture: true });
       el.removeEventListener('touchstart', start); el.removeEventListener('touchmove', move);
       el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', cancel);
     };
