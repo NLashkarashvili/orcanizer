@@ -222,12 +222,15 @@ describe('App', () => {
     await act(async () => { history.back(); }); await wait();
     expect(screen.queryByRole('dialog', { name: 'Your days' })).toBeNull();
     expect(document.querySelector('.yo')).toBeTruthy();                       // still on Your Orca
+    history.pushState({ page: 'before' }, ''); history.pushState({ page: 'here' }, '');
     fireEvent.click(screen.getByText('Your Days'));
     await wait();
     fireEvent.click(screen.getByLabelText('Close without saving'));
     await wait();
     expect(screen.queryByRole('dialog', { name: 'Your days' })).toBeNull();
-    expect(history.state?.sheet).toBeUndefined();                             // its Back step is gone too
+    expect(history.state).toEqual({ page: 'here' });
+    await act(async () => { history.back(); }); await wait();
+    expect(history.state).toEqual({ page: 'before' });                        // its Back step is gone, not just blanked
   });
 
   it('shows the week in one card: tapping an activity shows its days in the chart', async () => {

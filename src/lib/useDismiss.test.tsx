@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useRef, useState } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useDismiss } from './useDismiss';
 
 function Sheet({ name, onClose, onNext }: { name: string; onClose: () => void; onNext?: () => void }) {
@@ -26,6 +26,7 @@ function Stacked() {
     {lower && <Sheet name="lower" onClose={() => setLower(false)} onNext={() => setUpper(true)} />}
     {upper && <Sheet name="upper" onClose={() => setUpper(false)} />}
     <button onClick={() => setLower(false)}>close lower</button>
+    <button onClick={() => setLower(true)}>open lower</button>
     <button onClick={() => setUpper(false)}>close upper</button>
   </>;
 }
@@ -97,6 +98,36 @@ describe('useDismiss', () => {
     expect(history.state).toEqual({ page: 'here' });
   });
 
+  it('a jump back past two sheets closes the top one, and the one left open still has its Back step', async () => {
+    history.pushState({ page: 'here' }, '');
+    render(<Stacked />);
+    await wait();
+    fireEvent.click(screen.getByText('next')); await wait();
+    await act(async () => { history.go(-2); }); await wait();                // e.g. picked from the browser's history list
+    expect(screen.queryByRole('dialog', { name: 'upper' })).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'lower' })).toBeTruthy();
+    expect(history.state.sheet).toBeDefined();
+    await act(async () => { history.back(); }); await wait();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(history.state).toEqual({ page: 'here' });                         // Back closed the sheet, not the page
+  });
+
+  it("a jump back onto a closed sheet's step still gives the sheet left open its Back step", async () => {
+    history.pushState({ page: 'here' }, '');
+    render(<Stacked />);
+    await wait();
+    fireEvent.click(screen.getByText('next')); await wait();
+    fireEvent.click(screen.getByText('close lower')); await wait();          // its step stays, under the upper one's
+    fireEvent.click(screen.getByText('open lower')); await wait();           // open again, now on top
+    await act(async () => { history.go(-2); }); await wait(); await wait();
+    expect(screen.queryByRole('dialog', { name: 'lower' })).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'upper' })).toBeTruthy();
+    expect(history.state.sheet).toBeDefined();
+    await act(async () => { history.back(); }); await wait();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(history.state).toEqual({ page: 'here' });
+  });
+
   it('a swipe down counts where the finger lifts, not the last move', () => {
     let closed = 0;
     render(<Swipeable onClose={() => closed++} />);
@@ -143,5 +174,22 @@ describe('useDismiss', () => {
     expect(closed).toBe(0);
     touch(el, 'touchstart', 10, 0); touch(el, 'touchend', 120, 0);           // one finger alone still closes
     expect(closed).toBe(1);
+  });
+
+  // Last in the file: the reloaded copy keeps listening for Back.
+  it("Back closes a sheet opened after a reload on an old sheet's step, even if the clock was set back", async () => {
+    history.pushState({ page: 'before' }, ''); history.pushState({ page: 'here' }, '');
+    history.pushState({ sheet: Date.now() + 3600e3 }, '');                   // left by a sheet from when the clock was ahead
+    vi.resetModules();
+    const { useDismiss: reloaded } = await import('./useDismiss');
+    function Fresh() {
+      const [on, setOn] = useState(true);
+      return on ? <Body onClose={() => setOn(false)} /> : null;
+    }
+    function Body({ onClose }: { onClose: () => void }) { reloaded(onClose); return <div role="dialog" />; }
+    render(<Fresh />);
+    await wait();
+    await act(async () => { history.back(); }); await wait();
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

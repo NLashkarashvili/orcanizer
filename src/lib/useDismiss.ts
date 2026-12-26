@@ -1,14 +1,18 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
 /** One open sheet: whether it has its Back step yet, and whether Back is what closed it. */
-type Open = { id: number; pushed: boolean; byBack: boolean; close: () => void };
+type Open = { id: number; pushed: boolean; byBack: boolean; close: () => void; push: () => void };
 const open: Open[] = [];
-/** Sheet ids only go up (across reloads too, as old steps outlive the page), so they tell which step came first. */
-let lastId = Date.now();
+/** Sheet ids only go up (across reloads too, as old steps outlive the page), so they tell which step came first.
+ *  They start above the step we loaded on as well, in case the clock was set back since. */
+const loadedOn: unknown = typeof window === 'undefined' ? undefined : history.state?.sheet;
+let lastId = Math.max(Date.now(), typeof loadedOn === 'number' ? loadedOn : 0);
 /** Steps back we took ourselves (a sheet closed by a button), still to arrive. They aren't the user's Back. */
 let ownBacks = 0;
 let afterOwnBacks: (() => void)[] = [];
 const stepBack = () => { ownBacks++; history.back(); };
+/** Give a sheet its Back step, once any steps back of our own have arrived. */
+const addStep = (o: Open) => { if (ownBacks > 0) afterOwnBacks.push(o.push); else o.push(); };
 /** The sheet whose step the page is on, if that sheet has already closed: a step that would make Back do nothing. */
 const closedSheet = (): number | undefined => {
   const id = history.state?.sheet;
@@ -25,7 +29,11 @@ if (typeof window !== 'undefined') addEventListener('popstate', () => {
   const top = open.at(-1), closed = closedSheet();
   if (closed != null) stepBack();
   // The user's Back closes only the sheet on top. A closed sheet newer than it means they went Forward: it stays open.
-  if (top?.pushed && !(closed != null && closed > top.id)) { top.byBack = true; top.close(); }
+  const closing = top?.pushed && !(closed != null && closed > top.id) ? top : undefined;
+  if (closing) { closing.byBack = true; closing.close(); }
+  // A jump of several steps can also pass the steps of sheets that stay open: those get theirs again.
+  const at = history.state?.sheet ?? 0;
+  for (const o of open.filter(o => o !== closing && o.pushed && o.id > at)) { o.pushed = false; addStep(o); }
 });
 
 /** The ways out of a sheet or popup besides its own buttons: the phone's Back button, Esc, and (given the panel)
@@ -38,12 +46,12 @@ export function useDismiss(onClose: () => void, panel?: RefObject<HTMLElement | 
   close.current = onClose;
 
   useEffect(() => {
-    const me: Open = { id: ++lastId, pushed: false, byBack: false, close: () => close.current() };
     let gone = false;
-    open.push(me);
     const push = () => { if (gone) return; history.pushState({ ...history.state, sheet: me.id }, ''); me.pushed = true; };
+    const me: Open = { id: ++lastId, pushed: false, byBack: false, close: () => close.current(), push };
+    open.push(me);
     // A moment later, so a sheet that opens and closes straight away (React's dev double-run) leaves no step behind.
-    const t = setTimeout(() => { if (ownBacks > 0) afterOwnBacks.push(push); else push(); });
+    const t = setTimeout(() => addStep(me));
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && open.at(-1) === me) close.current(); };
     addEventListener('keydown', esc);
     return () => {
