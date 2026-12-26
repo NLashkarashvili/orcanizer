@@ -1256,7 +1256,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .chip.alsochip { border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--mint); cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
 
 /* Sheets: a small handle on top so they read as a card that slides up; never taller than the screen */
-.panel { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.panel { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; }
 /* While a sheet is open, the page behind it stays still */
 html:has(#sheet.show), html:has(#overlay.show) { overflow: hidden; }
 /* A plain way out of the longer sheets, top right */

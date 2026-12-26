@@ -24,11 +24,12 @@ function Swipeable({ onClose }: { onClose: () => void }) {
   useDismiss(onClose, panel);
   return <div ref={panel} role="dialog" aria-label="swipe" />;
 }
-/** A touch event with the given finger positions (jsdom has no Touch constructor). */
-const touch = (el: Element, type: string, y: number) => {
+/** A touch event for one finger (id), with the other fingers still down (jsdom has no Touch constructor). */
+const touch = (el: Element, type: string, y: number, id = 0, others: { identifier: number; clientY: number }[] = []) => {
   const e = new Event(type, { bubbles: true });
-  const list = type === 'touchend' || type === 'touchcancel' ? [] : [{ clientY: y }];
-  Object.assign(e, { touches: list, changedTouches: [{ clientY: y }] });
+  const me = { identifier: id, clientY: y };
+  const list = type === 'touchend' || type === 'touchcancel' ? others : [...others, me];
+  Object.assign(e, { touches: list, changedTouches: [me] });
   el.dispatchEvent(e);
 };
 
@@ -63,5 +64,21 @@ describe('useDismiss', () => {
     touch(el, 'touchstart', 10); touch(el, 'touchmove', 300); touch(el, 'touchcancel', 300);
     expect(closed).toBe(0);
     expect((el as HTMLElement).style.transform).toBe('');                    // and it's back in place
+  });
+
+  it('only the finger that started the swipe counts; a second finger cancels it', () => {
+    let closed = 0;
+    render(<Swipeable onClose={() => closed++} />);
+    const el = screen.getByRole('dialog');
+    const a = { identifier: 0, clientY: 10 };
+    touch(el, 'touchstart', 10, 0);
+    touch(el, 'touchend', 200, 1, [a]);                                       // another finger lifting far down
+    expect(closed).toBe(0);
+    touch(el, 'touchend', 120, 0);                                            // the swipe's own finger: closes
+    expect(closed).toBe(1);
+    touch(el, 'touchstart', 10, 0);
+    touch(el, 'touchstart', 15, 1, [a]);                                      // a second finger: a pinch, not a swipe
+    touch(el, 'touchend', 200, 0, [{ identifier: 1, clientY: 15 }]);
+    expect(closed).toBe(1);
   });
 });

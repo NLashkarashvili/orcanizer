@@ -44,27 +44,33 @@ export function useDismiss(onClose: () => void, panel?: RefObject<HTMLElement | 
   useEffect(() => {
     const el = panel?.current;
     if (!el) return;
-    let y0: number | null = null, dy = 0;
+    // One finger only: the one that started on the handle. Another finger never moves or closes the sheet.
+    let y0: number | null = null, dy = 0, finger = -1;
+    const mine = (list: TouchList) => Array.from(list).find(t => t.identifier === finger);
+    // The phone took the touch away (a call, a system gesture), or a second finger came down (a pinch):
+    // the sheet goes back into place and stays open.
+    const cancel = () => { el.style.transform = ''; y0 = null; dy = 0; finger = -1; };
     const start = (e: TouchEvent) => {
-      const y = e.touches[0].clientY;
+      if (e.touches.length > 1) { cancel(); return; }
+      const t = e.touches[0];
       // only from the top strip (the handle), and only when the sheet isn't scrolled down
-      y0 = el.scrollTop <= 0 && y - el.getBoundingClientRect().top < 56 ? y : null; dy = 0;
+      y0 = el.scrollTop <= 0 && t.clientY - el.getBoundingClientRect().top < 56 ? t.clientY : null; dy = 0;
+      finger = y0 == null ? -1 : t.identifier;
     };
     const move = (e: TouchEvent) => {
-      if (y0 == null) return;
-      dy = Math.max(0, e.touches[0].clientY - y0);
+      const t = y0 == null ? undefined : mine(e.touches);
+      if (!t || y0 == null) return;
+      dy = Math.max(0, t.clientY - y0);
       el.style.transform = dy ? `translateY(${dy}px)` : '';
     };
     const end = (e: TouchEvent) => {
-      if (y0 == null) return;
       // where the finger lifted, which can be past the last move on a quick flick
-      const up = e.changedTouches[0];
-      if (up) dy = Math.max(0, up.clientY - y0);
-      el.style.transform = ''; y0 = null;
-      if (dy > 70) close.current();
+      const up = y0 == null ? undefined : mine(e.changedTouches);
+      if (!up || y0 == null) return;
+      const far = up.clientY - y0 > 70;
+      cancel();
+      if (far) close.current();
     };
-    // The phone took the touch away (a call, a system gesture): the sheet goes back into place and stays open.
-    const cancel = () => { el.style.transform = ''; y0 = null; dy = 0; };
     el.addEventListener('touchstart', start, { passive: true });
     el.addEventListener('touchmove', move, { passive: true });
     el.addEventListener('touchend', end); el.addEventListener('touchcancel', cancel);
