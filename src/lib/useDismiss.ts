@@ -55,8 +55,11 @@ export function useDismiss(onClose: () => void, panel?: RefObject<HTMLElement | 
       dy = Math.max(0, e.touches[0].clientY - y0);
       el.style.transform = dy ? `translateY(${dy}px)` : '';
     };
-    const end = () => {
+    const end = (e: TouchEvent) => {
       if (y0 == null) return;
+      // where the finger lifted, which can be past the last move on a quick flick
+      const up = e.changedTouches[0];
+      if (up) dy = Math.max(0, up.clientY - y0);
       el.style.transform = ''; y0 = null;
       if (dy > 70) close.current();
     };
