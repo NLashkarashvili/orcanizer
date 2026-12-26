@@ -18,6 +18,18 @@ function Flow() {
   </>;
 }
 
+/** A sheet with a second one opened on top of it. */
+function Stacked() {
+  const [lower, setLower] = useState(true);
+  const [upper, setUpper] = useState(false);
+  return <>
+    {lower && <Sheet name="lower" onClose={() => setLower(false)} onNext={() => setUpper(true)} />}
+    {upper && <Sheet name="upper" onClose={() => setUpper(false)} />}
+    <button onClick={() => setLower(false)}>close lower</button>
+    <button onClick={() => setUpper(false)}>close upper</button>
+  </>;
+}
+
 /** A sheet with a handle you can swipe down. */
 function Swipeable({ onClose }: { onClose: () => void }) {
   const panel = useRef<HTMLDivElement>(null);
@@ -45,6 +57,44 @@ describe('useDismiss', () => {
     expect(screen.getByRole('dialog', { name: 'second' })).toBeTruthy();   // the first one's step back didn't close it
     await act(async () => { history.back(); }); await wait();
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it("Forward onto a closed sheet's step steps off it again, so the next Back leaves the page", async () => {
+    history.pushState({ page: 'before' }, ''); history.pushState({ page: 'here' }, '');
+    render(<Stacked />);
+    await wait();
+    fireEvent.click(screen.getByText('close lower')); await wait();          // closed by its button
+    expect(history.state).toEqual({ page: 'here' });
+    await act(async () => { history.forward(); }); await wait();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(history.state).toEqual({ page: 'here' });                         // not left on the closed sheet's step
+    await act(async () => { history.back(); }); await wait();
+    expect(history.state).toEqual({ page: 'before' });                       // one Back is enough
+  });
+
+  it("Forward onto a closed sheet's step leaves the sheet under it open, and Back closes that one", async () => {
+    history.pushState({ page: 'here' }, '');
+    render(<Stacked />);
+    await wait();
+    fireEvent.click(screen.getByText('next')); await wait();
+    fireEvent.click(screen.getByText('close upper')); await wait();
+    await act(async () => { history.forward(); }); await wait();
+    expect(screen.getByRole('dialog', { name: 'lower' })).toBeTruthy();
+    await act(async () => { history.back(); }); await wait();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(history.state).toEqual({ page: 'here' });
+  });
+
+  it("Back from a sheet skips the step of one under it that already closed", async () => {
+    history.pushState({ page: 'here' }, '');
+    render(<Stacked />);
+    await wait();
+    fireEvent.click(screen.getByText('next')); await wait();
+    fireEvent.click(screen.getByText('close lower')); await wait();
+    expect(screen.getByRole('dialog', { name: 'upper' })).toBeTruthy();
+    await act(async () => { history.back(); }); await wait();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(history.state).toEqual({ page: 'here' });
   });
 
   it('a swipe down counts where the finger lifts, not the last move', () => {

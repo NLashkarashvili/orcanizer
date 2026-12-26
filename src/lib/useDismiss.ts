@@ -1,19 +1,31 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
 /** One open sheet: whether it has its Back step yet, and whether Back is what closed it. */
-type Open = { id: string; pushed: boolean; byBack: boolean; close: () => void };
+type Open = { id: number; pushed: boolean; byBack: boolean; close: () => void };
 const open: Open[] = [];
+/** Sheet ids only go up (across reloads too, as old steps outlive the page), so they tell which step came first. */
+let lastId = Date.now();
 /** Steps back we took ourselves (a sheet closed by a button), still to arrive. They aren't the user's Back. */
 let ownBacks = 0;
 let afterOwnBacks: (() => void)[] = [];
+const stepBack = () => { ownBacks++; history.back(); };
+/** The sheet whose step the page is on, if that sheet has already closed: a step that would make Back do nothing. */
+const closedSheet = (): number | undefined => {
+  const id = history.state?.sheet;
+  return id == null || open.some(o => o.id === id) ? undefined : id;
+};
 
 if (typeof window !== 'undefined') addEventListener('popstate', () => {
   if (ownBacks > 0) {
-    if (--ownBacks === 0) { const run = afterOwnBacks; afterOwnBacks = []; run.forEach(f => f()); }
+    if (--ownBacks > 0) return;
+    if (closedSheet() != null) stepBack();   // keep going until we're off closed sheets' steps
+    else { const run = afterOwnBacks; afterOwnBacks = []; run.forEach(f => f()); }
     return;
   }
-  const top = open.at(-1);   // the user's Back closes only the sheet on top
-  if (top?.pushed) { top.byBack = true; top.close(); }
+  const top = open.at(-1), closed = closedSheet();
+  if (closed != null) stepBack();
+  // The user's Back closes only the sheet on top. A closed sheet newer than it means they went Forward: it stays open.
+  if (top?.pushed && !(closed != null && closed > top.id)) { top.byBack = true; top.close(); }
 });
 
 /** The ways out of a sheet or popup besides its own buttons: the phone's Back button, Esc, and (given the panel)
@@ -26,7 +38,7 @@ export function useDismiss(onClose: () => void, panel?: RefObject<HTMLElement | 
   close.current = onClose;
 
   useEffect(() => {
-    const me: Open = { id: Math.random().toString(36).slice(2), pushed: false, byBack: false, close: () => close.current() };
+    const me: Open = { id: ++lastId, pushed: false, byBack: false, close: () => close.current() };
     let gone = false;
     open.push(me);
     const push = () => { if (gone) return; history.pushState({ ...history.state, sheet: me.id }, ''); me.pushed = true; };
@@ -37,7 +49,7 @@ export function useDismiss(onClose: () => void, panel?: RefObject<HTMLElement | 
     return () => {
       gone = true; clearTimeout(t); removeEventListener('keydown', esc);
       open.splice(open.indexOf(me), 1);
-      if (me.pushed && !me.byBack && history.state?.sheet === me.id) { ownBacks++; history.back(); }
+      if (me.pushed && !me.byBack && history.state?.sheet === me.id) stepBack();
     };
   }, []);
 
