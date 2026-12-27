@@ -67,10 +67,12 @@ export default function App() {
 
   const askingTask = asking ? state.tasks.find(t => t.id === asking) : undefined;
   const celebrate = view === 'today' ? weekToCelebrate(state) : null;
+  // With a sheet or the timer over it, the screen behind can't be reached by keyboard, so nothing opens underneath.
+  const covered = dayOpen || orcaOpen || !!askingTask || !!longTask?.startedAt || !!(active && state.focusOpen) || celebrate != null;
 
   return (
     <>
-      <div className={view === 'today' ? 'app today' : 'app'}>
+      <div className={view === 'today' ? 'app today' : 'app'} inert={covered}>
         {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onPlay={play} onPause={pause} onSetupDay={() => setDayOpen(true)} />}
         {view === 'week' && <YourWeek key={weekFirst ?? 'd'} start={weekFirst ? 'week' : 'day'} week={weekFirst ?? undefined} state={state} actions={actions} onOpenGoals={() => go('goals')} />}
         {view === 'goals' && GOALS_ON && <Goals state={state} actions={actions} />}

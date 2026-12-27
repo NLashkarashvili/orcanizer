@@ -54,7 +54,8 @@ export function useDismiss(onClose: () => void, panel?: RefObject<HTMLElement | 
     open.push(me);
     // A moment later, so a sheet that opens and closes straight away (React's dev double-run) leaves no step behind.
     const t = setTimeout(() => addStep(me));
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && open.at(-1) === me) close.current(); };
+    // An Esc already used inside the sheet (to drop a time being typed) doesn't close it too.
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented && open.at(-1) === me) close.current(); };
     addEventListener('keydown', esc);
     return () => {
       gone = true; clearTimeout(t); removeEventListener('keydown', esc);

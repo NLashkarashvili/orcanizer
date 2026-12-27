@@ -233,6 +233,54 @@ describe('App', () => {
     expect(history.state).toEqual({ page: 'before' });                        // its Back step is gone, not just blanked
   });
 
+  it('Esc while typing an exact time in Your days drops only what was typed; the next Esc closes the sheet', async () => {
+    const day = new Date().toLocaleDateString('en-CA');
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila', day: { work: { kind: 'fulltime', hours: 480, commute: 60 }, routines: [] } }, startDate: day }));
+    await renderApp();
+    fireEvent.click(screen.getByText('Your Orca'));
+    fireEvent.click(screen.getByText('Your Days'));
+    fireEvent.click(document.querySelector('.daysheet .st-v')!);
+    fireEvent.keyDown(document.querySelector('.daysheet .st-in')!, { key: 'Escape' });
+    expect(document.querySelector('.st-in')).toBeNull();
+    expect(document.querySelector('.daysheet')).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(document.querySelector('.daysheet')).toBeNull();
+  });
+
+  it("keeps the screen behind a sheet out of the keyboard's reach while it's open", async () => {
+    const day = new Date().toLocaleDateString('en-CA');
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: day }));
+    await renderApp();
+    fireEvent.click(screen.getByText('Your Orca'));
+    const behind = document.querySelector('.app')!;
+    expect(behind.hasAttribute('inert')).toBe(false);
+    fireEvent.click(screen.getByText('Your Days'));
+    expect(behind.hasAttribute('inert')).toBe(true);
+    expect(document.querySelector('.daysheet')!.closest('[inert]')).toBeNull();   // the sheet itself still works
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(behind.hasAttribute('inert')).toBe(false);
+  });
+
+  it('Reset starts at the welcome screen, not on a step of the setup done earlier in this tab', async () => {
+    const wait = () => act(() => new Promise(r => setTimeout(r, 40)));
+    await renderApp();
+    const start = () => screen.queryByText("Let's Get You Orcanized");
+    fireEvent.click(start()!);
+    fireEvent.change(screen.getByPlaceholderText('Your name'), { target: { value: 'Nila' } });
+    fireEvent.click(screen.getByText('Continue'));
+    fireEvent.click(screen.getByText('Continue'));
+    fireEvent.click(screen.getByText('Start Orcanizing'));
+    fireEvent.click(screen.getByText('Your Orca'));
+    fireEvent.click(screen.getByText('Reset Orcanizer'));
+    await wait();                                                              // the popup adds its Back step
+    fireEvent.click(document.querySelector('.yo-danger')!);
+    await wait();                                                              // and takes it out again
+    expect(start()).toBeTruthy();
+    fireEvent.click(start()!);
+    await act(async () => { history.back(); }); await wait();
+    expect(start()).toBeTruthy();                                              // Back from the name goes to the welcome too
+  });
+
   it('shows the week in one card: tapping an activity shows its days in the chart', async () => {
     await renderApp('?demo');
     fireEvent.click(screen.getByText('See your week'));
