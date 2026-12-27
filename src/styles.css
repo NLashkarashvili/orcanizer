@@ -46,7 +46,7 @@
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
-body { background: linear-gradient(180deg, var(--surface) 0, var(--bg) 300px) no-repeat, var(--bg); min-height: 100vh; }
+body { background: linear-gradient(180deg, var(--surface) 0, var(--bg) 300px) no-repeat, var(--bg); min-height: 100vh; min-height: 100dvh; }   /* dvh: what's visible now; vh counts the space behind a phone browser's address bar, so short screens scrolled */
 body { font: 16px/1.45 'Nunito Variable', Nunito, ui-rounded, -apple-system, "Segoe UI", sans-serif; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
 input { font: inherit; color: var(--ink); }
@@ -978,6 +978,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .yo-hero p { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
 .yo-head { font-size: 14px; font-weight: 800; color: var(--muted); margin: 0 0 8px 6px; }
 .yo-group { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; margin-bottom: 12px; }
+.yo > .yo-group:last-child { margin-bottom: 0; }
 .yo-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 8px 16px; text-align: left; color: var(--ink); text-decoration: none; background: none; font: inherit; }
 .yo-row + .yo-row { border-top: 1px solid var(--line); }
 .yo-row:active { background: var(--surface); }
