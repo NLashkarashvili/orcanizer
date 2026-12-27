@@ -14,6 +14,7 @@ export function AddBar({ samples, ideas = [], onAdd, onLog }: {
   onLog?: (title: string, minutes: number) => void;
 }) {
   const [focused, setFocused] = useState(false);
+  const [active, setActive] = useState(false);   // typing in either field: the rest of the screen steps back
   const [group, setGroup] = useState<Group | null>(null);
   const [title, setTitle] = useState('');
   const [guess, setGuess] = useState('');
@@ -34,7 +35,11 @@ export function AddBar({ samples, ideas = [], onAdd, onLog }: {
   };
 
   return (
-    <div className="add">
+    <>
+    {/* While adding, a tap anywhere else only puts the add bar away; it can't land on a task by mistake */}
+    {active && <div className="add-scrim" onMouseDown={e => e.preventDefault()} onClick={() => (document.activeElement as HTMLElement | null)?.blur()} />}
+    <div className="add" onFocus={e => { if (e.target instanceof HTMLInputElement) setActive(true); }}
+      onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setActive(false); }}>
       <form onSubmit={e => {
         e.preventDefault();
         if (!t) return;
@@ -98,5 +103,6 @@ export function AddBar({ samples, ideas = [], onAdd, onLog }: {
         </div>
       </form>
     </div>
+    </>
   );
 }

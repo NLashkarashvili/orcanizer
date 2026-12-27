@@ -104,6 +104,19 @@ h1 { font-size: 28px; font-weight: 900; margin: 2px 0 0; letter-spacing: -.02em;
 .endline::before, .endline::after { content: ""; flex: 1; border-top: 2px dashed var(--sun); opacity: .5; }
 .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
 .empty .e { font-size: 40px; }
+/* everything done: Orca rises out of the rolling water, laughing */
+.happyorca { position: relative; width: 240px; height: 158px; margin: -26px auto 4px; line-height: 0; }
+.ho-3d { position: absolute; left: 10px; bottom: 20px; pointer-events: none; }
+.ho-flat { position: absolute; left: 60px; bottom: 24px; }
+.ho-star { position: absolute; animation: og-twinkle 2.4s ease-in-out infinite; }
+/* a round pool that fades out on every side */
+.ho-water { position: absolute; left: 0; bottom: 0; width: 100%; height: 42px; overflow: hidden; animation: ho-swell 2.6s ease-in-out infinite;
+  -webkit-mask-image: radial-gradient(50% 100% at 50% 0, #000 68%, transparent 100%); mask-image: radial-gradient(50% 100% at 50% 0, #000 68%, transparent 100%); }
+.ho-water svg { position: absolute; left: 0; bottom: 0; width: 150%; height: 100%; fill: var(--logo-wave-back); animation: ho-flow 3.4s linear infinite; }
+.ho-water.back { bottom: 8px; animation-delay: -1.3s; }
+.ho-water.back svg { fill: var(--sea-back); animation-duration: 5.2s; animation-direction: reverse; }
+@keyframes ho-flow { to { transform: translateX(-25%); } }   /* one wave along: it joins up with itself */
+@keyframes ho-swell { 50% { transform: translateY(3px) scaleY(.9); } }
 .donehead { color: var(--muted); font-weight: 800; font-size: 14px; margin: 18px 4px 8px; }
 .doneitem { display: flex; gap: 10px; align-items: center; padding: 6px 4px; color: var(--muted); cursor: pointer; }
 .doneitem .dt { text-decoration: line-through; }
@@ -121,7 +134,8 @@ h1 { font-size: 28px; font-weight: 900; margin: 2px 0 0; letter-spacing: -.02em;
 .kids-empty { font-size: 12px; font-weight: 700; color: var(--muted); padding: 6px 4px 8px; }
 
 /* add bar */
-.add { position: fixed; left: 0; right: 0; bottom: 74px; padding: 0 16px; }
+.add { position: fixed; left: 0; right: 0; bottom: 74px; padding: 0 16px; z-index: 6; }
+.add-scrim { position: fixed; inset: 0; z-index: 5; background: var(--bg); opacity: .7; animation: fade .15s; }
 .add form { max-width: 448px; margin: 0 auto; background: var(--card); border-radius: 22px; box-shadow: 0 8px 30px rgba(31,29,43,.12); padding: 8px 8px 8px 16px; }
 .add .row { display: flex; gap: 8px; align-items: center; }
 .add input { border: 0; outline: 0; background: none; min-width: 0; }
@@ -146,7 +160,7 @@ h1 { font-size: 28px; font-weight: 900; margin: 2px 0 0; letter-spacing: -.02em;
 
 /* your week */
 h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em; }
-.lead { color: var(--muted); margin: 0 0 20px; }
+.lead { color: var(--muted); margin: 0 0 20px; text-wrap: balance; }   /* even lines: never one word alone on the last */
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
 .tile { background: var(--card); border-radius: 18px; padding: 12px 10px; box-shadow: var(--shadow); min-width: 0; animation: pop .35s ease backwards; }
 .tile b { display: block; font-size: 20px; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
@@ -631,7 +645,10 @@ button.orca { position: relative; }
 .tile b svg, .popstats b svg { vertical-align: -2px; }
 .bd-track i.est:last-child { border-radius: 8px; }
 .times button small { display: block; font-size: 10px; font-weight: 700; color: var(--muted); margin-top: -2px; }
-.mood .faces { gap: 2px; flex-wrap: wrap; }
+/* the question on its own line, the five faces evenly under it */
+.mood { flex-direction: column; align-items: stretch; flex-wrap: nowrap; text-align: center; }
+.mood .faces { gap: 2px; justify-content: space-evenly; }
+.mood .seeday { align-self: center; margin: 0; }
 
 /* planned work: the top layer of the water, already spoken for. Finishing it drains this layer first. */
 .tank-planned { position: absolute; left: 0; right: 0; top: 0; min-height: 22px; max-height: 100%; z-index: 1;
@@ -1052,7 +1069,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .lookback-h { margin: 0 0 2px; }
 
 /* Your Day: step through days */
-.daynav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 4px; }
+.daynav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0; }
 .daynav span { font-weight: 800; font-size: 15px; }
 .daynav button { width: 36px; height: 36px; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); color: var(--ink); font-size: 20px; font-weight: 900; line-height: 1; }
 .daynav button:disabled { opacity: .3; box-shadow: none; }
@@ -1288,7 +1305,8 @@ h1 .hello i { font-style: normal; font-size: 20px; color: var(--muted); vertical
 .yo-tank .tank.mini .tank-orca { bottom: 6px; }
 .yo-tank .tank.mini .tank-surface { top: -8px; height: 10px; }
 @keyframes patrol-mini { 0%, 100% { left: 6px; } 46%, 50% { left: calc(100% - 40px); } }
-.yt-note { margin: 10px 2px 0; font-size: 14px; font-weight: 700; color: var(--muted); }
+.yt-note { display: flex; align-items: center; gap: 10px; margin: 10px 2px 0; font-size: 15px; font-weight: 800; color: var(--ink); }
+.yt-note .orca-face { flex: none; }
 .lp-note { margin: 2px 0 0; font-size: 12px; font-weight: 700; color: var(--muted); text-align: left; }
 .yo-pill { display: flex; align-items: center; gap: 8px; margin: -6px 0 14px; padding: 4px 14px 4px 8px; border-radius: 999px; background: var(--sky-soft); color: var(--sky); font-weight: 800; font-size: 14px; width: fit-content; }
 .yo-pill i { font-style: normal; font-weight: 900; }

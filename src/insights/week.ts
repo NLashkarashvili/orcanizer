@@ -24,6 +24,10 @@ export function peakOf(hours: number[]): PartOfDay | null {
 /** The hours things were really worked on (from timers); ticking something off late doesn't count as doing it then. */
 export const workedHours = (tasks: Task[]) => tasks.map(t => t.workedHour).filter((h): h is number => h != null);
 
+/** For showing a day: when each thing was worked on if that's known, else when it was ticked off.
+ *  Only for the picture: what Orca learns about your best hours still comes from workedHours. */
+export const doneHours = (tasks: Task[]) => tasks.map(t => t.workedHour ?? t.doneHour).filter((h): h is number => h != null);
+
 /** How many finished tasks fall in each part of the day. */
 export function partsOfDay(hours: number[]): Record<PartOfDay, number> {
   const parts: Record<PartOfDay, number> = { morning: 0, afternoon: 0, evening: 0, night: 0 };

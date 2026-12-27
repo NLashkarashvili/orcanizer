@@ -1,4 +1,25 @@
+import { copy } from '../copy/en';
 import { Orca, Sparkle } from './Orca';
+import { OrcaFace } from './OrcaFace';
+
+export type DayMood = 'sleepy' | 'happy' | 'tired' | 'puddle';
+/** How Orca feels about the day: nothing planned yet, room to spare, a little left, or more than fits. */
+export function dayMood(room: number, done: number, toGo: number): DayMood {
+  const free = Math.max(0, room - done) - toGo;
+  return room - done - toGo < 0 ? 'puddle' : !done && !toGo ? 'sleepy' : room > 0 && free / room < 0.15 ? 'tired' : 'happy';
+}
+
+/** The face beside Orca's words (see OrcaFace): really sad in a puddle, laughing with room to swim. */
+const FACE: Record<DayMood, number> = { puddle: 1, tired: 2, sleepy: 3, happy: 5 };
+
+/** The tank, with Orca saying how it feels in one short line. */
+export function OrcaTank({ room, done, toGo }: { room: number; done: number; toGo: number }) {
+  const mood = dayMood(room, done, toGo);
+  return <>
+    <DayTank room={room} done={done} toGo={toGo} />
+    <p className="yt-note"><OrcaFace mood={FACE[mood]} size={34} /> <span>{copy.you.orcaSays[mood]}</span></p>
+  </>;
+}
 
 /**
  * Today's free time as a small tank of water with Orca swimming in it (just for fun, a quick glance).
@@ -7,8 +28,7 @@ import { Orca, Sparkle } from './Orca';
  */
 export function DayTank({ room, done, toGo }: { room: number; done: number; toGo: number }) {
   const left = Math.max(0, room - done);                 // the day's time not used yet
-  const free = left - toGo;                              // after what's still planned
-  const mood = free < 0 ? 'puddle' : !done && !toGo ? 'sleepy' : room > 0 && free / room < 0.15 ? 'tired' : 'happy';
+  const mood = dayMood(room, done, toGo);
   const level = mood === 'puddle' ? 14 : 14 + (room > 0 ? left / room : 0) * 70;   // % of the tank, never quite empty
   return (
     <div className={`tank mini ${mood}`} aria-hidden="true">

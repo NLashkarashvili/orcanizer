@@ -8,7 +8,7 @@ import { Faces, WeekStrip } from '../components/WeekBits';
 import { copy } from '../copy/en';
 import { engine } from '../insights/engine';
 import { timeBreakdown } from '../insights/breakdown';
-import { partsOfDay, workedHours } from '../insights/week';
+import { doneHours, partsOfDay } from '../insights/week';
 import type { Actions } from '../store/actions';
 import { addDays, dateKey, daysAgo, mondayOf, today, weekDays, weekLabel } from '../lib/dates';
 import { fmt, fmtHours } from '../lib/format';
@@ -41,7 +41,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day', week }: {
           ))}
         </div>
       </div>
-      {view !== 'day' && <p className="lead">{lead}</p>}
+      {view !== 'day' && lead && <p className="lead">{lead}</p>}
     </>
   );
 
@@ -71,7 +71,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day', week }: {
           : <>
               <TimeBreakdown b={timeBreakdown(state, key, key)} onGroup={actions.setGroup} />
               {canAdd && <Backfill key={key} dayLabel={dayLabel} compact onLog={(title, m, hour) => actions.logDone(title, m, key, hour)} />}
-              <DayParts parts={partsOfDay(workedHours(doneToday))} peak={null} />
+              <DayParts parts={partsOfDay(doneHours(doneToday))} peak={null} />
             </>}
         {/* An earlier day's finished things, so something filled in by mistake can be taken back (today has Undo on Today) */}
         {!isToday && doneToday.length > 0 && (
@@ -96,7 +96,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day', week }: {
   }
 
   // The week in one card: time each day on top; below, where it went. Tapping an activity shows its days above.
-  const weekCard = (from: string, to: string, monday: string, caption: ReactNode = copy.week.chartCaption) => {
+  const weekCard = (from: string, to: string, monday: string, caption?: ReactNode) => {
     const keys = weekDays(monday).map(d => d.key).filter(k => k <= to);
     const b = timeBreakdown(state, from, to);
     const act = b.items.find(a => a.id === activity);
@@ -108,16 +108,16 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day', week }: {
     const overs = Object.fromEntries(keys.map((k, i) => [k, perDay[i].over]));
     return (
       <div className="stripcard weekcard" ref={cardRef}>
-        <div className="sc-head"><b>{act ? <><CatIcon id={act.id} /> {act.name}</> : copy.week.activity.title}</b></div>
+        {act && <div className="sc-head"><b><CatIcon id={act.id} /> {act.name}</b></div>}
         <WeekStrip days={state.days} monday={monday} picked={picked} onPick={k => setPicked(picked === k ? null : k)} values={values} show={fmtHours} overs={overs} />
         {picked && (
           <div className="mood inset">
-            <span>{copy.week.dayFeel(picked)} <small className="wc-daytime">{fmt(values[picked] ?? 0)}{(overs[picked] ?? 0) > 5 && <b className="over"> +{fmt(overs[picked])}</b>}</small></span>
+            <span>{picked === today() ? copy.week.day.feel : copy.week.dayFeel(picked)} <small className="wc-daytime">{fmt(values[picked] ?? 0)}{(overs[picked] ?? 0) > 5 && <b className="over"> +{fmt(overs[picked])}</b>}</small></span>
             <Faces value={state.days[picked]?.mood} onPick={v => { actions.setDayFeel(picked, v); setPicked(null); }} />
             <button type="button" className="seeday" onClick={() => { setDayKey(picked); setView('day'); setPicked(null); scrollTo(0, 0); }}>{copy.week.day.see}</button>
           </div>
         )}
-        <div className="cap">{caption}</div>
+        {caption && <div className="cap">{caption}</div>}
         <TimeBreakdown b={b} onGroup={actions.setGroup} selected={act?.id ?? null} onSelect={id => { setActivity(id ?? 'all'); cardRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }); }} />
       </div>
     );
@@ -127,7 +127,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day', week }: {
     const mood = state.weeks[week]?.mood;
     return (
       <div className="mood">
-        <span>{mood ? copy.week.weekFelt(mood) : copy.week.weekFeelAsk}</span>
+        <span>{mood ? copy.week.weekFelt(mood) : copy.week.weekFeelAsk(week === mondayOf(today()))}</span>
         <Faces value={mood} onPick={v => actions.setWeekFeel(week, v)} />
       </div>
     );
@@ -136,10 +136,12 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day', week }: {
   // Weeks run Monday to Sunday: this week first, ‹ › to step back to earlier ones (like days).
   const thisMon = mondayOf(today()), sun = addDays(weekMon, 6), isThis = weekMon === thisMon;
   const last = isThis ? today() : sun;
-  const firstMon = mondayOf(state.startDate ?? today());
+  // As far back as days go: the week you started, or the ones that can still be filled in.
+  const fillFrom = daysAgo(BACKFILL_DAYS);
+  const firstMon = mondayOf(state.startDate && state.startDate < fillFrom ? state.startDate : fillFrom);
   const r = engine.weekReview(state, weekMon, last);
   const label = isThis ? copy.week.thisWeek : weekMon === addDays(thisMon, -7) ? copy.week.lastWeek : weekLabel(weekMon);
-  const lead = isThis ? (n <= 7 ? copy.week.discoveryLead : copy.week.soFarLead) : copy.week.reviewLead;
+  const lead = !isThis && r.done > 0 ? copy.week.reviewLead : '';
 
   // The week that just ended gets Orca's short 'orcanizing' moment, once.
   const lastMon = addDays(thisMon, -7);
@@ -161,7 +163,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day', week }: {
         ...r.tips.map(t => copy.week.tip(t)),
       ]} />}
       {GOALS_ON && goalsNudge(state) && !state.goalsSeen && <button className="banner sun" onClick={onOpenGoals}>{copy.week.goalsOpen}</button>}
-      {weekCard(weekMon, last, weekMon, r.bestMood ? copy.week.feltBest(r.bestDays, r.bestMood) : copy.week.chartCaption)}
+      {weekCard(weekMon, last, weekMon, r.bestMood ? copy.week.feltBest(r.bestDays, r.bestMood) : undefined)}
       {/* At the end, just how the week felt */}
       {feel(weekMon)}
     </>

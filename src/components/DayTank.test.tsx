@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { DayTank } from './DayTank';
+import { copy } from '../copy/en';
+import { DayTank, OrcaTank } from './DayTank';
 
 const mood = (room: number, done: number, toGo: number) => {
   const { container } = render(<DayTank room={room} done={done} toGo={toGo} />);
@@ -14,5 +15,13 @@ describe('DayTank', () => {
     expect(mood(300, 60, 60)).toBe('happy');     // plenty left
     expect(mood(300, 200, 90)).toBe('tired');    // a little left
     expect(mood(300, 100, 260)).toBe('puddle');  // more planned than fits
+    expect(mood(300, 360, 0)).toBe('puddle');    // already spent more than there was
+  });
+
+  it('Orca says how it feels in one line', () => {
+    const { container, rerender } = render(<OrcaTank room={300} done={100} toGo={260} />);
+    expect(container.textContent).toBe(' ' + copy.you.orcaSays.puddle);
+    rerender(<OrcaTank room={300} done={60} toGo={60} />);
+    expect(container.textContent).toBe(' ' + copy.you.orcaSays.happy);
   });
 });

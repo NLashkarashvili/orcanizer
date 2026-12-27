@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AddBar } from '../components/AddBar';
 import { Logo } from '../components/Logo';
+import { HappyOrca } from '../components/HappyOrca';
 import { ideasFor } from '../components/Suggestions';
 import { TaskCard } from '../components/TaskCard';
 import { copy } from '../copy/en';
@@ -14,9 +15,9 @@ import type { AppState, Task } from '../store/types';
 
 const RING = 2 * Math.PI * 24;
 
-export function Today({ state, actions, now, onDone, onPlay, onPause, onSetupDay }: {
+export function Today({ state, actions, now, onDone, onPlay, onPause, onSetupDay, onOpenOrca }: {
   state: AppState; actions: Actions; now: number; onDone: (task: Task, rect?: DOMRect) => void;
-  onPlay: (id: string) => void; onPause: (id: string) => void; onSetupDay?: () => void;
+  onPlay: (id: string) => void; onPause: (id: string) => void; onSetupDay?: () => void; onOpenOrca?: () => void;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [undoing, setUndoing] = useState<string | null>(null);   // undo takes two taps, so a stray tap never puts something back
@@ -70,7 +71,7 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onSetupDay
           <h1>{copy.greet(new Date().getHours())}, {state.profile?.name}</h1>
         </div>
         {/* Orca at the top, like a profile picture: opens Your Orca */}
-        <div className="orca" aria-hidden="true"><Logo size={54} /></div>
+        <button type="button" className="orca" aria-label={copy.today.openOrca} onClick={onOpenOrca}><Logo size={54} /></button>
       </header>
 
       {!DEMO && onSetupDay && !shapeOf(state.profile) && <button className="banner sky" onClick={onSetupDay}>{copy.life.setupBanner}</button>}
@@ -108,7 +109,7 @@ export function Today({ state, actions, now, onDone, onPlay, onPause, onSetupDay
 
       {!L.open.length ? (
         <div className="empty">
-          <div className="e">{doneToday.length ? '🎉' : '🫧'}</div>
+          {doneToday.length ? <HappyOrca /> : <div className="e">🫧</div>}
           {doneToday.length ? copy.today.allClear : copy.today.emptyHint}
         </div>
       ) : (

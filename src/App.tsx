@@ -73,7 +73,7 @@ export default function App() {
   return (
     <>
       <div className={view === 'today' ? 'app today' : 'app'} inert={covered}>
-        {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onPlay={play} onPause={pause} onSetupDay={() => setDayOpen(true)} />}
+        {view === 'today' && <Today state={state} actions={actions} now={now} onDone={done} onPlay={play} onPause={pause} onSetupDay={() => setDayOpen(true)} onOpenOrca={() => go('you')} />}
         {view === 'week' && <YourWeek key={weekFirst ?? 'd'} start={weekFirst ? 'week' : 'day'} week={weekFirst ?? undefined} state={state} actions={actions} onOpenGoals={() => go('goals')} />}
         {view === 'goals' && GOALS_ON && <Goals state={state} actions={actions} />}
         {view === 'logbook' && <YourYear state={state} actions={actions} />}

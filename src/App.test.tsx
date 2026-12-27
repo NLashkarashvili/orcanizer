@@ -128,7 +128,7 @@ describe('App', () => {
     expect(screen.queryByText('Your week in short')).toBeNull();             // its patterns are in Orca Thinks now
     fireEvent.click(screen.getByText('Orca Thinks…'));
     expect(screen.getByText(/natural pace/)).toBeTruthy();
-    expect(screen.getByText('How did your week feel?')).toBeTruthy();
+    expect(screen.getByText(/^(How's your week going|How was your week)\?$/)).toBeTruthy();
     fireEvent.click(screen.getByText('Goals'));
     expect(screen.getByText('Make a short film')).toBeTruthy();
     expect(screen.getByText('on Today ☀️')).toBeTruthy();
@@ -194,7 +194,7 @@ describe('App', () => {
     expect(screen.getByText("How's your Orca doing?")).toBeTruthy();
     expect(document.querySelector('.yo-tank .tank.sleepy')).toBeTruthy();   // nothing planned yet: Orca dozes
     fireEvent.click(screen.getByRole('tab', { name: 'This Week' }));
-    expect(screen.getByText(/left for your plans this week/)).toBeTruthy();
+    expect(screen.getByText('I might take a nap…')).toBeTruthy();
   });
 
   it('asks before resetting, in a popup that cancels without clearing anything', async () => {
@@ -281,6 +281,28 @@ describe('App', () => {
     expect(start()).toBeTruthy();                                              // Back from the name goes to the welcome too
   });
 
+  it('goes back to weeks before you started too, as far as days can be filled in', async () => {
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA'), weeksByMonday: true }));
+    await renderApp();
+    fireEvent.click(screen.getByText('Your Week'));
+    fireEvent.click(screen.getByText('Week'));
+    fireEvent.click(screen.getByLabelText('Week before'));
+    expect(screen.getByText('Last week')).toBeTruthy();
+    expect(screen.getByText('Nothing here yet')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Week before'));
+    expect(screen.getByLabelText('Week before').hasAttribute('disabled')).toBe(true);  // two weeks, like days
+    fireEvent.click(document.querySelectorAll('.strip .col')[6]);                        // a day there opens, ready to fill in
+    fireEvent.click(screen.getByText('See this day ›'));
+    expect(screen.getByPlaceholderText('What did you do?')).toBeTruthy();
+  });
+
+  it('tapping Orca at the top of Today opens Your Orca', async () => {
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
+    await renderApp();
+    fireEvent.click(screen.getByRole('button', { name: 'Open your Orca' }));
+    expect(document.querySelector('.yo')).toBeTruthy();
+  });
+
   it('shows the week in one card: tapping an activity shows its days in the chart', async () => {
     await renderApp('?demo');
     fireEvent.click(screen.getByText('See your week'));
@@ -294,7 +316,7 @@ describe('App', () => {
     fireEvent.click(row);
     expect(card.querySelector('.sc-head b')!.textContent).toContain(name.replace(/^\S+\s/, ''));
     fireEvent.click(screen.getByRole('button', { name: /Everything/ }));
-    expect(card.querySelector('.sc-head b')!.textContent).toBe('Where your week went');
+    expect(card.querySelector('.sc-head')).toBeNull();                        // everything: no heading needed
     // the biggest four first, the small ones behind 'more'
     const more = card.querySelector('.bd-more') as HTMLButtonElement | null;
     if (more) { const before = card.querySelectorAll('.bd-item').length; fireEvent.click(more); expect(card.querySelectorAll('.bd-item').length).toBeGreaterThan(before); }
@@ -444,8 +466,11 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Log as done' }));
     fireEvent.click(screen.getByText('Your Week'));
     expect(screen.getByText('Your Day')).toBeTruthy();
-    expect(screen.queryByText('time spent')).toBeNull();   // no tiles on Your Day: where the time went already says it
-    expect(screen.getByText('How does today feel?')).toBeTruthy();   // today's feeling can be set here
+    expect(screen.queryByText('Where your time went')).toBeNull();   // no heading on Your Day…
+    expect(document.querySelector('.breakdown .bd-row')).toBeTruthy();       // …but the times are there
+    expect(screen.getByText('Time spent')).toBeTruthy();
+    expect([...document.querySelectorAll('.dp-n')].reduce((a, x) => a + Number(x.textContent), 0)).toBe(1);   // ticked off without a timer: it still counts
+    expect(screen.getByText('How did you feel today?')).toBeTruthy();   // today's feeling can be set here
     fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
     expect(screen.queryByText('Your Day')).toBeNull();
   });

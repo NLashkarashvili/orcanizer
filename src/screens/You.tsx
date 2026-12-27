@@ -1,10 +1,9 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Orca } from '../components/Orca';
 import { CatIcon } from '../components/CatIcon';
-import { DayTank } from '../components/DayTank';
+import { OrcaTank } from '../components/DayTank';
 import { tankFor } from '../insights/plan';
 import { daysAgo } from '../lib/dates';
-import { fmt } from '../lib/format';
 import { copy } from '../copy/en';
 import { today } from '../lib/dates';
 import type { Actions } from '../store/actions';
@@ -54,7 +53,6 @@ export function You({ state, actions, onSetupDay, onNote }: { state: AppState; a
   // How's your Orca doing: today's or this week's free time as a tank, just for fun
   const [span, setSpan] = useState<'day' | 'week'>('day');
   const tank = tankFor(state, span === 'day' ? today() : daysAgo(6));
-  const freeLeft = Math.max(0, tank.room - tank.done - tank.toGo);
 
   const saveName = () => {
     const n = name.trim();
@@ -98,8 +96,7 @@ export function You({ state, actions, onSetupDay, onNote }: { state: AppState; a
             ))}
           </div>
         </div>
-        <DayTank room={tank.room} done={tank.done} toGo={tank.toGo} />
-        <p className="yt-note">{tank.room - tank.done - tank.toGo < 0 ? c.tankOver : c.tankFree(fmt(freeLeft), span)}</p>
+        <OrcaTank room={tank.room} done={tank.done} toGo={tank.toGo} />
       </div>
 
       <div className="yo-group">

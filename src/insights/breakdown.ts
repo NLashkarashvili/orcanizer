@@ -75,8 +75,8 @@ export function timeBreakdown(s: AppState, from: string, to: string): Breakdown 
       if (goal) line.goalEmoji = goal.emoji;
     }
     c.minutes += minutes; c.count++; c.balance = addBalance(c.balance, diff);
-    overall = addBalance(overall, diff);
-    if (diff != null) estimated = (estimated ?? 0) + estimate!;
+    // Inside a block that's counted here too, its plan and time are already part of the block's.
+    if (diff != null && !(block && inRange(block))) { overall = addBalance(overall, diff); estimated = (estimated ?? 0) + estimate!; }
     cats.set(cat.id, c);
   }
   // Orca mode: the other thing (a podcast while showering) gets the same time in its own activity,

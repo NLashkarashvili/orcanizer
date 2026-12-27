@@ -74,6 +74,14 @@ describe('where your time went', () => {
     expect(timeBreakdown(s, daysAgo(6), today()).room).toBeGreaterThan(b.room * 5);   // a week holds seven days of it
   });
 
+  it("counts a block's plan once: a meeting inside Work is already in Work's time and plan", async () => {
+    const { timeBreakdown } = await import('./breakdown');
+    const s = emptyState();
+    s.tasks = [{ ...done('w', 'Work', 480, 500), block: true }, { ...done('m', 'Meeting', 60, 90), parentId: 'w' }];
+    const b = timeBreakdown(s, today(), today());
+    expect([b.total, b.estimated, b.balance]).toEqual([500, 480, 20]);       // planned 8h, took 20m longer: it adds up
+  });
+
   it('knows self-care and love, and treats goal tasks as side projects', async () => {
     const { categorize, categoryByName } = await import('./categories');
     expect(categorize('Evening bath').name).toBe('Self-care');
