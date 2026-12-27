@@ -35,6 +35,8 @@ if (typeof window !== 'undefined') addEventListener('popstate', () => {
   const at = history.state?.sheet ?? 0;
   for (const o of open.filter(o => o !== closing && o.pushed && o.id > at)) { o.pushed = false; addStep(o); }
 });
+// Reloaded with a sheet open: its step is still there but the sheet isn't, so step off it. New sheets' steps wait for that.
+if (typeof window !== 'undefined' && closedSheet() != null) stepBack();
 
 /** The ways out of a sheet or popup besides its own buttons: the phone's Back button, Esc, and (given the panel)
  *  a swipe down from its top edge, where the handle is. All of them do what tapping outside does.

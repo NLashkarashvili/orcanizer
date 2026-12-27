@@ -176,7 +176,33 @@ describe('useDismiss', () => {
     expect(closed).toBe(1);
   });
 
-  // Last in the file: the reloaded copy keeps listening for Back.
+  // Last in the file: the reloaded copies keep listening for Back.
+  it("a reload with sheets open steps off their old steps, so the next Back isn't wasted", async () => {
+    history.pushState({ page: 'before' }, ''); history.pushState({ page: 'here' }, '');
+    history.pushState({ sheet: 1 }, ''); history.pushState({ sheet: 2 }, '');   // two sheets were open, one on the other
+    vi.resetModules();
+    await import('./useDismiss');
+    await wait(); await wait();
+    expect(history.state).toEqual({ page: 'here' });
+    await act(async () => { history.back(); }); await wait();
+    expect(history.state).toEqual({ page: 'before' });
+  });
+
+  it('a sheet opened right after such a reload keeps its own Back step', async () => {
+    history.pushState({ page: 'here' }, ''); history.pushState({ sheet: 1 }, '');
+    vi.resetModules();
+    const { useDismiss: reloaded } = await import('./useDismiss');
+    let closed = 0;
+    function Fresh() { reloaded(() => closed++); return null; }
+    render(<Fresh />);
+    await wait(); await wait();
+    expect(closed).toBe(0);                                                  // our own step back didn't close it
+    expect(history.state.sheet).toBeGreaterThan(1);
+    await act(async () => { history.back(); }); await wait();
+    expect(closed).toBe(1);
+    expect(history.state).toEqual({ page: 'here' });
+  });
+
   it("Back closes a sheet opened after a reload on an old sheet's step, even if the clock was set back", async () => {
     history.pushState({ page: 'before' }, ''); history.pushState({ page: 'here' }, '');
     history.pushState({ sheet: Date.now() + 3600e3 }, '');                   // left by a sheet from when the clock was ahead
