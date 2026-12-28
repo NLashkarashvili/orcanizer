@@ -1275,6 +1275,8 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 
 /* Sheets: a small handle on top so they read as a card that slides up; never taller than the screen */
 .panel { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; }
+/* The sheet itself takes the keyboard's focus as it opens; only its buttons and fields show a ring */
+.panel:focus, #overlay .focus:focus { outline: none; }
 /* While a sheet is open, the page behind it stays still */
 html:has(#sheet.show), html:has(#overlay.show) { overflow: hidden; }
 /* A plain way out of the longer sheets, top right */

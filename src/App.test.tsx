@@ -276,6 +276,24 @@ describe('App', () => {
     expect(behind.hasAttribute('inert')).toBe(false);
   });
 
+  it('moves the keyboard into a sheet when it opens, and back to the button that opened it when it closes', async () => {
+    const day = new Date().toLocaleDateString('en-CA');
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: day,
+      tasks: [{ id: 't', title: 'Essay', guess: 60, ts: 1, created: day, done: false, actual: 0, startedAt: null, starDate: null }] }));
+    await renderApp();
+    const start = document.querySelector('.icon.play') as HTMLElement;
+    start.focus(); fireEvent.click(start);
+    expect(document.activeElement).toBe(document.querySelector('.focus'));   // the timer
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(document.activeElement).toBe(start);
+    fireEvent.click(screen.getByText('Your Orca'));
+    const opener = screen.getByText('Your Days').closest('button')!;
+    opener.focus(); fireEvent.click(opener);
+    expect(document.activeElement).toBe(document.querySelector('.daysheet'));
+    fireEvent.click(screen.getByLabelText('Close without saving'));
+    expect(document.activeElement).toBe(opener);
+  });
+
   it('Reset starts at the welcome screen, not on a step of the setup done earlier in this tab', async () => {
     const wait = () => act(() => new Promise(r => setTimeout(r, 40)));
     await renderApp();

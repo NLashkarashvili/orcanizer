@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 
 /** One open sheet: whether it has its Back step yet, and whether Back is what closed it. */
 type Open = { id: number; pushed: boolean; byBack: boolean; close: () => void; push: () => void };
@@ -43,9 +43,22 @@ if (typeof window !== 'undefined' && closedSheet() != null) stepBack();
  *  Back works by adding one step to the page's history while it's open; closing it any other way takes that step out again.
  *  A sheet that opens as another closes (Done on the timer, then "how long did it take?") adds its step only after
  *  the other's step back has happened, so that step back can't close it. */
-export function useDismiss(onClose: () => void, panel?: RefObject<HTMLElement | null>) {
+export function useDismiss(onClose: () => void, panel?: RefObject<HTMLElement | null>, box = panel) {
   const close = useRef(onClose);
   close.current = onClose;
+
+  // The keyboard goes into the sheet (`box`, the panel by default) as it opens, and back to what opened it as it closes.
+  // The opener is noted while rendering, before the screen behind turns inert and lets go of it.
+  const [opener] = useState(() => (document.activeElement instanceof HTMLElement ? document.activeElement : null));
+  useEffect(() => {
+    const el = box?.current;
+    if (el && !el.contains(document.activeElement)) { el.tabIndex = -1; el.focus({ preventScroll: true }); }
+    return () => {
+      const lost = !document.activeElement || document.activeElement === document.body;
+      // Not to a text field: that would bring up the phone's keyboard. Not behind another sheet that's open now.
+      if (lost && opener?.isConnected && !opener.closest('[inert]') && !opener.matches('input, textarea')) opener.focus({ preventScroll: true });
+    };
+  }, [box, opener]);
 
   useEffect(() => {
     let gone = false;

@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { copy } from '../copy/en';
 import { estimate } from '../insights/estimate';
 import { clock } from '../lib/format';
@@ -12,10 +13,11 @@ export function FocusOverlay({ task, samples, now, onPause, onDone, onHide }: {
   task: Task; samples: Sample[]; now: number; onPause: () => void; onDone: () => void; onHide: () => void;
 }) {
   const e = elapsed(task, now), p = estimate(samples, task).min, over = e > p;
-  useDismiss(onHide);   // Back or Esc hides it too; the timer keeps running
+  const box = useRef<HTMLDivElement>(null);
+  useDismiss(onHide, undefined, box);   // Back or Esc hides it too; the timer keeps running
   return (
     <div id="overlay" className="show" onClick={onHide}>
-      <div className="focus" onClick={ev => ev.stopPropagation()}>
+      <div ref={box} className="focus" onClick={ev => ev.stopPropagation()}>
         <div className="flabel">{copy.focus.label}</div>
         <div className="fname">{task.title}</div>
         <div className={`ringwrap ${over ? 'over' : ''}`}>
