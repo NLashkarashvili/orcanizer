@@ -13,7 +13,7 @@ import { YourYear } from './screens/YourYear';
 import { Today } from './screens/Today';
 import { You } from './screens/You';
 import { YourWeek } from './screens/YourWeek';
-import { isLongSession, running, sessionMinutes, stoppedBy, weekToCelebrate, firstWeek, GOALS_ON } from './store/state';
+import { isLongSession, running, sessionMinutes, stoppedBy, weekToCelebrate, firstWeek, GOALS_ON, WEEK_SHOW_ON } from './store/state';
 import type { Task } from './store/types';
 import { useApp, useTick } from './store/useApp';
 
@@ -66,7 +66,7 @@ export default function App() {
   };
 
   const askingTask = asking ? state.tasks.find(t => t.id === asking) : undefined;
-  const celebrate = view === 'today' ? weekToCelebrate(state) : null;
+  const celebrate = WEEK_SHOW_ON && view === 'today' ? weekToCelebrate(state) : null;
   // With a sheet or the timer over it, the screen behind can't be reached by keyboard, so nothing opens underneath.
   const covered = dayOpen || orcaOpen || !!askingTask || !!longTask?.startedAt || !!(active && state.focusOpen) || celebrate != null;
 

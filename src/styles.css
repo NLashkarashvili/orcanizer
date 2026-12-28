@@ -310,7 +310,7 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .hero .mascot { font-size: 40px; animation: bob 4s ease-in-out infinite; }
 .hero .dots { margin-top: 8px; }
 .hero b { font-weight: 900; }
-.bit { position: fixed; width: 8px; height: 8px; border-radius: 2px; z-index: 30; pointer-events: none; animation: burst .9s cubic-bezier(.2,.7,.4,1) forwards; }
+.bit { position: fixed; width: 8px; height: 8px; border-radius: 50%; z-index: 30; pointer-events: none; animation: burst .9s cubic-bezier(.2,.7,.4,1) forwards; }
 @keyframes burst { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 

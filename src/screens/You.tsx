@@ -3,9 +3,8 @@ import { Orca } from '../components/Orca';
 import { CatIcon } from '../components/CatIcon';
 import { OrcaTank } from '../components/DayTank';
 import { tankFor } from '../insights/plan';
-import { daysAgo } from '../lib/dates';
 import { copy } from '../copy/en';
-import { today } from '../lib/dates';
+import { mondayOf, today } from '../lib/dates';
 import type { Actions } from '../store/actions';
 import { useDismiss } from '../lib/useDismiss';
 import { DEMO, forgetStored, fromBackup } from '../store/state';
@@ -50,9 +49,9 @@ export function You({ state, actions, onSetupDay, onNote }: { state: AppState; a
   const [sure, setSure] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
-  // How's your Orca doing: today's or this week's free time as a tank, just for fun
+  // How's your Orca doing: today's or this week's (Monday on, like Your Week) free time as a tank, just for fun
   const [span, setSpan] = useState<'day' | 'week'>('day');
-  const tank = tankFor(state, span === 'day' ? today() : daysAgo(6));
+  const tank = tankFor(state, span === 'day' ? today() : mondayOf(today()));
 
   const saveName = () => {
     const n = name.trim();

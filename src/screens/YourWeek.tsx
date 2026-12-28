@@ -12,7 +12,7 @@ import { doneHours, partsOfDay } from '../insights/week';
 import type { Actions } from '../store/actions';
 import { addDays, dateKey, daysAgo, mondayOf, today, weekDays, weekLabel } from '../lib/dates';
 import { fmt, fmtHours } from '../lib/format';
-import { dayNum, goalsNudge, GOALS_ON } from '../store/state';
+import { dayNum, goalsNudge, GOALS_ON, WEEK_SHOW_ON } from '../store/state';
 import type { AppState } from '../store/types';
 
 type View = 'day' | 'week';
@@ -54,7 +54,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day', week }: {
     const dayLabel = isToday ? copy.week.day.today : copy.week.day.on(key);
     const doneToday = state.tasks.filter(t => t.done && t.doneDate === key);
     const lastMon = addDays(mondayOf(today()), -7);
-    const weekToOrcanize = !!state.startDate && state.startDate <= addDays(lastMon, 6) && state.orcanizedMonday !== lastMon;
+    const weekToOrcanize = WEEK_SHOW_ON && !!state.startDate && state.startDate <= addDays(lastMon, 6) && state.orcanizedMonday !== lastMon;
     return (
       <>
         {weekToOrcanize && <Orcanizing what="week" onDone={() => actions.markOrcanized(lastMon)} />}
@@ -145,7 +145,7 @@ export function YourWeek({ state, actions, onOpenGoals, start = 'day', week }: {
 
   // The week that just ended gets Orca's short 'orcanizing' moment, once.
   const lastMon = addDays(thisMon, -7);
-  const orcanize = weekMon === lastMon && !!state.startDate && state.startDate <= addDays(lastMon, 6) && state.orcanizedMonday !== lastMon;
+  const orcanize = WEEK_SHOW_ON && weekMon === lastMon && !!state.startDate && state.startDate <= addDays(lastMon, 6) && state.orcanizedMonday !== lastMon;
 
   return (
     <>
