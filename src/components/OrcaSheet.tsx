@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { copy } from '../copy/en';
+import { useDismiss } from '../lib/useDismiss';
 import type { Actions } from '../store/actions';
 import type { FeedbackNote } from '../store/types';
 import { Orca } from './Orca';
@@ -20,16 +21,13 @@ export function OrcaSheet({ notes, actions, onClose }: { notes: FeedbackNote[]; 
     try { await navigator.clipboard.writeText(all); setCopied(true); } catch { /* clipboard unavailable */ }
   };
 
-  useEffect(() => {   // Esc closes it, like tapping outside
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    addEventListener('keydown', esc);
-    return () => removeEventListener('keydown', esc);
-  }, [onClose]);
+  const panel = useRef<HTMLDivElement>(null);
+  useDismiss(onClose, panel);   // Back, Esc or a swipe down closes it, like tapping outside
 
   return (
     <div id="sheet" className="show">
       <div className="scrim" onClick={onClose} aria-label={o.close} />
-      <div className="panel orcasheet" role="dialog" aria-label={o.title}>
+      <div ref={panel} className="panel orcasheet" role="dialog" aria-label={o.title}>
         <div className="os-head"><Orca size={70} pose="rest" /><div><h3>{o.title}</h3><p>{saved ? o.thanks : o.body}</p></div></div>
         {!saved && <>
           <div className="os-reactions">
@@ -42,7 +40,7 @@ export function OrcaSheet({ notes, actions, onClose }: { notes: FeedbackNote[]; 
           <textarea value={text} onChange={e => setText(e.target.value)} placeholder={o.placeholder} rows={2} maxLength={1000} />
           <button className="cta" disabled={!reaction && !text.trim()} onClick={save}>{o.save}</button>
         </>}
-        {/* No Close button: tap outside, swipe the handle's way, or Esc */}
+        {/* No Close button: tap outside, swipe down from the handle, Back, or Esc */}
         {notes.length > 0 && <div className="os-links"><button onClick={() => setShowNotes(!showNotes)}>{o.notes(notes.length)}</button></div>}
         {showNotes && (
           <div className="os-notes">

@@ -1,13 +1,12 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Orca } from '../components/Orca';
 import { CatIcon } from '../components/CatIcon';
-import { DayTank } from '../components/DayTank';
+import { OrcaTank } from '../components/DayTank';
 import { tankFor } from '../insights/plan';
-import { daysAgo } from '../lib/dates';
-import { fmt } from '../lib/format';
 import { copy } from '../copy/en';
-import { today } from '../lib/dates';
+import { mondayOf, today } from '../lib/dates';
 import type { Actions } from '../store/actions';
+import { useDismiss } from '../lib/useDismiss';
 import { DEMO, forgetStored, fromBackup } from '../store/state';
 import type { AppState } from '../store/types';
 
@@ -23,6 +22,25 @@ function Row({ icon, title, sub, right, onClick, href }: {
   return href ? <a className="yo-row" href={href}>{inner}</a> : <button className="yo-row" onClick={onClick}>{inner}</button>;
 }
 
+/** Reset asks in a popup over the screen, so the question and its buttons are always in view. Back, Esc or outside cancels. */
+function ResetAsk({ onCancel, onReset }: { onCancel: () => void; onReset: () => void }) {
+  const c = copy.you;
+  useDismiss(onCancel);
+  return (
+    <div id="sheet" className="show">
+      <div className="scrim" onClick={onCancel} />
+      <div className="panel center reset-ask" role="alertdialog" aria-label={c.reset}>
+        <b>{c.resetAsk}</b>
+        <p>{c.resetBody}</p>
+        <div className="yo-btns">
+          <button className="yo-cancel" autoFocus onClick={onCancel}>{c.cancel}</button>
+          <button className="yo-danger" onClick={onReset}>{c.resetYes}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Your Orca: your name, the shape of your days, and your data, which lives only on this device. */
 export function You({ state, actions, onSetupDay, onNote }: { state: AppState; actions: Actions; onSetupDay: () => void; onNote?: () => void }) {
   const c = copy.you;
@@ -31,10 +49,9 @@ export function You({ state, actions, onSetupDay, onNote }: { state: AppState; a
   const [sure, setSure] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
-  // How's your Orca doing: today's or this week's free time as a tank, just for fun
+  // How's your Orca doing: today's or this week's (Monday on, like Your Week) free time as a tank, just for fun
   const [span, setSpan] = useState<'day' | 'week'>('day');
-  const tank = tankFor(state, span === 'day' ? today() : daysAgo(6));
-  const freeLeft = Math.max(0, tank.room - tank.done - tank.toGo);
+  const tank = tankFor(state, span === 'day' ? today() : mondayOf(today()));
 
   const saveName = () => {
     const n = name.trim();
@@ -78,8 +95,7 @@ export function You({ state, actions, onSetupDay, onNote }: { state: AppState; a
             ))}
           </div>
         </div>
-        <DayTank room={tank.room} done={tank.done} toGo={tank.toGo} />
-        <p className="yt-note">{tank.room - tank.done - tank.toGo < 0 ? c.tankOver : c.tankFree(fmt(freeLeft), span)}</p>
+        <OrcaTank room={tank.room} done={tank.done} toGo={tank.toGo} />
       </div>
 
       <div className="yo-group">
@@ -114,20 +130,7 @@ export function You({ state, actions, onSetupDay, onNote }: { state: AppState; a
 
       {!DEMO && <div className="yo-group"><button className="yo-row yo-reset" onClick={() => setSure(true)}>{c.reset}</button></div>}
 
-      {/* Reset asks in a popup over the screen, so the question and its buttons are always in view */}
-      {sure && (
-        <div id="sheet" className="show">
-          <div className="scrim" onClick={() => setSure(false)} />
-          <div className="panel center reset-ask" role="alertdialog" aria-label={c.reset}>
-            <b>{c.resetAsk}</b>
-            <p>{c.resetBody}</p>
-            <div className="yo-btns">
-              <button className="yo-cancel" autoFocus onClick={() => setSure(false)}>{c.cancel}</button>
-              <button className="yo-danger" onClick={() => { const ok = forgetStored(); actions.startFresh(); if (!ok) alert(c.resetIncomplete); }}>{c.resetYes}</button>
-            </div>
-          </div>
-        </div>
-      )}
+      {sure && <ResetAsk onCancel={() => setSure(false)} onReset={() => { const ok = forgetStored(); actions.startFresh(); if (!ok) alert(c.resetIncomplete); }} />}
 
     </div>
   );

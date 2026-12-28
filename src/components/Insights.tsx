@@ -162,6 +162,8 @@ export function TimeBreakdown({ b, onGroup, selected, onSelect, bare, slim }: {
   const TOP = 4;
   const rows = (onSelect || slim) && !all ? b.items.filter((c, i) => i < TOP || c.id === selected) : b.items;
   const span = Math.max(...b.items.map(i => i.minutes + Math.max(0, -(i.balance ?? 0))));
+  const longer = Math.min(b.total, Math.max(0, b.balance ?? 0));
+  const other = b.total - (b.estimated ?? 0) - (b.balance ?? 0);   // things with no plan to compare with
   // Scaling: a bar's length grows with the square root of its time, so short categories still have room
   // (and longer ones are still longer). Inside a bar, the split is exact: the coral (or striped) part is its
   // true share of that category's time, so +18m on 48m looks big and +18m on 5h looks small.
@@ -185,29 +187,29 @@ export function TimeBreakdown({ b, onGroup, selected, onSelect, bare, slim }: {
   };
   return (
     <div className={`breakdown ${onSelect && !slim ? 'inweek' : ''} ${slim ? 'slim' : ''}`}>
-      {(!onSelect || slim) && <div className="dp-title">{t.title}</div>}
+      {slim && <div className="dp-title">{t.title}</div>}
       {onSelect && (
         <button type="button" className={`bd-all ${!selected ? 'sel' : ''}`} aria-pressed={!selected} onClick={() => { onSelect(null); setOpen(null); }}>
           <span><i aria-hidden="true" />{t.everything}</span><span>{fmt(b.total)}</span>
         </button>
       )}
-      {/* the summary as two soft blocks, like the parts of the day: free time used, and the estimate */}
+      {/* the plan, then what it really took: left to right it adds up (plan + other things + longer = time spent) */}
       {!onSelect && !bare && <div className="bd-sum">
-        {b.room > 0 && <div className="bd-block">
+        {b.balance != null && b.estimated != null && <div className="bd-block">
+          <span className="bd-k">{t.planLabel}</span>
+          <b>{fmt(b.estimated)}</b>
+          {other > 5 && <span className="bd-s">{t.others(other)}</span>}
+        </div>}
+        <div className="bd-block">
           <span className="bd-k">{t.usedLabel}</span>
           <b>{fmt(b.total)}</b>
-          <span className="bd-s">{b.freeUsed <= b.room ? t.ofFree(b.freeUsed, b.room) : t.moreFree(b.freeUsed, b.room)}</span>
-          {/* the bar is free time only, the same water as Your Orca's tank */}
-          <span className="bd-used-track">
-            <i className="est" style={{ width: `${Math.min(100, (Math.min(b.freeUsed, b.room) / Math.max(b.room, b.freeUsed)) * 100)}%` }} />
-            {b.freeUsed > b.room + 5 && <i className="extra" style={{ width: `${((b.freeUsed - b.room) / b.freeUsed) * 100}%` }} />}
-          </span>
-        </div>}
-        {b.balance != null && b.estimated != null && <div className="bd-block">
-          <span className="bd-k">{t.estLabel}</span>
-          <b>{fmt(b.estimated)}</b>
-          <span className={`bd-s bd-bal ${b.balance > 5 ? 'over' : b.balance < -5 ? 'under' : ''}`}>{t.vsEstimate(b.balance)}</span>
-        </div>}
+          {b.balance != null && <span className={`bd-s bd-bal ${b.balance > 5 ? 'over' : b.balance < -5 ? 'under' : ''}`}>{t.vsPlan(b.balance)}</span>}
+          {/* coral is the part beyond the plan, like the bars below */}
+          {longer > 5 && <span className="bd-used-track">
+            <i className="est" style={{ width: `${(1 - longer / b.total) * 100}%` }} />
+            <i className="extra" style={{ width: `${(longer / b.total) * 100}%` }} />
+          </span>}
+        </div>
       </div>}
       {rows.map(cat => {
         const isOpen = open === cat.id, main = bar(cat.minutes, cat.balance);

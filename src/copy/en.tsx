@@ -50,8 +50,13 @@ export const copy = {
     tellOrca: 'Tell Orca What You Think',
     doing: "How's your Orca doing?",
     spans: { day: 'Today', week: 'This Week' },
-    tankFree: (t: string, span: 'day' | 'week') => `~${t} left for your plans ${span === 'day' ? 'today' : 'this week'}`,
-    tankOver: 'More planned than fits. Orca is splashing in a puddle!',
+    /** What Orca says about its water, in one line. */
+    orcaSays: {
+      sleepy: 'I might take a nap…',
+      happy: 'So much room to swim!',
+      tired: "The water's getting low…",
+      puddle: 'I can hardly swim!',
+    },
     lead: (name: string) => `Make Orcanizer yours${name ? `, ${name}` : ''}`,
     nameLabel: 'Your Name',
     done: 'Done',
@@ -108,6 +113,7 @@ export const copy = {
     list_: (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0] ?? ''),
     setupBanner: <>🐋 <b>Tell me about your weekdays</b> so I can size your days better.</>,
     sheetTitle: 'Your days',
+    close: 'Close without saving',
     done: 'Done',
   },
 
@@ -140,12 +146,12 @@ export const copy = {
     overDiscovery: (n: number) => `${plural(n, 'thing')} may not fit today, and that's fine this week. I'm still learning your days.`,
     over: (n: number) => `${plural(n, 'thing')} may not fit today. ${n === 1 ? "It's" : "They're"} safe below the line.`,
     endline: '🌙 your day realistically ends here',
-    allClear: 'All orcanized! Enjoy the rest of your day.',
+    allClear: 'All Orcanized!',
     emptyHint: <>Nothing to orcanize yet. What's on your mind?</>,
     doneHead: (n: number) => `✓ Done today · ${n}`,
     undoTitle: 'Tap, then Undo, to put it back on your list',
     undoBtn: 'Undo',
-    allDone: 'Your list is done 🎉',
+    allDone: 'Your list is done',
     stillRunning: (title: string, t: string, sinceBefore: boolean) => <>⏱ <b>{title}</b>'s timer is still on{sinceBefore ? ' from yesterday' : ''} ({t}).</>,
     stopIt: 'Stop it',
     itsDone: "It's done",
@@ -157,6 +163,7 @@ export const copy = {
     resume: 'Carry on',
     fixTime: 'Tap to change the time',
     timeSpent: 'Time spent',
+    openOrca: 'Open your Orca',
     addPlaceholder: "What's on your mind?",
     guessPlaceholder: 'time?',
     guessTitle: 'Your guess, like 45 or 1h 5m (optional)',
@@ -238,19 +245,16 @@ export const copy = {
 
   week: {
     title: 'Your Week',
-    discoveryLead: 'Your week so far. Your first insights arrive on day 8.',
     timerTip: 'Tip: tap ▶ when you start something, and your time estimates will fit you better and better.',
     reviewLead: "Here's your week, orcanized.",
-    soFarLead: 'Your week so far, Monday to today.',
     thisWeek: 'This week',
     lastWeek: 'Last week',
     prevWeek: 'Week before',
     nextWeek: 'Week after',
     goalsOpen: <>🎯 <b>Goals are open now.</b> Every adventure starts with one small step →</>,
-    chartCaption: 'What you finished, day by day. Tap a day to add how it felt.',
-    chartEmpty: 'Your days will fill in here',
-    dayFeel: (key: string) => `How did ${dayName(key)} feel?`,
-    weekFeelAsk: 'How did your week feel?',
+    chartEmpty: 'Nothing here yet',
+    dayFeel: (key: string) => `How was ${dayName(key)}?`,
+    weekFeelAsk: (now: boolean) => (now ? "How's your week going?" : 'How was your week?'),
     inShort: 'Your week in short',
     thinksPeak: (p: PartOfDay) => <>Your <b>{p}s</b> are when you get the most done {PEAK_EMOJI[p]}</>,
     thinksPace: (n: number) => <>About <b>{n} things a day</b> is your natural pace.</>,
@@ -280,7 +284,6 @@ export const copy = {
       return <>Felt best on <b>{list(keys.map(keys.length > 2 ? dayShort : dayName))}</b> {face}</>;
     },
     activity: {
-      title: 'Where your week went',
       pick: 'Show everything or one activity',
       all: 'Everything',
       dayTip: (day: string, t: string) => `${day} · ${t}`,
@@ -289,7 +292,7 @@ export const copy = {
     day: {
       title: 'Your Day',
       spent: 'time spent',
-      feel: 'How does today feel?',
+      feel: 'How did you feel today?',
       label: (key: string, isToday: boolean) => (isToday ? 'Today' : new Date(`${key}T12:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })),
       prev: 'Day before',
       next: 'Day after',
@@ -344,11 +347,11 @@ export const copy = {
     },
     parts: {
       title: 'When things got done',
-      sub: 'How many things you worked on in each part of the day',
+      sub: 'How many things you finished in each part of the day',
       names: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', night: 'Night' } as Record<PartOfDay, string>,
       hours: { morning: '5am–noon', afternoon: 'noon–5pm', evening: '5–10pm', night: '10pm–5am' } as Record<PartOfDay, string>,
       peak: (p: PartOfDay) => `Your ${p}s shine ${PEAK_EMOJI[p]}`,
-      empty: 'Fills in when you use the ▶ timer, or say when as you tick things off'
+      empty: 'No times for these. Next time, say when you did them'
     },
     monthDots: { title: 'Your month at a glance' },
     breakdown: {
@@ -362,13 +365,11 @@ export const copy = {
       moveTo: 'Move to',
       newGroup: 'Your own…',
       add: 'Add',
-      /** The summary blocks. Time is like money with a fixed income: it can't go into overdraft. */
+      /** The summary: what the plan was, and what it really took. */
+      planLabel: 'Planned',
+      others: (m: number) => `+ ${fmt(m)} of other things`,
       usedLabel: 'Time spent',
-      /** Of all the time spent, how much went on plans and chores. */
-      ofFree: (used: number, room: number) => `${fmt(used)} of ${fmt(room)} for your plans`,
-      moreFree: (used: number, room: number) => `${fmt(used)} on plans, more than the ${fmt(room)} there was 🌊`,
-      estLabel: 'Estimated',
-      vsEstimate: (m: number) => Math.abs(m) <= 5 ? 'right on it 🎯' : m > 0 ? `took ${fmt(m)} more` : `${fmt(-m)} less 🎉`,
+      vsPlan: (m: number) => Math.abs(m) <= 5 ? 'right on plan 🎯' : m > 0 ? `${fmt(m)} longer` : `${fmt(-m)} quicker 🎉`,
     },
     month: {
       title: (label: string) => `Your ${label}`,

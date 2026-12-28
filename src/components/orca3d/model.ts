@@ -300,8 +300,8 @@ function paintMouth(img: ImageData, open: number, c: { dark: THREE.Color; light:
       // the upper lip: a gentle smile, lowest under the snout, curling up at the corners; when laughing
       // the upper jaw bows down in the middle into a U (concave up), like a big grin
       const upper = lipHeight(an) - 0.035 * open * (1 - an * an);
-      // the jaw opens from the corners like a hinge, widest at the front
-      const gape = open * 0.19 * Math.max(0, 1 - an ** 1.15) * (1 - 0.25 * an * an * (1 - an));
+      // the jaw opens from the corners, widest at the front, as a round U (never a pointed V)
+      const gape = open * 0.17 * Math.max(0, 1 - an ** 2.6);
       const lower = upper - gape;
       let alpha = 0;
       col.copy(c.mouth);
@@ -340,21 +340,20 @@ function paintMouth(img: ImageData, open: number, c: { dark: THREE.Color; light:
         col.lerp(c.dark, cover);
         alpha = Math.max(alpha, cover);
       }
-      // the lips: a fine dark line, thinner towards the corners (the lower one only once open)
+      // the lips: a fine dark line, thinner towards the corners; it splits in two as the mouth opens,
+      // so the outline is there the whole time
       const thick = 0.009 + 0.005 * (1 - an);
       const lipU = an < 1 ? 1 - smooth(thick * 0.5, thick, Math.abs(y - upper)) : 0;
-      const lipL = an < 1 && gape > 0.004 ? 1 - smooth(thick * 0.5, thick, Math.abs(y - lower)) : 0;
+      const lipL = an < 1 && gape > 0 ? 1 - smooth(thick * 0.4, thick * 0.85, Math.abs(y - lower)) : 0;
       // a little dimple at each corner
       const dim = 1 - smooth(0.006, 0.012, Math.hypot((Math.abs(n) - 1) * PHI * CORNER * 0.42, y - lipHeight(1)));
-      // the upper lip is dark like the upper jaw; the lower jaw has a white rim, like the rest of it,
-      // with a soft shadow under it so it reads as a jaw and not a hole in the face
-      const line = Math.max(lipU, dim);
+      // with a soft shadow under the lower one so it reads as a jaw and not a hole in the face
+      const line = Math.max(lipU, lipL, dim);
       const shade = an < 1 && gape > 0.004 ? (1 - smooth(0.004, 0.012, Math.abs(y - (lower - thick * 1.4)))) * 0.45 * Math.min(1, gape / 0.04) : 0;
       if (alpha === 0 && shade > 0) col.copy(c.shade);
-      col.lerp(c.shade, shade * (1 - lipL));
-      col.lerp(c.light, lipL * (1 - line));
+      col.lerp(c.shade, shade * (1 - line));
       col.lerp(c.dark, line);
-      alpha = Math.max(alpha, line, lipL, shade);
+      alpha = Math.max(alpha, line, shade);
       const i = (py * MW + px) * 4;
       img.data[i] = col.r * 255; img.data[i + 1] = col.g * 255; img.data[i + 2] = col.b * 255; img.data[i + 3] = alpha * 255;
     }

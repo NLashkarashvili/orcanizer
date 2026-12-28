@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { copy } from '../copy/en';
 import { stars } from '../lib/stars';
+import { useDismiss } from '../lib/useDismiss';
 import { Orca, Phial, Sparkle } from './Orca';
 import { Orca3D } from './orca3d/Orca3D';
 import { QUEST_CANVAS, questScript } from './orca3d/quest';
@@ -62,6 +63,7 @@ export function QuestDone({ emoji, title, onClose }: { emoji: string; title: str
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
   const c = copy.quest;
+  useDismiss(onClose);
   return (
     <div id="sheet" className="show">
       <div className="scrim" onClick={onClose} />

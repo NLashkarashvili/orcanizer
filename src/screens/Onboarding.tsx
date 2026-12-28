@@ -3,6 +3,7 @@ import { Orca } from '../components/Orca';
 import { copy } from '../copy/en';
 import { DayBar, RoutineSetup, WeekdaySetup } from '../components/LifePicker';
 import type { DayShape } from '../insights/life';
+import { uid } from '../lib/format';
 
 /** Four short steps: hello, a name, what fills the weekdays, and regular things. */
 export function Onboarding({ onFinish }: { onFinish: (name: string, day: DayShape) => void }) {
@@ -12,12 +13,14 @@ export function Onboarding({ onFinish }: { onFinish: (name: string, day: DayShap
   const o = copy.onboarding;
 
   // Each step is a page in the browser's history, so Back (the button, the browser's, or a swipe) returns to the last step.
-  const go = (n: number) => { history.pushState({ ob: n }, ''); setStep(n); };
+  // They're marked as this run's: after a Reset, steps left from the earlier setup count as the welcome screen.
+  const [run] = useState(uid);
+  const go = (n: number) => { history.pushState({ ob: n, run }, ''); setStep(n); };
   useEffect(() => {
-    const pop = (e: PopStateEvent) => setStep(typeof e.state?.ob === 'number' ? e.state.ob : 0);
+    const pop = (e: PopStateEvent) => setStep(e.state?.run === run && typeof e.state.ob === 'number' ? e.state.ob : 0);
     addEventListener('popstate', pop);
     return () => removeEventListener('popstate', pop);
-  }, []);
+  }, [run]);
 
   return (
     <div className="ob" key={step}>

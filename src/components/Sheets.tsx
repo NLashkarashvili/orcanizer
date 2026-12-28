@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useDismiss } from '../lib/useDismiss';
 import { Orca, Sparkle } from './Orca';
 import { Orca3D } from './orca3d/Orca3D';
 import { REVEAL_CANVAS, revealScript } from './orca3d/reveal';
@@ -16,10 +17,12 @@ export function LongRun({ task, minutes, onAnswer, onCancel }: {
   const raw = parseTime(draft, true);
   const typed = raw == null ? null : Math.min(raw, Math.round(minutes));
   const c = copy.longRun;
+  const panel = useRef<HTMLDivElement>(null);
+  useDismiss(onCancel, panel);
   return (
     <div id="sheet" className="show">
       <div className="scrim" onClick={onCancel} />
-      <div className="panel timecheck" role="dialog" aria-label={c.title(fmt(minutes))}>
+      <div ref={panel} className="panel timecheck" role="dialog" aria-label={c.title(fmt(minutes))}>
         <h3>{c.title(fmt(minutes))}</h3>
         <p>{task.title}</p>
         <button className="same" onClick={() => onAnswer()}>{c.all(fmt(minutes))}</button>
@@ -60,10 +63,12 @@ export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sa
   // The thumb's centre travels between 17px and (width − 17px), so marks follow the same path.
   const at = (m: number) => `calc(17px + ${frac(m)} * (100% - 34px))`;
   const c = copy.timeCheck;
+  const panel = useRef<HTMLDivElement>(null);
+  useDismiss(() => answer(null), panel);   // leaving it skips the question, like tapping outside
   return (
     <div id="sheet" className="show">
       <div className="scrim" onClick={() => answer(null)} />
-      <div className="panel timecheck">
+      <div ref={panel} className="panel timecheck">
         <h3>{c.title}</h3>
         <p>{task.title}</p>
         {/* One time, one button: type it in the box or slide, then save. */}

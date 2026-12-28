@@ -28,7 +28,7 @@ function Stepper({ label, value, step, min, max, onChange, show = fmt, typed = t
       {draft != null
         ? <input className="st-in" autoFocus aria-label={label} value={draft} inputMode="text"
             onChange={e => setDraft(e.target.value)} onBlur={commit}
-            onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') setDraft(null); }} />
+            onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { e.preventDefault(); setDraft(null); } }} />
         : typed
           ? <button type="button" className="st-v" aria-label={`${label}: ${shown}`} title={c.typeIt} onClick={() => setDraft(value ? fmt(value) : '')}>{shown}</button>
           : <b>{shown}</b>}

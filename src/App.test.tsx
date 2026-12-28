@@ -119,7 +119,7 @@ describe('App', () => {
   });
 
   it('shows the demo week with Orca, the review, and goals', async () => {
-    await renderApp('?demo&goals');
+    await renderApp('?demo&goals&weekshow');
     expect(screen.getByText(/Take a look at how it went/)).toBeTruthy();
     expect(screen.queryByText('things finished')).toBeNull();   // just a celebration, no numbers
     fireEvent.click(screen.getByText('See your week'));
@@ -128,14 +128,14 @@ describe('App', () => {
     expect(screen.queryByText('Your week in short')).toBeNull();             // its patterns are in Orca Thinks now
     fireEvent.click(screen.getByText('Orca Thinks…'));
     expect(screen.getByText(/natural pace/)).toBeTruthy();
-    expect(screen.getByText('How did your week feel?')).toBeTruthy();
+    expect(screen.getByText(/^(How's your week going|How was your week)\?$/)).toBeTruthy();
     fireEvent.click(screen.getByText('Goals'));
     expect(screen.getByText('Make a short film')).toBeTruthy();
     expect(screen.getByText('on Today ☀️')).toBeTruthy();
   });
 
   it('ends a goal with a quest-complete scene after its last step', async () => {
-    await renderApp('?demo&goals');
+    await renderApp('?demo&goals&weekshow');
     fireEvent.click(screen.getByText('See your week'));
     fireEvent.click(screen.getByText('Goals'));
     const card = screen.getByText('Make a short film').closest('.goal')!;
@@ -148,12 +148,27 @@ describe('App', () => {
     expect(screen.queryByText('Quest complete ✨')).toBeNull();
   });
 
+  it('a finished week passes quietly: no popup and no animation, just the week itself', async () => {
+    const { addDays, mondayOf, today } = await import('./lib/dates');
+    const lastMon = addDays(mondayOf(today()), -7);
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: addDays(lastMon, -7), weeksByMonday: true }));
+    await renderApp();
+    expect(document.querySelector('#sheet')).toBeNull();
+    expect(document.querySelector('.app')!.hasAttribute('inert')).toBe(false);
+    fireEvent.click(screen.getByText('Your Week'));
+    expect(document.querySelector('.orcanizing')).toBeNull();
+    fireEvent.click(screen.getByText('Week'));
+    fireEvent.click(screen.getByLabelText('Week before'));
+    expect(screen.getByText('Last week')).toBeTruthy();
+    expect(document.querySelector('.orcanizing')).toBeNull();
+  });
+
   it('celebrates every finished week, once', async () => {
     const { addDays, mondayOf, today } = await import('./lib/dates');
     const lastMon = addDays(mondayOf(today()), -7);
     localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: addDays(lastMon, -7), revealSeen: true,
       celebratedMonday: addDays(lastMon, -7), weeksByMonday: true }));   // the week before was celebrated; last week (Mon–Sun) not yet
-    await renderApp();
+    await renderApp('?weekshow');
     expect(screen.getByText('Another week done, Nila!')).toBeTruthy();
     fireEvent.click(screen.getByText('See your week'));
     expect(screen.getByText('Last week')).toBeTruthy();                       // opens on the week it celebrated
@@ -194,7 +209,7 @@ describe('App', () => {
     expect(screen.getByText("How's your Orca doing?")).toBeTruthy();
     expect(document.querySelector('.yo-tank .tank.sleepy')).toBeTruthy();   // nothing planned yet: Orca dozes
     fireEvent.click(screen.getByRole('tab', { name: 'This Week' }));
-    expect(screen.getByText(/left for your plans this week/)).toBeTruthy();
+    expect(screen.getByText('I might take a nap…')).toBeTruthy();
   });
 
   it('asks before resetting, in a popup that cancels without clearing anything', async () => {
@@ -211,8 +226,131 @@ describe('App', () => {
     expect(JSON.parse(localStorage.getItem('orcanizer-v2')!).profile.name).toBe('Nila');   // nothing cleared
   });
 
+  it("leaves Your days with the phone's Back or the close button, staying on Your Orca", async () => {
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
+    await renderApp();
+    const wait = () => act(() => new Promise(r => setTimeout(r, 30)));
+    fireEvent.click(screen.getByRole('button', { name: /Your Orca/ }));
+    fireEvent.click(screen.getByText('Your Days'));
+    await wait();                                                              // the sheet adds its Back step
+    expect(screen.getByRole('dialog', { name: 'Your days' })).toBeTruthy();
+    await act(async () => { history.back(); }); await wait();
+    expect(screen.queryByRole('dialog', { name: 'Your days' })).toBeNull();
+    expect(document.querySelector('.yo')).toBeTruthy();                       // still on Your Orca
+    history.pushState({ page: 'before' }, ''); history.pushState({ page: 'here' }, '');
+    fireEvent.click(screen.getByText('Your Days'));
+    await wait();
+    fireEvent.click(screen.getByLabelText('Close without saving'));
+    await wait();
+    expect(screen.queryByRole('dialog', { name: 'Your days' })).toBeNull();
+    expect(history.state).toEqual({ page: 'here' });
+    await act(async () => { history.back(); }); await wait();
+    expect(history.state).toEqual({ page: 'before' });                        // its Back step is gone, not just blanked
+  });
+
+  it('Esc while typing an exact time in Your days drops only what was typed; the next Esc closes the sheet', async () => {
+    const day = new Date().toLocaleDateString('en-CA');
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila', day: { work: { kind: 'fulltime', hours: 480, commute: 60 }, routines: [] } }, startDate: day }));
+    await renderApp();
+    fireEvent.click(screen.getByText('Your Orca'));
+    fireEvent.click(screen.getByText('Your Days'));
+    fireEvent.click(document.querySelector('.daysheet .st-v')!);
+    fireEvent.keyDown(document.querySelector('.daysheet .st-in')!, { key: 'Escape' });
+    expect(document.querySelector('.st-in')).toBeNull();
+    expect(document.querySelector('.daysheet')).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(document.querySelector('.daysheet')).toBeNull();
+  });
+
+  it("keeps the screen behind a sheet out of the keyboard's reach while it's open", async () => {
+    const day = new Date().toLocaleDateString('en-CA');
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: day }));
+    await renderApp();
+    fireEvent.click(screen.getByText('Your Orca'));
+    const behind = document.querySelector('.app')!;
+    expect(behind.hasAttribute('inert')).toBe(false);
+    fireEvent.click(screen.getByText('Your Days'));
+    expect(behind.hasAttribute('inert')).toBe(true);
+    expect(document.querySelector('.daysheet')!.closest('[inert]')).toBeNull();   // the sheet itself still works
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(behind.hasAttribute('inert')).toBe(false);
+  });
+
+  it('moves the keyboard into a sheet when it opens, and back to the button that opened it when it closes', async () => {
+    const day = new Date().toLocaleDateString('en-CA');
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: day,
+      tasks: [{ id: 't', title: 'Essay', guess: 60, ts: 1, created: day, done: false, actual: 0, startedAt: null, starDate: null }] }));
+    await renderApp();
+    const start = document.querySelector('.icon.play') as HTMLElement;
+    start.focus(); fireEvent.click(start);
+    expect(document.activeElement).toBe(document.querySelector('.focus'));   // the timer
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(document.activeElement).toBe(start);
+    fireEvent.click(screen.getByText('Your Orca'));
+    const opener = screen.getByText('Your Days').closest('button')!;
+    opener.focus(); fireEvent.click(opener);
+    expect(document.activeElement).toBe(document.querySelector('.daysheet'));
+    fireEvent.click(screen.getByLabelText('Close without saving'));
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('Reset starts at the welcome screen, not on a step of the setup done earlier in this tab', async () => {
+    const wait = () => act(() => new Promise(r => setTimeout(r, 40)));
+    await renderApp();
+    const start = () => screen.queryByText("Let's Get You Orcanized");
+    fireEvent.click(start()!);
+    fireEvent.change(screen.getByPlaceholderText('Your name'), { target: { value: 'Nila' } });
+    fireEvent.click(screen.getByText('Continue'));
+    fireEvent.click(screen.getByText('Continue'));
+    fireEvent.click(screen.getByText('Start Orcanizing'));
+    fireEvent.click(screen.getByText('Your Orca'));
+    fireEvent.click(screen.getByText('Reset Orcanizer'));
+    await wait();                                                              // the popup adds its Back step
+    fireEvent.click(document.querySelector('.yo-danger')!);
+    await wait();                                                              // and takes it out again
+    expect(start()).toBeTruthy();
+    fireEvent.click(start()!);
+    await act(async () => { history.back(); }); await wait();
+    expect(start()).toBeTruthy();                                              // Back from the name goes to the welcome too
+  });
+
+  it('goes back to weeks before you started too, as far as days can be filled in', async () => {
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA'), weeksByMonday: true }));
+    await renderApp();
+    fireEvent.click(screen.getByText('Your Week'));
+    fireEvent.click(screen.getByText('Week'));
+    fireEvent.click(screen.getByLabelText('Week before'));
+    expect(screen.getByText('Last week')).toBeTruthy();
+    expect(screen.getByText('Nothing here yet')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Week before'));
+    expect(screen.getByLabelText('Week before').hasAttribute('disabled')).toBe(true);  // two weeks, like days
+    fireEvent.click(document.querySelectorAll('.strip .col')[6]);                        // a day there opens, ready to fill in
+    fireEvent.click(screen.getByText('See this day ›'));
+    expect(screen.getByPlaceholderText('What did you do?')).toBeTruthy();
+  });
+
+  it("Orca's 'This Week' starts on Monday, like Your Week: last Sunday's work isn't in it", async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-28T09:00') });   // a Monday
+    try {
+      localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: '2026-12-27', weeksByMonday: true,
+        tasks: [], days: { '2026-12-27': { added: 1, done: 1, worked: 700 } } }));
+      await renderApp();
+      fireEvent.click(screen.getByText('Your Orca'));
+      expect(screen.getByText('I might take a nap…')).toBeTruthy();
+      fireEvent.click(screen.getByRole('tab', { name: 'This Week' }));
+      expect(screen.getByText('I might take a nap…')).toBeTruthy();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('tapping Orca at the top of Today opens Your Orca', async () => {
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
+    await renderApp();
+    fireEvent.click(screen.getByRole('button', { name: 'Open your Orca' }));
+    expect(document.querySelector('.yo')).toBeTruthy();
+  });
+
   it('shows the week in one card: tapping an activity shows its days in the chart', async () => {
-    await renderApp('?demo');
+    await renderApp('?demo&weekshow');
     fireEvent.click(screen.getByText('See your week'));
     fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
     const card = document.querySelector('.weekcard')!;
@@ -224,7 +362,7 @@ describe('App', () => {
     fireEvent.click(row);
     expect(card.querySelector('.sc-head b')!.textContent).toContain(name.replace(/^\S+\s/, ''));
     fireEvent.click(screen.getByRole('button', { name: /Everything/ }));
-    expect(card.querySelector('.sc-head b')!.textContent).toBe('Where your week went');
+    expect(card.querySelector('.sc-head')).toBeNull();                        // everything: no heading needed
     // the biggest four first, the small ones behind 'more'
     const more = card.querySelector('.bd-more') as HTMLButtonElement | null;
     if (more) { const before = card.querySelectorAll('.bd-item').length; fireEvent.click(more); expect(card.querySelectorAll('.bd-item').length).toBeGreaterThan(before); }
@@ -232,7 +370,7 @@ describe('App', () => {
   });
 
   it("keeps Orca's suggestions behind 'Orca Thinks' until tapped, and closes them from the heading", async () => {
-    await renderApp('?demo');
+    await renderApp('?demo&weekshow');
     fireEvent.click(screen.getByText('See your week'));
     fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
     expect(document.querySelector('.ot-list')).toBeNull();
@@ -244,7 +382,7 @@ describe('App', () => {
   });
 
   it('has a Logbook tab: this month first, one activity if you like, Orca the analyst, and what was finished', async () => {
-    await renderApp('?demo');
+    await renderApp('?demo&weekshow');
     fireEvent.click(screen.getByText('See your week'));
     expect(screen.queryByRole('tab', { name: 'Month' })).toBeNull();
     fireEvent.click(screen.getByText('Logbook'));
@@ -282,7 +420,7 @@ describe('App', () => {
   });
 
   it('orcanizes the week once, then shows the report straight away', async () => {
-    await renderApp('?demo');
+    await renderApp('?demo&weekshow');
     fireEvent.click(screen.getByText('See your week'));
     expect(screen.getByText('Orcanizing your week…')).toBeTruthy();
     await act(async () => { await new Promise(r => setTimeout(r, 2800)); });
@@ -374,8 +512,11 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Log as done' }));
     fireEvent.click(screen.getByText('Your Week'));
     expect(screen.getByText('Your Day')).toBeTruthy();
-    expect(screen.queryByText('time spent')).toBeNull();   // no tiles on Your Day: where the time went already says it
-    expect(screen.getByText('How does today feel?')).toBeTruthy();   // today's feeling can be set here
+    expect(screen.queryByText('Where your time went')).toBeNull();   // no heading on Your Day…
+    expect(document.querySelector('.breakdown .bd-row')).toBeTruthy();       // …but the times are there
+    expect(screen.getByText('Time spent')).toBeTruthy();
+    expect([...document.querySelectorAll('.dp-n')].reduce((a, x) => a + Number(x.textContent), 0)).toBe(1);   // ticked off without a timer: it still counts
+    expect(screen.getByText('How did you feel today?')).toBeTruthy();   // today's feeling can be set here
     fireEvent.click(screen.getByRole('tab', { name: 'Week' }));
     expect(screen.queryByText('Your Day')).toBeNull();
   });

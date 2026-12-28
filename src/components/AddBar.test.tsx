@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AddBar } from './AddBar';
 import type { Idea } from './Suggestions';
@@ -28,6 +28,18 @@ describe('AddBar', () => {
     expect(onAdd).toHaveBeenLastCalledWith('Gym', 75, true, { block: undefined, work: false });
     type('meeting');
     expect(onAdd).toHaveBeenLastCalledWith('Meeting', 60, false, { block: undefined, work: true });
+  });
+
+  it('tapping outside while adding only puts the add bar away', () => {
+    render(<AddBar samples={[]} ideas={ideas} onAdd={vi.fn()} />);
+    expect(document.querySelector('.add-scrim')).toBeNull();
+    act(() => document.getElementById('nt')!.focus());
+    expect(document.querySelector('.sugg')).toBeTruthy();
+    act(() => document.getElementById('ng')!.focus());                      // on to the time: still adding
+    expect(document.querySelector('.add-scrim')).toBeTruthy();
+    fireEvent.click(document.querySelector('.add-scrim')!);
+    expect(document.querySelector('.add-scrim')).toBeNull();
+    expect(document.activeElement).toBe(document.body);
   });
 
   it('a typed time wins, and new names are added as typed', () => {

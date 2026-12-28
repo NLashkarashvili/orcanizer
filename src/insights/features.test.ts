@@ -74,6 +74,22 @@ describe('where your time went', () => {
     expect(timeBreakdown(s, daysAgo(6), today()).room).toBeGreaterThan(b.room * 5);   // a week holds seven days of it
   });
 
+  it("counts a block's plan once: a meeting inside Work is already in Work's time and plan", async () => {
+    const { timeBreakdown } = await import('./breakdown');
+    const s = emptyState();
+    s.tasks = [{ ...done('w', 'Work', 480, 500), block: true }, { ...done('m', 'Meeting', 60, 90), parentId: 'w' }];
+    const b = timeBreakdown(s, today(), today());
+    expect([b.total, b.estimated, b.balance]).toEqual([500, 480, 20]);       // planned 8h, took 20m longer: it adds up
+    // the meeting filled the whole block: the block's plan still counts, once
+    s.tasks = [{ ...done('w', 'Work', 60, 90), block: true }, { ...done('m', 'Meeting', 60, 90), parentId: 'w' }];
+    const full = timeBreakdown(s, today(), today());
+    expect([full.total, full.estimated, full.balance]).toEqual([90, 60, 30]);
+    // the block's real time isn't known (its question was skipped): the meeting's own comparison is the one to show
+    s.tasks = [{ ...done('w', 'Work', 480, 0), assumed: 480, block: true }, { ...done('m', 'Meeting', 60, 90), parentId: 'w' }];
+    const skipped = timeBreakdown(s, today(), today());
+    expect([skipped.total, skipped.estimated, skipped.balance]).toEqual([480, 60, 30]);
+  });
+
   it('knows self-care and love, and treats goal tasks as side projects', async () => {
     const { categorize, categoryByName } = await import('./categories');
     expect(categorize('Evening bath').name).toBe('Self-care');
