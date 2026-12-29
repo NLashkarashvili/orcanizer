@@ -42,6 +42,21 @@ describe('AddBar', () => {
     expect(document.activeElement).toBe(document.body);
   });
 
+  it('goes away when the phone puts the keyboard away, not when the keyboard only changes size', () => {
+    const v = Object.assign(new EventTarget(), { width: 390, height: 780 });
+    vi.stubGlobal('visualViewport', v);
+    const height = (h: number) => act(() => { v.height = h; v.dispatchEvent(new Event('resize')); });
+    render(<AddBar samples={[]} ideas={ideas} onAdd={vi.fn()} />);
+    act(() => document.getElementById('nt')!.focus());
+    height(480);                                       // the keyboard comes up
+    height(440); height(480);                          // its word suggestions come and go
+    expect(document.querySelector('.add-scrim')).toBeTruthy();
+    height(780);                                       // Back puts it away
+    expect(document.querySelector('.add-scrim')).toBeNull();
+    expect(document.activeElement).toBe(document.body);
+    vi.unstubAllGlobals();
+  });
+
   it('a typed time wins, and new names are added as typed', () => {
     const onAdd = vi.fn();
     render(<AddBar samples={[]} ideas={ideas} onAdd={onAdd} />);

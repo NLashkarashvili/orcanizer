@@ -14,6 +14,7 @@ def adb(*args, check=True, text=True):
 
 def fail(why):
     shot('failed')
+    print('On the screen:', [label(n) for n in nodes() if label(n)])
     sys.exit(f'FAILED: {why}')
 
 
