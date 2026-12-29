@@ -25,7 +25,7 @@ export function AddBar({ samples, ideas = [], onAdd, onLog }: {
   // so the next tap does what it says instead of only closing the bar.
   useEffect(() => {
     const v = window.visualViewport;
-    if (!active || !v || (typeof matchMedia === 'function' && !matchMedia('(pointer: coarse)').matches)) return;   // touch screens only
+    if (!active || !v || (typeof matchMedia === 'function' && !matchMedia('(any-pointer: coarse)').matches)) return;   // touch screens only (`any`: a phone with a stylus says its main pointer is a fine one)
     let width = v.width, full = v.height, least = v.height;
     const resized = () => {
       if (v.width !== width) { width = v.width; full = least = v.height; return; }   // the phone was turned
