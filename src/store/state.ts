@@ -143,6 +143,9 @@ export function stoppedBy(s: AppState, id: string): Task[] {
 export const blockOf = (s: AppState, t: Task) => (t.parentId ? s.tasks.find(x => x.id === t.parentId && x.block && !x.done) : undefined);
 /** Today's open block for work, where work tasks go. */
 export const workBlock = (s: AppState) => s.tasks.find(t => t.block && !t.done && isVisible(t));
+/** Left over from a block (Work) ticked off on this day, with no time of its own since: that block's time already covers it. */
+export const coveredByBlock = (s: AppState, t: Task, day = today()) => !!t.fromBlock && !t.parentId && !t.startedAt &&
+  t.actual - (t.uncounted ?? 0) - (t.inBlock ?? 0) < 1 && s.tasks.some(b => b.id === t.fromBlock && b.done && b.doneDate === day);
 /** Titles that make a block on their own. */
 export const isBlockTitle = (title: string) => /^\s*(work|study|uni|school)\s*$/i.test(title);
 /** A session longer than this might be a forgotten timer, so Orca asks before counting it (it never drops it). */

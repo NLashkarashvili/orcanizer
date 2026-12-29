@@ -1,6 +1,6 @@
 import { dateKey, today } from '../lib/dates';
 import { clamp, sum } from '../lib/format';
-import { elapsed, isVisible, peekDay } from '../store/state';
+import { coveredByBlock, elapsed, isBlockTitle, isVisible, peekDay } from '../store/state';
 import type { AppState, DayStats, Sample, Task } from '../store/types';
 import { estimate } from './estimate';
 import { choresOf, isWeekend, lifeRoom, shapeOf, UNKNOWN_ROOM } from './life';
@@ -53,6 +53,7 @@ export function layout(s: AppState, now = Date.now()) {
   for (const t of open) {
     const r = remaining(t, s.samples, now);
     if (t.fixed || t.orca) { above.push(t); continue; }   // your job or a regular thing: its time is already set aside; Orca mode rides along
+    if (coveredByBlock(s, t)) { above.push(t); continue; }   // left over from today's Work: Work's time covers it
     if (isChoreFor(t.title, s.groups) && r <= choreRoom) { above.push(t); choreRoom -= r; continue; }
     // A task you've started stays in play until you tick it off, however long it has taken.
     if (started(t) || (!spilled && used + r <= room)) { above.push(t); used += r; }
@@ -72,7 +73,7 @@ export function layout(s: AppState, now = Date.now()) {
  */
 export function tankFor(s: AppState, from: string, to = today(), now = Date.now()) {
   const room = freeTime(s, from, to), done = freeUsed(s, from, to);   // the same measure as "Where your time went"
-  const toGo = sum(layout(s, now).open.filter(t => !t.fixed && !t.orca), t => remaining(t, s.samples, now));
+  const toGo = sum(layout(s, now).open.filter(t => !t.fixed && !t.orca && !coveredByBlock(s, t)), t => remaining(t, s.samples, now));
   return { room, done, toGo };
 }
 
@@ -88,6 +89,12 @@ export function freeTime(s: AppState, from: string, to: string): number {
   return room;
 }
 
+/** The work and study hours Your Days sets aside on a day (weekdays only). */
+function setHours(s: AppState, key: string): number {
+  const shape = isWeekend(key) ? undefined : shapeOf(s.profile);
+  return (shape?.work?.hours ?? 0) + (shape?.study?.hours ?? 0);
+}
+
 /**
  * Time for plans used across the days: plans and chores, plus whatever a regular thing (a shower,
  * the gym, work) took beyond its usual time. Only that extra: the usual time is set aside already.
@@ -99,10 +106,20 @@ export function freeUsed(s: AppState, from: string, to: string): number {
     const v = s.days[k];
     if (v) used += Math.max(0, v.worked - (v.fixed ?? 0));
   }
+  /** Work or study on a day: minutes spent, and the plan for them. */
+  const jobs = new Map<string, { spent: number; plan: number }>();
   for (const t of s.tasks) {
     if (!t.done || !t.fixed || t.parentId || !t.doneDate || t.doneDate < from || t.doneDate > to) continue;
     // Only against a real usual time (a routine's, a guess), never Orca's default; and only time the day counted.
+    if (isBlockTitle(t.title) && setHours(s, t.doneDate) > 0 && t.actual >= 1) {
+      const j = jobs.get(t.doneDate) ?? { spent: 0, plan: 0 };
+      j.spent += t.actual - (t.uncounted ?? 0); j.plan += t.guess ?? 0;
+      jobs.set(t.doneDate, j);
+      continue;
+    }
     if (t.guess && t.actual >= 1) used += Math.max(0, t.actual - (t.uncounted ?? 0) - t.guess);
   }
+  // A day of work only uses the time for plans past the hours Your Days sets aside for it, however short it was planned.
+  for (const [k, j] of jobs) used += Math.max(0, j.spent - Math.max(j.plan, setHours(s, k)));
   return Math.round(used);
 }

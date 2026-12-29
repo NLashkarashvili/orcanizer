@@ -26,7 +26,7 @@ export function ideasFor(state: AppState): Idea[] {
       : { title: s.title.trim(), minutes: Math.round(s.actual), fixed: false, group: 'again' });
   }
   const all: Idea[] = [
-    ...(shape?.work && !isWeekend(today()) ? [{ title: c.workTitle, emoji: '💼', minutes: Math.min(300, shape.work.hours), fixed: true, group: 'work' as const, block: true }] : []),
+    ...(shape?.work && !isWeekend(today()) ? [{ title: c.workTitle, emoji: '💼', minutes: shape.work.hours, fixed: true, group: 'work' as const, block: true }] : []),
     ...[...past.values()].filter(i => i.block),
     ...c.workIdeas.map(([emoji, title, minutes]) => ({ title, emoji, minutes, fixed: false, group: 'work' as const })),
     ...(shape?.routines ?? []).map(r => ({ title: r.name, emoji: r.emoji === '⭐' ? undefined : r.emoji, minutes: r.minutes, fixed: true, group: 'regular' as const })),

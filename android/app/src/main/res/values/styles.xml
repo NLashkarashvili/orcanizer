@@ -13,6 +13,8 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- What shows for a moment while the keyboard opens or closes: the app's own colour, not white -->
+        <item name="android:windowBackground">@color/app_background</item>
     </style>
 
 

@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Uses the Android app on a simulated phone with no internet, the way a new person would:
+opens it, leaves with Back, sets it up, types a task, and saves a copy. Screenshots go to phone-screens/."""
+import json, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+
+APP = 'malistudio.orcanizer'
+OUT = 'phone-screens'
+
+
+def adb(*args, check=True, text=True):
+    return subprocess.run(['adb', *args], check=check, capture_output=True, text=text).stdout
+
+
+def fail(why):
+    shot('failed')
+    sys.exit(f'FAILED: {why}')
+
+
+def shot(name):
+    with open(f'{OUT}/{name}.png', 'wb') as f:
+        f.write(adb('exec-out', 'screencap', '-p', text=False))
+
+
+def nodes():
+    adb('shell', 'uiautomator', 'dump', '/sdcard/screen.xml', check=False)
+    try:
+        return [n for n in ET.fromstring(adb('exec-out', 'cat', '/sdcard/screen.xml')).iter('node') if n.get('package') == APP]
+    except ET.ParseError:
+        return []
+
+
+def find(what, match, seconds=60):
+    end = time.time() + seconds
+    while time.time() < end:
+        for n in nodes():
+            if match(n):
+                return n
+        time.sleep(1)
+    fail(f'{what} never appeared')
+
+
+def label(n):
+    return (n.get('text') or n.get('content-desc') or '').strip()
+
+
+def says(text):
+    return lambda n: label(n).startswith(text)
+
+
+def field(n):
+    return n.get('class') == 'android.widget.EditText'
+
+
+def tap(what, match):
+    n = find(what, match)
+    x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
+    adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+    time.sleep(1.5)
+
+
+def to_bottom():
+    for _ in range(3):
+        adb('shell', 'input', 'swipe', '540', '1700', '540', '500', '200')
+    time.sleep(1)
+
+
+def in_front():
+    return any(APP in line for line in adb('shell', 'dumpsys', 'activity', 'activities').splitlines() if 'ResumedActivity' in line)
+
+
+def start():
+    adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity')
+
+
+start()
+find('The welcome screen', lambda n: n.get('class') == 'android.widget.Button')
+shot('1-welcome')
+
+adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+time.sleep(3)
+if in_front():
+    fail('Back did not leave the app')
+start()
+
+tap('The first button', says("Let's Get You Orcanized"))
+tap('The name field', field)
+adb('shell', 'input', 'text', 'Tester')
+time.sleep(1)
+shot('2-typing-name')
+adb('shell', 'input', 'keyevent', 'KEYCODE_ENTER')
+find('The weekdays step', says('Continue'))
+to_bottom()
+tap('Continue', says('Continue'))
+find('The last step', says('Start Orcanizing'))
+to_bottom()
+tap('Start', says('Start Orcanizing'))
+
+tap('The add bar', field)
+adb('shell', 'input', 'text', 'Essay')
+time.sleep(1)
+shot('3-typing-task')
+adb('shell', 'input', 'keyevent', 'KEYCODE_ENTER')
+time.sleep(1)
+adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')   # puts the keyboard away
+time.sleep(2)
+shot('4-today')
+if not in_front():
+    fail('Back with the keyboard open left the app')
+
+tap('Your Orca', says('Your Orca'))
+tap('Save a Copy', says('Save a Copy'))
+time.sleep(3)
+shot('5-saved')
+saved = adb('shell', 'ls /sdcard/Documents/orcanizer-*.json', check=False).split()
+if len(saved) != 1:
+    fail(f'Save a Copy did not leave one file in Documents: {saved}')
+state = json.loads(adb('exec-out', 'cat', saved[0]))['state']
+if state['profile']['name'] != 'Tester' or [t['title'] for t in state['tasks']] != ['Essay']:
+    fail(f"The copy is missing something: {state['profile']}, {state['tasks']}")
+
+adb('shell', 'am', 'force-stop', APP)
+start()
+find('The task, after closing the app', says('Essay'))
+shot('6-reopened')
+print('Opens offline, Back leaves it, typing works, a copy is saved, and plans are still there after closing.')

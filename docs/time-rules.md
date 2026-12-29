@@ -14,7 +14,8 @@ The rules every screen follows. Tests check these; the reviewer agent reviews ag
 ## 2. Blocks (Work, Study)
 
 - Tasks inside Work (a meeting, emails) are part of Work's time, not extra.
-- If Work is ticked off while a task inside is still open, the task joins the list. The time it already had stays in Work. Only time after that is its own.
+- If Work is ticked off while a task inside is still open, the task joins the list. The time it already had stays in Work.
+- Ticking such a task off **the same day** adds nothing: Work's time already covers it, and it shows inside Work. Until then it takes no room in the tank either. Only a timer run on it after Work, or doing it another day, is time of its own.
 - Undoing Work brings such a task back inside, if nothing happened to it since.
 - Removing a ticked-off Work puts the tasks that were inside it back on the list as ordinary tasks.
 - A task that already has time on it can't be moved into a block.
@@ -50,7 +51,7 @@ After a few tracked days, "for your plans" follows your real pace instead (weekd
 One measure everywhere:
 
 - **Room** = time for your plans + the chores allowance.
-- **Used** = time on plans and chores, **plus** whatever a regular thing (shower, gym, work) took beyond its usual time. Only the extra: the usual time is set aside already. Only against a real usual time (a routine's, a guess), never Orca's default.
+- **Used** = time on plans and chores, **plus** whatever a regular thing (shower, gym, work) took beyond its usual time. Only the extra: the usual time is set aside already. Only against a real usual time (a routine's, a guess), never Orca's default. For Work and Study that's at least the hours set in **Your Days**, even if the block was planned shorter.
 - **Still to go** = open plans and chores. Regular things and Orca mode tasks don't count.
 - "Time spent" in Your Day is everything you did; the line under it is only the time for plans.
 

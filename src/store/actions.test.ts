@@ -433,6 +433,7 @@ describe('review fixes', () => {
   });
 
   it('a task still open when Work is ticked off keeps its time in Work, counted once', () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 8, 18, 0));
     const { s, actions } = setup();
     actions.addTask('Work', 240, true, { block: true });
     const work = s.tasks[0];
@@ -442,7 +443,9 @@ describe('review fixes', () => {
     report.actual = 60;                       // an hour on it inside Work
     actions.finish(work.id, 240);
     expect(report.parentId).toBeUndefined();  // what's left joins the list
-    actions.finish(report.id, 30);            // 30m more on its own
+    actions.play(report.id);                  // 30m more on a timer, after Work
+    vi.setSystemTime(Date.now() + 30 * 60_000);
+    actions.finish(report.id);
     const b = timeBreakdown(s, today(), today());
     expect(b.total).toBe(270);                // 4h of Work + 30m after, not 5h30
     actions.undo(report.id); actions.undo(work.id);
@@ -660,13 +663,16 @@ describe('CodeRabbit review fixes', () => {
   });
 
   it('removing a task that left Work keeps the minutes Work counted', () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 8, 18, 0));
     const { s, actions } = setup();
     actions.addTask('Work', 240, true, { block: true });
     actions.addTask('Report', 90, false, { work: true });
     const [work, report] = s.tasks;
     report.actual = 60;                       // an hour on it inside Work (Work's time)
     actions.finish(work.id, 240);
-    actions.finish(report.id, 30);            // 30m more on its own
+    actions.play(report.id);                  // 30m more on a timer, after Work
+    vi.setSystemTime(Date.now() + 30 * 60_000);
+    actions.finish(report.id);
     expect(s.days[today()].worked).toBe(270);
     actions.removeLogged(report.id);
     expect(s.days[today()].worked).toBe(240); // Work's 4h stay
@@ -790,5 +796,72 @@ describe('reset', () => {
     vi.stubGlobal('localStorage', { getItem: () => 'still here', removeItem: () => {} });   // "removed" but still there
     expect(forgetStored()).toBe(false);
     vi.unstubAllGlobals();
+  });
+});
+
+describe("what's left of Work, ticked off after Work", () => {
+  const FULLTIME = { work: { kind: 'fulltime' as const, hours: 480, commute: 0, inList: false }, routines: [] };
+  /** A Tuesday with a full-time job: Work with two tasks inside, Work ticked off as 8h, both still open. */
+  function workday(guess = 480) {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 8, 18, 0));
+    const { s, actions } = setup({ profile: { name: 'Nila', day: FULLTIME } });
+    actions.addTask('Work', guess, true, { block: true });
+    actions.addTask('Emails', 60, false, { work: true });
+    actions.addTask('Report', 90, false, { work: true });
+    const [work, emails, report] = s.tasks;
+    const before = tankFor(s, today());
+    actions.finish(work.id, 480);
+    return { s, actions, work, emails, report, before };
+  }
+
+  it('adds nothing to the day or the tank: Work already covers it', () => {
+    const { s, actions, emails, report, before } = workday();
+    expect(tankFor(s, today())).toEqual(before);         // still open: takes no room either
+    actions.finish(emails.id, 60);                       // "how long did it take?" answered
+    actions.finish(report.id);                           // skipped
+    expect(s.days[today()].worked).toBe(480);
+    expect(tankFor(s, today())).toEqual(before);
+    const b = timeBreakdown(s, today(), today());
+    expect(b.total).toBe(480);
+    expect(b.items.map(i => i.name)).toEqual(['Work']);  // shown inside Work
+  });
+
+  it('undo puts it back on the list, and Work back as it was', () => {
+    const { s, actions, work, emails } = workday();
+    actions.finish(emails.id, 60);
+    actions.undo(emails.id);
+    expect(emails).toMatchObject({ done: false, actual: 0 });
+    expect(emails.parentId).toBeUndefined();
+    expect(s.days[today()].worked).toBe(480);
+    actions.finish(emails.id, 60);
+    actions.undo(work.id);
+    expect(emails.parentId).toBe(work.id);
+    expect(s.days[today()].worked).toBe(0);
+    actions.undo(emails.id);                             // Work is open again: it stays inside
+    expect(emails.parentId).toBe(work.id);
+  });
+
+  it('time on a timer after Work is extra, and so is doing it another day', () => {
+    const { s, actions, emails, report } = workday();
+    actions.play(emails.id);
+    vi.setSystemTime(new Date(2026, 11, 8, 18, 30));
+    actions.finish(emails.id);
+    expect(s.days['2026-12-08'].worked).toBe(510);
+    vi.setSystemTime(new Date(2026, 11, 9, 10, 0));
+    actions.finish(report.id, 40);
+    expect(s.days['2026-12-09'].worked).toBe(40);
+  });
+
+  it('a full day of work never uses the time for plans, even when Work was added as shorter', () => {
+    const { s, before } = workday(300);                  // how Orca used to suggest an 8h job
+    expect(tankFor(s, today()).done).toBe(before.done);
+  });
+
+  it('only what goes past your usual work hours does', () => {
+    const { s, actions, work } = workday(300);
+    actions.undo(work.id);
+    actions.finish(work.id, 540);
+    expect(tankFor(s, today()).done).toBe(60);
   });
 });

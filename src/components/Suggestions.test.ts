@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { emptyState } from '../store/state';
 import { ideasFor, matchIdeas, type Idea } from './Suggestions';
 
@@ -28,4 +28,12 @@ describe('ideasFor', () => {
     expect(work).toMatchObject({ group: 'work', block: true, fixed: true, minutes: 420 });
     expect(ideasFor(s).find(i => i.title === 'Read paper')?.group).toBe('again');
   });
+});
+
+it('suggests Work as long as you said it is', () => {
+  vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 8, 9, 0));
+  const s = emptyState();
+  s.profile = { name: 'Nila', day: { work: { kind: 'fulltime', hours: 480, commute: 0, inList: false }, routines: [] } };
+  expect(ideasFor(s).find(i => i.title === 'Work')!.minutes).toBe(480);
+  vi.useRealTimers();
 });
