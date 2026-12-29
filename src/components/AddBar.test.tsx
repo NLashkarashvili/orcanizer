@@ -45,6 +45,7 @@ describe('AddBar', () => {
   it('goes away when the phone puts the keyboard away, not when the keyboard only changes size', () => {
     const v = Object.assign(new EventTarget(), { width: 390, height: 780 });
     vi.stubGlobal('visualViewport', v);
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));    // a touch screen
     const height = (h: number) => act(() => { v.height = h; v.dispatchEvent(new Event('resize')); });
     render(<AddBar samples={[]} ideas={ideas} onAdd={vi.fn()} />);
     act(() => document.getElementById('nt')!.focus());

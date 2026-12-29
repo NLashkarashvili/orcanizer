@@ -4,6 +4,7 @@ import { copy } from '../copy/en';
 import { OrcaThinking } from './OrcaThinking';
 import { engine } from '../insights/engine';
 import { fmt, parseTime } from '../lib/format';
+import { NATIVE } from '../lib/native';
 import type { Sample } from '../store/types';
 import { groupsOf, matchIdeas, PER_GROUP, type Group, type Idea } from './Suggestions';
 
@@ -25,13 +26,14 @@ export function AddBar({ samples, ideas = [], onAdd, onLog }: {
   // so the next tap does what it says instead of only closing the bar.
   useEffect(() => {
     const v = window.visualViewport;
-    if (!active || !v || (typeof matchMedia === 'function' && !matchMedia('(any-pointer: coarse)').matches)) return;   // touch screens only (`any`: a phone with a stylus says its main pointer is a fine one)
-    let width = v.width, full = v.height, least = v.height;
+    // Only where a keyboard comes up on the screen: on a computer, a window can be made taller while typing.
+    const touch = NATIVE || (typeof matchMedia === 'function' && matchMedia('(any-pointer: coarse)').matches);
+    if (!active || !v || !touch) return;
+    let width = v.width, least = v.height;
     const resized = () => {
-      if (v.width !== width) { width = v.width; full = least = v.height; return; }   // the phone was turned
+      if (v.width !== width) { width = v.width; least = v.height; return; }   // the phone was turned
       least = Math.min(least, v.height);
-      // The keyboard came up since (the screen got much shorter), and has gone again.
-      if (full - least > 150 && v.height - least > 150) (document.activeElement as HTMLElement | null)?.blur();
+      if (v.height - least > 150) (document.activeElement as HTMLElement | null)?.blur();
     };
     v.addEventListener('resize', resized);
     return () => v.removeEventListener('resize', resized);
