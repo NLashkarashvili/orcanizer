@@ -17,7 +17,8 @@ The rules every screen follows. Tests check these; the reviewer agent reviews ag
 - If Work is ticked off while a task inside is still open, the task joins the list. The time it already had stays in Work.
 - Ticking such a task off **the same day** adds nothing: Work's time already covers it, and it shows inside Work. Until then it takes no room in the tank either. Only a timer run on it after Work, or doing it another day, is time of its own.
 - Undoing Work brings such a task back inside, if nothing happened to it since.
-- Removing a ticked-off Work puts the tasks that were inside it back on the list as ordinary tasks.
+- Removing a ticked-off Work puts the tasks that were inside it back on the list as ordinary tasks. The time of those already ticked off then counts on its own.
+- What's inside never adds up to more than Work itself: if it was said to take longer, each task shows its share of Work's time.
 - A task that already has time on it can't be moved into a block.
 
 ## 3. Orca mode (two things at once)

@@ -51,13 +51,20 @@ export function timeBreakdown(s: AppState, from: string, to: string): Breakdown 
   const cats = new Map<string, BreakdownItem>();
   let overall: number | null = null, estimated: number | null = null;
   const inRange = (t: Task) => t.done && t.doneDate && t.doneDate >= from && t.doneDate <= to;
-  const spent = (t: Task) => (t.actual >= 1 ? t.actual : (t.assumed ?? 0));
+  const real = (t: Task) => (t.actual >= 1 ? t.actual : (t.assumed ?? 0));
   /** Real minus planned time, or null with no plan, or only an assumed time: nothing real to compare. */
   const diffOf = (t: Task) => { const e = t.guess ?? t.estimate; return e && t.actual >= 1 ? t.actual - e : null; };
   // A task inside a block (a meeting inside Work) is part of the block's time, not extra:
   // it goes in the block's category, and the block's own line shows only the rest, so it is counted once.
   const inside = new Map<string, number>();
-  for (const t of s.tasks) if (t.parentId && inRange(t)) inside.set(t.parentId, (inside.get(t.parentId) ?? 0) + spent(t));
+  for (const t of s.tasks) if (t.parentId && inRange(t)) inside.set(t.parentId, (inside.get(t.parentId) ?? 0) + real(t));
+  // If what's inside was said to take longer than the block itself, each gets its share of the block's time: the day counted no more.
+  const share = new Map<string, number>();
+  for (const [id, m] of inside) {
+    const b = s.tasks.find(x => x.id === id);
+    if (b && inRange(b) && real(b) >= 1 && m > real(b)) share.set(id, real(b) / m);
+  }
+  const spent = (t: Task) => real(t) * (t.parentId ? share.get(t.parentId) ?? 1 : 1);
   for (const t of s.tasks) {
     if (!inRange(t)) continue;
     // A task that left a block when it was ticked off: what it had inside is already part of the block's time.

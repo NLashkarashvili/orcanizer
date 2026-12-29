@@ -7,4 +7,5 @@ adb install -r android/app/build/outputs/apk/release/app-release.apk
 adb shell cmd connectivity airplane-mode enable
 adb logcat -c
 python3 scripts/android-smoke.py
-if adb logcat -d | grep -A 3 "FATAL EXCEPTION" | grep -q malistudio.orcanizer; then echo "The app crashed"; exit 1; fi
+# (not grep -q: it stops reading early, which pipefail would take for "no crash")
+if adb logcat -d | grep -A 3 "FATAL EXCEPTION" | grep malistudio.orcanizer > /dev/null; then echo "The app crashed"; exit 1; fi

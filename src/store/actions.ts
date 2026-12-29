@@ -276,6 +276,7 @@ export function makeActions(update: Update) {
         stopTimer(s, c);
         // What's left joins the list. Time it already had was part of the block's, so it stays counted there, once.
         c.fromBlock = t.id; c.inBlock = c.actual;
+        delete c.uncounted;   // that's within `inBlock` now: what follows is measured from here
         delete c.parentId;
       });
       const d = dayOf(s, day);
@@ -317,7 +318,16 @@ export function makeActions(update: Update) {
       // Timer time it had, too: exactly what it added, on the days it added it.
       if (t.credit) for (const [k, m] of Object.entries(t.credit)) addWork(s, t, -m, k);
       else addWork(s, t, -owned(t), key);   // saved before tasks noted their days
-      s.tasks.forEach(c => { if (c.parentId === id) delete c.parentId; });   // a removed Work's tasks stay, on the list
+      // A removed Work's tasks stay, as ordinary ones: time Work covered for them now counts on its own.
+      s.tasks.forEach(c => {
+        if (c.parentId !== id) return;
+        delete c.parentId; delete c.fromBlock;
+        if (!c.done) return;
+        const said = Math.max(0, c.answered || c.assumed || 0), timed = Math.max(0, c.actual - (c.uncounted ?? 0) - (c.answered || 0));
+        addWork(s, c, timed, c.doneDate);
+        const applied = addWork(s, c, said, c.doneDate);
+        c.finishCredit = applied ? { [c.doneDate!]: applied } : {};
+      });
       s.tasks = s.tasks.filter(x => x.id !== id);
     }),
 

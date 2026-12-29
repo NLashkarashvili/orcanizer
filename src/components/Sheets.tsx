@@ -37,11 +37,11 @@ export function LongRun({ task, minutes, onAnswer, onCancel }: {
 }
 
 /** Asked when a task is ticked off without the timer, so time estimates still improve. */
-/** Slider stops: 5-minute steps up to an hour, 15 minutes up to 3 hours, then half hours up to 8 hours. */
+/** Slider stops: 5-minute steps up to an hour, 15 minutes up to 3 hours, then half hours up to 12 hours (the longest work day). */
 export const TIME_STOPS = [
   ...Array.from({ length: 12 }, (_, i) => (i + 1) * 5),
   ...Array.from({ length: 8 }, (_, i) => 75 + i * 15),
-  ...Array.from({ length: 10 }, (_, i) => 210 + i * 30),
+  ...Array.from({ length: 18 }, (_, i) => 210 + i * 30),
 ];
 const nearestStop = (m: number) => TIME_STOPS.reduce((best, x, i) => (Math.abs(x - m) < Math.abs(TIME_STOPS[best] - m) ? i : best), 0);
 

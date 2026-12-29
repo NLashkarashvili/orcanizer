@@ -853,6 +853,41 @@ describe("what's left of Work, ticked off after Work", () => {
     expect(s.days['2026-12-09'].worked).toBe(40);
   });
 
+  it('removing Work makes the time of what was ticked off inside it count on its own', () => {
+    const { s, actions, work, emails, report } = workday();
+    actions.finish(emails.id, 60);
+    actions.finish(report.id);                           // skipped: Orca's estimate
+    actions.removeLogged(work.id);
+    expect(s.days[today()].worked).toBe(60 + report.assumed!);
+    expect(timeBreakdown(s, today(), today()).total).toBe(s.days[today()].worked);
+    actions.undo(emails.id); actions.undo(report.id);
+    expect(s.days[today()].worked).toBe(0);
+  });
+
+  it('what is inside never adds up to more than Work itself', () => {
+    const { s, actions, work, emails, report } = workday();
+    actions.undo(work.id); actions.finish(work.id, 60);
+    actions.finish(emails.id, 90);
+    expect(timeBreakdown(s, today(), today()).total).toBeCloseTo(60);
+    actions.finish(report.id, 30);
+    const b = timeBreakdown(s, today(), today());
+    expect(b.total).toBeCloseTo(60);
+    expect(s.days[today()].worked).toBe(60);
+  });
+
+  it('time after Work is its own, also for an Orca mode task that shared time inside Work', () => {
+    const { s, actions, work, emails } = workday();
+    actions.undo(work.id);
+    Object.assign(emails, { orca: true, actual: 60, uncounted: 60 });
+    actions.finish(work.id, 480);
+    actions.play(emails.id);
+    vi.setSystemTime(new Date(2026, 11, 8, 18, 30));
+    actions.finish(emails.id);
+    expect(emails.parentId).toBeUndefined();
+    expect(s.days[today()].worked).toBe(510);
+    expect(timeBreakdown(s, today(), today()).total).toBe(510);
+  });
+
   it('a full day of work never uses the time for plans, even when Work was added as shorter', () => {
     const { s, before } = workday(300);                  // how Orca used to suggest an 8h job
     expect(tankFor(s, today()).done).toBe(before.done);

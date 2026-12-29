@@ -97,6 +97,13 @@ find('The last step', says('Start Orcanizing'))
 to_bottom()
 tap('Start', says('Start Orcanizing'))
 
+find('Today', field)
+adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+time.sleep(3)
+if in_front():
+    fail('Back did not leave the app from Today, after setting up')
+start()
+
 tap('The add bar', field)
 adb('shell', 'input', 'text', 'Essay')
 time.sleep(1)

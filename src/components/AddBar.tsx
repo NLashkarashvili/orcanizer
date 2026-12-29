@@ -25,12 +25,13 @@ export function AddBar({ samples, ideas = [], onAdd, onLog }: {
   // so the next tap does what it says instead of only closing the bar.
   useEffect(() => {
     const v = window.visualViewport;
-    if (!active || !v) return;
-    let width = v.width, least = v.height;
+    if (!active || !v || (typeof matchMedia === 'function' && !matchMedia('(pointer: coarse)').matches)) return;   // touch screens only
+    let width = v.width, full = v.height, least = v.height;
     const resized = () => {
-      if (v.width !== width) { width = v.width; least = v.height; return; }   // the phone was turned
+      if (v.width !== width) { width = v.width; full = least = v.height; return; }   // the phone was turned
       least = Math.min(least, v.height);
-      if (v.height - least > 150) (document.activeElement as HTMLElement | null)?.blur();
+      // The keyboard came up since (the screen got much shorter), and has gone again.
+      if (full - least > 150 && v.height - least > 150) (document.activeElement as HTMLElement | null)?.blur();
     };
     v.addEventListener('resize', resized);
     return () => v.removeEventListener('resize', resized);

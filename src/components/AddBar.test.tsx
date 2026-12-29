@@ -57,6 +57,22 @@ describe('AddBar', () => {
     vi.unstubAllGlobals();
   });
 
+  it('stays when a window on a computer is made taller', () => {
+    const v = Object.assign(new EventTarget(), { width: 1200, height: 780 });
+    vi.stubGlobal('visualViewport', v);
+    const height = (h: number) => act(() => { v.height = h; v.dispatchEvent(new Event('resize')); });
+    render(<AddBar samples={[]} ideas={ideas} onAdd={vi.fn()} />);
+    act(() => document.getElementById('nt')!.focus());
+    height(1000);
+    expect(document.querySelector('.sugg')).toBeTruthy();
+    act(() => document.getElementById('nt')!.blur());
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));   // a mouse, not a finger
+    act(() => document.getElementById('nt')!.focus());
+    height(600); height(1000);
+    expect(document.activeElement).toBe(document.getElementById('nt'));
+    vi.unstubAllGlobals();
+  });
+
   it('a typed time wins, and new names are added as typed', () => {
     const onAdd = vi.fn();
     render(<AddBar samples={[]} ideas={ideas} onAdd={onAdd} />);
