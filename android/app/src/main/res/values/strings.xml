@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Orcanizer</string>
+    <string name="title_activity_main">Orcanizer</string>
+    <string name="package_name">malistudio.orcanizer</string>
+    <string name="custom_url_scheme">malistudio.orcanizer</string>
+</resources>

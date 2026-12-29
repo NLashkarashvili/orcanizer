@@ -68,6 +68,8 @@ export const copy = {
     bringBack: 'Bring Back a Copy',
     bringBackSub: 'Open a backup file',
     savedCopy: 'Saved to your Downloads ✓',
+    savedInDocuments: 'Saved to your Documents ✓',
+    notSaved: "That copy wasn't saved. Please try again.",
     restoreAsk: 'Bring back this copy? It replaces what you have now.',
     restored: 'Welcome back! Your copy is in place 🌊',
     notACopy: "That file isn't an Orcanizer backup.",

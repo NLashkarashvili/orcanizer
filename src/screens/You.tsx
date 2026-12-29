@@ -6,6 +6,7 @@ import { tankFor } from '../insights/plan';
 import { copy } from '../copy/en';
 import { mondayOf, today } from '../lib/dates';
 import type { Actions } from '../store/actions';
+import { NATIVE, saveFile } from '../lib/native';
 import { useDismiss } from '../lib/useDismiss';
 import { DEMO, forgetStored, fromBackup } from '../store/state';
 import type { AppState } from '../store/types';
@@ -59,8 +60,15 @@ export function You({ state, actions, onSetupDay, onNote }: { state: AppState; a
     setEditing(false);
   };
 
-  const download = () => {
-    const blob = new Blob([JSON.stringify({ app: 'orcanizer', version: 2, saved: Date.now(), state }, null, 1)], { type: 'application/json' });
+  const download = async () => {
+    const backup = JSON.stringify({ app: 'orcanizer', version: 2, saved: Date.now(), state }, null, 1);
+    if (NATIVE) {
+      // The time is in the name too: the phone won't replace a file left by an earlier install of the app.
+      const where = await saveFile(`orcanizer-${today()}-${new Date().toTimeString().slice(0, 8).replaceAll(':', '')}.json`, backup);
+      setMsg(where === 'documents' ? c.savedInDocuments : where === 'shared' ? null : c.notSaved);
+      return;
+    }
+    const blob = new Blob([backup], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `orcanizer-${today()}.json`;
@@ -117,7 +125,8 @@ export function You({ state, actions, onSetupDay, onNote }: { state: AppState; a
         <div className="yo-group">
           <Row icon="save" title={c.saveCopy} onClick={download} />
           <Row icon="restore" title={c.bringBack} onClick={() => file.current?.click()} />
-          <input ref={file} type="file" accept="application/json,.json" hidden onChange={e => restore(e.target.files?.[0])} />
+          {/* In the Android app any file can be picked (it's checked after): some phones grey out .json files otherwise */}
+          <input ref={file} type="file" accept={NATIVE ? undefined : 'application/json,.json'} hidden onChange={e => restore(e.target.files?.[0])} />
         </div>
         {msg && <p className="yo-foot" role="status">{msg}</p>}
       </>}

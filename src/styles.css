@@ -50,9 +50,9 @@ body { background: linear-gradient(180deg, var(--surface) 0, var(--bg) 300px) no
 body { font: 16px/1.45 'Nunito Variable', Nunito, ui-rounded, -apple-system, "Segoe UI", sans-serif; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
 input { font: inherit; color: var(--ink); }
-.app { max-width: 480px; margin: 0 auto; padding: 24px 16px calc(88px + env(safe-area-inset-bottom)); }
+.app { max-width: 480px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 16px calc(88px + env(safe-area-inset-bottom)); }
 /* Today has the add bar floating above the tab bar, so it keeps more room at the bottom */
-.app.today { padding-bottom: 150px; }
+.app.today { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
 /* the start screens fill the screen exactly by themselves, so nothing scrolls */
 .app.start { padding: 0 16px; }
 
@@ -134,7 +134,7 @@ h1 { font-size: 28px; font-weight: 900; margin: 2px 0 0; letter-spacing: -.02em;
 .kids-empty { font-size: 12px; font-weight: 700; color: var(--muted); padding: 6px 4px 8px; }
 
 /* add bar */
-.add { position: fixed; left: 0; right: 0; bottom: 74px; padding: 0 16px; z-index: 6; }
+.add { position: fixed; left: 0; right: 0; bottom: calc(74px + env(safe-area-inset-bottom)); padding: 0 16px; z-index: 6; }
 .add-scrim { position: fixed; inset: 0; z-index: 5; background: var(--bg); opacity: .7; animation: fade .15s; }
 .add form { max-width: 448px; margin: 0 auto; background: var(--card); border-radius: 22px; box-shadow: 0 8px 30px rgba(31,29,43,.12); padding: 8px 8px 8px 16px; }
 .add .row { display: flex; gap: 8px; align-items: center; }
@@ -173,7 +173,7 @@ h2 { font-size: 24px; font-weight: 900; margin: 0 0 6px; letter-spacing: -.01em;
 .section { font-weight: 900; margin: 24px 0 10px; font-size: 18px; }
 
 /* onboarding */
-.ob { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: 24px 0; }
+.ob { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: calc(24px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom)); }
 .ob { animation: ob-in .28s cubic-bezier(.2,.8,.3,1); }
 @keyframes ob-in { from { opacity: 0; transform: translateX(24px); } }
 .ob .big { font-size: 64px; animation: bob 4s ease-in-out infinite, swim-in .7s cubic-bezier(.2,.8,.3,1); }
@@ -1274,7 +1274,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .chip.alsochip { border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--mint); cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
 
 /* Sheets: a small handle on top so they read as a card that slides up; never taller than the screen */
-.panel { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; }
+.panel { max-height: calc(100dvh - 24px - env(safe-area-inset-top)); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; }
 /* The sheet itself takes the keyboard's focus as it opens; only its buttons and fields show a ring */
 .panel:focus, #overlay .focus:focus { outline: none; }
 /* While a sheet is open, the page behind it stays still */
