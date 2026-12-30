@@ -910,6 +910,39 @@ describe("what's left of Work, ticked off after Work", () => {
     expect(emails.parentId).toBe(work.id);                               // nothing of its own left: back inside
   });
 
+  it('removing Work never counts time another timer already did, however often it was ticked off and undone', () => {
+    for (const times of [0, 1, 3]) {
+      const { s, actions, work, emails } = workday();
+      Object.assign(emails, { orca: true, actual: 60, uncounted: 60 });
+      s.days[today()].worked += 60;                                      // Painting's hour, which counted it
+      actions.finish(emails.id);
+      for (let i = 0; i < times; i++) { actions.undo(emails.id); actions.finish(emails.id); }
+      actions.removeLogged(work.id);
+      expect(s.days[today()].worked).toBe(60);
+    }
+  });
+
+  it('shared time inside Work stays shared after Work is undone and ticked off again', () => {
+    const { s, actions, work, emails } = workday();
+    actions.undo(work.id);
+    Object.assign(emails, { orca: true, actual: 60, uncounted: 60 });
+    actions.finish(work.id, 480); actions.undo(work.id);
+    expect(emails).toMatchObject({ parentId: work.id, uncounted: 60 });
+    s.days[today()].worked += 60;
+    actions.finish(emails.id); actions.finish(work.id, 480); actions.removeLogged(work.id);
+    expect(s.days[today()].worked).toBe(60);
+  });
+
+  it('a share of a very short Work shows under the other thing too', () => {
+    const { s, actions, work, emails, report } = workday();
+    actions.undo(work.id); actions.finish(work.id, 1);
+    Object.assign(emails, { orca: true, alsoCat: 'growing' });
+    actions.finish(emails.id, 90); actions.finish(report.id, 90);
+    const b = timeBreakdown(s, today(), today());
+    expect(b.items.some(i => i.tasks.some(l => l.alongside))).toBe(true);
+    expect(b.total).toBeCloseTo(1);
+  });
+
   it('removing Work keeps "it took less than the timer" as it was said, and undo too', () => {
     const { s, actions, work, emails } = workday();
     actions.undo(work.id);

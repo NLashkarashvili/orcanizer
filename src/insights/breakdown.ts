@@ -64,6 +64,8 @@ export function timeBreakdown(s: AppState, from: string, to: string): Breakdown 
     const b = s.tasks.find(x => x.id === id);
     if (b && inRange(b) && real(b) >= 1 && m > real(b)) share.set(id, real(b) / m);
   }
+  /** Under a minute isn't shown, except as a share of a very short block. */
+  const tooShort = (t: Task, minutes: number) => minutes < 1 && !(minutes > 0 && share.has(t.parentId ?? ''));
   const spent = (t: Task) => real(t) * (t.parentId ? share.get(t.parentId) ?? 1 : 1);
   for (const t of s.tasks) {
     if (!inRange(t)) continue;
@@ -76,7 +78,7 @@ export function timeBreakdown(s: AppState, from: string, to: string): Breakdown 
     if (diff != null && (minutes >= 1 || t.block) && !(block && inRange(block) && diffOf(block) != null)) {
       overall = addBalance(overall, diff); estimated = (estimated ?? 0) + (t.guess ?? t.estimate)!;
     }
-    if (minutes < 1 && !(minutes > 0 && share.has(t.parentId ?? ''))) continue;   // a share of a very short block still counts
+    if (tooShort(t, minutes)) continue;
     const cat = block ? categorize(block.title, s.groups, !!block.goalId) : categorize(t.title, s.groups, !!t.goalId);
     const c = cats.get(cat.id) ?? { ...cat, custom: cat.id.startsWith('own:'), minutes: 0, count: 0, balance: null, tasks: [] };
     // A block with tasks inside lists just those (Work › Meeting), not itself again (Work › Work).
@@ -96,7 +98,7 @@ export function timeBreakdown(s: AppState, from: string, to: string): Breakdown 
   for (const t of s.tasks) {
     if (!inRange(t) || !t.orca || !t.alsoCat) continue;
     const minutes = spent(t);
-    if (minutes < 1) continue;
+    if (tooShort(t, minutes)) continue;
     const cat = categoryByName(t.alsoCat);
     const c = cats.get(cat.id) ?? { ...cat, custom: cat.id.startsWith('own:'), minutes: 0, count: 0, balance: null, tasks: [] };
     const label = t.title.trim();   // shown as "during Shower": the other thing, not the shower itself

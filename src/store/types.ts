@@ -46,6 +46,8 @@ export interface Task {
   /** Left a block when the block was ticked off: the block it was in, and the minutes it had there (part of the block's time). */
   fromBlock?: string;
   inBlock?: number;
+  /** The part of `inBlock` that another timer counted (`uncounted` while it was inside), kept for when it goes back in. */
+  inBlockShared?: number;
   /** Orca mode: done alongside something else (a podcast at the gym), so it takes no time of its own in the day. */
   orca?: boolean;
   /** Orca mode: the activity of the other thing (Growing for a podcast). Its time is logged there too, but the day counts it once. */
