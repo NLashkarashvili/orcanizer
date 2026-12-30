@@ -37,11 +37,11 @@ export function LongRun({ task, minutes, onAnswer, onCancel }: {
 }
 
 /** Asked when a task is ticked off without the timer, so time estimates still improve. */
-/** Slider stops: 5-minute steps up to an hour, 15 minutes up to 3 hours, then half hours up to 8 hours. */
+/** Slider stops: 5-minute steps up to an hour, 15 minutes up to 3 hours, then half hours up to 12 hours (the longest work day). */
 export const TIME_STOPS = [
   ...Array.from({ length: 12 }, (_, i) => (i + 1) * 5),
   ...Array.from({ length: 8 }, (_, i) => 75 + i * 15),
-  ...Array.from({ length: 10 }, (_, i) => 210 + i * 30),
+  ...Array.from({ length: 18 }, (_, i) => 210 + i * 30),
 ];
 const nearestStop = (m: number) => TIME_STOPS.reduce((best, x, i) => (Math.abs(x - m) < Math.abs(TIME_STOPS[best] - m) ? i : best), 0);
 
@@ -84,7 +84,7 @@ export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sa
             style={{ ['--p' as string]: `${(i / (TIME_STOPS.length - 1)) * 100}%` }}
             onChange={e => { setI(Number(e.target.value)); setTyped(null); }} />
         </div>
-        <div className="tc-scale" aria-hidden="true">{[5, 60, 180, 480].map(m => <span key={m} style={{ left: at(m) }}>{fmt(m)}</span>)}</div>
+        <div className="tc-scale" aria-hidden="true">{[5, 60, 180, 480, 720].map(m => <span key={m} style={{ left: at(m) }}>{fmt(m)}</span>)}</div>
         <button className="cta" onClick={() => answer(value)}>{c.save(fmt(value))}</button>
         <div className="tc-when" role="group" aria-label={c.when}>
           <span>{c.when}</span>

@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { NATIVE, listenForBack } from './lib/native';
 // Font is bundled with the app (SIL Open Font License), so no request goes to a third party.
 import '@fontsource-variable/nunito';
 import './styles.css';
@@ -17,7 +18,9 @@ if (import.meta.env.DEV && new URLSearchParams(location.search).has('orca3d')) {
   );
 }
 
-// Installable and offline: the built app keeps its files on the device (see sw.js, written at build time).
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+if (NATIVE) void listenForBack();
+
+// Installable and offline, on the website only (the Android app has its files inside, and updates through Google Play): the built app keeps its files on the device (see sw.js, written at build time).
+if (!NATIVE && import.meta.env.PROD && 'serviceWorker' in navigator) {
   addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => { /* still works online */ }); });
 }

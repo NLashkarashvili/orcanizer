@@ -294,6 +294,22 @@ describe('App', () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it('setting up leaves no steps behind, so Back on Today leaves the app', async () => {
+    const wait = () => act(() => new Promise(r => setTimeout(r, 40)));
+    await renderApp();
+    history.pushState({ here: 1 }, '');                                        // where the setup starts from
+    fireEvent.click(screen.getByText("Let's Get You Orcanized"));
+    fireEvent.change(screen.getByPlaceholderText('Your name'), { target: { value: 'Nila' } });
+    fireEvent.click(screen.getByText('Continue'));
+    await act(async () => { history.back(); }); await wait();                  // a step back and on again
+    fireEvent.click(screen.getByText('Continue'));
+    fireEvent.click(screen.getByText('Continue'));
+    fireEvent.click(screen.getByText('Start Orcanizing'));
+    await wait();
+    expect(history.state).toEqual({ here: 1 });
+    expect(screen.getByText(/Discovery Week/)).toBeTruthy();
+  });
+
   it('Reset starts at the welcome screen, not on a step of the setup done earlier in this tab', async () => {
     const wait = () => act(() => new Promise(r => setTimeout(r, 40)));
     await renderApp();

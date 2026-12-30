@@ -1,9 +1,10 @@
 import { CatIcon } from './CatIcon';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { copy } from '../copy/en';
 import { OrcaThinking } from './OrcaThinking';
 import { engine } from '../insights/engine';
 import { fmt, parseTime } from '../lib/format';
+import { NATIVE } from '../lib/native';
 import type { Sample } from '../store/types';
 import { groupsOf, matchIdeas, PER_GROUP, type Group, type Idea } from './Suggestions';
 
@@ -21,6 +22,22 @@ export function AddBar({ samples, ideas = [], onAdd, onLog }: {
   const [logging, setLogging] = useState(false);   // "already done": the second field asks how long it took
   const input = useRef<HTMLInputElement>(null);
   const timeField = useRef<HTMLInputElement>(null);
+  // Android's Back puts the keyboard away but leaves the cursor in the field. The add bar goes away with the keyboard,
+  // so the next tap does what it says instead of only closing the bar.
+  useEffect(() => {
+    const v = window.visualViewport;
+    // Only where a keyboard comes up on the screen: on a computer, a window can be made taller while typing.
+    const touch = NATIVE || (typeof matchMedia === 'function' && matchMedia('(any-pointer: coarse)').matches);
+    if (!active || !v || !touch) return;
+    let width = v.width, least = v.height;
+    const resized = () => {
+      if (v.width !== width) { width = v.width; least = v.height; return; }   // the phone was turned
+      least = Math.min(least, v.height);
+      if (v.height - least > 150) (document.activeElement as HTMLElement | null)?.blur();
+    };
+    v.addEventListener('resize', resized);
+    return () => v.removeEventListener('resize', resized);
+  }, [active]);
   const t = title.trim(), g = parseTime(guess, false) || null;
   const took = logging ? parseTime(guess, false) : null;
   const p = t && !logging ? engine.predict(samples, t, g) : null;

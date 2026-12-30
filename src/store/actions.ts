@@ -4,7 +4,7 @@ import { isChoreFor } from '../insights/categories';
 import { nextOccurrence, quarterOf, timeZone, today, dateKey } from '../lib/dates';
 import { uid } from '../lib/format';
 import { estimate } from '../insights/estimate';
-import { dayOf, emptyState, isBlockTitle, isLongSession, sessionMinutes, stoppedBy, workBlock } from './state';
+import { coveredByBlock, dayOf, emptyState, isBlockTitle, isLongSession, sessionMinutes, stoppedBy, workBlock } from './state';
 import type { AppState, FeedbackNote, Repeat, Task } from './types';
 
 /** Apply a change to a copy of the state. */
@@ -38,6 +38,20 @@ function addWork(s: AppState, t: Task, minutes: number, key = today()): number {
 
 /** The part of a task's time that is its own on the day: not already counted by its block or by another timer (Orca mode). */
 const owned = (t: Task, actual = t.actual) => Math.max(0, actual - (t.uncounted ?? 0) - (t.inBlock ?? 0));
+
+/** A task leaves its block: what it has so far is the block's time (`inBlock`), and only what follows is its own. */
+function leaveBlock(t: Task) {
+  delete t.parentId;
+  t.inBlock = t.actual;
+  if (t.uncounted) t.inBlockShared = t.uncounted;
+  delete t.uncounted;
+}
+/** And goes back inside it: time another timer counted is noted as before. */
+function enterBlock(t: Task, id: string) {
+  t.parentId = id;
+  if (t.inBlockShared) t.uncounted = (t.uncounted ?? 0) + t.inBlockShared;
+  delete t.inBlock; delete t.inBlockShared;
+}
 
 /** Change what a task counts on the days by `change` minutes: more goes on `day`; less comes off the days
  *  that counted it, latest first. Returns what was applied, by date. */
@@ -122,10 +136,14 @@ function reverse(s: AppState, t: Task) {
     if (spawned && !spawned.done) s.tasks = s.tasks.filter(x => x.id !== spawned.id);
     t.spawnedId = undefined;
   }
+  // Left over from a block, and went back inside when it was ticked off: on the list again, unless the block is open too.
+  if (t.fromBlock && t.parentId === t.fromBlock) {
+    if (task(s, t.fromBlock)?.done) leaveBlock(t); else delete t.fromBlock;
+  }
   // Undoing a block brings back the tasks that left it, if nothing happened to them since.
   if (t.block) s.tasks.forEach(c => {
     if (c.fromBlock !== t.id || c.done || c.startedAt || c.actual !== c.inBlock) return;
-    c.parentId = t.id; delete c.fromBlock; delete c.inBlock;
+    enterBlock(c, t.id); delete c.fromBlock;
   });
   t.done = false; t.doneDate = undefined; t.doneHour = undefined;
   if (!t.longestRun) t.workedHour = undefined;   // it came from the 'When?' answer, which is asked again
@@ -177,6 +195,7 @@ export function makeActions(update: Update) {
       const t = task(s, id), p = parentId ? task(s, parentId) : undefined;
       if (!t || t.block || t.done || t.startedAt || t.actual > 0) return;   // time already counted on its own stays its own
       if (p?.block && !p.done) t.parentId = p.id; else delete t.parentId;
+      delete t.fromBlock; delete t.inBlock; delete t.inBlockShared;
     }),
 
     /** Something already done: record it as finished with the time it really took (no guess, nothing to plan). */
@@ -252,6 +271,8 @@ export function makeActions(update: Update) {
       stopTimer(s, t);
       s.focusOpen = false;
       t.estimate = estimate(s.samples, t).min;
+      // Left over from Work, ticked off the same day: it was done in Work's time, so it goes back inside and adds nothing.
+      if (coveredByBlock(s, t, day)) enterBlock(t, t.fromBlock!);
       if (addMinutes) {
         // The answer corrects the time; the days change by the task's own counted part only.
         // Less time comes off the days the timer counted it on; more goes on the day it was done.
@@ -268,8 +289,8 @@ export function makeActions(update: Update) {
         if (c.parentId !== t.id || c.done) return;
         stopTimer(s, c);
         // What's left joins the list. Time it already had was part of the block's, so it stays counted there, once.
-        if (c.actual > 0) { c.fromBlock = t.id; c.inBlock = c.actual; }
-        delete c.parentId;
+        c.fromBlock = t.id;
+        leaveBlock(c);
       });
       const d = dayOf(s, day);
       d.done++;
@@ -310,7 +331,18 @@ export function makeActions(update: Update) {
       // Timer time it had, too: exactly what it added, on the days it added it.
       if (t.credit) for (const [k, m] of Object.entries(t.credit)) addWork(s, t, -m, k);
       else addWork(s, t, -owned(t), key);   // saved before tasks noted their days
-      s.tasks.forEach(c => { if (c.parentId === id) delete c.parentId; });   // a removed Work's tasks stay, on the list
+      // A removed Work's tasks stay, as ordinary ones: time Work covered for them now counts on its own.
+      s.tasks.forEach(c => {
+        if (c.parentId !== id) return;
+        delete c.parentId; delete c.fromBlock;
+        if (!c.done) return;
+        // The timer's part first, then what the answer changed (more, or less than the timer) or Orca's estimate, which undo takes back.
+        const own = (m: number) => Math.max(0, m - (c.uncounted ?? 0));
+        const timed = own(c.actual - (c.answered || 0)), said = own(c.actual) - timed + (c.assumed || 0);
+        addWork(s, c, timed, c.doneDate);
+        const applied = addWork(s, c, said, c.doneDate);
+        c.finishCredit = applied ? { [c.doneDate!]: applied } : {};
+      });
       s.tasks = s.tasks.filter(x => x.id !== id);
     }),
 
