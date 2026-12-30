@@ -84,7 +84,7 @@ export function TimeCheck({ task, samples, onAnswer }: { task: Task; samples: Sa
             style={{ ['--p' as string]: `${(i / (TIME_STOPS.length - 1)) * 100}%` }}
             onChange={e => { setI(Number(e.target.value)); setTyped(null); }} />
         </div>
-        <div className="tc-scale" aria-hidden="true">{[5, 60, 180, 480].map(m => <span key={m} style={{ left: at(m) }}>{fmt(m)}</span>)}</div>
+        <div className="tc-scale" aria-hidden="true">{[5, 60, 180, 480, 720].map(m => <span key={m} style={{ left: at(m) }}>{fmt(m)}</span>)}</div>
         <button className="cta" onClick={() => answer(value)}>{c.save(fmt(value))}</button>
         <div className="tc-when" role="group" aria-label={c.when}>
           <span>{c.when}</span>
