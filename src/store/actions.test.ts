@@ -888,6 +888,42 @@ describe("what's left of Work, ticked off after Work", () => {
     expect(timeBreakdown(s, today(), today()).total).toBe(510);
   });
 
+  it('a very short Work still shows its minute, shared by what is inside', () => {
+    const { s, actions, work, emails, report } = workday();
+    actions.undo(work.id); actions.finish(work.id, 1);
+    actions.finish(emails.id, 90); actions.finish(report.id, 90);
+    expect(timeBreakdown(s, today(), today()).total).toBeCloseTo(1);
+  });
+
+  it('time shared with another timer is left out once, also after ticking off and undoing', () => {
+    const { s, actions, work, emails } = workday();
+    Object.assign(emails, { orca: true, actual: 60, uncounted: 60 });   // an hour alongside something else, after Work
+    s.days[today()].worked += 60;                                        // which counted it
+    actions.finish(emails.id); actions.undo(emails.id);
+    actions.play(emails.id);
+    vi.setSystemTime(new Date(2026, 11, 8, 18, 30));
+    actions.pause(emails.id);                                            // half an hour on its own
+    actions.setTime(emails.id, 120);                                     // and half an hour more
+    expect(s.days[today()].worked).toBe(480 + 60 + 60);
+    actions.setTime(emails.id, 60);
+    actions.undo(work.id);
+    expect(emails.parentId).toBe(work.id);                               // nothing of its own left: back inside
+  });
+
+  it('removing Work keeps "it took less than the timer" as it was said, and undo too', () => {
+    const { s, actions, work, emails } = workday();
+    actions.undo(work.id);
+    emails.actual = 60;                                                  // a timer inside Work
+    actions.finish(emails.id, 30 - 60);                                  // "it really took 30m"
+    actions.finish(work.id, 480);
+    actions.removeLogged(work.id);
+    expect(s.days[today()].worked).toBe(30);
+    expect(timeBreakdown(s, today(), today()).total).toBe(30);
+    actions.undo(emails.id);
+    expect(emails.actual).toBe(60);
+    expect(s.days[today()].worked).toBe(60);
+  });
+
   it('a full day of work never uses the time for plans, even when Work was added as shorter', () => {
     const { s, before } = workday(300);                  // how Orca used to suggest an 8h job
     expect(tankFor(s, today()).done).toBe(before.done);

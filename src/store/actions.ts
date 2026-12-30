@@ -124,7 +124,7 @@ function reverse(s: AppState, t: Task) {
   }
   // Left over from a block, and went back inside when it was ticked off: on the list again, unless the block is open too.
   if (t.fromBlock && t.parentId === t.fromBlock) {
-    if (task(s, t.fromBlock)?.done) { delete t.parentId; t.inBlock = t.actual; } else delete t.fromBlock;
+    if (task(s, t.fromBlock)?.done) { delete t.parentId; t.inBlock = t.actual; delete t.uncounted; } else delete t.fromBlock;
   }
   // Undoing a block brings back the tasks that left it, if nothing happened to them since.
   if (t.block) s.tasks.forEach(c => {
@@ -323,7 +323,9 @@ export function makeActions(update: Update) {
         if (c.parentId !== id) return;
         delete c.parentId; delete c.fromBlock;
         if (!c.done) return;
-        const said = Math.max(0, c.answered || c.assumed || 0), timed = Math.max(0, c.actual - (c.uncounted ?? 0) - (c.answered || 0));
+        // The timer's part first, then what the answer changed (more, or less than the timer) or Orca's estimate, which undo takes back.
+        const own = (m: number) => Math.max(0, m - (c.uncounted ?? 0));
+        const timed = own(c.actual - (c.answered || 0)), said = own(c.actual) - timed + (c.assumed || 0);
         addWork(s, c, timed, c.doneDate);
         const applied = addWork(s, c, said, c.doneDate);
         c.finishCredit = applied ? { [c.doneDate!]: applied } : {};

@@ -76,7 +76,7 @@ export function timeBreakdown(s: AppState, from: string, to: string): Breakdown 
     if (diff != null && (minutes >= 1 || t.block) && !(block && inRange(block) && diffOf(block) != null)) {
       overall = addBalance(overall, diff); estimated = (estimated ?? 0) + (t.guess ?? t.estimate)!;
     }
-    if (minutes < 1) continue;
+    if (minutes < 1 && !(minutes > 0 && share.has(t.parentId ?? ''))) continue;   // a share of a very short block still counts
     const cat = block ? categorize(block.title, s.groups, !!block.goalId) : categorize(t.title, s.groups, !!t.goalId);
     const c = cats.get(cat.id) ?? { ...cat, custom: cat.id.startsWith('own:'), minutes: 0, count: 0, balance: null, tasks: [] };
     // A block with tasks inside lists just those (Work › Meeting), not itself again (Work › Work).
