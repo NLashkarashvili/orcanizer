@@ -137,6 +137,8 @@ h1 { font-size: 28px; font-weight: 900; margin: 2px 0 0; letter-spacing: -.02em;
 
 /* add bar */
 .add { position: fixed; left: 0; right: 0; bottom: calc(74px + env(safe-area-inset-bottom)); padding: 0 16px; z-index: 6; }
+/* the Android keyboard is on its way up: the bar and the tabs go with it, at its own pace (see useKeyboardMoves) */
+.kb-rising :is(.add, .tabs) { transform: translateY(var(--kb-up)); transition: transform var(--kb-ms) cubic-bezier(.2,0,0,1); }
 .add-scrim { position: fixed; inset: 0; z-index: 5; background: var(--bg); opacity: .7; animation: fade .15s; }
 .add form { max-width: 448px; margin: 0 auto; background: var(--card); border-radius: 22px; box-shadow: 0 8px 30px rgba(31,29,43,.12); padding: 8px 8px 8px 16px; }
 .add .row { display: flex; gap: 8px; align-items: center; }
