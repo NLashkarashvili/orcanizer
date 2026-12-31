@@ -134,10 +134,13 @@ def keyboard_top():
     return min(tops)
 
 
-# The keyboard slides up, as on a real phone (the simulated one starts with movement turned off)
-for scale in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
-    adb('shell', 'settings', 'put', 'global', scale, '1')
+def movement(on):
+    for scale in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
+        adb('shell', 'settings', 'put', 'global', scale, '1' if on else '0')
+
+
 resting = bottom(find('The add bar', field))
+movement(True)    # the keyboard slides up, as on a real phone (the simulated one starts with movement turned off)
 tap('The add bar', field)
 time.sleep(2)   # long enough for anything that would wrongly close the keyboard
 if 'mInputShown=true' not in adb('shell', 'dumpsys', 'input_method'):
@@ -146,6 +149,7 @@ keyboard, typing = keyboard_top(), bottom(find('The add bar', field))
 print(f'The add bar ends at {resting}, and at {typing} while typing; the keyboard starts at {keyboard}')
 if not typing <= keyboard < resting:
     fail('The add bar is not above the keyboard')
+movement(False)   # Orca never stops swimming otherwise, and the screen can only be read while it's still
 adb('shell', 'input', 'text', 'Essay')
 time.sleep(1)
 shot('3-typing-task')
