@@ -15,7 +15,8 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         // Google Play only takes a version with a higher code than the last. GitHub's build passes its own rising number.
         versionCode((System.getenv("VERSION_CODE") ?: "2").toInteger())
-        versionName "1.1.0"
+        // The name people see in their phone's settings: it ends in the same number, so no two builds look alike.
+        versionName "1.1.${versionCode}"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
