@@ -15,6 +15,9 @@ def adb(*args, check=True, text=True):
 def fail(why):
     shot('failed')
     print('On the screen:', [label(n) for n in nodes() if label(n)])
+    print('In front:', [l.strip() for l in adb('shell', 'dumpsys', 'window', check=False).splitlines() if 'mCurrentFocus' in l or 'mFocusedApp' in l])
+    print('Crashes:', adb('logcat', '-d', '-b', 'crash', check=False)[-3000:])
+    print('Not responding:', [l for l in adb('logcat', '-d', check=False).splitlines() if 'ANR in' in l])
     sys.exit(f'FAILED: {why}')
 
 
@@ -117,6 +120,9 @@ def keyboard_top():
     return min(tops)
 
 
+# The keyboard slides up, as on a real phone (the simulated one starts with movement turned off)
+for scale in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'):
+    adb('shell', 'settings', 'put', 'global', scale, '1')
 resting = bottom(find('The add bar', field))
 tap('The add bar', field)
 time.sleep(2)   # long enough for anything that would wrongly close the keyboard
