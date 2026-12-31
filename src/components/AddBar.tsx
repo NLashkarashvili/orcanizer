@@ -22,6 +22,7 @@ export function AddBar({ samples, ideas = [], onAdd, onLog }: {
   const [logging, setLogging] = useState(false);   // "already done": the second field asks how long it took
   const input = useRef<HTMLInputElement>(null);
   const timeField = useRef<HTMLInputElement>(null);
+  const tallest = useRef({ width: 0, height: 0 });   // the page without the keyboard, as far as we've seen
   // Android's Back puts the keyboard away but leaves the cursor in the field. The add bar goes away with the keyboard,
   // so the next tap does what it says instead of only closing the bar.
   useEffect(() => {
@@ -29,14 +30,26 @@ export function AddBar({ samples, ideas = [], onAdd, onLog }: {
     // Only where a keyboard comes up on the screen: on a computer, a window can be made taller while typing.
     const touch = NATIVE || (typeof matchMedia === 'function' && matchMedia('(any-pointer: coarse)').matches);
     if (!active || !v || !touch) return;
-    let width = v.width, least = v.height;
-    const resized = () => {
-      if (v.width !== width) { width = v.width; least = v.height; return; }   // the phone was turned
+    let width = v.width, least = v.height, dip = v.height, settle: ReturnType<typeof setTimeout> | undefined;
+    const full = () => {
+      const t = tallest.current;
+      tallest.current = { width: v.width, height: t.width === v.width ? Math.max(t.height, v.height) : v.height };
+    };
+    full();
+    // Only once the size has settled: while the keyboard comes up, some phones make the page too small for a moment and
+    // then larger again, which would look like the keyboard going away.
+    const settled = () => {
+      full();
+      if (v.width !== width) { width = v.width; least = dip = v.height; return; }   // the phone was turned
+      // Up and away again before it settled: the page is back to its full height (give or take a browser's address bar).
+      if (v.height > tallest.current.height - 100) least = Math.min(least, dip);
       least = Math.min(least, v.height);
+      dip = v.height;
       if (v.height - least > 150) (document.activeElement as HTMLElement | null)?.blur();
     };
+    const resized = () => { dip = Math.min(dip, v.height); clearTimeout(settle); settle = setTimeout(settled, 400); };
     v.addEventListener('resize', resized);
-    return () => v.removeEventListener('resize', resized);
+    return () => { clearTimeout(settle); v.removeEventListener('resize', resized); };
   }, [active]);
   const t = title.trim(), g = parseTime(guess, false) || null;
   const took = logging ? parseTime(guess, false) : null;

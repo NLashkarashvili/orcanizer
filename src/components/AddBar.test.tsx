@@ -46,7 +46,8 @@ describe('AddBar', () => {
     const v = Object.assign(new EventTarget(), { width: 390, height: 780 });
     vi.stubGlobal('visualViewport', v);
     vi.stubGlobal('matchMedia', () => ({ matches: true }));    // a touch screen
-    const height = (h: number) => act(() => { v.height = h; v.dispatchEvent(new Event('resize')); });
+    vi.useFakeTimers();
+    const height = (h: number) => act(() => { v.height = h; v.dispatchEvent(new Event('resize')); vi.advanceTimersByTime(1000); });
     render(<AddBar samples={[]} ideas={ideas} onAdd={vi.fn()} />);
     act(() => document.getElementById('nt')!.focus());
     height(480);                                       // the keyboard comes up
@@ -55,6 +56,44 @@ describe('AddBar', () => {
     height(780);                                       // Back puts it away
     expect(document.querySelector('.add-scrim')).toBeNull();
     expect(document.activeElement).toBe(document.body);
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('stays while the keyboard is still coming up, even if the phone first makes room for it twice', () => {
+    const v = Object.assign(new EventTarget(), { width: 390, height: 780 });
+    vi.stubGlobal('visualViewport', v);
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    vi.useFakeTimers();
+    const height = (h: number) => act(() => { v.height = h; v.dispatchEvent(new Event('resize')); vi.advanceTimersByTime(50); });
+    render(<AddBar samples={[]} ideas={ideas} onAdd={vi.fn()} />);
+    act(() => document.getElementById('nt')!.focus());
+    height(480); height(180); height(480);
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(document.activeElement).toBe(document.getElementById('nt'));
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('goes away when the keyboard is put away again before it has settled', () => {
+    const v = Object.assign(new EventTarget(), { width: 390, height: 780 });
+    vi.stubGlobal('visualViewport', v);
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    vi.useFakeTimers();
+    const height = (h: number, wait: number) => act(() => { v.height = h; v.dispatchEvent(new Event('resize')); vi.advanceTimersByTime(wait); });
+    render(<AddBar samples={[]} ideas={ideas} onAdd={vi.fn()} />);
+    act(() => document.getElementById('nt')!.focus());
+    height(480, 200); height(780, 1000);
+    expect(document.querySelector('.add-scrim')).toBeNull();
+    expect(document.activeElement).toBe(document.body);
+    // Left and tapped again while the keyboard is still up: a short dip isn't the keyboard going away.
+    act(() => document.getElementById('nt')!.focus());
+    height(480, 1000);
+    act(() => document.getElementById('nt')!.blur());
+    act(() => document.getElementById('nt')!.focus());
+    height(180, 50); height(480, 1000);
+    expect(document.activeElement).toBe(document.getElementById('nt'));
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
