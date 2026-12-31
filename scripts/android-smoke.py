@@ -170,9 +170,9 @@ print(f'The add bar ends at {resting}, and at {typing} while typing; the keyboar
 if not typing <= keyboard < resting:
     fail('The add bar is not above the keyboard')
 # While the keyboard slides up, the bar goes with it: it has to be sent to where it ends up, or it would jump at the end
-sent = re.findall(r'Keyboard up, bar goes up (\d+)', adb('logcat', '-d', check=False))
+sent = re.findall(r'Keyboard up (\d+), bar rising: (\w+)', adb('logcat', '-d', check=False))
 print(f'The bar was sent up {sent}, and went up {resting - typing}')
-if not sent or abs(int(sent[-1]) - (resting - typing)) > 12:
+if not sent or sent[-1][1] != 'true' or abs(int(sent[-1][0]) - (resting - typing)) > 12:
     fail('The add bar does not go up together with the keyboard')
 movement(False)   # Orca never stops swimming otherwise, and the screen can only be read while it's still
 adb('shell', 'input', 'text', 'Essay')

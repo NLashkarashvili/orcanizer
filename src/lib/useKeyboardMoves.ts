@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 
-/** Sent by the Android app (MainActivity) as the keyboard starts to move: `up` is how far the bottom of the page will go. */
-type KeyboardMoves = Event & { open: boolean; up: number; ms: number };
+/** Sent by the Android app (MainActivity) as the keyboard starts to move: `up` is how far the bottom of the page will go,
+ *  `wasUp` whether the keyboard had been all the way up before. */
+type KeyboardMoves = Event & { open: boolean; wasUp: boolean; up: number; ms: number };
 
 /**
  * While adding a task in the Android app: the add bar and the tabs go up together with the keyboard, and the add bar
@@ -15,9 +16,13 @@ export function useKeyboardMoves(active: boolean) {
     let late: ReturnType<typeof setTimeout> | undefined;
     const drop = () => { clearTimeout(late); root.classList.remove('kb-rising'); };
     const moves = (e: Event) => {
-      const { open, up, ms } = e as KeyboardMoves;
+      const { open, wasUp, up, ms } = e as KeyboardMoves;
       drop();
-      if (!open) { (document.activeElement as HTMLElement | null)?.blur(); return; }
+      if (!open) {
+        // Only once it was really up: some phones start and stop while the keyboard is still coming up
+        if (wasUp) (document.activeElement as HTMLElement | null)?.blur();
+        return;
+      }
       if (up <= 0) return;
       root.style.setProperty('--kb-up', `${-up}px`);
       root.style.setProperty('--kb-ms', `${ms}ms`);

@@ -124,12 +124,13 @@ public class MainActivity extends BridgeActivity {
     /** The keyboard starts to move: how far up things at the bottom of the page will end, and how long it takes. */
     private void tellPage(View page, long ms) {
         int room = keyboardRoom(page), now = page.getPaddingBottom();
-        // Going away only counts once it was really up: some phones start and stop while it's still coming up
-        if (room == 0 && !keyboardWasUp) return;
         // With the keyboard up, the page no longer keeps clear of the phone's bottom bar
         int up = Math.max(0, room - now - (now == 0 ? Math.min(bottomBar, room) : 0));
-        Log.d("Orcanizer", "Keyboard " + (room > 0 ? "up, bar goes up " + up : "away"));
         float density = getResources().getDisplayMetrics().density;
-        getBridge().triggerWindowJSEvent("keyboardmoves", "{\"open\":" + (room > 0) + ",\"up\":" + up / density + ",\"ms\":" + ms + "}");
+        String data = "{open:" + (room > 0) + ",wasUp:" + keyboardWasUp + ",up:" + up / density + ",ms:" + ms + "}";
+        getBridge().eval(
+            "window.Capacitor.triggerEvent('keyboardmoves','window'," + data + ");document.documentElement.classList.contains('kb-rising')",
+            rising -> Log.d("Orcanizer", "Keyboard " + (room > 0 ? "up " + up : "away") + ", bar rising: " + rising)
+        );
     }
 }
