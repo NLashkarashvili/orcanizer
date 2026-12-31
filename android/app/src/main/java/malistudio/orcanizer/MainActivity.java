@@ -3,6 +3,7 @@ package malistudio.orcanizer;
 import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
 import androidx.activity.EdgeToEdge;
@@ -12,7 +13,6 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsAnimationCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
-import com.getcapacitor.Logger;
 import java.util.List;
 
 public class MainActivity extends BridgeActivity {
@@ -128,7 +128,7 @@ public class MainActivity extends BridgeActivity {
         if (room == 0 && !keyboardWasUp) return;
         // With the keyboard up, the page no longer keeps clear of the phone's bottom bar
         int up = Math.max(0, room - now - (now == 0 ? Math.min(bottomBar, room) : 0));
-        Logger.debug("Orcanizer", "Keyboard " + (room > 0 ? "up, bar goes up " + up : "away"));
+        Log.d("Orcanizer", "Keyboard " + (room > 0 ? "up, bar goes up " + up : "away"));
         float density = getResources().getDisplayMetrics().density;
         getBridge().triggerWindowJSEvent("keyboardmoves", "{\"open\":" + (room > 0) + ",\"up\":" + up / density + ",\"ms\":" + ms + "}");
     }
