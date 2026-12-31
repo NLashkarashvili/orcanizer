@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Uses the Android app on a simulated phone with no internet, the way a new person would:
 opens it, leaves with Back, sets it up, types a task, and saves a copy. Screenshots go to phone-screens/."""
-import json, re, subprocess, sys, time
+import base64, json, re, struct, subprocess, sys, time, zlib
 import xml.etree.ElementTree as ET
 
 APP = 'malistudio.orcanizer'
@@ -12,9 +12,23 @@ def adb(*args, check=True, text=True):
     return subprocess.run(['adb', *args], check=check, capture_output=True, text=text).stdout
 
 
+def picture():
+    """A small picture of the screen as text, so the log alone shows what went wrong."""
+    raw = adb('exec-out', 'screencap', text=False)
+    w, h = struct.unpack('<II', raw[:8])
+    px, step = raw[len(raw) - w * h * 4:], 6
+    rows = b''.join(b'\0' + b''.join(px[(y * w + x) * 4:(y * w + x) * 4 + 3] for x in range(0, w, step)) for y in range(0, h, step))
+    def part(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+    size = struct.pack('>IIBBBBB', len(range(0, w, step)), len(range(0, h, step)), 8, 2, 0, 0, 0)
+    return base64.b64encode(b'\x89PNG\r\n\x1a\n' + part(b'IHDR', size) + part(b'IDAT', zlib.compress(rows, 9)) + part(b'IEND', b'')).decode()
+
+
 def fail(why):
     shot('failed')
     print('On the screen:', [label(n) for n in nodes() if label(n)])
+    print('Reading the screen:', subprocess.run(['adb', 'shell', 'uiautomator', 'dump', '/sdcard/screen.xml'], capture_output=True, text=True))
+    print('PICTURE', picture())
     print('In front:', [l.strip() for l in adb('shell', 'dumpsys', 'window', check=False).splitlines() if 'mCurrentFocus' in l or 'mFocusedApp' in l])
     print('Crashes:', adb('logcat', '-d', '-b', 'crash', check=False)[-3000:])
     print('Not responding:', [l for l in adb('logcat', '-d', check=False).splitlines() if 'ANR in' in l])
