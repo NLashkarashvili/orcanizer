@@ -3,10 +3,12 @@ import { Orca, Sparkle } from './Orca';
 import { OrcaFace } from './OrcaFace';
 
 export type DayMood = 'sleepy' | 'happy' | 'tired' | 'puddle';
+/** Orca has room to swim while at least this share of the free time is left, after what's done and planned. */
+const ROOM_TO_SWIM = 0.2;
 /** How Orca feels about the day: nothing planned yet, room to spare, a little left, or more than fits. */
 export function dayMood(room: number, done: number, toGo: number): DayMood {
   const free = Math.max(0, room - done) - toGo;
-  return room - done - toGo < 0 ? 'puddle' : !done && !toGo ? 'sleepy' : room > 0 && free / room < 0.15 ? 'tired' : 'happy';
+  return room - done - toGo < 0 ? 'puddle' : !done && !toGo ? 'sleepy' : room > 0 && free / room < ROOM_TO_SWIM ? 'tired' : 'happy';
 }
 
 /** The face beside Orca's words (see OrcaFace): really sad in a puddle, laughing with room to swim. */
