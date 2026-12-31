@@ -1,18 +1,29 @@
 package malistudio.orcanizer;
 
 import android.content.res.Configuration;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
+import android.view.WindowManager;
 import androidx.activity.EdgeToEdge;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsAnimationCompat;
+import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
+import java.util.List;
 
 public class MainActivity extends BridgeActivity {
+
+    private boolean keyboardMoving = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         paintBackground();
+        makeRoomForKeyboard();
     }
 
     /** The phone switched between light and dark while the app was open. */
@@ -27,5 +38,57 @@ public class MainActivity extends BridgeActivity {
         int color = ContextCompat.getColor(this, R.color.app_background);
         getWindow().getDecorView().setBackgroundColor(color);
         if (getBridge() != null) getBridge().getWebView().setBackgroundColor(color);
+    }
+
+    /**
+     * Makes the page smaller only once the keyboard is all the way up. Capacitor does it as soon as the keyboard starts
+     * to slide up, which leaves an empty strip under the page until the keyboard covers it. Going down, the page is
+     * full size at once, behind the keyboard. Before Android 11 the phone doesn't say when the keyboard moves, so
+     * Capacitor's way stays.
+     */
+    private void makeRoomForKeyboard() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || getBridge() == null) return;
+        // Tells Capacitor (SystemBars) to leave the keyboard to us
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
+        View page = (View) getBridge().getWebView().getParent();
+        int bars = WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout();
+
+        ViewCompat.setOnApplyWindowInsetsListener(page, (view, insets) -> {
+            // From the window itself: what arrives here no longer has the keyboard in it
+            WindowInsetsCompat window = ViewCompat.getRootWindowInsets(view);
+            boolean up = window != null && window.isVisible(WindowInsetsCompat.Type.ime());
+            int keyboard = up ? window.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0;
+            int room = Math.max(0, keyboard - getWindow().getDecorView().getPaddingBottom());
+            if (keyboardMoving) room = Math.min(room, view.getPaddingBottom());
+            view.setPadding(0, 0, 0, room);
+            if (room == 0) return insets;
+            // The keyboard covers the phone's bottom bar, so the page needn't keep clear of it too
+            Insets edge = insets.getInsets(bars);
+            return new WindowInsetsCompat.Builder(insets)
+                .setInsets(bars, Insets.of(edge.left, edge.top, edge.right, Math.max(0, edge.bottom - room)))
+                .build();
+        });
+
+        ViewCompat.setWindowInsetsAnimationCallback(
+            page,
+            new WindowInsetsAnimationCompat.Callback(WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+                @Override
+                public void onPrepare(WindowInsetsAnimationCompat animation) {
+                    if ((animation.getTypeMask() & WindowInsetsCompat.Type.ime()) != 0) keyboardMoving = true;
+                }
+
+                @Override
+                public WindowInsetsCompat onProgress(WindowInsetsCompat insets, List<WindowInsetsAnimationCompat> running) {
+                    return insets;
+                }
+
+                @Override
+                public void onEnd(WindowInsetsAnimationCompat animation) {
+                    if ((animation.getTypeMask() & WindowInsetsCompat.Type.ime()) == 0) return;
+                    keyboardMoving = false;
+                    ViewCompat.requestApplyInsets(page);
+                }
+            }
+        );
     }
 }

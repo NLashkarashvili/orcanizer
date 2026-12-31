@@ -29,14 +29,17 @@ export function AddBar({ samples, ideas = [], onAdd, onLog }: {
     // Only where a keyboard comes up on the screen: on a computer, a window can be made taller while typing.
     const touch = NATIVE || (typeof matchMedia === 'function' && matchMedia('(any-pointer: coarse)').matches);
     if (!active || !v || !touch) return;
-    let width = v.width, least = v.height;
-    const resized = () => {
+    let width = v.width, least = v.height, settle: ReturnType<typeof setTimeout> | undefined;
+    // Only once the size has settled: while the keyboard comes up, some phones make the page too small for a moment and
+    // then larger again, which would look like the keyboard going away.
+    const settled = () => {
       if (v.width !== width) { width = v.width; least = v.height; return; }   // the phone was turned
       least = Math.min(least, v.height);
       if (v.height - least > 150) (document.activeElement as HTMLElement | null)?.blur();
     };
+    const resized = () => { clearTimeout(settle); settle = setTimeout(settled, 400); };
     v.addEventListener('resize', resized);
-    return () => v.removeEventListener('resize', resized);
+    return () => { clearTimeout(settle); v.removeEventListener('resize', resized); };
   }, [active]);
   const t = title.trim(), g = parseTime(guess, false) || null;
   const took = logging ? parseTime(guess, false) : null;

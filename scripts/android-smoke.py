@@ -104,7 +104,17 @@ if in_front():
     fail('Back did not leave the app from Today, after setting up')
 start()
 
+def bottom(n):
+    return int(re.findall(r'\d+', n.get('bounds'))[3])
+
+
+resting = bottom(find('The add bar', field))
 tap('The add bar', field)
+time.sleep(2)   # long enough for anything that would wrongly close the keyboard
+if 'mInputShown=true' not in adb('shell', 'dumpsys', 'input_method'):
+    fail('The keyboard did not stay up after tapping the add bar')
+if resting - bottom(find('The add bar', field)) < 300:
+    fail('The add bar did not move up above the keyboard')
 adb('shell', 'input', 'text', 'Essay')
 time.sleep(1)
 shot('3-typing-task')
