@@ -87,18 +87,40 @@ def in_front():
     return any(APP in line for line in adb('shell', 'dumpsys', 'activity', 'activities').splitlines() if 'ResumedActivity' in line)
 
 
+def left(why):
+    """Back was pressed: the app should go away. A busy phone can take a while to show its home screen."""
+    end = time.time() + 30
+    while time.time() < end:
+        if not in_front():
+            return
+        time.sleep(1)
+    fail(why)
+
+
+def ready():
+    """A phone that has just started can have a frozen home screen for a while. Waits until it answers, twice in a row."""
+    adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
+    good, end = 0, time.time() + 180
+    while good < 2 and time.time() < end:
+        done = subprocess.run(['adb', 'shell', 'uiautomator', 'dump', '/sdcard/home.xml'], capture_output=True, text=True)
+        home = 'launcher' in adb('shell', 'cat', '/sdcard/home.xml', check=False) if 'dumped to' in done.stdout else False
+        good = good + 1 if home else 0
+        time.sleep(3)
+    print('The phone is ready' if good == 2 else 'The home screen never settled; trying anyway')
+
+
 def start():
     adb('shell', 'am', 'start', '-W', '-n', f'{APP}/.MainActivity')
 
 
+ready()
 start()
 find('The welcome screen', lambda n: n.get('class') == 'android.widget.Button')
 shot('1-welcome')
 
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
-time.sleep(3)
-if in_front():
-    fail('Back did not leave the app')
+left('Back did not leave the app')
 start()
 
 tap('The first button', says("Let's Get You Orcanized"))
@@ -116,9 +138,7 @@ tap('Start', says('Start Orcanizing'))
 
 find('Today', field)
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
-time.sleep(3)
-if in_front():
-    fail('Back did not leave the app from Today, after setting up')
+left('Back did not leave the app from Today, after setting up')
 start()
 
 def bottom(n):
