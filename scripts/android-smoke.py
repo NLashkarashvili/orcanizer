@@ -108,13 +108,24 @@ def bottom(n):
     return int(re.findall(r'\d+', n.get('bounds'))[3])
 
 
+def keyboard_top():
+    """Where the keyboard starts on the screen, from the phone itself."""
+    lines = [l.strip() for l in adb('shell', 'dumpsys', 'window').splitlines() if re.search(r'type=(ITYPE_)?ime\b', l, re.I)]
+    tops = [int(m[1]) for l in lines if 'visible=true' in l and (m := re.search(r'frame=\[\d+,(\d+)\]\[\d+,(\d+)\]', l)) and m[1] != m[2]]
+    if not tops:
+        fail(f'The phone did not say where the keyboard is: {lines[:5]}')
+    return min(tops)
+
+
 resting = bottom(find('The add bar', field))
 tap('The add bar', field)
 time.sleep(2)   # long enough for anything that would wrongly close the keyboard
 if 'mInputShown=true' not in adb('shell', 'dumpsys', 'input_method'):
     fail('The keyboard did not stay up after tapping the add bar')
-if resting - bottom(find('The add bar', field)) < 300:
-    fail('The add bar did not move up above the keyboard')
+keyboard, typing = keyboard_top(), bottom(find('The add bar', field))
+print(f'The add bar ends at {resting}, and at {typing} while typing; the keyboard starts at {keyboard}')
+if not typing <= keyboard < resting:
+    fail('The add bar is not above the keyboard')
 adb('shell', 'input', 'text', 'Essay')
 time.sleep(1)
 shot('3-typing-task')

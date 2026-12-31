@@ -69,12 +69,21 @@ public class MainActivity extends BridgeActivity {
                 .build();
         });
 
+        Runnable stopped = () -> {
+            keyboardMoving = false;
+            ViewCompat.requestApplyInsets(page);
+        };
+
         ViewCompat.setWindowInsetsAnimationCallback(
             page,
             new WindowInsetsAnimationCompat.Callback(WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
                 @Override
                 public void onPrepare(WindowInsetsAnimationCompat animation) {
-                    if ((animation.getTypeMask() & WindowInsetsCompat.Type.ime()) != 0) keyboardMoving = true;
+                    if ((animation.getTypeMask() & WindowInsetsCompat.Type.ime()) == 0) return;
+                    keyboardMoving = true;
+                    // Android 11 doesn't say so when a movement is called off before it starts: never wait longer than this
+                    page.removeCallbacks(stopped);
+                    page.postDelayed(stopped, 1000);
                 }
 
                 @Override
@@ -85,8 +94,8 @@ public class MainActivity extends BridgeActivity {
                 @Override
                 public void onEnd(WindowInsetsAnimationCompat animation) {
                     if ((animation.getTypeMask() & WindowInsetsCompat.Type.ime()) == 0) return;
-                    keyboardMoving = false;
-                    ViewCompat.requestApplyInsets(page);
+                    page.removeCallbacks(stopped);
+                    stopped.run();
                 }
             }
         );
