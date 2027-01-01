@@ -101,7 +101,7 @@ export const copy = {
     somethingElse: '+ Something else',
     howLong: 'How long', howOften: 'How often', perWeek: (n: number) => `${n}× a week`,
     guessTitle: "Orca's Estimate: Your Own Time",
-    guessHelp: "How much of an ordinary day is yours, after work, meals and anything else set aside. Part of it is for the things you plan, part for rest & fun.",
+    guessHelp: "The time you have left after work, meals and anything else set aside. Some of it is for your plans, and some stays free for rest & fun.",
     shareTitle: 'More time for plans, or for rest & fun?',
     shareValue: (plans: string, rest: string) => `${plans} for your plans, ${rest} for rest & fun`,
     parts: { work: 'Work', study: 'Study', routines: 'Regular things', everyday: 'Meals & getting ready', chores: 'Chores & errands', list: 'For your plans', rest: 'For rest & fun' },
