@@ -20,6 +20,7 @@ Not built yet, and the list may change:
 
 - Bring in your calendar from a file (.ics)
 - Smarter time estimates, still worked out on your device
+- New icons
 - Optional encrypted sync between your devices, with no account
 
 ## Install it
@@ -69,13 +70,11 @@ vite.config.ts       also writes the offline service worker (sw.js)
 docs/time-rules.md   how time is counted; the tests check these rules
 ```
 
-## Principles
+## What it's about
 
-- Orca takes care of you, not the other way round.
-- The plan adapts to the person, not the other way round.
-- Never negative: no overdue lists, no streaks to lose, no "you failed".
-- Talk about what people get, never about what the app observes.
-- Private by default: nothing leaves the device unless you choose to share it.
+- Orca takes care of your time, and helps your plan adapt to you.
+- Time is the most valuable gift, and you deserve to make the most of it.
+- Privacy first: Orca and your data are yours, and yours only.
 
 ## License
 
