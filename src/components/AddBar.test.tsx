@@ -97,6 +97,32 @@ describe('AddBar', () => {
     vi.unstubAllGlobals();
   });
 
+  it('in the Android app, goes up with the keyboard and away with it', () => {
+    vi.useFakeTimers();
+    const moves = (open: boolean, up: number, wasUp = !open) => act(() => { window.dispatchEvent(Object.assign(new Event('keyboardmoves'), { open, wasUp, up, ms: 285 })); });
+    const root = document.documentElement;
+    render(<AddBar samples={[]} ideas={ideas} onAdd={vi.fn()} />);
+    moves(true, 300);                                  // another field's keyboard: not ours
+    expect(root.classList.contains('kb-rising')).toBe(false);
+    act(() => document.getElementById('nt')!.focus());
+    moves(true, 300);
+    expect(root.classList.contains('kb-rising')).toBe(true);
+    expect(root.style.getPropertyValue('--kb-up')).toBe('-300px');
+    act(() => { window.dispatchEvent(new Event('resize')); });   // the page made room: already in place
+    expect(root.classList.contains('kb-rising')).toBe(false);
+    expect(document.activeElement).toBe(document.getElementById('nt'));
+    moves(true, 40);
+    act(() => { vi.advanceTimersByTime(2000); });      // never made room: the bar doesn't stay in the air
+    expect(root.classList.contains('kb-rising')).toBe(false);
+    moves(true, 300); moves(false, 0, false);          // called off while coming up: back down, still typing
+    expect(root.classList.contains('kb-rising')).toBe(false);
+    expect(document.activeElement).toBe(document.getElementById('nt'));
+    moves(false, 0);                                   // away: at once, without waiting
+    expect(document.querySelector('.add-scrim')).toBeNull();
+    expect(document.activeElement).toBe(document.body);
+    vi.useRealTimers();
+  });
+
   it('stays when a window on a computer is made taller', () => {
     const v = Object.assign(new EventTarget(), { width: 1200, height: 780 });
     vi.stubGlobal('visualViewport', v);

@@ -6,6 +6,7 @@ import { engine } from '../insights/engine';
 import { fmt, parseTime } from '../lib/format';
 import { NATIVE } from '../lib/native';
 import type { Sample } from '../store/types';
+import { useKeyboardMoves } from '../lib/useKeyboardMoves';
 import { groupsOf, matchIdeas, PER_GROUP, type Group, type Idea } from './Suggestions';
 
 /** The input at the bottom of Today, with suggestions and a live time estimate while typing. */
@@ -51,6 +52,8 @@ export function AddBar({ samples, ideas = [], onAdd, onLog }: {
     v.addEventListener('resize', resized);
     return () => { clearTimeout(settle); v.removeEventListener('resize', resized); };
   }, [active]);
+  // In the Android app the phone says when the keyboard moves, so nothing has to wait for the size to settle.
+  useKeyboardMoves(active);
   const t = title.trim(), g = parseTime(guess, false) || null;
   const took = logging ? parseTime(guess, false) : null;
   const p = t && !logging ? engine.predict(samples, t, g) : null;

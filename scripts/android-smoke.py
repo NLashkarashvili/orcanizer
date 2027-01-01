@@ -169,6 +169,11 @@ keyboard, typing = keyboard_top(), bottom(find('The add bar', field))
 print(f'The add bar ends at {resting}, and at {typing} while typing; the keyboard starts at {keyboard}')
 if not typing <= keyboard < resting:
     fail('The add bar is not above the keyboard')
+# While the keyboard slides up, the bar goes with it: it has to be sent to where it ends up, or it would jump at the end
+sent = re.findall(r'Keyboard up (\d+), bar rising: (\w+)', adb('logcat', '-d', check=False))
+print(f'The bar was sent up {sent}, and went up {resting - typing}')
+if not sent or sent[-1][1] != 'true' or abs(int(sent[-1][0]) - (resting - typing)) > 12:
+    fail('The add bar does not go up together with the keyboard')
 movement(False)   # Orca never stops swimming otherwise, and the screen can only be read while it's still
 adb('shell', 'input', 'text', 'Essay')
 time.sleep(1)
@@ -177,6 +182,14 @@ adb('shell', 'input', 'keyevent', 'KEYCODE_ENTER')
 time.sleep(1)
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')   # puts the keyboard away
 time.sleep(2)
+screen, end = nodes(), time.time() + 60
+while not any(field(n) for n in screen) and time.time() < end:   # a screen that couldn't be read says nothing about the suggestions
+    time.sleep(1)
+    screen = nodes()
+if not any(field(n) for n in screen):
+    fail('Today could not be read after the keyboard went away')
+if any(label(n) == 'Suggested' for n in screen):
+    fail('The suggestions stayed after the keyboard went away')
 shot('4-today')
 if not in_front():
     fail('Back with the keyboard open left the app')
