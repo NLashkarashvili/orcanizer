@@ -51,7 +51,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           script: bash scripts/android-smoke.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: phone-screens
@@ -89,7 +89,7 @@ jobs:
           export VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))
           ./gradlew --no-daemon bundleRelease
           rm "$KEYSTORE_FILE"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: orcanizer-for-google-play
           path: android/app/build/outputs/bundle/release/app-release.aab
