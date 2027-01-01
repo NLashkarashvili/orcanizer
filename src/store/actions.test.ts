@@ -343,10 +343,10 @@ describe('what fills your weekdays', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-11-17T10:00'));   // a Tuesday
     const days = Object.fromEntries(['2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13', '2026-11-16']
-      .map(k => [k, { added: 1, done: 1, worked: 300, star: false }]));
+      .map(k => [k, { added: 1, done: 1, worked: 200, star: false }]));
     const { s, actions } = setup({ days, profile: { name: 'N', life: ['uni'] } });
     const before = monthBudget(s, new Date());
-    expect(before.weekday).toBe(300);                 // learned from real days
+    expect(before.weekday).toBe(200);                 // learned from real days
     actions.setDay({ work: { kind: 'fulltime', hours: 480, commute: 60, inList: false }, routines: [] });
     const after = monthBudget(s, new Date());
     expect(after.weekday).toBe(105);                  // fresh start from the new answer

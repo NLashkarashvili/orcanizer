@@ -45,7 +45,7 @@ A day is about 16 awake hours. Orca sets aside, from **Your Days**:
 
 What's left is your own time: part **for your plans**, part **for rest & fun** (the slider, 40% rest by default). With chores set to None, the chores time goes to your plans, and chores are planned like anything else.
 
-After a few tracked days, "for your plans" follows your real pace instead (weekdays and weekends separately).
+After a few tracked days, "for your plans" follows your real pace instead (weekdays and weekends separately). It can get smaller that way, but never bigger than **Your Days** leaves for plans: busy days never use up the rest you chose.
 
 ## 5. Time for plans (the tank, Your Day, Your Week)
 

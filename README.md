@@ -14,6 +14,14 @@ No account, no ads, no tracking. See the [privacy page](public/privacy.html).
 - **Work and Study**: keep meetings, emails and the rest of your workday together in one place.
 - **Orca mode 🐋**: for doing two things at once, like listening to a podcast while cooking.
 
+## Ideas for later
+
+Not built yet, and the list may change:
+
+- Bring in your calendar from a file (.ics)
+- Smarter time estimates, still worked out on your device
+- Optional encrypted sync between your devices, with no account
+
 ## Install it
 
 No app store needed: Orcanizer installs straight from **[orcanizer.orcanizer-app.workers.dev](https://orcanizer.orcanizer-app.workers.dev)**.
