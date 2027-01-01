@@ -76,15 +76,16 @@ describe('budget and layout', () => {
     const days = (worked: number) => Object.fromEntries(['2026-11-10', '2026-11-11', '2026-11-12'].map(k => [k, { added: 1, done: 1, worked, star: false }]));
     const on = (worked: number, restShare?: number) => budget({ days: days(worked), profile: { name: 'N', day: { routines: [], restShare } } }, '2026-11-16');
     expect(on(200)).toEqual({ b: 200, learned: true });             // a lighter pace: a smaller day
-    expect(on(435)).toEqual({ b: 435, learned: true });             // exactly what Your Days leaves
-    expect(on(550)).toEqual({ b: 435, learned: false });            // overworked days don't grow it
-    expect(on(550, 0.7)).toEqual({ b: 210, learned: false });       // more rest chosen: it stays
+    expect(on(525)).toEqual({ b: 525, learned: true });             // exactly what Your Days leaves
+    expect(on(590)).toEqual({ b: 525, learned: false });            // overworked days don't grow it
+    expect(on(550, 0.7)).toEqual({ b: 300, learned: false });       // more rest chosen: it stays
   });
 
   it("starts from what fills the weekdays: less room on a full-time workday, more at the weekend", async () => {
-    const { lifeRoom } = await import('./life');
+    const life = await import('./life');
+    const lifeRoom = (shape: Parameters<typeof life.lifeRoom>[0], day: string) => life.lifeRoom(shape && { chores: 90, ...shape }, day);
     const mon = '2026-11-16', sat = '2026-11-21';
-    // own time = 16h − 2h30 everyday − 1h30 chores − work/study − travel − regular things;
+    // here with 1h30 kept for chores: own time = 16h − 2h30 everyday − 1h30 chores − work/study − travel − regular things;
     // the list gets ~60% of it, rest & fun ~40% (at least 1h)
     const fulltime = { kind: 'fulltime' as const, hours: 480, commute: 60, inList: false };
     expect(lifeRoom({ work: fulltime, routines: [] }, mon)).toBe(105);                          // 3h own time → 1h45
@@ -102,7 +103,7 @@ describe('budget and layout', () => {
   });
 
   it('lets chores use their own allowance, so they never push the list below the line', () => {
-    const s: AppState = { ...emptyState(), profile: { name: 'N', life: ['fulltime'] }, tasks: [
+    const s: AppState = { ...emptyState(), profile: { name: 'N', day: { work: { kind: 'fulltime', hours: 480, commute: 60, inList: false }, routines: [], chores: 90 } }, tasks: [
       task('Write chapter', 60, { ts: 1 }), task('Laundry', 30, { ts: 2 }), task('Groceries', 30, { ts: 3 }),
     ] };
     // a full-time weekday has 1h45 for the list; the chapter (90m predicted) fits, and both chores (45m each) use the 1h30 allowance
@@ -185,12 +186,27 @@ describe('Orca mode: the other thing', () => {
 });
 
 describe('chores: your choice', () => {
-  it('None gives the chores time to your plans, and chores are planned like anything else', async () => {
+  it('keeps no time for chores unless you choose to; keeping some takes it from your plans, not your rest', async () => {
     const { lifeDay } = await import('./life');
-    const usual = lifeDay({ routines: [] }, false), none = lifeDay({ routines: [], chores: 0 }, false);
-    expect(none.chores).toBe(0);
-    expect(none.list - usual.list).toBe(90);
-    expect(none.rest).toBe(usual.rest);
+    const usual = lifeDay({ routines: [] }, false), kept = lifeDay({ routines: [], chores: 90 }, false);
+    expect(usual.chores).toBe(0);
+    expect(kept.chores).toBe(90);
+    expect(usual.list - kept.list).toBe(90);
+    expect(kept.rest).toBe(usual.rest);
+  });
+
+  it('counts finished chores as plans, also ones noted back when time was kept for them', () => {
+    const days = { [today()]: { added: 1, done: 1, worked: 100, chores: 40, star: false } };
+    const s = (chores?: number) => ({ ...emptyState(), startDate: today(), days, profile: { name: 'N', day: { routines: [], chores } } }) as AppState;
+    expect(layout(s()).planned).toBe(100);
+    expect(layout(s(90)).planned).toBe(60);
+  });
+
+  it('counts open chores in the month too, unless they have time of their own', async () => {
+    const { monthBudget } = await import('./month');
+    const s = (chores?: number) => ({ ...emptyState(), startDate: today(), tasks: [task('Laundry', 30)], profile: { name: 'N', day: { routines: [], chores } } }) as AppState;
+    expect(monthBudget(s()).planned).toBe(45);   // 30 × 1.5
+    expect(monthBudget(s(90)).planned).toBe(0);
   });
 
   it('moving a task to Home makes it a chore; moving it out makes it a plan', async () => {

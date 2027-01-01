@@ -3,8 +3,9 @@ import { today } from '../lib/dates';
 import { sum } from '../lib/format';
 import { elapsed, isVisible } from '../store/state';
 import type { AppState } from '../store/types';
-import { budget, listWorked } from './plan';
-import { isChore, isWeekend } from './life';
+import { budget, choresKept, listWorked } from './plan';
+import { isWeekend } from './life';
+import { isChoreFor } from './categories';
 
 /** The first day from `from` (inclusive) that matches, e.g. the next weekday. */
 function nextDay(from: string, match: (key: string) => boolean): string {
@@ -57,13 +58,14 @@ export function monthBudget(s: AppState, now = new Date(), todayKey = today()): 
   const daily = budget(s, todayKey);
 
   const weekday = budget(s, nextDay(todayKey, k => !isWeekend(k)));
-  const used = sum(days, ([, v]) => listWorked(v));
-  // Chores are covered by their own daily allowance, so they don't count against the list.
-  const open = s.tasks.filter(t => !t.done && isVisible(t) && !isChore(t.title));
+  const kept = choresKept(s);
+  const used = sum(days, ([, v]) => listWorked(v, kept));
+  // Chores with time of their own each day don't count against the list.
+  const open = s.tasks.filter(t => !t.done && isVisible(t) && !(kept && isChoreFor(t.title, s.groups)));
   const planned = sum(open, t => Math.max(0, estimate(s.samples, t).min - elapsed(t)));
   // The room still left: today's room minus what's already been done today, plus every remaining day in full
   // (weekdays and weekends can have different room).
-  const workedToday = s.days[todayKey] ? listWorked(s.days[todayKey]) : 0;
+  const workedToday = s.days[todayKey] ? listWorked(s.days[todayKey], kept) : 0;
   const later = Array.from({ length: daysLeft - 1 }, (_, i) => budget(s, dateKey(new Date(y, m, now.getDate() + 1 + i, 12))).b);
   const rest = sum(later, x => x) + Math.max(0, daily.b - workedToday);
   const doneThisMonth = s.tasks.filter(t => t.done && t.doneDate?.startsWith(prefix));

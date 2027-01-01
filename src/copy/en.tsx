@@ -98,7 +98,7 @@ export const copy = {
     somethingElse: '+ Something else',
     howLong: 'How long', howOften: 'How often', perWeek: (n: number) => `${n}× a week`,
     guessTitle: "Orca's Estimate: Time for Your Plans",
-    guessHelp: "How much of an ordinary day is left for the things you plan in Orcanizer, after work, meals and chores. Slide for more rest if you like.",
+    guessHelp: "How much of an ordinary day is left for the things you plan in Orcanizer, after work, meals and anything else set aside. Slide for more rest if you like.",
     guessWeekday: (work: boolean) => (work ? 'a weekday, work included' : 'a weekday'),
     guessWeekend: 'a weekend day',
     shareTitle: 'More time for plans, or for rest & fun?',
@@ -108,9 +108,9 @@ export const copy = {
       everyday: 'Meals & getting ready', chores: 'Chores & errands', list: 'For your plans', rest: 'For rest & fun' },
     takenLabel: 'Set aside',
     /** How much time a day keeps for chores & errands; None = you plan them like anything else. */
-    choresTitle: 'Time for chores & errands',
+    choresTitle: 'Set time aside for chores?',
     choresNone: 'None',
-    choresNoneHelp: "You'll plan chores yourself, like everything else.",
+    choresNoneHelp: "Add chores when you have them, like any other plan.",
     short: { work: 'work', study: 'study', travel: 'commute', routines: 'regular things', everyday: 'meals', chores: 'chores' } as Record<string, string>,
     list_: (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0] ?? ''),
     setupBanner: <>🐋 <b>Tell me about your weekdays</b> so I can size your days better.</>,
@@ -385,7 +385,7 @@ export const copy = {
       budgetTitle: 'Time for your list',
       room: (weekday: number, weekend: number, learned: boolean, fixed: boolean) =>
         `For your list: about ${fmt(weekday)} on weekdays, ${fmt(weekend)} at weekends, `
-        + (learned ? 'learned from your real days.' : `after ${fixed ? 'work or classes, ' : ''}everyday life and chores.`),
+        + (learned ? 'learned from your real days.' : `after ${fixed ? 'work or classes, ' : ''}everyday life.`),
       change: 'Change',
       left: (m: number) => `~${fmtHours(m)} left`,
       over: (m: number) => `~${fmtHours(m)} more is planned than fits`,

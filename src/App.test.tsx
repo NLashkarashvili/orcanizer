@@ -23,7 +23,7 @@ describe('App', () => {
     fireEvent.click(screen.getByText('Part-time job'));
     fireEvent.click(screen.getByText('Continue'));
     expect(screen.getByText('Anything you do regularly?')).toBeTruthy();
-    expect(document.querySelector('.db-tiles b')?.textContent).toBe('1h 30m');   // Orca's guess: a weekday, and a weekend day beside it
+    expect(document.querySelector('.db-tiles b')?.textContent).toBe('3h');   // Orca's guess: a weekday, and a weekend day beside it
     fireEvent.click(document.querySelector('.db-tiles button')!);            // tap the weekday: how it splits up, and a slider
     expect(document.querySelector('.db-share input')).toBeTruthy();
     expect(document.querySelector('.db-tiles')).toBeNull();                   // one day at a time

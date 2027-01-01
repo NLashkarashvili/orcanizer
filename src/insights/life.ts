@@ -20,10 +20,10 @@ export interface Study { kind: StudyKind; hours: number; travel: number; double?
 /** Something done regularly, e.g. the gym 3× a week for an hour. */
 export interface Routine { id: string; name: string; emoji: string; minutes: number; perWeek: number; double?: boolean }
 /** `restShare`: how much of your own time is kept for rest & fun (dragged by the user; default 40%). */
-/** `chores`: minutes a day kept for chores & errands (default 1h30; 0 = you plan chores yourself, like anything else). */
+/** `chores`: minutes a day kept for chores & errands (default none: they don't happen every day, so you add them like anything else). */
 export interface DayShape { work?: Work; study?: Study; routines: Routine[]; restShare?: number; chores?: number }
 /** The chores allowance a day keeps. */
-export const choresOf = (shape: DayShape | undefined) => shape?.chores ?? CHORES;
+export const choresOf = (shape: DayShape | undefined) => shape?.chores ?? 0;
 /** The choices for it, in minutes. */
 export const CHORE_CHOICES = [0, 30, 60, 90, 120];
 
@@ -50,8 +50,8 @@ export const ROUTINE_PRESETS: Omit<Routine, 'id'>[] = [
 const AWAKE = 16 * 60;
 /** Meals, body care, getting ready. */
 export const EVERYDAY = 150;
-/** Chores and errands. Chore tasks you add use this first, so they don't eat into your list. */
-export const CHORES = 90;
+/** Left out when rest & fun is worked out, so your rest is the same whatever you keep for chores. What chores don't keep goes to your plans. */
+const CHORES_SHARE = 90;
 /** The share of your own time kept for rest and fun, and never less than an hour. */
 export const REST_SHARE = 0.4;
 /** How far the rest & fun share can be dragged. */
@@ -90,9 +90,9 @@ export function lifeDay(shape: DayShape | undefined, weekend: boolean) {
   const travel = (work?.commute ?? 0) + (study?.travel ?? 0);
   const perDay = (rs: Routine[]) => Math.round(sum(rs, r => r.minutes * r.perWeek) / 7);
   const routines = perDay(shape?.routines ?? []);
-  const own = Math.max(0, AWAKE - EVERYDAY - CHORES - workHours - studyHours - travel - routines);
+  const own = Math.max(0, AWAKE - EVERYDAY - CHORES_SHARE - workHours - studyHours - travel - routines);
   let list: number, rest: number;
-  if (!shape) { list = UNKNOWN_ROOM; rest = Math.max(0, own - list); }
+  if (!shape) { list = UNKNOWN_ROOM - CHORES_SHARE; rest = Math.max(0, own - list); }
   else {
     rest = Math.min(own, Math.max(MIN_REST, own * (shape.restShare ?? REST_SHARE)));
     list = Math.max(MIN_ROOM, Math.round((own - rest) / 15) * 15);
@@ -100,7 +100,7 @@ export function lifeDay(shape: DayShape | undefined, weekend: boolean) {
   }
   // Chores you plan yourself: the time a day would keep for them goes to your plans instead (where they now live).
   const chores = choresOf(shape);
-  list += CHORES - chores;
+  list += CHORES_SHARE - chores;
   // On very full days the minimum hour for your list comes out of everyday life.
   const everyday = Math.max(0, Math.min(EVERYDAY, AWAKE - workHours - studyHours - travel - routines - chores - list - rest));
   // Work lives in its own block on Today (its time set aside), so it never adds to the list's room.
