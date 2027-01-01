@@ -197,6 +197,20 @@ describe('meals & getting ready', () => {
   });
 });
 
+describe('very full days', () => {
+  it('never hold more than 16 hours, and keep an hour of rest whenever it fits', async () => {
+    const { lifeDay } = await import('./life');
+    const day = (hours: number, commute: number, everyday: number, chores = 0) => lifeDay({ work: { kind: 'fulltime', hours, commute, inList: false }, routines: [], everyday, chores }, false);
+    expect(day(480, 60, 292).rest).toBeGreaterThanOrEqual(60);
+    expect(day(720, 90, 150, 120)).toMatchObject({ list: 30, rest: 0, everyday: 0 });
+    for (let h = 60; h <= 720; h += 60) for (let c = 0; c <= 240; c += 30) for (let m = 30; m <= 300; m += 7) for (const ch of [0, 30, 120]) {
+      const d = day(h, c, m, ch), all = d.work + d.travel + d.everyday + d.chores + d.list + d.rest;
+      if (h + c + ch <= 960 && all > 960) throw new Error(`${h} ${c} ${m} ${ch}: ${all} minutes`);
+      if (960 - h - c - m - ch >= 120 && (d.rest < 60 || d.list < 60)) throw new Error(`${h} ${c} ${m} ${ch}: rest ${d.rest}, plans ${d.list}`);
+    }
+  });
+});
+
 describe('chores: your choice', () => {
   it('keeps no time for chores unless you choose to; what you keep comes out of your own time', async () => {
     const { lifeDay } = await import('./life');
@@ -231,6 +245,16 @@ describe('chores: your choice', () => {
     const s = (chores?: number) => ({ ...emptyState(), startDate: today(), tasks: [task('Laundry', 30)], profile: { name: 'N', day: { routines: [], chores } } }) as AppState;
     expect(monthBudget(s()).planned).toBe(45);   // 30 × 1.5
     expect(monthBudget(s(90)).planned).toBe(0);
+  });
+
+  it('counts in the month only what needs time of its own, and chores only past the time kept for them', async () => {
+    const { monthBudget } = await import('./month');
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-30T10:00') });   // the last day of the month
+    try {
+      const s = (tasks: Task[], chores?: number) => ({ ...emptyState(), startDate: today(), tasks, profile: { name: 'N', day: { routines: [], chores } } }) as AppState;
+      expect(monthBudget(s([task('Cleaning', 60, { fixed: true }), task('Laundry', 30, { orca: true })])).planned).toBe(0);
+      expect(monthBudget(s([task('Cleaning', 60)], 30)).planned).toBe(60);   // 90 expected, 30 of it kept for chores
+    } finally { vi.useRealTimers(); }
   });
 
   it('moving a task to Home makes it a chore; moving it out makes it a plan', async () => {

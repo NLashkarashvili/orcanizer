@@ -380,6 +380,16 @@ describe('App', () => {
     expect(document.documentElement.dataset.look).toBe('dark');
   });
 
+  it("keeps the look you picked when the device won't save it", async () => {
+    const { getLook, setLook } = await import('./lib/look');
+    const save = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('full'); });
+    setLook('light');
+    save.mockRestore();
+    expect(getLook()).toBe('light');
+    setLook('dark');
+    expect(getLook()).toBe('dark');
+  });
+
   it('tapping Orca at the top of Today opens Your Orca', async () => {
     localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
     await renderApp();

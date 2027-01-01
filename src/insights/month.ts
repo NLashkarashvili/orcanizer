@@ -1,10 +1,10 @@
 import { estimate } from './estimate';
 import { today } from '../lib/dates';
 import { sum } from '../lib/format';
-import { elapsed, isVisible } from '../store/state';
+import { coveredByBlock, elapsed } from '../store/state';
 import type { AppState } from '../store/types';
-import { budget, choresKept, listWorked } from './plan';
-import { isWeekend } from './life';
+import { budget, choresKept, layout, listWorked } from './plan';
+import { choresOf, isWeekend, shapeOf } from './life';
 import { isChoreFor } from './categories';
 
 /** The first day from `from` (inclusive) that matches, e.g. the next weekday. */
@@ -60,9 +60,12 @@ export function monthBudget(s: AppState, now = new Date(), todayKey = today()): 
   const weekday = budget(s, nextDay(todayKey, k => !isWeekend(k)));
   const kept = choresKept(s);
   const used = sum(days, ([, v]) => listWorked(v, kept));
-  // Chores with time of their own each day don't count against the list.
-  const open = s.tasks.filter(t => !t.done && isVisible(t) && !(kept && isChoreFor(t.title, s.groups)));
-  const planned = sum(open, t => Math.max(0, estimate(s.samples, t).min - elapsed(t)));
+  // Only what needs time of its own: regular things, Orca mode and what's inside a block are covered already.
+  const open = layout(s).open.filter(t => !t.fixed && !t.orca && !coveredByBlock(s, t));
+  const left = (chore: boolean) => sum(open.filter(t => (kept && isChoreFor(t.title, s.groups)) === chore), t => Math.max(0, estimate(s.samples, t).min - elapsed(t)));
+  // Chores use the time kept for them through the rest of the month first; only what's over counts against the list.
+  const choreRoom = Math.max(0, choresOf(shapeOf(s.profile)) * daysLeft - (s.days[todayKey]?.chores ?? 0));
+  const planned = left(false) + Math.max(0, left(true) - choreRoom);
   // The room still left: today's room minus what's already been done today, plus every remaining day in full
   // (weekdays and weekends can have different room).
   const workedToday = s.days[todayKey] ? listWorked(s.days[todayKey], kept) : 0;

@@ -98,7 +98,9 @@ export function lifeDay(shape: DayShape | undefined, weekend: boolean) {
   if (!shape) { list = UNKNOWN_ROOM; rest = Math.max(0, own - list); }
   else {
     rest = Math.min(own, Math.max(MIN_REST, own * (shape.restShare ?? REST_SHARE)));
-    list = Math.max(MIN_ROOM, Math.round((own - rest) / 15) * 15);
+    const most = own >= MIN_ROOM + MIN_REST ? own - MIN_REST : own;   // rounding never takes the hour of rest
+    const awake = Math.max(0, AWAKE - chores - workHours - studyHours - travel - routines);   // and a very full day has no more than what's left of it
+    list = Math.min(awake, Math.max(MIN_ROOM, Math.min(most, Math.round((own - rest) / 15) * 15)));
     rest = Math.max(0, own - list);
   }
   // On very full days the minimum hour for your list comes out of everyday life.

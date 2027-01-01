@@ -5,8 +5,12 @@ export type Look = 'dark' | 'light';
 /** The page background (bg) in styles.css, for the browser's own bar. */
 const BAR: Record<Look, string> = { dark: '#0A1621', light: '#F3F7F8' };
 
+/** The look picked when the device wouldn't save it: it lasts until the app closes. */
+let unsaved: Look | null = null;
+
 /** Dark unless the user picked light on this device. */
 export function getLook(): Look {
+  if (unsaved) return unsaved;
   try { return localStorage.getItem(LOOK_KEY) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
 }
 
@@ -18,6 +22,6 @@ export function showLook(look: Look = getLook()) {
 }
 
 export function setLook(look: Look) {
-  try { localStorage.setItem(LOOK_KEY, look); } catch { /* it lasts until the app closes */ }
+  try { localStorage.setItem(LOOK_KEY, look); unsaved = null; } catch { unsaved = look; }
   showLook(look);
 }
