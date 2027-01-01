@@ -40,7 +40,7 @@ A day is about 16 awake hours. Orca sets aside, from **Your Days**:
 |---|---|
 | Work or study, and getting there | weekdays only, your hours |
 | Regular things (gym, music…) | spread over the week |
-| Meals & getting ready | 2h 30m |
+| Meals & getting ready | 2h 30m, or your own time (30m to 5h) |
 | Chores & errands | your choice: None (default), 30m, 1h, 1h 30m, 2h |
 
 What's left is your own time: part **for your plans**, part **for rest & fun** (the slider, 40% rest by default). Chores don't happen every day, so no time is kept for them unless you choose it: you add them when you have them, and they use the time for your plans like anything else. Keeping time for chores takes it from your plans, never from your rest.

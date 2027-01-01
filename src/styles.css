@@ -1346,6 +1346,12 @@ button.db-tiles { all: unset; display: grid; grid-template-columns: 1fr 1fr; gap
 .db-r.plans b, .db-r.plans span { color: var(--mint); }
 .db-rows { padding-top: 10px; border-top: 1px solid var(--line); }
 .db-r.taken b { color: var(--muted); }
+button.db-r { width: 100%; padding: 0; background: none; text-align: left; }
+.db-chev { display: inline-block; transition: transform .2s; }
+.db-chev.open { transform: rotate(90deg); }
+.db-parts { display: grid; gap: 8px; padding-left: 22px; }
+.db-part { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.db-part b { font-weight: 900; }
 
 /* Your Days: how much time a day keeps for chores (None → you plan them yourself) */
 .db-chores { display: grid; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }

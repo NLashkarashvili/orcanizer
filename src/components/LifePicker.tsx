@@ -2,7 +2,7 @@ import { CatIcon, routineIcon } from './CatIcon';
 import { useState } from 'react';
 import { copy } from '../copy/en';
 import {
-  CHORE_CHOICES, choresOf, lifeDay, REST_RANGE, REST_SHARE, ROUTINE_PRESETS, STUDY_DEFAULTS, WORK_DEFAULTS,
+  CHORE_CHOICES, choresOf, EVERYDAY_RANGE, everydayOf, lifeDay, REST_RANGE, REST_SHARE, ROUTINE_PRESETS, STUDY_DEFAULTS, WORK_DEFAULTS,
   type DayShape, type Routine, type StudyKind, type WorkKind,
 } from '../insights/life';
 import { fmt, parseTime, uid } from '../lib/format';
@@ -108,6 +108,7 @@ export function RoutineSetup({ value, onChange }: { value: DayShape; onChange: (
 export function DayBar({ shape, onChange }: { shape: DayShape; onChange?: (d: DayShape) => void }) {
   // Two tiles first: free time on a weekday and on a weekend day. Tap one to see how that day splits up and adjust it.
   const [day, setDay] = useState<'weekday' | 'weekend' | null>(null);
+  const [open, setOpen] = useState(false);   // what's set aside, part by part
   const share = shape.restShare ?? REST_SHARE;
   const wd = lifeDay(shape, false), we = lifeDay(shape, true);
   const head = <div className="db-head">{c.guessTitle}<Help text={c.guessHelp} label={c.guessTitle} /></div>;
@@ -136,7 +137,13 @@ export function DayBar({ shape, onChange }: { shape: DayShape; onChange?: (d: Da
       </div>
       {/* The rows follow the bar, left to right: set aside, your plans, rest & fun */}
       <div className="db-rows">
-        <div className="db-r taken"><i className="db-taken" /><span>{c.takenLabel}<small>{c.list_(taken.map(([k]) => c.short[k]))}</small></span><b>{fmt(takenMin)}</b></div>
+        <button type="button" className="db-r taken" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <i className="db-taken" /><span>{c.takenLabel} <span className={`db-chev ${open ? 'open' : ''}`} aria-hidden="true">›</span>{!open && <small>{c.list_(taken.map(([k]) => c.short[k]))}</small>}</span><b>{fmt(takenMin)}</b>
+        </button>
+        {open && <div className="db-parts">
+          {taken.filter(([k]) => k !== 'everyday' || !onChange).map(([k, m]) => <div key={k} className="db-part"><span>{c.parts[k]}</span><b>{fmt(m)}</b></div>)}
+          {onChange && <Stepper label={c.parts.everyday} value={everydayOf(shape)} step={15} min={EVERYDAY_RANGE[0]} max={EVERYDAY_RANGE[1]} onChange={everyday => onChange({ ...shape, everyday })} />}
+        </div>}
         <div className="db-r plans"><i className="db-list" /><span>{c.parts.list}</span><b>{fmt(d.list)}</b></div>
         <div className="db-r"><i className="db-rest" /><span>{c.parts.rest}</span><b>{fmt(d.rest)}</b></div>
       </div>

@@ -185,6 +185,18 @@ describe('Orca mode: the other thing', () => {
   });
 });
 
+describe('meals & getting ready', () => {
+  it('takes your own time for them: less leaves more for plans and for rest', async () => {
+    const { lifeDay } = await import('./life');
+    const usual = lifeDay({ routines: [] }, false), quick = lifeDay({ routines: [], everyday: 60 }, false);
+    expect(usual.everyday).toBe(150);
+    expect(quick.everyday).toBe(60);
+    expect(quick.list).toBeGreaterThan(usual.list);
+    expect(quick.rest).toBeGreaterThan(usual.rest);
+    expect(quick.list + quick.rest - usual.list - usual.rest).toBe(90);
+  });
+});
+
 describe('chores: your choice', () => {
   it('keeps no time for chores unless you choose to; keeping some takes it from your plans, not your rest', async () => {
     const { lifeDay } = await import('./life');
