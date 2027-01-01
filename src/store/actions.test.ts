@@ -349,10 +349,10 @@ describe('what fills your weekdays', () => {
     expect(before.weekday).toBe(200);                 // learned from real days
     actions.setDay({ work: { kind: 'fulltime', hours: 480, commute: 60, inList: false }, routines: [] });
     const after = monthBudget(s, new Date());
-    expect(after.weekday).toBe(195);                  // fresh start from the new answer
+    expect(after.weekday).toBe(165);                  // fresh start from the new answer
     expect(after.left).toBeLessThan(before.left);
     actions.setDay({ work: { kind: 'parttime', hours: 240, commute: 30, inList: false }, study: { kind: 'uni', hours: 240, travel: 60 }, routines: [] });
-    expect(monthBudget(s, new Date()).weekday).toBe(180);
+    expect(monthBudget(s, new Date()).weekday).toBe(150);
   });
 });
 

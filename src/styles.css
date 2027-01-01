@@ -711,36 +711,9 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .bc-room { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .bc-change { margin-left: 6px; font: inherit; font-size: 13px; font-weight: 900; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 
-/* Orca's guess of a weekday, as a 16-hour bar */
+/* Orca's guess of your own time: two days, one bar to drag, and what's set aside */
 .daybar { margin: 6px 0 22px; padding: 12px 14px 14px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); text-align: left; }
 .db-head { font-size: 14px; font-weight: 800; color: var(--ink); }
-.db-guess { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 12px; }
-.db-guess div { display: grid; }
-.db-guess b { font-size: 24px; font-weight: 900; letter-spacing: -.01em; color: var(--mint); line-height: 1.15; }
-.db-guess span { font-size: 12px; font-weight: 700; color: var(--muted); }
-.db-track { display: flex; height: 16px; border-radius: 8px; overflow: hidden; gap: 2px; }
-.db-track i { display: block; flex-basis: 0; transition: flex-grow .5s cubic-bezier(.2,.8,.3,1); }
-.db-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px; margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--muted); }
-.db-legend > span { display: flex; align-items: center; gap: 6px; }
-.db-legend b { margin-left: auto; color: var(--ink); font-weight: 800; }
-.db-legend i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
-/* one family of sea blues for what's fixed, fading lighter; mint for your list, pale mint for rest & fun */
-.db-work, .db-study { background: color-mix(in srgb, var(--muted) 85%, var(--bg)); }
-.db-travel { background: color-mix(in srgb, var(--muted) 68%, var(--bg)); }
-.db-routines { background: color-mix(in srgb, var(--muted) 54%, var(--bg)); }
-.db-everyday { background: color-mix(in srgb, var(--muted) 40%, var(--bg)); }
-.db-chores { background: color-mix(in srgb, var(--muted) 28%, var(--bg)); }
-.db-list { background: var(--mint); }
-.db-worklist { background: color-mix(in srgb, var(--mint) 70%, var(--muted)); }
-.db-rest { background: color-mix(in srgb, var(--mint) 32%, var(--bg)); }
-.db-share { display: grid; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
-.db-share-l { font-size: 13px; font-weight: 800; color: var(--ink); }
-.db-share input { -webkit-appearance: none; appearance: none; width: 100%; height: 12px; border-radius: 6px; margin: 4px 0; cursor: pointer; outline: none;
-  background: linear-gradient(90deg, var(--mint) 0 var(--p), color-mix(in srgb, var(--mint) 32%, var(--bg)) var(--p) 100%); }
-.db-share input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: var(--card); border: 4px solid var(--mint); box-shadow: var(--shadow); }
-.db-share input::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--card); border: 4px solid var(--mint); box-shadow: var(--shadow); }
-.db-share input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--sky); outline-offset: 2px; }
-.db-share-ends { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); }
 
 /* hours, commute and regular things: small steppers, no dropdowns */
 .lp-detail { display: grid; gap: 6px; padding: 8px 10px; border-radius: 14px; background: var(--surface); }
@@ -749,7 +722,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .stepper b { text-align: center; font-weight: 900; font-size: 13px; white-space: nowrap; }
 .stepper .st-v { width: auto; height: 32px; border-radius: 10px; background: none; box-shadow: none; font-size: 13px; font-weight: 900; white-space: nowrap; text-decoration: underline dotted var(--muted); text-underline-offset: 4px; }
 .stepper .st-in { width: 100%; height: 32px; border-radius: 10px; border: 2px solid var(--accent); background: var(--card); color: var(--ink); font: inherit; font-size: 13px; font-weight: 900; text-align: center; outline: 0; }
-.stepper button { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--card); color: var(--ink); font: inherit; font-size: 18px; font-weight: 900; box-shadow: var(--shadow); cursor: pointer; }
+.stepper button { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--mint-soft); color: var(--ink); font: inherit; font-size: 18px; font-weight: 900; cursor: pointer; }
 .stepper button:disabled { opacity: .35; }
 .lp-yesno { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .lp-yesno span { flex: 1; text-align: left; }
@@ -763,6 +736,37 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .help-tip { position: absolute; z-index: 20; top: calc(100% + 8px); right: -8px; width: min(260px, 80vw); padding: 10px 12px; border-radius: 14px; background: var(--card); color: var(--ink);
   box-shadow: var(--shadow), 0 0 0 1px var(--line); font-size: 13px; font-weight: 700; line-height: 1.4; letter-spacing: 0; text-transform: none; text-align: left; animation: fade .15s; }
 .db-head { display: flex; align-items: center; justify-content: space-between; }
+.daybar { --rest: color-mix(in srgb, var(--mint) 34%, var(--card)); --rest-ink: color-mix(in srgb, var(--mint) 60%, var(--ink)); }
+.daybar .db-hint { margin: 2px 0 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.db-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.db-tiles button { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--bg); text-align: left; box-shadow: inset 0 0 0 1.5px var(--line); transition: box-shadow .15s, background .15s; }
+.db-tiles button.on { background: var(--mint-soft); box-shadow: inset 0 0 0 2px var(--mint); }
+.db-tiles b { font-size: 22px; font-weight: 900; color: var(--ink); }
+.db-tiles span { font-size: 12px; font-weight: 700; color: var(--muted); }
+.db-split { display: flex; justify-content: space-between; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 800; }
+.db-split span { display: grid; }
+.db-split b { font-size: 20px; font-weight: 900; line-height: 1.2; }
+.db-plans { color: var(--mint); }
+.db-restful { color: var(--rest-ink); text-align: right; }
+.db-drag { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 6px 0 0; border-radius: 14px; background: none; cursor: grab; outline: none; touch-action: pan-y;
+  --split: linear-gradient(90deg, var(--mint) 0 calc(14px + (100% - 28px) * var(--p)), var(--rest) 0); }
+.db-drag:active { cursor: grabbing; }
+.db-drag::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: var(--split); }
+.db-drag::-moz-range-track { height: 12px; border-radius: 6px; background: var(--split); }
+.db-drag::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -8px; border-radius: 50%; background: #fff; border: 4px solid var(--mint); box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.db-drag::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 4px solid var(--mint); box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.db-drag:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+.db-aside { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 12px 0 0; text-align: left; font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--muted); }
+.db-aside span b { color: var(--ink); font-weight: 900; }
+.db-aside > b { flex: none; padding: 6px 12px; border-radius: 999px; background: var(--mint-soft); color: var(--rest-ink); font-weight: 800; transition: box-shadow .15s; }
+.db-parts { display: grid; gap: 8px; margin-top: 12px; }
+.db-part { display: grid; grid-template-columns: 1fr 146px; align-items: center; font-size: 13px; font-weight: 700; color: var(--muted); }
+.db-part b { text-align: center; font-weight: 900; color: var(--ink); }
+.db-part small { display: block; font-size: 12px; }
+@media (hover: hover) {
+  .db-tiles button:hover { box-shadow: inset 0 0 0 2px var(--mint); }
+  .db-aside:hover > b { box-shadow: inset 0 0 0 2px var(--mint); }
+}
 .routines { display: grid; gap: 8px; margin: 8px 0 12px; width: 100%; }
 .rt-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .rt-new { grid-column: 1 / -1; }
@@ -1315,49 +1319,7 @@ h1 .hello i { font-style: normal; font-size: 20px; color: var(--muted); vertical
 .yo-pill { display: flex; align-items: center; gap: 8px; margin: -6px 0 14px; padding: 4px 14px 4px 8px; border-radius: 999px; background: var(--sky-soft); color: var(--sky); font-weight: 800; font-size: 14px; width: fit-content; }
 .yo-pill i { font-style: normal; font-weight: 900; }
 .daybar.compact { padding: 12px 14px; }
-.db-line { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--muted); line-height: 1.45; }
-.db-line b { color: var(--mint); font-weight: 900; }
-.db-two { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 10px; margin-top: 6px; font-size: 13px; font-weight: 800; color: var(--muted); }
-.db-two b { color: var(--mint); font-weight: 900; font-size: 15px; min-width: 52px; text-align: right; }
-.db-two .db-track { height: 12px; }
-.db-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.db-tiles div { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--bg); }
-.db-tiles b { font-size: 22px; font-weight: 900; color: var(--mint); }
-.db-tiles span { font-size: 12px; font-weight: 700; color: var(--muted); }
-button.db-tiles { all: unset; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; cursor: pointer; }
-.db-adjust { display: block; margin: 8px 0 0 auto; font-size: 13px; font-weight: 800; color: var(--sky); }
-.db-barl { margin: 2px 0 6px; font-size: 12px; font-weight: 800; color: var(--muted); }
-.db-fold { display: block; margin: 12px auto 0; padding: 6px 18px; border-radius: 999px; background: var(--bg); font-size: 13px; font-weight: 800; color: var(--ink); }
-.db-tiles { margin-top: 8px; }
-.db-tiles button { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--bg); text-align: left; }
-.db-tiles button b { font-size: 22px; font-weight: 900; color: var(--mint); }
-.db-tiles button span { font-size: 12px; font-weight: 700; color: var(--muted); }
-.db-back { font-size: 14px; font-weight: 800; color: var(--ink); padding: 0; margin-bottom: 8px; }
-.db-one { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
-.db-one b { font-size: 24px; font-weight: 900; color: var(--mint); }
-.db-one span { font-size: 13px; font-weight: 700; color: var(--muted); }
-.db-taken { background: color-mix(in srgb, var(--muted) 45%, var(--bg)); }
-.db-rows { display: grid; gap: 8px; margin-top: 12px; }
-.db-r { display: grid; grid-template-columns: 12px 1fr auto; align-items: start; gap: 10px; font-size: 14px; font-weight: 800; color: var(--ink); }
-.db-r i { width: 12px; height: 12px; border-radius: 4px; margin-top: 3px; }
-.db-r b { font-weight: 900; }
-.db-r.taken { color: var(--muted); }
-.db-r small { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--muted); line-height: 1.4; }
-.db-r.plans b, .db-r.plans span { color: var(--mint); }
-.db-rows { padding-top: 10px; border-top: 1px solid var(--line); }
-.db-r.taken b { color: var(--muted); }
-button.db-r { width: 100%; padding: 0; background: none; text-align: left; }
-.db-chev { display: inline-block; transition: transform .2s; }
-.db-chev.open { transform: rotate(90deg); }
-.db-parts { display: grid; gap: 8px; padding-left: 22px; }
-.db-part { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
-.db-part b { font-weight: 900; }
 
-/* Your Days: how much time a day keeps for chores (None → you plan them yourself) */
-.db-chores { background: none; display: grid; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
-.db-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.db-chips button { flex: 1 1 auto; min-width: 44px; padding: 8px 10px; border-radius: 12px; font-size: 13px; font-weight: 800; color: var(--muted); background: var(--card-2, rgba(255,255,255,.04)); border: 1px solid var(--line); }
-.db-chips button.on { color: var(--ink); border-color: var(--mint, var(--accent)); box-shadow: inset 0 0 0 1px var(--mint, var(--accent)); }
 
 .tabs .tab-orca { display: block; margin: -3px auto; }   /* bigger orca, same tab height */
 

@@ -76,9 +76,9 @@ describe('budget and layout', () => {
     const days = (worked: number) => Object.fromEntries(['2026-11-10', '2026-11-11', '2026-11-12'].map(k => [k, { added: 1, done: 1, worked, star: false }]));
     const on = (worked: number, restShare?: number) => budget({ days: days(worked), profile: { name: 'N', day: { routines: [], restShare } } }, '2026-11-16');
     expect(on(200)).toEqual({ b: 200, learned: true });             // a lighter pace: a smaller day
-    expect(on(525)).toEqual({ b: 525, learned: true });             // exactly what Your Days leaves
-    expect(on(590)).toEqual({ b: 525, learned: false });            // overworked days don't grow it
-    expect(on(550, 0.7)).toEqual({ b: 300, learned: false });       // more rest chosen: it stays
+    expect(on(480)).toEqual({ b: 480, learned: true });             // exactly what Your Days leaves
+    expect(on(590)).toEqual({ b: 480, learned: false });            // overworked days don't grow it
+    expect(on(550, 0.7)).toEqual({ b: 240, learned: false });       // more rest chosen: it stays
   });
 
   it("starts from what fills the weekdays: less room on a full-time workday, more at the weekend", async () => {
@@ -198,13 +198,25 @@ describe('meals & getting ready', () => {
 });
 
 describe('chores: your choice', () => {
-  it('keeps no time for chores unless you choose to; keeping some takes it from your plans, not your rest', async () => {
+  it('keeps no time for chores unless you choose to; what you keep comes out of your own time', async () => {
     const { lifeDay } = await import('./life');
     const usual = lifeDay({ routines: [] }, false), kept = lifeDay({ routines: [], chores: 90 }, false);
     expect(usual.chores).toBe(0);
     expect(kept.chores).toBe(90);
-    expect(usual.list - kept.list).toBe(90);
-    expect(kept.rest).toBe(usual.rest);
+    expect(usual.list + usual.rest - kept.list - kept.rest).toBe(90);
+  });
+
+  it('keeps the share of rest you chose, to the nearest 15 minutes, and the day adds up to 16 hours', async () => {
+    const { lifeDay } = await import('./life');
+    const work = { kind: 'fulltime' as const, hours: 480, commute: 60, inList: false };
+    const gym = { id: 'g', name: 'Gym', emoji: '', minutes: 60, perWeek: 3 };
+    for (const restShare of [0.2, 0.4, 0.7]) {
+      const d = lifeDay({ work, routines: [gym], restShare }, false);
+      expect(d.routines).toBe(30);                                   // 26 minutes a day on average
+      expect(d.list + d.rest).toBe(240);
+      expect(Math.abs(d.rest - 240 * restShare)).toBeLessThanOrEqual(12);
+      expect(d.work + d.travel + d.routines + d.everyday + d.list + d.rest).toBe(960);
+    }
   });
 
   it('counts finished chores as plans, also ones noted back when time was kept for them', () => {

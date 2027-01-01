@@ -23,21 +23,20 @@ describe('App', () => {
     fireEvent.click(screen.getByText('Part-time job'));
     fireEvent.click(screen.getByText('Continue'));
     expect(screen.getByText('Anything you do regularly?')).toBeTruthy();
-    expect(document.querySelector('.db-tiles b')?.textContent).toBe('3h');   // Orca's guess: a weekday, and a weekend day beside it
-    fireEvent.click(document.querySelector('.db-tiles button')!);            // tap the weekday: how it splits up, and a slider
-    expect(document.querySelector('.db-share input')).toBeTruthy();
-    expect(document.querySelector('.db-tiles')).toBeNull();                   // one day at a time
-    fireEvent.click(screen.getByRole('button', { name: /Set aside/ }));       // opens: each part, and meals can be changed
-    const planned = () => document.querySelector('.db-r.plans b')!.textContent;
-    const before = planned();
+    const own = () => document.querySelector('.db-tiles button.on b')!.textContent, plans = () => document.querySelector('.db-plans b')!.textContent, rest = () => document.querySelector('.db-restful b')!.textContent;
+    expect([own(), plans(), rest()]).toEqual(['4h', '2h 30m', '1h 30m']);      // a weekday's own time, split 60/40
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '0' } }); // dragged all the way: some time for plans always stays
+    expect(plans()).toBe('1h 15m');
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '60' } });
+    fireEvent.click(screen.getByText('Tap to change'));                       // what's set aside opens, and any part can be changed
     fireEvent.click(screen.getByLabelText('Meals & getting ready −'));
     fireEvent.click(screen.getByLabelText('Meals & getting ready −'));
     expect(screen.getByLabelText('Meals & getting ready: 2h')).toBeTruthy();
-    expect(planned()).not.toBe(before);
-    fireEvent.click(screen.getByLabelText('Meals & getting ready +'));
-    fireEvent.click(screen.getByLabelText('Meals & getting ready +'));
-    fireEvent.click(screen.getByText(/‹ Orca's Estimate/));                  // and back to the two tiles
-    expect(document.querySelector('.db-tiles')).toBeTruthy();
+    expect(own()).toBe('4h 30m');
+    fireEvent.click(screen.getByText('on a weekend day'));                    // the other day: no work in it
+    expect(screen.queryByLabelText('Work −')).toBeNull();
+    fireEvent.click(screen.getByText('on a weekday'));
+    expect(screen.getByLabelText('Work −')).toBeTruthy();
     fireEvent.click(screen.getByText('Gym'));
     fireEvent.click(screen.getByText('Start Orcanizing'));
     expect(screen.getByText(/Nila/)).toBeTruthy();

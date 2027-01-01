@@ -39,11 +39,11 @@ A day is about 16 awake hours. Orca sets aside, from **Your Days**:
 | Set aside | How much |
 |---|---|
 | Work or study, and getting there | weekdays only, your hours |
-| Regular things (gym, music…) | spread over the week |
+| Regular things (gym, music…) | spread over the week, to the nearest 15 minutes |
 | Meals & getting ready | 2h 30m, or your own time (30m to 5h) |
-| Chores & errands | your choice: None (default), 30m, 1h, 1h 30m, 2h |
+| Chores & errands | your choice: None (default), up to 2h |
 
-What's left is your own time: part **for your plans**, part **for rest & fun** (the slider, 40% rest by default). Chores don't happen every day, so no time is kept for them unless you choose it: you add them when you have them, and they use the time for your plans like anything else. Keeping time for chores takes it from your plans, never from your rest.
+What's left is your own time: part **for your plans**, part **for rest & fun** (the bar you drag, 40% rest by default; never less than an hour while there's room). Chores don't happen every day, so no time is kept for them unless you choose it: you add them when you have them, and they use the time for your plans like anything else. Time kept for chores comes out of your own time before it's split, like meals.
 
 After a few tracked days, "for your plans" follows your real pace instead (weekdays and weekends separately). It can get smaller that way, but never bigger than **Your Days** leaves for plans: busy days never use up the rest you chose.
 
