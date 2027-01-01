@@ -14,6 +14,7 @@ export const listWorked = (v: DayStats) => Math.max(0, v.worked - (v.chores ?? 0
 /**
  * How much room a day has for your list. Orca's first guess comes from what fills your weekdays;
  * once a few days are tracked it switches to your real pace, weekdays and weekends learned separately.
+ * The pace can make a day's room smaller, never bigger than Your Days leaves: the rest you chose stays yours.
  */
 export function budget(s: Pick<AppState, 'days'> & { profile?: AppState['profile'] }, dayKey = today()) {
   const past = Object.entries(s.days)
@@ -23,7 +24,9 @@ export function budget(s: Pick<AppState, 'days'> & { profile?: AppState['profile
   const shape = shapeOf(s.profile);
   const pick = same.length >= 3 ? same : past.length >= 3 && !shape ? past.slice(-14) : null;
   if (!pick) return { b: lifeRoom(shape, dayKey), learned: false };
-  return { b: clamp(sum(pick, ([, v]) => listWorked(v)) / pick.length, 60, 600), learned: true };
+  const pace = clamp(sum(pick, ([, v]) => listWorked(v)) / pick.length, 60, 600);
+  const most = shape ? lifeRoom(shape, dayKey) : Infinity;
+  return pace <= most ? { b: pace, learned: true } : { b: most, learned: false };
 }
 
 /** Started (timer running, or paused with time on it) and not ticked off yet. */
