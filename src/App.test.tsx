@@ -10,7 +10,7 @@ async function renderApp(search = '') {
 }
 
 beforeEach(() => localStorage.clear());
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('App', () => {
   it('walks through onboarding to Today', async () => {
@@ -398,6 +398,7 @@ describe('App', () => {
   });
 
   it('has a Logbook tab: this month first, one activity if you like, Orca the analyst, and what was finished', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-28T09:00') });   // late in a month: on the 1st, the demo week is all last month
     await renderApp('?demo&weekshow');
     fireEvent.click(screen.getByText('See your week'));
     expect(screen.queryByRole('tab', { name: 'Month' })).toBeNull();

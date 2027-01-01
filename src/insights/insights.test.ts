@@ -72,6 +72,15 @@ describe('budget and layout', () => {
     expect(budget({ days })).toEqual({ b: 120, learned: true });
   });
 
+  it('lets a real pace make the day smaller, but never take the rest you chose', () => {
+    const days = (worked: number) => Object.fromEntries(['2026-11-10', '2026-11-11', '2026-11-12'].map(k => [k, { added: 1, done: 1, worked, star: false }]));
+    const on = (worked: number, restShare?: number) => budget({ days: days(worked), profile: { name: 'N', day: { routines: [], restShare } } }, '2026-11-16');
+    expect(on(200)).toEqual({ b: 200, learned: true });             // a lighter pace: a smaller day
+    expect(on(435)).toEqual({ b: 435, learned: true });             // exactly what Your Days leaves
+    expect(on(550)).toEqual({ b: 435, learned: false });            // overworked days don't grow it
+    expect(on(550, 0.7)).toEqual({ b: 210, learned: false });       // more rest chosen: it stays
+  });
+
   it("starts from what fills the weekdays: less room on a full-time workday, more at the weekend", async () => {
     const { lifeRoom } = await import('./life');
     const mon = '2026-11-16', sat = '2026-11-21';
