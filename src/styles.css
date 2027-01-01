@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   /* Ocean theme: deep-sea ink, sea teal, coral, gold, starlight silver */
   --bg: #F3F7F8; --surface: #E3EFF3; --card: #FFFFFF; --ink: #0F2233; --muted: #6B7D8C; --line: #E1E9ED; --danger: #D93F3F;
   --accent: #FF6B4A; --accent-soft: #FFE7E0;
@@ -21,28 +22,28 @@
   --shadow: 0 1px 2px rgba(15,34,51,.04), 0 8px 24px rgba(15,34,51,.06);
   --focus-bg: #0F2233; --focus-ink: #F3F7F8;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0A1621; --surface: #0F2131; --card: #122231; --ink: #E8F0F4; --muted: #8BA0AF; --line: #1E3243; --danger: #FF6B6B;
-    --accent: #FF7F62; --accent-soft: #3A2420;
-    --sun: #F7C24F; --sun-soft: #33301F;
-    --gold: #F7C24F; --gold-edge: #C9951F;
-    --mint: #2FCDBB; --mint-soft: #123330;
-    --sky: #5B9CF0; --sky-soft: #16283F;
-    --orca: #2B4A63; --orca-belly: #E8F0F4; --orca-saddle: rgba(232,240,244,.25);
-    --logo-sky: #16304A; --logo-sea: #0E2232; --logo-wave-back: #1F4F6E; --logo-wave: #2E7FA3; --logo-ring: #5B9CF0;
-    --sea-back: #16304A; --sea-front: rgba(46,127,163,.72);
-    --sea-drop: #7CC6E6;
-    --silver: #FFFFFF; --silver-2: #CFDCEA; --silver-glow: rgba(220,235,255,.8);
-    --star: #E8F0FA; --star-edge: #B7C9DD; --star-heart: #FFFFFF;
-    --rock: #4E4140; --rock-shade: #3C3231; --lava: #FF8A4D;
-    --phial: #EAF8FF; --phial-edge: #9CC4DA; --phial-light: #FFF1C2; --cork: #B98256;
-    --face: #A9D2F8; --face-ink: #1F4A82;
-    --orca-saddle-3d: #6F8BA1;
-    --tank-top: #2E7FA3; --tank-deep: #174A66; --tank-low-top: #3F6F78; --tank-low-deep: #26464D; --tank-puddle-top: #8A7444; --tank-puddle-deep: #5E4E2E;
-    --shadow: 0 1px 2px rgba(0,0,0,.3);
-    --focus-bg: #06101A; --focus-ink: #E8F0F4;
-  }
+/* Dark is the default; light is a choice in Your Orca (see lib/look.ts) */
+:root:not([data-look="light"]) {
+  color-scheme: dark;
+  --bg: #0A1621; --surface: #0F2131; --card: #122231; --ink: #E8F0F4; --muted: #8BA0AF; --line: #1E3243; --danger: #FF6B6B;
+  --accent: #FF7F62; --accent-soft: #3A2420;
+  --sun: #F7C24F; --sun-soft: #33301F;
+  --gold: #F7C24F; --gold-edge: #C9951F;
+  --mint: #2FCDBB; --mint-soft: #123330;
+  --sky: #5B9CF0; --sky-soft: #16283F;
+  --orca: #2B4A63; --orca-belly: #E8F0F4; --orca-saddle: rgba(232,240,244,.25);
+  --logo-sky: #16304A; --logo-sea: #0E2232; --logo-wave-back: #1F4F6E; --logo-wave: #2E7FA3; --logo-ring: #5B9CF0;
+  --sea-back: #16304A; --sea-front: rgba(46,127,163,.72);
+  --sea-drop: #7CC6E6;
+  --silver: #FFFFFF; --silver-2: #CFDCEA; --silver-glow: rgba(220,235,255,.8);
+  --star: #E8F0FA; --star-edge: #B7C9DD; --star-heart: #FFFFFF;
+  --rock: #4E4140; --rock-shade: #3C3231; --lava: #FF8A4D;
+  --phial: #EAF8FF; --phial-edge: #9CC4DA; --phial-light: #FFF1C2; --cork: #B98256;
+  --face: #A9D2F8; --face-ink: #1F4A82;
+  --orca-saddle-3d: #6F8BA1;
+  --tank-top: #2E7FA3; --tank-deep: #174A66; --tank-low-top: #3F6F78; --tank-low-deep: #26464D; --tank-puddle-top: #8A7444; --tank-puddle-deep: #5E4E2E;
+  --shadow: 0 1px 2px rgba(0,0,0,.3);
+  --focus-bg: #06101A; --focus-ink: #E8F0F4;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
@@ -723,6 +724,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .stepper .st-v { width: auto; height: 32px; border-radius: 10px; background: none; box-shadow: none; font-size: 13px; font-weight: 900; white-space: nowrap; text-decoration: underline dotted var(--muted); text-underline-offset: 4px; }
 .stepper .st-in { width: 100%; height: 32px; border-radius: 10px; border: 2px solid var(--accent); background: var(--card); color: var(--ink); font: inherit; font-size: 13px; font-weight: 900; text-align: center; outline: 0; }
 .stepper button { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--mint-soft); color: var(--ink); font: inherit; font-size: 18px; font-weight: 900; cursor: pointer; }
+[data-look="light"] :is(.rt-row, .lp-detail) .stepper button:not(.st-v) { background: var(--card); }   /* white shows better on their blue */
 .stepper button:disabled { opacity: .35; }
 .lp-yesno { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .lp-yesno span { flex: 1; text-align: left; }
@@ -1065,7 +1067,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .frames button.on { background: var(--ink); color: var(--bg); }
 .frame-dates { display: flex; gap: 8px; margin-bottom: 12px; }
 .frame-dates label { flex: 1; display: grid; gap: 4px; font-size: 12px; font-weight: 800; color: var(--muted); }
-.frame-dates input { height: 40px; padding: 0 10px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; color-scheme: light dark; }
+.frame-dates input { height: 40px; padding: 0 10px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; }
 
 /* the quiet way into looking back, under the week and the month */
 .lookback { display: flex; align-items: center; gap: 12px; width: 100%; margin: 22px 0 8px; padding: 14px 16px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); text-align: left; font-size: 15px; font-weight: 800; color: var(--ink); }
@@ -1257,7 +1259,7 @@ button.bd-row { width: 100%; text-align: left; background: none; border: 0; colo
 .rp-boxes { display: flex; align-items: center; gap: 8px; color: var(--muted); }
 .rp-box { flex: 1; display: grid; gap: 1px; padding: 6px 12px; border-radius: 12px; background: var(--bg); border: 2px solid transparent; text-align: left; color: var(--ink); }
 .rp-box small { font-size: 11px; font-weight: 800; color: var(--muted); }
-.rp-box input { all: unset; font-size: 15px; font-weight: 800; color: var(--ink); color-scheme: light dark; cursor: text; min-width: 0; }
+.rp-box input { all: unset; font-size: 15px; font-weight: 800; color: var(--ink); cursor: text; min-width: 0; }
 .rp-box input::-webkit-calendar-picker-indicator { opacity: .5; cursor: pointer; }
 .rp-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .rp-quick button { padding: 6px 12px; border-radius: 999px; background: var(--bg); font-size: 13px; font-weight: 800; color: var(--muted); }

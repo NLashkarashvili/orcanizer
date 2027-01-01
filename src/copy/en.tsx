@@ -62,6 +62,8 @@ export const copy = {
     done: 'Done',
     daysTitle: 'Your Days',
     daysBody: 'What fills your weekdays',
+    lookTitle: 'Colours',
+    looks: { dark: 'Dark', light: 'Light' },
     dataTitle: 'Your Data',
     saveCopy: 'Save a Copy',
     saveCopySub: 'Downloads a backup file',

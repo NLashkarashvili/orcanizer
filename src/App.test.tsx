@@ -366,6 +366,20 @@ describe('App', () => {
     } finally { vi.useRealTimers(); }
   });
 
+  it('is dark until you pick light, and remembers it', async () => {
+    const { showLook } = await import('./lib/look');
+    showLook();
+    expect(document.documentElement.dataset.look).toBe('dark');
+    localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
+    await renderApp();
+    fireEvent.click(screen.getByText('Your Orca'));
+    fireEvent.click(screen.getByRole('button', { name: /Colours/ }));
+    expect(document.documentElement.dataset.look).toBe('light');
+    expect(localStorage.getItem('orcanizer-look')).toBe('light');
+    fireEvent.click(screen.getByRole('button', { name: /Colours/ }));
+    expect(document.documentElement.dataset.look).toBe('dark');
+  });
+
   it('tapping Orca at the top of Today opens Your Orca', async () => {
     localStorage.setItem('orcanizer-v2', JSON.stringify({ profile: { name: 'Nila' }, startDate: new Date().toLocaleDateString('en-CA') }));
     await renderApp();
