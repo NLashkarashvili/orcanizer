@@ -70,12 +70,11 @@ vite.config.ts       also writes the offline service worker (sw.js)
 docs/time-rules.md   how time is counted; the tests check these rules
 ```
 
-## The Orca way 🐋
+## What it's about
 
-- **Orca looks after you.** Nothing to feed, collect or keep up with.
-- **Your plan bends with your day.** Long meeting, slow morning? Orca works with what's left.
-- **Tomorrow is fine too.** What doesn't fit today is kept safe for later.
-- **Your days are yours.** They stay on your device unless you choose to share them.
+- Orca takes care of your time, and helps your plan adapt to you.
+- Time is the most valuable gift, and you deserve to make the most of it.
+- Privacy first: Orca and your data are yours, and yours only.
 
 ## License
 
