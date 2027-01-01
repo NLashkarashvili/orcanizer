@@ -182,7 +182,13 @@ adb('shell', 'input', 'keyevent', 'KEYCODE_ENTER')
 time.sleep(1)
 adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')   # puts the keyboard away
 time.sleep(2)
-if any(label(n) == 'Suggested' for n in nodes()):
+screen, end = nodes(), time.time() + 60
+while not any(field(n) for n in screen) and time.time() < end:   # a screen that couldn't be read says nothing about the suggestions
+    time.sleep(1)
+    screen = nodes()
+if not any(field(n) for n in screen):
+    fail('Today could not be read after the keyboard went away')
+if any(label(n) == 'Suggested' for n in screen):
     fail('The suggestions stayed after the keyboard went away')
 shot('4-today')
 if not in_front():
