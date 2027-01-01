@@ -39,11 +39,11 @@ A day is about 16 awake hours. Orca sets aside, from **Your Days**:
 | Set aside | How much |
 |---|---|
 | Work or study, and getting there | weekdays only, your hours |
-| Regular things (gym, music…) | spread over the week |
-| Meals & getting ready | 2h 30m |
-| Chores & errands | your choice: None, 30m, 1h, 1h 30m (default), 2h |
+| Regular things (gym, music…) | spread over the week, to the nearest 15 minutes |
+| Meals & getting ready | 2h 30m, or your own time (30m to 5h) |
+| Chores & errands | your choice: None (default), up to 2h |
 
-What's left is your own time: part **for your plans**, part **for rest & fun** (the slider, 40% rest by default). With chores set to None, the chores time goes to your plans, and chores are planned like anything else.
+What's left is your own time: part **for your plans**, part **for rest & fun** (the bar you drag, 40% rest by default; never less than an hour while there's room). Chores don't happen every day, so no time is kept for them unless you choose it: you add them when you have them, and they use the time for your plans like anything else. Time kept for chores comes out of your own time before it's split, like meals.
 
 After a few tracked days, "for your plans" follows your real pace instead (weekdays and weekends separately). It can get smaller that way, but never bigger than **Your Days** leaves for plans: busy days never use up the rest you chose.
 
@@ -51,7 +51,7 @@ After a few tracked days, "for your plans" follows your real pace instead (weekd
 
 One measure everywhere:
 
-- **Room** = time for your plans + the chores allowance.
+- **Room** = time for your plans + the chores allowance, if you keep one.
 - **Used** = time on plans and chores, **plus** whatever a regular thing (shower, gym, work) took beyond its usual time. Only the extra: the usual time is set aside already. Only against a real usual time (a routine's, a guess), never Orca's default. For Work and Study that's at least the hours set in **Your Days**, even if the block was planned shorter.
 - **Still to go** = open plans and chores. Regular things and Orca mode tasks don't count.
 - "Time spent" in Your Day is everything you did; the line under it is only the time for plans.
@@ -59,6 +59,6 @@ One measure everywhere:
 ## 6. What's a chore, a regular thing, or a plan
 
 - **Regular things**: meals, shower, getting ready, and your routines by name. Their time is set aside.
-- **Chores**: upkeep that has to happen (laundry, cleaning, groceries, everyday cooking, errands). They use the chores allowance first.
+- **Chores**: upkeep that has to happen (laundry, cleaning, groceries, everyday cooking, errands). They use the chores allowance first, if you keep one; otherwise they're planned like anything else.
 - **Plans**: everything you chose to do (baking for fun, a gift to buy, a project).
 - Moving a task to **Home** in "Where your time went" makes it a chore; moving it out makes it a plan. Your choice beats Orca's guess from the name.

@@ -1,11 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { showLook } from './lib/look';
 import { NATIVE, listenForBack } from './lib/native';
 // Font is bundled with the app (SIL Open Font License), so no request goes to a third party.
 import '@fontsource-variable/nunito';
 import './styles.css';
 
+showLook();   // before anything is drawn, so the colours never change in front of you
 const root = createRoot(document.getElementById('root')!);
 // Dev-only test page for the 3D Orca (never part of the built app).
 if (import.meta.env.DEV && new URLSearchParams(location.search).has('orca3d')) {

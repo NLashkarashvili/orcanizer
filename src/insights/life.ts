@@ -20,12 +20,13 @@ export interface Study { kind: StudyKind; hours: number; travel: number; double?
 /** Something done regularly, e.g. the gym 3× a week for an hour. */
 export interface Routine { id: string; name: string; emoji: string; minutes: number; perWeek: number; double?: boolean }
 /** `restShare`: how much of your own time is kept for rest & fun (dragged by the user; default 40%). */
-/** `chores`: minutes a day kept for chores & errands (default 1h30; 0 = you plan chores yourself, like anything else). */
-export interface DayShape { work?: Work; study?: Study; routines: Routine[]; restShare?: number; chores?: number }
+/** `chores`: minutes a day kept for chores & errands (default none: they don't happen every day, so you add them like anything else). */
+/** `everyday`: minutes a day for meals & getting ready (default 2h30). */
+export interface DayShape { work?: Work; study?: Study; routines: Routine[]; restShare?: number; chores?: number; everyday?: number }
 /** The chores allowance a day keeps. */
-export const choresOf = (shape: DayShape | undefined) => shape?.chores ?? CHORES;
-/** The choices for it, in minutes. */
-export const CHORE_CHOICES = [0, 30, 60, 90, 120];
+export const choresOf = (shape: DayShape | undefined) => shape?.chores ?? 0;
+/** The most it can keep. */
+export const CHORES_MAX = 120;
 
 /** Defaults for a new choice (all minutes). */
 export const WORK_DEFAULTS: Record<WorkKind, Omit<Work, 'kind'>> = {
@@ -48,10 +49,10 @@ export const ROUTINE_PRESETS: Omit<Routine, 'id'>[] = [
 ];
 
 const AWAKE = 16 * 60;
-/** Meals, body care, getting ready. */
-export const EVERYDAY = 150;
-/** Chores and errands. Chore tasks you add use this first, so they don't eat into your list. */
-export const CHORES = 90;
+/** Meals, body care, getting ready: the usual time, and how far it can be changed. */
+const EVERYDAY = 150;
+export const EVERYDAY_RANGE = [30, 300] as const;
+export const everydayOf = (shape: DayShape | undefined) => shape?.everyday ?? EVERYDAY;
 /** The share of your own time kept for rest and fun, and never less than an hour. */
 export const REST_SHARE = 0.4;
 /** How far the rest & fun share can be dragged. */
@@ -88,21 +89,22 @@ export function lifeDay(shape: DayShape | undefined, weekend: boolean) {
   const study = !weekend && shape?.study ? shape.study : undefined;
   const workHours = work?.hours ?? 0, studyHours = study?.hours ?? 0;
   const travel = (work?.commute ?? 0) + (study?.travel ?? 0);
-  const perDay = (rs: Routine[]) => Math.round(sum(rs, r => r.minutes * r.perWeek) / 7);
+  // An average over the week, so to the nearest 15 minutes: nobody's day has 26 minutes of gym in it.
+  const perDay = (rs: Routine[]) => Math.round(sum(rs, r => r.minutes * r.perWeek) / 7 / 15) * 15;
   const routines = perDay(shape?.routines ?? []);
-  const own = Math.max(0, AWAKE - EVERYDAY - CHORES - workHours - studyHours - travel - routines);
+  const chores = choresOf(shape);
+  const own = Math.max(0, AWAKE - everydayOf(shape) - chores - workHours - studyHours - travel - routines);
   let list: number, rest: number;
   if (!shape) { list = UNKNOWN_ROOM; rest = Math.max(0, own - list); }
   else {
     rest = Math.min(own, Math.max(MIN_REST, own * (shape.restShare ?? REST_SHARE)));
-    list = Math.max(MIN_ROOM, Math.round((own - rest) / 15) * 15);
+    const most = own >= MIN_ROOM + MIN_REST ? own - MIN_REST : own;   // rounding never takes the hour of rest
+    const awake = Math.max(0, AWAKE - chores - workHours - studyHours - travel - routines);   // and a very full day has no more than what's left of it
+    list = Math.min(awake, Math.max(MIN_ROOM, Math.min(most, Math.round((own - rest) / 15) * 15)));
     rest = Math.max(0, own - list);
   }
-  // Chores you plan yourself: the time a day would keep for them goes to your plans instead (where they now live).
-  const chores = choresOf(shape);
-  list += CHORES - chores;
   // On very full days the minimum hour for your list comes out of everyday life.
-  const everyday = Math.max(0, Math.min(EVERYDAY, AWAKE - workHours - studyHours - travel - routines - chores - list - rest));
+  const everyday = Math.max(0, Math.min(everydayOf(shape), AWAKE - workHours - studyHours - travel - routines - chores - list - rest));
   // Work lives in its own block on Today (its time set aside), so it never adds to the list's room.
   const workInList = false;
   return {

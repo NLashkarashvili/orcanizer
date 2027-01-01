@@ -7,6 +7,7 @@ import { copy } from '../copy/en';
 import { mondayOf, today } from '../lib/dates';
 import type { Actions } from '../store/actions';
 import { NATIVE, saveFile } from '../lib/native';
+import { getLook, setLook } from '../lib/look';
 import { useDismiss } from '../lib/useDismiss';
 import { DEMO, forgetStored, fromBackup } from '../store/state';
 import type { AppState } from '../store/types';
@@ -47,6 +48,7 @@ export function You({ state, actions, onSetupDay, onNote }: { state: AppState; a
   const c = copy.you;
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(state.profile?.name ?? '');
+  const [look, pickLook] = useState(getLook);
   const [sure, setSure] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -118,6 +120,7 @@ export function You({ state, actions, onSetupDay, onNote }: { state: AppState; a
           <Row icon="pencil" title={c.nameLabel} right={<span className="yo-val">{state.profile?.name}</span>} onClick={() => setEditing(true)} />
         )}
         <Row icon="calendar" title={c.daysTitle} onClick={onSetupDay} />
+        <Row icon="look" title={c.lookTitle} right={<span className="yo-val">{c.looks[look]}</span>} onClick={() => { const next = look === 'dark' ? 'light' : 'dark'; setLook(next); pickLook(next); }} />
       </div>
 
       {!DEMO && <>

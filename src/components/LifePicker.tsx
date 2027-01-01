@@ -2,10 +2,10 @@ import { CatIcon, routineIcon } from './CatIcon';
 import { useState } from 'react';
 import { copy } from '../copy/en';
 import {
-  CHORE_CHOICES, choresOf, lifeDay, REST_RANGE, REST_SHARE, ROUTINE_PRESETS, STUDY_DEFAULTS, WORK_DEFAULTS,
+  CHORES_MAX, choresOf, EVERYDAY_RANGE, everydayOf, lifeDay, REST_RANGE, REST_SHARE, ROUTINE_PRESETS, STUDY_DEFAULTS, WORK_DEFAULTS,
   type DayShape, type Routine, type StudyKind, type WorkKind,
 } from '../insights/life';
-import { fmt, parseTime, uid } from '../lib/format';
+import { clamp, fmt, parseTime, sum, uid } from '../lib/format';
 import { Help } from './Help';
 
 const c = copy.life;
@@ -102,62 +102,60 @@ export function RoutineSetup({ value, onChange }: { value: DayShape; onChange: (
 }
 
 /**
- * Orca's guess: the room for your list on a weekday and at weekends, how a weekday splits up,
- * and a slider to choose more list time or more rest & fun.
+ * Orca's guess of your own time: a weekday or a weekend day, what's set aside before it
+ * (opens to change any part), and a bar to drag between plans and rest & fun.
  */
-export function DayBar({ shape, onChange }: { shape: DayShape; onChange?: (d: DayShape) => void }) {
-  // Two tiles first: free time on a weekday and on a weekend day. Tap one to see how that day splits up and adjust it.
-  const [day, setDay] = useState<'weekday' | 'weekend' | null>(null);
+export function DayBar({ shape, onChange }: { shape: DayShape; onChange: (d: DayShape) => void }) {
+  const [weekend, setWeekend] = useState(false);
+  const [open, setOpen] = useState(false);
   const share = shape.restShare ?? REST_SHARE;
-  const wd = lifeDay(shape, false), we = lifeDay(shape, true);
-  const head = <div className="db-head">{c.guessTitle}<Help text={c.guessHelp} label={c.guessTitle} /></div>;
-  if (!day) return (
-    <div className="daybar">
-      {head}
-      <div className="db-tiles" aria-live="polite">
-        <button type="button" onClick={() => setDay('weekday')}><b>{fmt(wd.room)}</b><span>{c.aWeekday} ›</span></button>
-        <button type="button" onClick={() => setDay('weekend')}><b>{fmt(we.room)}</b><span>{c.aWeekend} ›</span></button>
-      </div>
-    </div>
-  );
-  const d = day === 'weekday' ? wd : we;
-  // Three plain parts: what's already spoken for (grey), your list (mint) and rest & fun (soft mint).
-  const taken = ([['work', d.work], ['study', d.study], ['travel', d.travel], ['routines', d.routines], ['everyday', d.everyday], ['chores', d.chores]] as const)
+  const days = { weekday: lifeDay(shape, false), weekend: lifeDay(shape, true) };
+  const d = weekend ? days.weekend : days.weekday;
+  const parts = ([['work', d.work], ['study', d.study], ['travel', d.travel], ['routines', d.routines], ['everyday', d.everyday], ['chores', d.chores]] as const)
     .filter(([, m]) => m > 0);
-  const takenMin = taken.reduce((a, [, m]) => a + m, 0);
+  const { work, study } = shape;
+  const plans = Math.round((1 - share) * 100);
   return (
     <div className="daybar">
-      <button type="button" className="db-back" onClick={() => setDay(null)}>‹ {c.guessTitle}</button>
-      <div className="db-one" aria-live="polite"><b>{fmt(d.room)}</b><span>{day === 'weekday' ? c.aWeekday : c.aWeekend}</span></div>
-      <div className="db-track" aria-hidden="true">
-        <i className="db-taken" style={{ flexGrow: takenMin }} />
-        <i className="db-list" style={{ flexGrow: d.list }} />
-        <i className="db-rest" style={{ flexGrow: d.rest }} />
+      <div className="db-head">{c.guessTitle}<Help text={c.guessHelp} label={c.guessTitle} /></div>
+      <p className="db-hint">{c.tapHint}</p>
+      <div className="db-tiles" role="group" aria-label={c.guessTitle}>
+        {([false, true] as const).map(w => {
+          const x = w ? days.weekend : days.weekday;
+          return <button key={String(w)} type="button" className={w === weekend ? 'on' : ''} aria-pressed={w === weekend} onClick={() => setWeekend(w)}>
+            <b>{fmt(x.list + x.rest)}</b><span>{w ? c.aWeekend : c.aWeekday}</span>
+          </button>;
+        })}
       </div>
-      {/* The rows follow the bar, left to right: set aside, your plans, rest & fun */}
-      <div className="db-rows">
-        <div className="db-r taken"><i className="db-taken" /><span>{c.takenLabel}<small>{c.list_(taken.map(([k]) => c.short[k]))}</small></span><b>{fmt(takenMin)}</b></div>
-        <div className="db-r plans"><i className="db-list" /><span>{c.parts.list}</span><b>{fmt(d.list)}</b></div>
-        <div className="db-r"><i className="db-rest" /><span>{c.parts.rest}</span><b>{fmt(d.rest)}</b></div>
-      </div>
-      {onChange && <div className="db-chores">
-        <span className="db-share-l">{c.choresTitle}</span>
-        <div className="db-chips" role="radiogroup" aria-label={c.choresTitle}>
-          {CHORE_CHOICES.map(m => (
-            <button key={m} type="button" role="radio" aria-checked={choresOf(shape) === m} className={choresOf(shape) === m ? 'on' : ''}
-              onClick={() => onChange({ ...shape, chores: m })}>{m ? fmt(m) : c.choresNone}</button>
-          ))}
-        </div>
+
+      {/* Why it's that much: what the day keeps first */}
+      <button type="button" className="db-aside" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>{c.setAside(fmt(sum([...parts], ([, m]) => m)), parts.map(([k]) => c.short[k]))}</span>
+        <b>{open ? c.done : c.change}</b>
+      </button>
+      {open && <div className="db-parts">
+        {!weekend && work && <>
+          <Stepper label={c.parts.work} value={work.hours} step={30} min={60} max={12 * 60} onChange={hours => onChange({ ...shape, work: { ...work, hours } })} />
+          <Stepper label={c.commute} value={work.commute} step={15} min={0} max={4 * 60} onChange={commute => onChange({ ...shape, work: { ...work, commute } })} />
+        </>}
+        {!weekend && study && <>
+          <Stepper label={c.parts.study} value={study.hours} step={30} min={60} max={10 * 60} onChange={hours => onChange({ ...shape, study: { ...study, hours } })} />
+          <Stepper label={work ? c.studyTravel : c.travel} value={study.travel} step={15} min={0} max={3 * 60} onChange={travel => onChange({ ...shape, study: { ...study, travel } })} />
+        </>}
+        {d.routines > 0 && <div className="db-part"><span>{c.parts.routines}<small>{c.routinesNote}</small></span><b>{fmt(d.routines)}</b></div>}
+        <Stepper label={c.parts.everyday} value={everydayOf(shape)} step={15} min={EVERYDAY_RANGE[0]} max={EVERYDAY_RANGE[1]} onChange={everyday => onChange({ ...shape, everyday })} />
+        <Stepper label={c.parts.chores} value={choresOf(shape)} step={30} min={0} max={CHORES_MAX} show={m => (m ? fmt(m) : c.choresNone)} onChange={chores => onChange({ ...shape, chores })} />
         {choresOf(shape) === 0 && <small className="lp-note">{c.choresNoneHelp}</small>}
       </div>}
-      {onChange && <label className="db-share">
-        <span className="db-share-l">{c.shareTitle}</span>
-        <input type="range" min={REST_RANGE[0] * 100} max={REST_RANGE[1] * 100} step={5} value={Math.round(share * 100)}
-          aria-valuetext={c.shareValue(Math.round(share * 100))}
-          style={{ ['--p' as string]: `${((share - REST_RANGE[0]) / (REST_RANGE[1] - REST_RANGE[0])) * 100}%` }}
-          onChange={e => onChange({ ...shape, restShare: Number(e.target.value) / 100 })} />
-        <span className="db-share-ends" aria-hidden="true"><span>{c.moreList}</span><span>{c.moreRest}</span></span>
-      </label>}
+
+      <div className="db-split" aria-live="polite">
+        <span className="db-plans">{c.parts.list}<b>{fmt(d.list)}</b></span>
+        <span className="db-restful">{c.parts.rest}<b>{fmt(d.rest)}</b></span>
+      </div>
+      {/* The whole bar is your own time; it stops before either side gets too small */}
+      <input className="db-drag" type="range" min={0} max={100} step={5} value={plans} aria-label={c.shareTitle} aria-valuetext={c.shareValue(fmt(d.list), fmt(d.rest))}
+        style={{ ['--p' as string]: plans / 100 }}
+        onChange={e => onChange({ ...shape, restShare: clamp(100 - Number(e.target.value), REST_RANGE[0] * 100, REST_RANGE[1] * 100) / 100 })} />
     </div>
   );
 }
